@@ -176,13 +176,14 @@ cli() (
 # --------------------------------------------------------------------- up
 
 check_mode() {
-  [[ "$(uname -s)" == Darwin ]] || die "the stand needs Docker Desktop on macOS; Linux is ticket 5-04"
   [[ "$JOURNAL" == light || "$JOURNAL" == full ]] || die "--journal must be light or full"
   [[ "$SECRETS" == generated || "$SECRETS" == sops ]] || die "--secrets must be generated or sops"
   if [[ "$SECRETS" == sops && ! -f "$ROOT/deploy/secrets/staging-local.enc.env" ]]; then
     die "--secrets sops: no deploy/secrets/staging-local.enc.env; create it with: $0 secrets-init age1…"
   fi
   [[ "$INGEST_REPLICAS" == 1 || "$INGEST_REPLICAS" == 2 ]] || die "--ingest-replicas must be 1 or 2"
+  # Values are checked before the platform so a typo is reported the same way everywhere.
+  [[ "$(uname -s)" == Darwin ]] || die "the stand needs Docker Desktop on macOS; Linux is ticket 5-04"
   docker info >/dev/null 2>&1 || die "Docker Desktop is not running"
 }
 

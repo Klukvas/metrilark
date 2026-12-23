@@ -386,6 +386,33 @@ async fn a_failed_job_stops_service_and_cancels_sibling_jobs() {
     assert!(stopped_rx.await.is_ok());
 }
 
+/// The interleaving itself needs two runtime threads to line up, so the
+/// verdict is checked here and the process tests cover the rest: a job that
+/// ended while shutdown was requested is the stop; before it, a failure.
+#[tokio::test]
+async fn a_job_that_ends_on_the_shutdown_request_is_not_a_failure() {
+    let (request, requested) = oneshot::channel::<()>();
+    let shutdown = Shutdown::on(async {
+        let _ = requested.await;
+    });
+    assert!(!shutdown.is_requested());
+    assert!(matches!(
+        Stop::JobEnded.or_requested(shutdown.is_requested()),
+        Stop::JobEnded
+    ));
+    request.send(()).expect("trigger is waiting");
+    shutdown.clone().requested().await;
+    assert!(shutdown.is_requested());
+    assert!(matches!(
+        Stop::JobEnded.or_requested(shutdown.is_requested()),
+        Stop::Requested
+    ));
+    assert!(matches!(
+        Stop::Served(Err(std::io::Error::other("x"))).or_requested(true),
+        Stop::Served(Err(_))
+    ));
+}
+
 #[tokio::test]
 async fn taken_port_fails_start_up() {
     let taken = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");

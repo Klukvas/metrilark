@@ -38,6 +38,11 @@ impl Shutdown {
         Self { receiver }
     }
 
+    /// Whether shutdown has been requested by now.
+    pub fn is_requested(&self) -> bool {
+        *self.receiver.borrow()
+    }
+
     /// Resolves once shutdown has been requested.
     pub async fn requested(mut self) {
         // An error means the sender is gone, which only happens after it sent.

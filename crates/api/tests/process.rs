@@ -29,7 +29,7 @@ fn public_listener_answers_404_until_routes_exist() {
     let (status, _) = metrilark_testkit::get(public, "/healthz?token=secret-value");
     assert_eq!(status, 404, "ops endpoints are not on the public listener");
     process.terminate();
-    assert!(process.wait().success());
+    process.assert_stopped_cleanly("graceful shutdown exits with 0");
     let logs = process.stdout();
     assert!(
         logs.contains(r#""route":"[unmatched]""#),

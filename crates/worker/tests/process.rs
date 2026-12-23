@@ -355,10 +355,7 @@ fn forward_only_maintenance_survives_an_unreachable_journal() {
         // Several more passes: a failure that lasts is still one report.
         std::thread::sleep(std::time::Duration::from_secs(4));
         process.terminate();
-        assert!(
-            process.wait().success(),
-            "{env}: graceful shutdown exits with 0"
-        );
+        process.assert_stopped_cleanly(&format!("{env}: graceful shutdown exits with 0"));
 
         let logs = process.stdout();
         assert!(

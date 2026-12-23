@@ -40,16 +40,21 @@ fn prepare_registry_rename(kind: &str, binding: &str) -> Workspace {
 /// The version of `name` in the workspace's Cargo.lock. The fixtures resolve
 /// offline, so they can only use packages the workspace already fetched; a
 /// version pinned here by hand is in the cache only on a machine that once
-/// built it.
+/// built it. Two locked versions of `name` would leave the choice to the
+/// order of the lock file, so that fails here by name.
 fn workspace_locked_version(name: &str) -> String {
     let lock = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../Cargo.lock"))
         .expect("workspace Cargo.lock");
     let entry = format!("name = \"{name}\"\nversion = \"");
-    let start = lock
-        .find(&entry)
-        .expect("package in the workspace Cargo.lock")
-        + entry.len();
-    lock[start..].split('"').next().expect("version").to_owned()
+    let versions: Vec<&str> = lock
+        .match_indices(&entry)
+        .filter_map(|(start, _)| lock[start + entry.len()..].split('"').next())
+        .collect();
+    assert!(
+        versions.len() == 1,
+        "the workspace Cargo.lock must hold exactly one `{name}` package for the offline fixture, found {versions:?}"
+    );
+    versions[0].to_owned()
 }
 
 fn generate_fixture_lock(fixture: &Workspace) {

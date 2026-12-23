@@ -43,7 +43,7 @@ STEPS=(
   "openapi:@redocly/cli lint of api.openapi.yaml"
   "fixtures:verify.py --require-schema"
   "tzdata:local date changes on the 15-min grid; timezone allow-list"
-  "ch-templates:ClickHouse queries use server-side parameters only"
+  "ch-templates:ClickHouse queries use server-side parameters only; every system log table in server.xml is off or has a TTL"
   "clickhouse-schema:ClickHouse migrations, catalog and per-user ACL on real ClickHouse 26.8"
   "tracing-macros:syn audit of tracing macros and the static message catalogue"
   "log-canary:request data never reaches stdout or panic stderr"

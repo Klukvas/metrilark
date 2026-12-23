@@ -38,6 +38,24 @@
   <query_thread_log remove="1"/>
   <opentelemetry_span_log remove="1"/>
 
+  <!-- Every other system log table the 26.8 image creates is either off here
+       or has a TTL below (scripts/ci/clickhouse_system_logs.py keeps it so).
+       Off: nothing in the product or its runbooks reads them, and the first
+       three grow without bound on a small disk (metric_log by 0.1-0.5 GB a
+       day). A table switched off stops being written; one a server already
+       holds stays on its disk until someone drops it. -->
+  <metric_log remove="1"/>
+  <trace_log remove="1"/>
+  <query_metric_log remove="1"/>
+  <query_views_log remove="1"/>
+  <processors_profile_log remove="1"/>
+  <aggregated_zookeeper_log remove="1"/>
+  <zookeeper_connection_log remove="1"/>
+  <blob_storage_log remove="1"/>
+  <s3queue_log remove="1"/>
+  <iceberg_metadata_log remove="1"/>
+  <delta_lake_metadata_log remove="1"/>
+
   <query_log>
     <database>system</database>
     <table>query_log</table>
@@ -60,6 +78,50 @@
     <settings>ttl_only_drop_parts=1</settings>
     <flush_interval_milliseconds>7500</flush_interval_milliseconds>
   </part_log>
+
+  <!-- Kept for diagnosis, 7 days, one partition a day so that whole parts drop. -->
+  <asynchronous_metric_log>
+    <database>system</database>
+    <table>asynchronous_metric_log</table>
+    <partition_by>toDate(event_date)</partition_by>
+    <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+    <settings>ttl_only_drop_parts=1</settings>
+  </asynchronous_metric_log>
+  <error_log>
+    <database>system</database>
+    <table>error_log</table>
+    <partition_by>toDate(event_date)</partition_by>
+    <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+    <settings>ttl_only_drop_parts=1</settings>
+  </error_log>
+  <background_schedule_pool_log>
+    <database>system</database>
+    <table>background_schedule_pool_log</table>
+    <partition_by>toDate(event_date)</partition_by>
+    <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+    <settings>ttl_only_drop_parts=1</settings>
+  </background_schedule_pool_log>
+  <asynchronous_insert_log>
+    <database>system</database>
+    <table>asynchronous_insert_log</table>
+    <partition_by>toDate(event_date)</partition_by>
+    <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+    <settings>ttl_only_drop_parts=1</settings>
+  </asynchronous_insert_log>
+  <backup_log>
+    <database>system</database>
+    <table>backup_log</table>
+    <partition_by>toDate(event_date)</partition_by>
+    <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+    <settings>ttl_only_drop_parts=1</settings>
+  </backup_log>
+  <crash_log>
+    <database>system</database>
+    <table>crash_log</table>
+    <partition_by>toDate(event_date)</partition_by>
+    <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+    <settings>ttl_only_drop_parts=1</settings>
+  </crash_log>
 
   <!-- Mask string literals (including values substituted into query_log). -->
   <query_masking_rules>

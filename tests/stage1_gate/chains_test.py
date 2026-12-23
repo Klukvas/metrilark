@@ -34,6 +34,21 @@ def text(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
+def git(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=30, check=False)
+
+
+def since_owner_merge(merge: str, path: Path) -> str:
+    """The owner merge, where this history has it. The stage-1 merges are
+    commits of the private history; a repository that starts from a snapshot
+    of it has them all applied already, so there the commit that first added
+    the file stands in for the merge. A file with no such commit fails below."""
+    if git("rev-parse", "--verify", "--quiet", f"{merge}^{{commit}}").returncode == 0:
+        return merge
+    added = git("log", "--diff-filter=A", "--format=%H", "--", str(path)).stdout.split()
+    return added[-1] if added else merge
+
+
 def migration_files() -> dict[str, Path]:
     """Stage-1 files only. Later dates reuse the four-digit suffix (0001)
     and must not replace the 20261113 migration of the same number."""
@@ -153,7 +168,7 @@ class G1MigrationOwnership(unittest.TestCase):
 
     def test_applied_migrations_unchanged_after_owner_merge(self) -> None:
         for number, path in migration_files().items():
-            merge = OWNER_MERGES[number]
+            merge = since_owner_merge(OWNER_MERGES[number], path)
             result = subprocess.run(["git", "-C", str(ROOT), "log", "--format=%h", f"{merge}..HEAD", "--", str(path)],
                                     capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, f"git history needed for {path.name}: {result.stderr.strip()}")

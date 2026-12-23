@@ -181,10 +181,11 @@ jobs:
           HETZNER_DNS_TOKEN: ${{ secrets.HETZNER_DNS_TOKEN }}
         run: |
           set -euo pipefail
-          # A rollback only reaches the host; a deploy also renders, builds, pushes and hands over secrets.
-          required="DEPLOY_HOST DEPLOY_PORT DEPLOY_USER DEPLOY_KNOWN_HOSTS DEPLOY_SSH_KEY"
+          # A rollback reaches the host and still runs the smoke job, which needs the two domains; a deploy
+          # also renders, builds, pushes and hands over secrets.
+          required="DEPLOY_HOST DEPLOY_PORT DEPLOY_USER DEPLOY_KNOWN_HOSTS DEPLOY_SSH_KEY DOMAIN_APP DOMAIN_INGEST"
           if [ "$MODE" = deploy ]; then
-            required="$required DOMAIN_APP DOMAIN_INGEST MAIL_FROM SMTP_HOST BUCKET_PG BUCKET_CH BUCKET_EXPORTS
+            required="$required MAIL_FROM SMTP_HOST BUCKET_PG BUCKET_CH BUCKET_EXPORTS
               BUCKET_EVIDENCE DOCKERHUB_NAMESPACE DOCKERHUB_USERNAME OWNER_RECOVERY_AGE_RECIPIENT DOCKERHUB_TOKEN
               SMTP_USERNAME SMTP_PASSWORD S3_EXPORTS_ACCESS_KEY_ID S3_EXPORTS_SECRET_KEY S3_EVIDENCE_ACCESS_KEY_ID
               S3_EVIDENCE_SECRET_KEY S3_BACKUP_ACCESS_KEY_ID S3_BACKUP_SECRET_KEY HETZNER_DNS_TOKEN"

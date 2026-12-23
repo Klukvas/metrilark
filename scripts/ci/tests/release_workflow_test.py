@@ -619,8 +619,7 @@ class EarlyEnvironmentCheck(unittest.TestCase):
     def test_each_empty_value_is_named_and_no_value_is_printed(self) -> None:
         referenced = self.referenced()
         every = {*referenced["vars"], *referenced["secrets"]}
-        for mode, required in (("deploy", every), ("rollback", {"DEPLOY_HOST", "DEPLOY_PORT", "DEPLOY_USER",
-                                                                  "DEPLOY_KNOWN_HOSTS", "DEPLOY_SSH_KEY"})):
+        for mode, required in (("deploy", every), ("rollback", HOST_AND_DOMAINS)):
             with self.subTest(mode=mode, case="all empty"):
                 result = self.run_step(mode, every)
                 self.assertEqual(result.returncode, 1)
@@ -634,9 +633,8 @@ class EarlyEnvironmentCheck(unittest.TestCase):
         with self.subTest(case="all set"):
             result = self.run_step("deploy", set())
             self.assertEqual(result.returncode, 0, result.stdout)
-        with self.subTest(case="a rollback needs only the host"):
-            self.assertEqual(self.run_step("rollback", every - {"DEPLOY_HOST", "DEPLOY_PORT", "DEPLOY_USER",
-                                                                 "DEPLOY_KNOWN_HOSTS", "DEPLOY_SSH_KEY"}).returncode, 0)
+        with self.subTest(case="a rollback needs the host and the two domains of the smoke job, nothing else"):
+            self.assertEqual(self.run_step("rollback", every - HOST_AND_DOMAINS).returncode, 0)
         for result in (self.run_step("deploy", every), self.run_step("deploy", set())):
             self.assertNotIn(SECRET_VALUE, result.stdout + result.stderr)
 
@@ -644,6 +642,8 @@ class EarlyEnvironmentCheck(unittest.TestCase):
         self.assertEqual(step("release", EARLY_STEP)["if"], "steps.plan.outputs.mode != 'skip'")
 
 
+HOST_AND_DOMAINS = {"DEPLOY_HOST", "DEPLOY_PORT", "DEPLOY_USER", "DEPLOY_KNOWN_HOSTS", "DEPLOY_SSH_KEY",
+                    "DOMAIN_APP", "DOMAIN_INGEST"}
 PREVIOUS = "1" * 40
 FAKE_SSH = """#!/usr/bin/env bash
 # The deploy gate as the workflow sees it: verb on the command line, scripted answers.

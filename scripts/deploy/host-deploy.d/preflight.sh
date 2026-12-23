@@ -87,15 +87,35 @@ free_space() {
 }
 
 # The host size and memory budget bundle.sh wrote into release.json (--host-size,
-# --memory-budget-mib): `<size> <MiB>`, or a failure for anything else.
+# --memory-budget-mib): `<size> <MiB>`, or a failure for anything else. The budget
+# is at most 8 digits, as bundle.sh bounds it, so the sums below cannot overflow.
 RELEASE_MEMORY='import json, re, sys
 release = json.load(open(sys.argv[1]))
 size, budget = release.get("host_size"), release.get("memory_budget_mib")
 if not isinstance(size, str) or not re.fullmatch("[a-z][a-z0-9-]{0,31}", size):
     sys.exit("host_size is missing or not a size name")
-if type(budget) is not int or budget <= 0:
-    sys.exit("memory_budget_mib is missing or not a positive whole number")
+if type(budget) is not int or not 0 < budget <= 99999999:
+    sys.exit("memory_budget_mib is missing or not a positive whole number of at most 8 digits")
 print(size, budget)'
+
+# The compose.json this node runs: the services' mem_limit summed in MiB, against the
+# release's budget. A service without a limit, or a limit that is not <number>m or
+# <number>g, fails: the limits are what the kernel enforces, so each must be known.
+COMPOSE_MEMORY='import json, re, sys
+services = json.load(open(sys.argv[1])).get("services")
+budget = int(sys.argv[2])
+if not isinstance(services, dict) or not services:
+    sys.exit("compose.json names no services")
+total = 0
+for name, service in services.items():
+    limit = service.get("mem_limit") if isinstance(service, dict) else None
+    match = re.fullmatch("([1-9][0-9]{0,8})([mg])", limit) if isinstance(limit, str) else None
+    if match is None:
+        sys.exit(f"service {name} has no mem_limit of the form <number>m or <number>g")
+    total += int(match[1]) * (1024 if match[2] == "g" else 1)
+if total > budget:
+    sys.exit(f"the services limit {total} MiB together, over the budget of {budget} MiB")
+print(total)'
 
 memory_total_mib() {
   # The server's MemTotal in whole MiB; nothing, and a failure, when it cannot be read as one number.
@@ -111,6 +131,8 @@ memory_fits() {
   local size budget found needed
   read -r size budget < <(python3 -I -c "$RELEASE_MEMORY" "$RELEASE_DIR/release.json") \
     || refuse "the release $SHA names no host size and memory budget in release.json: upload a bundle made by the current bundle.sh"
+  python3 -I -c "$COMPOSE_MEMORY" "$NODE_DIR/compose.json" "$budget" >/dev/null \
+    || refuse "the memory limits in $NODE_DIR/compose.json do not fit the release's memory budget of $budget MiB (host size '$size'): render the release with the same HOST_SIZE as the budget"
   found="$(memory_total_mib)" || refuse "the server's memory cannot be read from /proc/meminfo: the release is not deployed unchecked"
   needed=$((budget + MEMORY_RESERVE_MIB))
   ((found >= needed)) || refuse "host size '$size' budgets $budget MiB for the containers and needs $needed MiB with $MEMORY_RESERVE_MIB MiB for the system, but this server has $found MiB: set the Environment variable HOST_SIZE to the size of this server (small is for 16 GB) or use a server with more memory"

@@ -750,7 +750,10 @@ class ReleaseSecretsSingleTests(unittest.TestCase):
 class MemoryCheckTests(unittest.TestCase):
     """step preflight, memory_fits: the release's budget (release.json) plus a 2 GiB reserve against MemTotal."""
 
-    def check(self, meminfo: str | None, release: dict | None) -> subprocess.CompletedProcess[str]:
+    def check(self, meminfo: str | None, release: dict | None,
+              limits: dict[str, object] | str | None = None) -> subprocess.CompletedProcess[str]:
+        """`limits`: the mem_limit of each service of the release's single/compose.json (text is written as is);
+        by default one service far under any budget, so the tests of MemTotal stay about MemTotal."""
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         if meminfo is not None:
             (root / "proc").mkdir()
@@ -758,7 +761,15 @@ class MemoryCheckTests(unittest.TestCase):
         release_dir = root / "release"
         release_dir.mkdir()
         (release_dir / "release.json").write_text(json.dumps({"sha": SHA, "files": {}, **(release or {})}))
-        body = f'HOST_ROOT="$1"; RELEASE_DIR="$2"; SHA={SHA}; ( memory_fits )'
+        (release_dir / "single").mkdir()
+        if isinstance(limits, str):
+            compose = limits
+        else:
+            services = {"api": "1g"} if limits is None else limits
+            compose = json.dumps({"services": {name: ({} if limit is None else {"mem_limit": limit})
+                                               for name, limit in services.items()}})
+        (release_dir / "single/compose.json").write_text(compose)
+        body = f'HOST_ROOT="$1"; RELEASE_DIR="$2"; NODE_DIR="$2/single"; SHA={SHA}; ( memory_fits )'
         return host_function(body, str(root), str(release_dir))
 
     @staticmethod
@@ -811,6 +822,58 @@ class MemoryCheckTests(unittest.TestCase):
                 result = self.check(enough, release)
                 self.assertEqual(result.returncode, 77)
                 self.assertIn("names no host size and memory budget", result.stderr)
+
+    def test_a_budget_of_nine_digits_or_more_refuses_and_nothing_wraps(self) -> None:
+        enough = self.meminfo(64)
+        for budget in (100000000, 9223372036854775807, 9223372036854775808, 10**30):
+            with self.subTest(budget=budget):
+                result = self.check(enough, {"host_size": "small", "memory_budget_mib": budget})
+                self.assertEqual(result.returncode, 77)
+                self.assertIn("names no host size and memory budget", result.stderr)
+        result = self.check(self.meminfo(107000), {"host_size": "small", "memory_budget_mib": 99999999})
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    # The mem_limit of every service in the renders of today (infra/render.py single [--size small]).
+    FULL_LIMITS = {"api": "512m", "caddy": "256m", "clickhouse": "14g", "clickhouse-backup": "256m", "control-pg": "4g",
+                   "ingest": "256m", "journal-guard-a": "128m", "journal-guard-b": "128m", "journal-pg-a": "3g",
+                   "journal-pg-b": "1g", "salt-rotator": "128m", "web": "512m", "worker": "1g"}
+    SMALL_LIMITS = {**FULL_LIMITS, "clickhouse": "6g", "control-pg": "1536m", "journal-pg-a": "1536m",
+                    "worker": "768m"}
+
+    def test_the_compose_limits_of_each_size_fit_its_budget(self) -> None:
+        # The sums the renders have today: 25,728 MiB (budget 28,672) and 13,184 MiB (budget 13,312).
+        cases = (("full", 28672, self.FULL_LIMITS, 25728), ("small", 13312, self.SMALL_LIMITS, 13184))
+        for size, budget, limits, total in cases:
+            with self.subTest(size):
+                self.assertEqual(sum(int(v[:-1]) * (1024 if v[-1] == "g" else 1) for v in limits.values()), total)
+                result = self.check(self.meminfo(64), {"host_size": size, "memory_budget_mib": budget}, limits)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_full_compose_with_the_small_budget_refuses_before_anything_changes(self) -> None:
+        result = self.check(self.meminfo(64), {"host_size": "small", "memory_budget_mib": 13312}, self.FULL_LIMITS)
+        self.assertEqual(result.returncode, 77)
+        self.assertIn("limit 25728 MiB together, over the budget of 13312 MiB", result.stderr)
+        self.assertIn("same HOST_SIZE", result.stderr)
+
+    def test_a_service_without_a_limit_or_with_a_garbled_one_refuses(self) -> None:
+        release = {"host_size": "small", "memory_budget_mib": 13312}
+        wrong = {"missing": None, "empty": "", "a number": 1024, "no unit": "512", "kibibytes": "512k",
+                 "upper case": "512M", "a decimal": "1.5g", "a sign": "-1g", "zero": "0m", "text": "lots",
+                 "a space": "512m ", "ten digits": "1234567890m", "non-ASCII digits": "٥١٢m"}
+        for label, limit in wrong.items():
+            with self.subTest(label):
+                result = self.check(self.meminfo(64), release, {"api": "1g", "worker": limit})
+                self.assertEqual(result.returncode, 77)
+                self.assertIn("service worker has no mem_limit", result.stderr)
+
+    def test_a_compose_that_cannot_be_read_as_services_refuses(self) -> None:
+        release = {"host_size": "small", "memory_budget_mib": 13312}
+        for label, text in {"not json": "{", "no services": "{}", "no services at all": '{"services": {}}',
+                            "services is a list": '{"services": []}', "a service is a string": '{"services": {"a": "1g"}}'}.items():
+            with self.subTest(label):
+                result = self.check(self.meminfo(64), release, text)
+                self.assertEqual(result.returncode, 77)
+                self.assertIn("do not fit the release's memory budget", result.stderr)
 
     def test_the_preflight_checks_memory_and_the_plan_says_so(self) -> None:
         source = host_source()

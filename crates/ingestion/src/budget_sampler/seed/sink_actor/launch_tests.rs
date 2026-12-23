@@ -135,7 +135,7 @@ async fn a_stray_connection_is_dropped_and_the_expected_peer_still_admitted() {
 #[test]
 #[cfg(target_os = "linux")]
 fn a_child_dies_with_its_launcher() {
-    use std::io::{BufRead as _, BufReader};
+    use std::io::{BufRead as _, BufReader, Write as _};
     use std::process::{Command, Stdio};
     const ROLE: &str = "METRILARK_TEST_PARENT_DEATH_ROLE";
     const NAME: &str =
@@ -152,14 +152,29 @@ fn a_child_dies_with_its_launcher() {
     match std::env::var(ROLE).as_deref() {
         Ok("child") => {
             die_with_parent().unwrap();
-            println!("ready {}", std::process::id());
+            // The launcher's reader is a pipe, not a test harness: write the
+            // line directly so the workspace's print lints stay on.
+            let mut stdout = std::io::stdout().lock();
+            writeln!(stdout, "ready {}", std::process::id()).unwrap();
+            stdout.flush().unwrap();
+            drop(stdout);
             std::thread::sleep(std::time::Duration::from_secs(60));
             return;
         }
         Ok("launcher") => {
-            let child = again("child").stdout(Stdio::inherit()).spawn().unwrap();
+            let mut child = again("child").stdout(Stdio::piped()).spawn().unwrap();
+            // Passes the line on only once the child has set its signal, so
+            // the launcher never dies before that (a fixed sleep raced a
+            // slow child start on a loaded runner).
+            let ready = BufReader::new(child.stdout.take().unwrap())
+                .lines()
+                .map_while(Result::ok)
+                .find(|line| line.starts_with("ready "))
+                .unwrap();
+            let mut stdout = std::io::stdout().lock();
+            writeln!(stdout, "{ready}").unwrap();
+            stdout.flush().unwrap();
             // Leaves without reaping: the kernel must end the child.
-            std::thread::sleep(std::time::Duration::from_secs(1));
             std::mem::forget(child);
             std::process::exit(0);
         }

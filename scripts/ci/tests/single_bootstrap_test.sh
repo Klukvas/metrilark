@@ -15,7 +15,11 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 HOSTS="$ROOT/infra/hosts"
-BASE_REF="${BASE_REF:-work/stage-6}"
+# apply.sh and backup.sh for the existing profiles and verbs are compared with
+# the branch a change goes into: CI's CI_BASE_REF, else origin/main (as
+# journal_paths.py and release_label.py). A missing ref skips three checks and
+# so fails the step's floor; fetch it rather than lowering the floor.
+BASE_REF="${BASE_REF:-${CI_BASE_REF:-origin/main}}"
 CANARY="canary-4f9c1e7a-do-not-print"
 WORK="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$WORK"' EXIT
@@ -769,7 +773,7 @@ test_backup_script() {
     git -C "$ROOT" show "$BASE_REF:infra/hosts/backup.sh" >"$WORK/backup.base.sh"
     local before
     before="$(trace_backup "$WORK/backup.base.sh")"
-    # The one intended difference: the usage line names the three new read-only verbs.
+    # The usage line may name new verbs; every verb that exists behaves as before.
     [[ "$(grep -v 'usage: host/backup.sh' <<<"$before")" == "$(grep -v 'usage: host/backup.sh' <<<"$now")" ]] \
       && pass "backup.sh behaves as at $BASE_REF for every existing verb" || fail "backup.sh differs from $BASE_REF"
   fi

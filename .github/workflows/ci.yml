@@ -1,6 +1,11 @@
 # Thin wrapper over scripts/ci.sh (ADR-0009, «CI»). All logic lives in the
 # script, so a local run and a CI run are the same check.
 # Runs on pushes to main and on pull requests; a nightly job checks advisories.
+# Two jobs run side by side: `ci` is the default quick gate, `frontend` is the
+# deferred `frontend` step (lint, types, unit tests, builds, Playwright e2e in
+# the pinned image, pnpm audit) that a local run only does with --full. The
+# release workflow starts on the conclusion of the whole `ci` workflow, so a red
+# job of either kind blocks a release.
 name: ci
 
 on:
@@ -79,6 +84,24 @@ jobs:
           # that kept them ran out of disk 80 minutes in. Release builds are
           # never incremental, so no shipped binary changes.
           CARGO_INCREMENTAL: "0"
+
+  frontend:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: pnpm
+        run: corepack enable
+      - name: scripts/ci.sh --only frontend
+        # The e2e runs in the pinned Playwright image through the runner's Docker,
+        # so no browser is installed on the host. Same script as a local run.
+        run: scripts/ci.sh --only frontend
 
   advisories:
     if: github.event_name == 'schedule'

@@ -354,13 +354,7 @@ print(items[0])')"
 
 step_frontend() {
   [[ -f frontend/package.json ]] || skip_because "no frontend/ yet (ticket 1-07)"
-  local want have
-  want="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["packageManager"].split("@")[1])' frontend/package.json)"
-  have="$(pnpm --version 2>/dev/null || true)"
-  if [[ "$have" != "$want" ]]; then
-    echo "need pnpm $want (frontend/package.json packageManager), have '${have:-nothing}'; corepack enable" >&2
-    return 1
-  fi
+  require_pinned_pnpm frontend
   (
     cd frontend
     # Order from frontend/README.md: the e2e gate runs against the mock build.

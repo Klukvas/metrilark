@@ -12,7 +12,9 @@
 # Journal paths require journal-live only when JOURNAL_LIVE_AUTO=1 in
 # scripts/ci/lib.sh; it is 0 until the first server deploy, and the run only
 # names the journal change. --full runs every live gate.
-# Frontend, live-e2e, stage1 and later live gates otherwise wait for --full.
+# live-e2e, stage1 and later live gates otherwise wait for --full. frontend also
+# waits for --full locally, but GitHub runs it as its own job on every push to
+# main and every pull request (scripts/ci.sh --only frontend, ci.yml).
 #
 # Services run in their own compose project (metrilark-ci) on their own ports
 # with throwaway passwords and volumes, so a run never touches a developer's

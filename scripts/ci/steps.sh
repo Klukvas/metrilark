@@ -150,7 +150,7 @@ step_ci_lib() {
   run_offline_tests 14 scripts/ci/tests 'release_ingest_gate_test.py'
   # 5 (api and web gates): /readyz of api and a page answer of web before the later steps; ssh failure is not ready.
   run_offline_tests 14 scripts/ci/tests 'release_app_gate_test.py'
-  run_offline_tests 262 tests/stage1_gate '*_test.py'
+  run_offline_tests 267 tests/stage1_gate '*_test.py'
   # 4-11: the upgrade smoke's snapshot comparison, target handling and cleanup (no Docker).
   run_offline_tests 41 tests/upgrade '*_test.py'
   # 5-02: the load harness's profiles against the documents, the traffic shape

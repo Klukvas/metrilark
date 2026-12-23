@@ -13,6 +13,7 @@ from unittest import mock
 import re
 import runpy
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -34,19 +35,50 @@ def text(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
-def git(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=30, check=False)
+def git(*args: str, repo: Path = ROOT) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, timeout=30, check=False)
 
 
-def since_owner_merge(merge: str, path: Path) -> str:
-    """The owner merge, where this history has it. The stage-1 merges are
-    commits of the private history; a repository that starts from a snapshot
-    of it has them all applied already, so there the commit that first added
-    the file stands in for the merge. A file with no such commit fails below."""
-    if git("rev-parse", "--verify", "--quiet", f"{merge}^{{commit}}").returncode == 0:
-        return merge
-    added = git("log", "--diff-filter=A", "--format=%H", "--", str(path)).stdout.split()
-    return added[-1] if added else merge
+def owner_merge_resolves(merge: str) -> bool:
+    return git("rev-parse", "--verify", "--quiet", f"{merge}^{{commit}}").returncode == 0
+
+
+def stage1_blobs(commit: str, repo: Path = ROOT) -> dict[str, dict[str, str]]:
+    """version number (0001…0011) → {file name: blob id} of the stage-1 files in a commit.
+
+    Files are matched by the number in the name, never by the whole name, so a
+    renamed file or a second file with the same number is visible."""
+    found: dict[str, dict[str, str]] = {number: {} for number in MIGRATION_TICKETS}
+    listing = git("ls-tree", commit, "migrations/postgres/", repo=repo)
+    if listing.returncode != 0:
+        raise AssertionError(f"git tree needed for {commit}: {listing.stderr.strip()}")
+    for line in listing.stdout.splitlines():
+        meta, path = line.split("\t", 1)
+        name = Path(path).name
+        number = name[8:12]
+        if name.startswith("20261113") and number in found and name[12:13] == "_":
+            found[number][name] = meta.split()[2]
+    return found
+
+
+def snapshot_drift(repo: Path = ROOT, numbers: tuple[str, ...] = tuple(MIGRATION_TICKETS)) -> list[str]:
+    """Stage-1 numbers whose files differ from the repository's root snapshot.
+
+    The stage-1 merges are commits of the private history; a repository that
+    starts from a snapshot of it has them all applied already, so the root
+    commit stands in for the merge. The baseline is keyed by number: a rename
+    (with or without an edit), a deletion, a changed file and a new file that
+    reuses a number all differ."""
+    roots = git("rev-list", "--max-parents=0", "HEAD", repo=repo).stdout.split()
+    if not roots:
+        return ["no root commit"]
+    baseline: dict[str, dict[str, str]] = {number: {} for number in MIGRATION_TICKETS}
+    for root in roots:
+        for number, blobs in stage1_blobs(root, repo).items():
+            baseline[number] = {**baseline[number], **blobs}
+    current = stage1_blobs("HEAD", repo)
+    return [f"{number}: root snapshot {sorted(baseline[number])}, HEAD {sorted(current[number])}"
+            for number in numbers if not baseline[number] or current[number] != baseline[number]]
 
 
 def migration_files() -> dict[str, Path]:
@@ -167,12 +199,79 @@ class G1MigrationOwnership(unittest.TestCase):
         self.assertEqual(owners, ["0004"])
 
     def test_applied_migrations_unchanged_after_owner_merge(self) -> None:
+        unresolved = []
         for number, path in migration_files().items():
-            merge = since_owner_merge(OWNER_MERGES[number], path)
-            result = subprocess.run(["git", "-C", str(ROOT), "log", "--format=%h", f"{merge}..HEAD", "--", str(path)],
-                                    capture_output=True, text=True, timeout=30)
+            merge = OWNER_MERGES[number]
+            if not owner_merge_resolves(merge):
+                unresolved.append(number)
+                continue
+            result = git("log", "--format=%h", f"{merge}..HEAD", "--", str(path))
             self.assertEqual(result.returncode, 0, f"git history needed for {path.name}: {result.stderr.strip()}")
             self.assertEqual(result.stdout.strip(), "", f"{path.name} edited after merge {merge}")
+        self.assertEqual(snapshot_drift(numbers=tuple(unresolved)), [])
+
+
+class SnapshotBaseline(unittest.TestCase):
+    """The root-snapshot fallback, on a throwaway repository with the same file layout."""
+
+    def setUp(self) -> None:
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.repo = Path(self.directory.name)
+        self.git("init", "-q")
+        self.migrations = self.repo / "migrations/postgres"
+        self.migrations.mkdir(parents=True)
+        for number in MIGRATION_TICKETS:
+            for kind in ("up", "down"):
+                (self.migrations / f"20261113{number}_name.{kind}.sql").write_text(f"-- {number} {kind}\n", encoding="utf-8")
+        self.commit("snapshot")
+
+    def git(self, *args: str) -> None:
+        result = git("-c", "user.name=t", "-c", "user.email=t@example.test", "-c", "commit.gpgsign=false", *args, repo=self.repo)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def commit(self, message: str) -> None:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+
+    def path(self, name: str) -> Path:
+        return self.migrations / name
+
+    def test_unchanged_tree_matches(self) -> None:
+        self.assertEqual(snapshot_drift(self.repo), [])
+        self.path("202701010001_later.up.sql").write_text("-- a later migration\n", encoding="utf-8")
+        self.commit("later migration with another date")
+        self.assertEqual(snapshot_drift(self.repo), [])
+
+    def test_edit_is_drift(self) -> None:
+        self.path("202611130004_name.up.sql").write_text("-- edited\n", encoding="utf-8")
+        self.commit("edit")
+        self.assertEqual(len(snapshot_drift(self.repo)), 1)
+
+    def test_rename_with_edit_is_drift(self) -> None:
+        self.git("mv", "migrations/postgres/202611130005_name.up.sql", "migrations/postgres/202611130005_renamed.up.sql")
+        self.path("202611130005_renamed.up.sql").write_text("-- edited\n", encoding="utf-8")
+        self.commit("rename and edit")
+        self.assertEqual(len(snapshot_drift(self.repo)), 1)
+
+    def test_rename_only_is_drift(self) -> None:
+        self.git("mv", "migrations/postgres/202611130006_name.up.sql", "migrations/postgres/202611130006_renamed.up.sql")
+        self.commit("rename")
+        self.assertEqual(len(snapshot_drift(self.repo)), 1)
+
+    def test_deletion_and_readd_with_other_content_is_drift(self) -> None:
+        path = self.path("202611130007_name.up.sql")
+        self.git("rm", "-q", "migrations/postgres/202611130007_name.up.sql")
+        self.commit("delete")
+        self.assertEqual(len(snapshot_drift(self.repo)), 1)
+        path.write_text("-- other\n", encoding="utf-8")
+        self.commit("re-add")
+        self.assertEqual(len(snapshot_drift(self.repo)), 1)
+
+    def test_new_file_reusing_a_number_is_drift(self) -> None:
+        self.path("202611130008_extra.up.sql").write_text("-- extra\n", encoding="utf-8")
+        self.commit("extra")
+        self.assertEqual(len(snapshot_drift(self.repo)), 1)
 
 
 class G08ModelCompleteness(unittest.TestCase):

@@ -444,7 +444,9 @@ class RepoToolTests(unittest.TestCase):
                 stubs = self.work / f"stubs-{name}"
                 shutil.copytree(self.work / "bin", stubs)
                 (stubs / name).unlink(missing_ok=True)
-                result = self.tool("detach", "2", "repo2 молчит", PATH=f"{stubs}:{Path(sys.executable).parent}:{system}")
+                # Not the interpreter's directory: a distribution's python3 lives
+                # in /usr/bin beside the tool left out (the stubs name it by path).
+                result = self.tool("detach", "2", "repo2 молчит", PATH=f"{stubs}:{system}")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(f"{name} is not installed", result.stderr)
                 self.assertNotIn("holds", result.stderr)

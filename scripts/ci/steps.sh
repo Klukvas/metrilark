@@ -36,7 +36,7 @@ run_bash_checks() {
 step_ci_lib() {
   # Stage 6: the floors of the suites the work packages add, set from the
   # merged tree (a floor only goes up).
-  local HOST_DEPLOY_TESTS=50 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
+  local HOST_DEPLOY_TESTS=55 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
   local SINGLE_BOOTSTRAP_CHECKS=163
   bash scripts/ci/tests/ci_lock_test.sh
   run_offline_tests 15 scripts/ci/tests 'ci_lib_test.py'
@@ -214,7 +214,7 @@ step_release_label() { python3 -I scripts/ci/release_label.py; }
 
 step_workflows() {
   # Stage 6 (WP3): the floors of its two suites, set from the merged tree.
-  local WORKFLOW_LINT_TESTS=44 RELEASE_WORKFLOW_TESTS=63
+  local WORKFLOW_LINT_TESTS=44 RELEASE_WORKFLOW_TESTS=69
   ensure_venv
   py scripts/ci/workflow_lint.py .github/workflows
   # Stage 6 (WP3): the workflow lint's rules and the release workflow of the

@@ -146,6 +146,59 @@ jobs:
           { echo "mode=$mode"; echo "sha=$sha"; echo "restart=$restart"; } >>"$GITHUB_OUTPUT"
           echo "mode=$mode sha=$sha${restart}"
 
+      - name: Every Environment value the run needs is set
+        # Before any build or upload: a missing value is named here, in seconds, not
+        # after an hour of image builds. Names only; a value is tested for emptiness
+        # and never printed. HOST_SIZE is optional (empty: the full host).
+        if: steps.plan.outputs.mode != 'skip'
+        env:
+          MODE: ${{ steps.plan.outputs.mode }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DOMAIN_APP: ${{ vars.DOMAIN_APP }}
+          DOMAIN_INGEST: ${{ vars.DOMAIN_INGEST }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          BUCKET_PG: ${{ vars.BUCKET_PG }}
+          BUCKET_CH: ${{ vars.BUCKET_CH }}
+          BUCKET_EXPORTS: ${{ vars.BUCKET_EXPORTS }}
+          BUCKET_EVIDENCE: ${{ vars.BUCKET_EVIDENCE }}
+          DOCKERHUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          OWNER_RECOVERY_AGE_RECIPIENT: ${{ vars.OWNER_RECOVERY_AGE_RECIPIENT }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          S3_EXPORTS_ACCESS_KEY_ID: ${{ secrets.S3_EXPORTS_ACCESS_KEY_ID }}
+          S3_EXPORTS_SECRET_KEY: ${{ secrets.S3_EXPORTS_SECRET_KEY }}
+          S3_EVIDENCE_ACCESS_KEY_ID: ${{ secrets.S3_EVIDENCE_ACCESS_KEY_ID }}
+          S3_EVIDENCE_SECRET_KEY: ${{ secrets.S3_EVIDENCE_SECRET_KEY }}
+          S3_BACKUP_ACCESS_KEY_ID: ${{ secrets.S3_BACKUP_ACCESS_KEY_ID }}
+          S3_BACKUP_SECRET_KEY: ${{ secrets.S3_BACKUP_SECRET_KEY }}
+          HETZNER_DNS_TOKEN: ${{ secrets.HETZNER_DNS_TOKEN }}
+        run: |
+          set -euo pipefail
+          # A rollback only reaches the host; a deploy also renders, builds, pushes and hands over secrets.
+          required="DEPLOY_HOST DEPLOY_PORT DEPLOY_USER DEPLOY_KNOWN_HOSTS DEPLOY_SSH_KEY"
+          if [ "$MODE" = deploy ]; then
+            required="$required DOMAIN_APP DOMAIN_INGEST MAIL_FROM SMTP_HOST BUCKET_PG BUCKET_CH BUCKET_EXPORTS
+              BUCKET_EVIDENCE DOCKERHUB_NAMESPACE DOCKERHUB_USERNAME OWNER_RECOVERY_AGE_RECIPIENT DOCKERHUB_TOKEN
+              SMTP_USERNAME SMTP_PASSWORD S3_EXPORTS_ACCESS_KEY_ID S3_EXPORTS_SECRET_KEY S3_EVIDENCE_ACCESS_KEY_ID
+              S3_EVIDENCE_SECRET_KEY S3_BACKUP_ACCESS_KEY_ID S3_BACKUP_SECRET_KEY HETZNER_DNS_TOKEN"
+          fi
+          missing=""
+          for name in $required; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Environment production lacks (set them under Settings, Environments, production):$missing"
+            exit 1
+          fi
+          echo "every required Environment value is set"
+
       - name: Checkout the commit ci tested
         if: steps.plan.outputs.mode == 'deploy'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

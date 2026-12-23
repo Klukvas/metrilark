@@ -563,6 +563,87 @@ class HostSize(unittest.TestCase):
                 self.assertFalse(compose.exists())
 
 
+EARLY_STEP = "Every Environment value the run needs is set"
+OPTIONAL_VALUES = {"HOST_SIZE"}
+SECRET_VALUE = "canary-secret-value-4c1e"
+
+
+class EarlyEnvironmentCheck(unittest.TestCase):
+    """One step before any build names every empty Environment value of the run, never a value."""
+
+    @staticmethod
+    def referenced() -> dict[str, set[str]]:
+        text = WORKFLOW.read_text()
+        return {kind: set(re.findall(rf"\b{kind}\.([A-Z][A-Z0-9_]*)\b", text)) - OPTIONAL_VALUES
+                for kind in ("vars", "secrets")}
+
+    def run_step(self, mode: str, empty: set[str]) -> subprocess.CompletedProcess:
+        env = {"PATH": os.environ.get("PATH", ""), "MODE": mode}
+        for name in step("release", EARLY_STEP)["env"]:
+            if name != "MODE":
+                env[name] = "" if name in empty else SECRET_VALUE
+        return subprocess.run(["bash", "-c", step("release", EARLY_STEP)["run"]], env=env, capture_output=True,
+                              text=True, check=False)
+
+    def test_the_step_comes_before_every_build_and_upload(self) -> None:
+        names = [item.get("name") for item in steps("release")]
+        position = names.index(EARLY_STEP)
+        self.assertEqual(position, names.index("Plan") + 1)
+        for later in ("Build tools", RENDER_STEP, "Build images", "Docker Hub login", "Bundle", "SSH to the host",
+                      "Upload the bundle", "Hand over the issued secrets"):
+            self.assertLess(position, names.index(later), later)
+
+    def test_it_covers_every_variable_and_secret_the_workflow_references(self) -> None:
+        referenced = self.referenced()
+        self.assertEqual(len(referenced["vars"]), 15)
+        self.assertEqual(len(referenced["secrets"]), 11)
+        env = step("release", EARLY_STEP)["env"]
+        for kind, names in referenced.items():
+            for name in names:
+                self.assertEqual(env.get(name), "${{ %s.%s }}" % (kind, name), name)
+        self.assertNotIn("HOST_SIZE", env)
+        script = step("release", EARLY_STEP)["run"]
+        for name in {*referenced["vars"], *referenced["secrets"]} - {"DEPLOY_HOST", "DEPLOY_PORT", "DEPLOY_USER",
+                                                                    "DEPLOY_KNOWN_HOSTS", "DEPLOY_SSH_KEY"}:
+            self.assertIn(name, script.split("fi\n", 1)[0], name)
+
+    def test_secrets_reach_it_through_env_only_and_no_value_is_echoed(self) -> None:
+        script = step("release", EARLY_STEP)["run"]
+        self.assertNotIn("${{", script)
+        self.assertNotIn("set -x", script)
+        self.assertEqual(re.findall(r'\$\{?!?\w+\}?', " ".join(line for line in script.splitlines()
+                                                              if "echo" in line)),
+                         ["$missing"])
+        self.assertIn('[ -z "${!name}" ]', script)
+
+    def test_each_empty_value_is_named_and_no_value_is_printed(self) -> None:
+        referenced = self.referenced()
+        every = {*referenced["vars"], *referenced["secrets"]}
+        for mode, required in (("deploy", every), ("rollback", {"DEPLOY_HOST", "DEPLOY_PORT", "DEPLOY_USER",
+                                                                  "DEPLOY_KNOWN_HOSTS", "DEPLOY_SSH_KEY"})):
+            with self.subTest(mode=mode, case="all empty"):
+                result = self.run_step(mode, every)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(set(re.findall(r"[A-Z][A-Z0-9_]{3,}", result.stdout.split("production):", 1)[1])),
+                                 required)
+            with self.subTest(mode=mode, case="one empty"):
+                for name in sorted(required):
+                    result = self.run_step(mode, {name})
+                    self.assertEqual(result.returncode, 1, name)
+                    self.assertTrue(result.stdout.rstrip().endswith(f" {name}"), result.stdout)
+        with self.subTest(case="all set"):
+            result = self.run_step("deploy", set())
+            self.assertEqual(result.returncode, 0, result.stdout)
+        with self.subTest(case="a rollback needs only the host"):
+            self.assertEqual(self.run_step("rollback", every - {"DEPLOY_HOST", "DEPLOY_PORT", "DEPLOY_USER",
+                                                                 "DEPLOY_KNOWN_HOSTS", "DEPLOY_SSH_KEY"}).returncode, 0)
+        for result in (self.run_step("deploy", every), self.run_step("deploy", set())):
+            self.assertNotIn(SECRET_VALUE, result.stdout + result.stderr)
+
+    def test_it_is_skipped_only_when_the_run_deploys_nothing(self) -> None:
+        self.assertEqual(step("release", EARLY_STEP)["if"], "steps.plan.outputs.mode != 'skip'")
+
+
 PREVIOUS = "1" * 40
 FAKE_SSH = """#!/usr/bin/env bash
 # The deploy gate as the workflow sees it: verb on the command line, scripted answers.

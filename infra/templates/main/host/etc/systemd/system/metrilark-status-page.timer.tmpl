@@ -1,0 +1,12 @@
+# Every 5 minutes: a degradation window is on the page within 15 minutes of
+# its start (docs/operations/README.md «Окна деградации», 4-08 S17).
+[Unit]
+Description=Metrilark status page every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,1 @@
+OPTIMIZE TABLE events_raw_staging FINAL

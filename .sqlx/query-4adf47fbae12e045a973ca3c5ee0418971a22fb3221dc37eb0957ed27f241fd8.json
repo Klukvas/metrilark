@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_owner_letter*/ INSERT INTO public.notification_outbox (kind,user_id,organization_id,recipient_limit_hmac) VALUES ('organization.owner_assigned',$1,$2,$3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4adf47fbae12e045a973ca3c5ee0418971a22fb3221dc37eb0957ed27f241fd8"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_provider_outbox_delete*/ DELETE FROM public.provider_outbox WHERE state IN ('done','failed') AND done_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "33bb97dcdc8d861e6bdd15ba93d971d765e81c77b2f919f46a333979e03f5891"
+}

@@ -1,0 +1,60 @@
+[package]
+name = "metrilark-ops"
+description = "Metrilark ops module"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The node side of the operator's failover and rejoin steps (4-08 S19d):
+# fixed subcommands only, run as the forced command of the operator's key.
+[[bin]]
+name = "metrilark-host"
+path = "src/bin/metrilark_host.rs"
+
+[features]
+# The dry-run fencing provider (4-08 P3a, decision D5): fences nothing, so it
+# exists only in a build with this feature, forwarded by the CLI's own
+# `fake-providers`. Never part of a release build.
+fake-providers = []
+# The restore step 9 stand (S23c): recovery steps under METRILARK__ENV=test
+# run the `ssh` fixture found on the program path. Forwarded by the CLI's own
+# `test-hooks`; never in a release build: scripts/ci/release_features.py
+# checks both sides.
+test-hooks = ["metrilark-core/test-hooks"]
+
+[dependencies]
+base64 = { workspace = true }
+chrono = { workspace = true, features = ["clock", "serde"] }
+clickhouse = { workspace = true, features = ["chrono", "uuid"] }
+metrilark-control.workspace = true
+metrilark-core.workspace = true
+metrilark-identity = { workspace = true }
+metrilark-ingestion = { workspace = true }
+metrilark-metering = { path = "../metering" }
+metrilark-processing = { path = "../processing" }
+metrilark-storage = { path = "../storage" }
+ring = { workspace = true }
+# `fs`: the host binary opens and removes inside the journal slot through
+# directory handles, never a path re-resolved after its check; `process`:
+# a Compose call is killed with its whole process group (4-08 S19d).
+rustix = { workspace = true, features = ["process"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+sqlx = { workspace = true, features = ["macros", "chrono", "uuid", "json"] }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+# `rt`, `sync`: the writer task of the seed producer events (4-07 S15);
+# `process`: the node steps over the operator's SSH (4-08 S19c);
+# `io-std`, `io-util`: the rejoin session's line protocol (4-08 S19d).
+tokio = { workspace = true, features = ["io-std", "io-util", "process", "rt", "sync", "time"] }
+uuid = { workspace = true, features = ["serde", "v4"] }
+
+[dev-dependencies]
+ring = { workspace = true, features = ["alloc"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
+
+[lints]
+workspace = true

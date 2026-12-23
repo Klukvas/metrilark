@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_manifest_lifecycle_seq*/ SELECT lifecycle_seq FROM public.lifecycle_event WHERE lifecycle_seq>=1 ORDER BY lifecycle_seq DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lifecycle_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "lifecycle_event",
+            "name": "lifecycle_seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "68c9571f1f5d19e271f10c1df2097aacb9893523c0a57401cbfb807ecd67e60b"
+}

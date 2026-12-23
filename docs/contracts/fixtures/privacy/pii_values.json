@@ -1,0 +1,846 @@
+{
+  "$comment": "Этап 1, эвристики значений свойств. Значение под нейтральным ключом label. rule — эвристика, которая обязана совпасть, когда ожидается [redacted]; для случаев «остаётся» — граница этой эвристики.",
+  "rule_source": "privacy.md#значения",
+  "cases": [
+    {
+      "id": "email",
+      "title": "Email",
+      "rule": "value:email",
+      "input": {
+        "properties": {
+          "label": "jane@example.com"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "email-inside",
+      "title": "Email внутри текста",
+      "rule": "value:email",
+      "input": {
+        "properties": {
+          "label": "Contact me: jane@example.com today"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "email-short",
+      "title": "Минимальный email",
+      "rule": "value:email",
+      "input": {
+        "properties": {
+          "label": "a@b.co"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "email-no-tld",
+      "title": "Без точки в домене — не email",
+      "rule": "value:email",
+      "input": {
+        "properties": {
+          "label": "jane@localhost"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "jane@localhost"
+        }
+      }
+    },
+    {
+      "id": "email-tld-1",
+      "title": "TLD из одного символа — не email",
+      "rule": "value:email",
+      "input": {
+        "properties": {
+          "label": "jane@example.c"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "jane@example.c"
+        }
+      }
+    },
+    {
+      "id": "email-spaces",
+      "title": "Пробелы вокруг @ — не email",
+      "rule": "value:email",
+      "input": {
+        "properties": {
+          "label": "jane @ example.com"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "jane @ example.com"
+        }
+      }
+    },
+    {
+      "id": "jwt",
+      "title": "JWT",
+      "rule": "value:jwt",
+      "input": {
+        "properties": {
+          "label": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnbmF0dXJl"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "jwt-empty-signature",
+      "title": "JWT с пустой подписью",
+      "rule": "value:jwt",
+      "input": {
+        "properties": {
+          "label": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0."
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "jwt-short-header",
+      "title": "4 символа после eyJ — не JWT",
+      "rule": "value:jwt",
+      "input": {
+        "properties": {
+          "label": "eyJabcd.e.f"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "eyJabcd.e.f"
+        }
+      }
+    },
+    {
+      "id": "bearer",
+      "title": "Bearer",
+      "rule": "value:bearer",
+      "input": {
+        "properties": {
+          "label": "Bearer abc123"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "bearer-lower",
+      "title": "bearer без учёта регистра",
+      "rule": "value:bearer",
+      "input": {
+        "properties": {
+          "label": "bearer abc"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "bearer-alone",
+      "title": "Bearer без пробела",
+      "rule": "value:bearer",
+      "input": {
+        "properties": {
+          "label": "Bearer"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "Bearer"
+        }
+      }
+    },
+    {
+      "id": "bearer-inside",
+      "title": "Bearer не в начале",
+      "rule": "value:bearer",
+      "input": {
+        "properties": {
+          "label": "Token: Bearer abc"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "Token: Bearer abc"
+        }
+      }
+    },
+    {
+      "id": "card-spaces",
+      "title": "Номер карты с пробелами",
+      "rule": "value:card",
+      "input": {
+        "properties": {
+          "label": "4111 1111 1111 1111"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "card-dashes",
+      "title": "Номер карты с дефисами",
+      "rule": "value:card",
+      "input": {
+        "properties": {
+          "label": "4111-1111-1111-1111"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "card-bad-luhn",
+      "title": "Не проходит Luhn, но совпадает с «Телефоном»",
+      "rule": "value:phone",
+      "input": {
+        "properties": {
+          "label": "4111 1111 1111 1112"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "card-in-text",
+      "title": "Номер карты внутри текста — подстрока с Luhn",
+      "rule": "value:card",
+      "input": {
+        "properties": {
+          "label": "card 4111111111111111"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "card-after-digits",
+      "title": "Цифры через пробел перед номером карты: окно из 16 цифр серии проходит Luhn",
+      "rule": "value:card",
+      "input": {
+        "properties": {
+          "label": "заказ 12 4111 1111 1111 1111"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "card-then-digit",
+      "title": "Цифра через пробел после номера карты",
+      "rule": "value:card",
+      "input": {
+        "properties": {
+          "label": "оплата 4111-1111-1111-1111 5 шт"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "card-short-run-kept",
+      "title": "Серия из 12 цифр в тексте — короче карты, остаётся",
+      "rule": "value:card",
+      "input": {
+        "properties": {
+          "label": "код 1234 5678 9012"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "код 1234 5678 9012"
+        }
+      }
+    },
+    {
+      "id": "card-date-range-kept",
+      "title": "Диапазон дат: окна идут по границам групп, ни одно не проходит Luhn — остаётся",
+      "rule": "value:card",
+      "input": {
+        "properties": {
+          "label": "период 2026-01-01 2026-12-31"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "период 2026-01-01 2026-12-31"
+        }
+      }
+    },
+    {
+      "id": "card-long-id-kept",
+      "title": "Сплошное число из 22 цифр в тексте — не карта, окно не режет группу",
+      "rule": "value:card",
+      "input": {
+        "properties": {
+          "label": "id 4111111111111111000000"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "id 4111111111111111000000"
+        }
+      }
+    },
+    {
+      "id": "iban-spaces",
+      "title": "IBAN с пробелами",
+      "rule": "value:iban",
+      "input": {
+        "properties": {
+          "label": "DE89 3704 0044 0532 0130 00"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "iban-gb",
+      "title": "IBAN GB",
+      "rule": "value:iban",
+      "input": {
+        "properties": {
+          "label": "GB82WEST12345698765432"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "iban-bad-checksum",
+      "title": "Неверная контрольная сумма mod-97",
+      "rule": "value:iban",
+      "input": {
+        "properties": {
+          "label": "DE00370400440532013000"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "DE00370400440532013000"
+        }
+      }
+    },
+    {
+      "id": "iban-lowercase",
+      "title": "Строчные буквы — шаблон IBAN не совпадает",
+      "rule": "value:iban",
+      "input": {
+        "properties": {
+          "label": "gb33bukb20201555555555"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "gb33bukb20201555555555"
+        }
+      }
+    },
+    {
+      "id": "phone-intl",
+      "title": "Телефон с пробелами",
+      "rule": "value:phone",
+      "input": {
+        "properties": {
+          "label": "+380 50 123 45 67"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "phone-local",
+      "title": "Телефон со скобками и дефисами",
+      "rule": "value:phone",
+      "input": {
+        "properties": {
+          "label": "(050) 123-45-67"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "phone-9",
+      "title": "9 цифр",
+      "rule": "value:phone",
+      "input": {
+        "properties": {
+          "label": "123456789"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "phone-8",
+      "title": "8 цифр — не телефон",
+      "rule": "value:phone",
+      "input": {
+        "properties": {
+          "label": "12345678"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "12345678"
+        }
+      }
+    },
+    {
+      "id": "date",
+      "title": "Дата — 8 цифр",
+      "rule": "value:phone",
+      "input": {
+        "properties": {
+          "label": "2024-11-11"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "2024-11-11"
+        }
+      }
+    },
+    {
+      "id": "dotted-number",
+      "title": "Число с точками из 10 цифр (ложное срабатывание)",
+      "rule": "value:phone",
+      "input": {
+        "properties": {
+          "label": "1.234.567.890"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "version",
+      "title": "Версия с буквой",
+      "rule": "value:phone",
+      "input": {
+        "properties": {
+          "label": "v1.2.3"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "v1.2.3"
+        }
+      }
+    },
+    {
+      "id": "ipv4",
+      "title": "IPv4",
+      "rule": "value:ip",
+      "input": {
+        "properties": {
+          "label": "192.168.0.1"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "ipv6",
+      "title": "IPv6",
+      "rule": "value:ip",
+      "input": {
+        "properties": {
+          "label": "2001:db8::1"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "ipv6-loopback",
+      "title": "IPv6 ::1",
+      "rule": "value:ip",
+      "input": {
+        "properties": {
+          "label": "::1"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "ipv4-invalid",
+      "title": "256.1.1.1 — не IP",
+      "rule": "value:ip",
+      "input": {
+        "properties": {
+          "label": "256.1.1.1"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "256.1.1.1"
+        }
+      }
+    },
+    {
+      "id": "ipv4-short",
+      "title": "1.2.3 — не IP",
+      "rule": "value:ip",
+      "input": {
+        "properties": {
+          "label": "1.2.3"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "1.2.3"
+        }
+      }
+    },
+    {
+      "id": "uuid-lower",
+      "title": "UUID",
+      "rule": "value:uuid",
+      "input": {
+        "properties": {
+          "label": "550e8400-e29b-41d4-a716-446655440000"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "uuid-upper",
+      "title": "UUID в верхнем регистре",
+      "rule": "value:uuid",
+      "input": {
+        "properties": {
+          "label": "550E8400-E29B-41D4-A716-446655440000"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "uuid-braces",
+      "title": "UUID в фигурных скобках — не целиком UUID",
+      "rule": "value:uuid",
+      "input": {
+        "properties": {
+          "label": "{550e8400-e29b-41d4-a716-446655440000}"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "{550e8400-e29b-41d4-a716-446655440000}"
+        }
+      }
+    },
+    {
+      "id": "hex-32",
+      "title": "Hex 32",
+      "rule": "value:hex",
+      "input": {
+        "properties": {
+          "label": "d41d8cd98f00b204e9800998ecf8427e"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "hex-64",
+      "title": "Hex 64",
+      "rule": "value:hex",
+      "input": {
+        "properties": {
+          "label": "d41d8cd98f00b204e9800998ecf8427ed41d8cd98f00b204e9800998ecf8427e"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "hex-31",
+      "title": "Hex 31 — не hex и не секрет",
+      "rule": "value:hex",
+      "input": {
+        "properties": {
+          "label": "d41d8cd98f00b204e9800998ecf8427"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "d41d8cd98f00b204e9800998ecf8427"
+        }
+      }
+    },
+    {
+      "id": "secret",
+      "title": "Секрет 32 символа",
+      "rule": "value:secret",
+      "input": {
+        "properties": {
+          "label": "Q7mZ2xK9pL4vN8wR1tY6uB3cE5hJ0aGd"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "secret-symbols",
+      "title": "Секрет с + / =",
+      "rule": "value:secret",
+      "input": {
+        "properties": {
+          "label": "AbCd/EfGh+IjKl=MnOp_QrSt-UvWx0123"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "entropy-3",
+      "title": "Энтропия ровно 3,0 бит — секрет",
+      "rule": "value:secret",
+      "input": {
+        "properties": {
+          "label": "ghijklmnghijklmnghijklmnghijklmn"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "entropy-low",
+      "title": "Энтропия < 3,0 бит",
+      "rule": "value:secret",
+      "input": {
+        "properties": {
+          "label": "ghijklmghijklmghijklmghijklmghij"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "ghijklmghijklmghijklmghijklmghij"
+        }
+      }
+    },
+    {
+      "id": "secret-31",
+      "title": "31 символ",
+      "rule": "value:secret",
+      "input": {
+        "properties": {
+          "label": "Q7mZ2xK9pL4vN8wR1tY6uB3cE5hJ0aG"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "Q7mZ2xK9pL4vN8wR1tY6uB3cE5hJ0aG"
+        }
+      }
+    },
+    {
+      "id": "same-char",
+      "title": "32 одинаковых не-hex символа",
+      "rule": "value:secret",
+      "input": {
+        "properties": {
+          "label": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+        }
+      }
+    },
+    {
+      "id": "secret-space",
+      "title": "Пробел внутри",
+      "rule": "value:secret",
+      "input": {
+        "properties": {
+          "label": "Q7mZ2xK9pL4vN8wR 1tY6uB3cE5hJ0aGd"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "Q7mZ2xK9pL4vN8wR 1tY6uB3cE5hJ0aGd"
+        }
+      }
+    },
+    {
+      "id": "already-redacted",
+      "title": "[redacted] остаётся",
+      "input": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "empty-string",
+      "title": "Пустая строка",
+      "input": {
+        "properties": {
+          "label": ""
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": ""
+        }
+      }
+    },
+    {
+      "id": "number-not-checked",
+      "title": "Числа не проверяются (известный пробел)",
+      "input": {
+        "properties": {
+          "label": 380501234567
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": 380501234567
+        }
+      }
+    },
+    {
+      "id": "boolean",
+      "title": "Булево не проверяется",
+      "input": {
+        "properties": {
+          "label": true
+        }
+      },
+      "expected": {
+        "properties": {
+          "label": true
+        }
+      }
+    },
+    {
+      "id": "several",
+      "title": "Несколько свойств: заменяется только значение с PII",
+      "rule": "value:email",
+      "input": {
+        "properties": {
+          "plan": "pro",
+          "contact": "jane@example.com",
+          "seats": 3
+        }
+      },
+      "expected": {
+        "properties": {
+          "plan": "pro",
+          "contact": "[redacted]",
+          "seats": 3
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:failover_step_audit*/ INSERT INTO public.operator_event (actor_kind,target_type,action,details) VALUES ('operator','system','failover.run',$1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c2be688f3d3204c85026501461b3f400c466dbdf14c2a076b76fd81766939d73"
+}

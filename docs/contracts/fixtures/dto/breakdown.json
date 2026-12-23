@@ -1,0 +1,2271 @@
+{
+  "screen": "1-08",
+  "schema": "ReportEnvelope",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "project_id": "prj_01j3tw4000e008000000000051",
+    "project_timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-03-01"
+  },
+  "cases": [
+    {
+      "id": "bd-path-truncated",
+      "title": "Разбивка по пути (измерение события), top-3: в (other) счётчики визита и visitor-дня null с not_available_for_other, события точны; строка с low_sample",
+      "operation": "getBreakdownReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "dimension": "path",
+        "limit": 3,
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "breakdown": {
+            "dimension": "path",
+            "scope": "event",
+            "limit": 3,
+            "truncated": true,
+            "daily_tail_folded": false,
+            "rows": [
+              {
+                "value": "/",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 812,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 960,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 1404,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 210,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.4292,
+                    "numerator": 412,
+                    "denominator": 960,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "/pricing",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 301,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 322,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 388,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 95,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3727,
+                    "numerator": 120,
+                    "denominator": 322,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "/blog/clickhouse-dedup",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 21,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 24,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 29,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 2,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.7083,
+                    "numerator": 17,
+                    "denominator": 24,
+                    "estimate": true,
+                    "low_sample": true,
+                    "suppressed": false
+                  }
+                ]
+              }
+            ],
+            "other": {
+              "value": "(other)",
+              "metrics": [
+                {
+                  "key": "visitors",
+                  "unit": "visitor_days",
+                  "value": null,
+                  "reason": "not_available_for_other",
+                  "basis": "daily_unique_sum",
+                  "estimate": true,
+                  "suppressed": false
+                },
+                {
+                  "key": "visits",
+                  "unit": "count",
+                  "value": null,
+                  "reason": "not_available_for_other",
+                  "estimate": true,
+                  "suppressed": false
+                },
+                {
+                  "key": "pageviews",
+                  "unit": "count",
+                  "value": 640,
+                  "estimate": false,
+                  "suppressed": false
+                },
+                {
+                  "key": "events",
+                  "unit": "count",
+                  "value": 51,
+                  "estimate": false,
+                  "suppressed": false
+                },
+                {
+                  "key": "bounce_rate",
+                  "unit": "fraction",
+                  "value": null,
+                  "reason": "not_available_for_other",
+                  "estimate": true,
+                  "suppressed": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bd-referrer-source-compare",
+      "title": "Разбивка по источнику (измерение визита) со сравнением: все значения влезли в limit, other = null; новый источник без базы",
+      "operation": "getBreakdownReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "dimension": "referrer_source",
+        "limit": 10,
+        "compare": "previous_period",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "breakdown": {
+            "dimension": "referrer_source",
+            "scope": "visit",
+            "limit": 10,
+            "truncated": false,
+            "daily_tail_folded": false,
+            "rows": [
+              {
+                "value": "Google",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 540,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 500,
+                    "change": 0.08
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 610,
+                    "estimate": true,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 560,
+                    "change": 0.0893
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 980,
+                    "estimate": false,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 1000,
+                    "change": -0.02
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 140,
+                    "estimate": false,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 120,
+                    "change": 0.1667
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.4098,
+                    "numerator": 250,
+                    "denominator": 610,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false,
+                    "change_kind": "absolute",
+                    "previous": 0.4286,
+                    "previous_numerator": 240,
+                    "previous_denominator": 560,
+                    "change": -0.0187
+                  }
+                ]
+              },
+              {
+                "value": "GitHub",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 118,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 97,
+                    "change": 0.2165
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 131,
+                    "estimate": true,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 104,
+                    "change": 0.2596
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 301,
+                    "estimate": false,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 260,
+                    "change": 0.1577
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 44,
+                    "estimate": false,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 30,
+                    "change": 0.4667
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3053,
+                    "numerator": 40,
+                    "denominator": 131,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false,
+                    "change_kind": "absolute",
+                    "previous": 0.3942,
+                    "previous_numerator": 41,
+                    "previous_denominator": 104,
+                    "change": -0.0889
+                  }
+                ]
+              },
+              {
+                "value": "Telegram",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 11,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 0,
+                    "change": null,
+                    "change_reason": "no_baseline"
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 12,
+                    "estimate": true,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 0,
+                    "change": null,
+                    "change_reason": "no_baseline"
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 15,
+                    "estimate": false,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 0,
+                    "change": null,
+                    "change_reason": "no_baseline"
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 1,
+                    "estimate": false,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 0,
+                    "change": null,
+                    "change_reason": "no_baseline"
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.75,
+                    "numerator": 9,
+                    "denominator": 12,
+                    "estimate": true,
+                    "low_sample": true,
+                    "suppressed": false,
+                    "change_kind": "absolute",
+                    "previous": null,
+                    "previous_reason": "no_denominator",
+                    "previous_numerator": 0,
+                    "previous_denominator": 0,
+                    "change": null,
+                    "change_reason": "no_baseline"
+                  }
+                ]
+              }
+            ],
+            "other": null
+          },
+          "comparison": {
+            "from": "2026-10-25",
+            "to": "2026-10-31"
+          }
+        }
+      }
+    },
+    {
+      "id": "bd-utm-campaign-tail-folded",
+      "title": "Разбивка по кампании (измерение визита) со свёрткой дневного хвоста: daily_tail_folded, (other) точен на всех уровнях",
+      "operation": "getBreakdownReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "dimension": "utm_campaign",
+        "limit": 2,
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "breakdown": {
+            "dimension": "utm_campaign",
+            "scope": "visit",
+            "limit": 2,
+            "truncated": true,
+            "daily_tail_folded": true,
+            "rows": [
+              {
+                "value": "black-friday-2026",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 402,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 455,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 911,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 77,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3516,
+                    "numerator": 160,
+                    "denominator": 455,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "newsletter-nov",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 150,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 162,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 290,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 18,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3148,
+                    "numerator": 51,
+                    "denominator": 162,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              }
+            ],
+            "other": {
+              "value": "(other)",
+              "metrics": [
+                {
+                  "key": "visitors",
+                  "unit": "visitor_days",
+                  "value": 96,
+                  "basis": "daily_unique_sum",
+                  "estimate": true,
+                  "suppressed": false
+                },
+                {
+                  "key": "visits",
+                  "unit": "count",
+                  "value": 103,
+                  "estimate": true,
+                  "suppressed": false
+                },
+                {
+                  "key": "pageviews",
+                  "unit": "count",
+                  "value": 170,
+                  "estimate": false,
+                  "suppressed": false
+                },
+                {
+                  "key": "events",
+                  "unit": "count",
+                  "value": 9,
+                  "estimate": false,
+                  "suppressed": false
+                },
+                {
+                  "key": "bounce_rate",
+                  "unit": "fraction",
+                  "value": 0.5631,
+                  "numerator": 58,
+                  "denominator": 103,
+                  "estimate": true,
+                  "low_sample": false,
+                  "suppressed": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bd-device-type",
+      "title": "Разбивка по типу устройства (измерение визита), без сравнения: все значения влезли в limit, other = null",
+      "operation": "getBreakdownReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "dimension": "device_type",
+        "limit": 10,
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "breakdown": {
+            "dimension": "device_type",
+            "scope": "visit",
+            "limit": 10,
+            "truncated": false,
+            "daily_tail_folded": false,
+            "rows": [
+              {
+                "value": "desktop",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 1240,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 1410,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 2630,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 310,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3688,
+                    "numerator": 520,
+                    "denominator": 1410,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "mobile",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 860,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 990,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 1470,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 150,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.4747,
+                    "numerator": 470,
+                    "denominator": 990,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "tablet",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 74,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 81,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 152,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 12,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3704,
+                    "numerator": 30,
+                    "denominator": 81,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "unknown",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 9,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 9,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 11,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.7778,
+                    "numerator": 7,
+                    "denominator": 9,
+                    "estimate": true,
+                    "low_sample": true,
+                    "suppressed": false
+                  }
+                ]
+              }
+            ],
+            "other": null
+          }
+        }
+      }
+    },
+    {
+      "id": "bd-browser",
+      "title": "Разбивка по браузеру (измерение визита): семейства uap-core как есть, неразобранный UA — null после ключей с тем же числом",
+      "operation": "getBreakdownReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "dimension": "browser",
+        "limit": 10,
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "breakdown": {
+            "dimension": "browser",
+            "scope": "visit",
+            "limit": 10,
+            "truncated": false,
+            "daily_tail_folded": false,
+            "rows": [
+              {
+                "value": "Chrome",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 980,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 1120,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 2080,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 240,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3661,
+                    "numerator": 410,
+                    "denominator": 1120,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "Mobile Safari",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 520,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 600,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 890,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 80,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.5,
+                    "numerator": 300,
+                    "denominator": 600,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "Firefox",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 140,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 160,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 330,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 41,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.325,
+                    "numerator": 52,
+                    "denominator": 160,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "Chrome Mobile",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 120,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 131,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 200,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 17,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.4885,
+                    "numerator": 64,
+                    "denominator": 131,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": null,
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 12,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 12,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 15,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 2,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.75,
+                    "numerator": 9,
+                    "denominator": 12,
+                    "estimate": true,
+                    "low_sample": true,
+                    "suppressed": false
+                  }
+                ]
+              }
+            ],
+            "other": null
+          }
+        }
+      }
+    },
+    {
+      "id": "bd-os",
+      "title": "Разбивка по операционной системе (измерение визита)",
+      "operation": "getBreakdownReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "dimension": "os",
+        "limit": 10,
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "breakdown": {
+            "dimension": "os",
+            "scope": "visit",
+            "limit": 10,
+            "truncated": false,
+            "daily_tail_folded": false,
+            "rows": [
+              {
+                "value": "Windows",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 760,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 870,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 1640,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 190,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3678,
+                    "numerator": 320,
+                    "denominator": 870,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "iOS",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 560,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 640,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 950,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 86,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.4922,
+                    "numerator": 315,
+                    "denominator": 640,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "Mac OS X",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 330,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 380,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 820,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 104,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3158,
+                    "numerator": 120,
+                    "denominator": 380,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "Android",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 300,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 350,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 560,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 50,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.4857,
+                    "numerator": 170,
+                    "denominator": 350,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              }
+            ],
+            "other": null
+          }
+        }
+      }
+    },
+    {
+      "id": "bd-entry-path",
+      "title": "Разбивка по странице входа (измерение визита): событие визита относится к его первой странице",
+      "operation": "getBreakdownReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "dimension": "entry_path",
+        "limit": 10,
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "breakdown": {
+            "dimension": "entry_path",
+            "scope": "visit",
+            "limit": 10,
+            "truncated": false,
+            "daily_tail_folded": false,
+            "rows": [
+              {
+                "value": "/",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 1020,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 1180,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 2290,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 260,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.5169,
+                    "numerator": 610,
+                    "denominator": 1180,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "/pricing",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 410,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 450,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 960,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 120,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3333,
+                    "numerator": 150,
+                    "denominator": 450,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "/blog/clickhouse-dedup",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 290,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 330,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 470,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 36,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.697,
+                    "numerator": 230,
+                    "denominator": 330,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "/docs/sdk",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 96,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 104,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 290,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 40,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.2019,
+                    "numerator": 21,
+                    "denominator": 104,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              }
+            ],
+            "other": null
+          }
+        }
+      }
+    },
+    {
+      "id": "bd-exit-path",
+      "title": "Разбивка по странице выхода (измерение визита): событие визита относится к его последней странице",
+      "operation": "getBreakdownReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "dimension": "exit_path",
+        "limit": 10,
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "breakdown": {
+            "dimension": "exit_path",
+            "scope": "visit",
+            "limit": 10,
+            "truncated": false,
+            "daily_tail_folded": false,
+            "rows": [
+              {
+                "value": "/pricing",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 640,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 720,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 1510,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 190,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3611,
+                    "numerator": 260,
+                    "denominator": 720,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "/",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 590,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 690,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 1320,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 140,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.6087,
+                    "numerator": 420,
+                    "denominator": 690,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "/signup/done",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 120,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 134,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 610,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 95,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.0224,
+                    "numerator": 3,
+                    "denominator": 134,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "/blog/clickhouse-dedup",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 280,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 320,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 520,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 41,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.6875,
+                    "numerator": 220,
+                    "denominator": 320,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              }
+            ],
+            "other": null
+          }
+        }
+      }
+    },
+    {
+      "id": "bd-referrer-source-direct",
+      "title": "Разбивка по источнику с null: визиты без referrer («Прямые заходы», если нет и UTM) — обычная строка со своим местом по числу событий",
+      "operation": "getBreakdownReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "dimension": "referrer_source",
+        "limit": 10,
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "breakdown": {
+            "dimension": "referrer_source",
+            "scope": "visit",
+            "limit": 10,
+            "truncated": false,
+            "daily_tail_folded": false,
+            "rows": [
+              {
+                "value": "Google",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 540,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 610,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 980,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 140,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.4098,
+                    "numerator": 250,
+                    "denominator": 610,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": null,
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 410,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 470,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 890,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 95,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.383,
+                    "numerator": 180,
+                    "denominator": 470,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "GitHub",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 118,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 131,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 301,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 44,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.2366,
+                    "numerator": 31,
+                    "denominator": 131,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "news.example.org",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 21,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 22,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 37,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 3,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.5455,
+                    "numerator": 12,
+                    "denominator": 22,
+                    "estimate": true,
+                    "low_sample": true,
+                    "suppressed": false
+                  }
+                ]
+              }
+            ],
+            "other": null
+          }
+        }
+      }
+    },
+    {
+      "id": "bd-foreign-comparison-internal-error",
+      "title": "Разбивка по устройству в чужой timezone (Etc/UTC при проекте Europe/Kyiv) со сравнением: границы прошлого периода не определены (breakdown_sides.rs) — сторона сравнения в errors[] с internal_error, без details; текущая сторона посчитана полностью, ответ 200, не 500; visitors null с timezone_differs_from_project (4-01 S0b)",
+      "operation": "getBreakdownReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "timezone": "Etc/UTC",
+        "dimension": "device_type",
+        "limit": 10,
+        "compare": "previous_period",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Etc/UTC",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "breakdown": {
+            "dimension": "device_type",
+            "scope": "visit",
+            "limit": 10,
+            "truncated": false,
+            "daily_tail_folded": false,
+            "rows": [
+              {
+                "value": "desktop",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": null,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false,
+                    "reason": "timezone_differs_from_project"
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 1410,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 2630,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 310,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3688,
+                    "numerator": 520,
+                    "denominator": 1410,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "mobile",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": null,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false,
+                    "reason": "timezone_differs_from_project"
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 990,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 1470,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 150,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.4747,
+                    "numerator": 470,
+                    "denominator": 990,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "tablet",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": null,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false,
+                    "reason": "timezone_differs_from_project"
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 81,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 152,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 12,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.3704,
+                    "numerator": 30,
+                    "denominator": 81,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  }
+                ]
+              },
+              {
+                "value": "unknown",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": null,
+                    "basis": "daily_unique_sum",
+                    "estimate": true,
+                    "suppressed": false,
+                    "reason": "timezone_differs_from_project"
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 9,
+                    "estimate": true,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 11,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": 0.7778,
+                    "numerator": 7,
+                    "denominator": 9,
+                    "estimate": true,
+                    "low_sample": true,
+                    "suppressed": false
+                  }
+                ]
+              }
+            ],
+            "other": null
+          }
+        },
+        "errors": [
+          {
+            "code": "internal_error",
+            "block": "comparison",
+            "message": "Сравнение с прошлым периодом не посчитано."
+          }
+        ]
+      }
+    }
+  ]
+}

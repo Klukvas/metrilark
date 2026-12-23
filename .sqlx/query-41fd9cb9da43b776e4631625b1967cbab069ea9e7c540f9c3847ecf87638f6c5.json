@@ -1,0 +1,112 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_user_lock*/ SELECT id,email,name,created_at,authz_version,state,trial_used_at,email_change_seq FROM public.user WHERE id=$1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "authz_version",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "authz_version"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "trial_used_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "trial_used_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "email_change_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "email_change_seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "41fd9cb9da43b776e4631625b1967cbab069ea9e7c540f9c3847ecf87638f6c5"
+}

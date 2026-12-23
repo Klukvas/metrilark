@@ -1,0 +1,123 @@
+{
+  "screen": "1-08",
+  "schema": "ReportEnvelope",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "project_id": "prj_01j3tw4000e008000000000051",
+    "project_timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-03-01"
+  },
+  "cases": [
+    {
+      "id": "partial-comparison-failed",
+      "title": "Обзор: метрики текущего периода есть, блок сравнения не посчитан — ошибка в errors[], полей сравнения и data.comparison нет",
+      "operation": "getOverviewReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "compare": "previous_period",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "metrics": [
+            {
+              "key": "visitors",
+              "unit": "visitor_days",
+              "value": 1203,
+              "basis": "daily_unique_sum",
+              "estimate": true,
+              "suppressed": false
+            },
+            {
+              "key": "visits",
+              "unit": "count",
+              "value": 1490,
+              "estimate": true,
+              "suppressed": false
+            },
+            {
+              "key": "pageviews",
+              "unit": "count",
+              "value": 2604,
+              "estimate": false,
+              "suppressed": false
+            },
+            {
+              "key": "events",
+              "unit": "count",
+              "value": 388,
+              "estimate": false,
+              "suppressed": false
+            },
+            {
+              "key": "server_events",
+              "unit": "count",
+              "value": 57,
+              "estimate": false,
+              "suppressed": false
+            },
+            {
+              "key": "views_per_visit",
+              "unit": "ratio",
+              "value": 1.7315,
+              "numerator": 2580,
+              "denominator": 1490,
+              "estimate": true,
+              "low_sample": false,
+              "suppressed": false
+            },
+            {
+              "key": "bounce_rate",
+              "unit": "fraction",
+              "value": 0.4101,
+              "numerator": 611,
+              "denominator": 1490,
+              "estimate": true,
+              "low_sample": false,
+              "suppressed": false
+            },
+            {
+              "key": "visit_duration",
+              "unit": "seconds",
+              "value": 125,
+              "numerator": 186250,
+              "denominator": 1490,
+              "estimate": true,
+              "low_sample": false,
+              "suppressed": false
+            }
+          ]
+        },
+        "errors": [
+          {
+            "code": "temporarily_unavailable",
+            "block": "comparison",
+            "message": "Сравнение с прошлым периодом не успело посчитаться. Повторите запрос позже."
+          }
+        ]
+      }
+    }
+  ]
+}

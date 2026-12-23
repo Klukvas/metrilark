@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_redact_rows*/ SELECT id,request FROM public.export WHERE project_id=$1 ORDER BY id FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "export",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "request",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "export",
+            "name": "request"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "ad9c3a314ccdcfebdcb71d13de72ba26cb97c97515e088f4e7d67d2328f62797"
+}

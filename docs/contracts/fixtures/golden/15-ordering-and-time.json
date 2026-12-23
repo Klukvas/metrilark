@@ -1,0 +1,442 @@
+{
+  "case": 15,
+  "id": "ordering-and-time",
+  "title": "Пакет, опоздание, clock_skew, монотонность и полночь",
+  "checks": "Правило упорядочивания и времени t_eff",
+  "why": "Время внутри пакета сохраняется; опоздание обрезается до 15 мин; clock_skew берёт accepted_at; t_eff не убывает; t_eff не раньше начала дня",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-11-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    }
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T10:20:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "note": "первое событие опоздало на 20 мин (late), t_eff = 10:05; затем 10:08 и 10:19",
+      "body": {
+        "batch_id": "b15",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a000f-0000-7000-8000-000000000001",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/a"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a000f-0000-7000-8000-000000000002",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:08:00Z",
+            "url": "https://example.com/b"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a000f-0000-7000-8000-000000000003",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:19:00Z",
+            "url": "https://example.com/c"
+          }
+        ]
+      },
+      "flags": [
+        [
+          "late"
+        ],
+        [
+          "late"
+        ],
+        []
+      ]
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-11T10:30:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "note": "occurred_at на 20 мин в будущем — clock_skew, t_eff = accepted_at 10:30",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a000f-0000-7000-8000-000000000004",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:50:00Z",
+        "url": "https://example.com/d"
+      },
+      "flags": [
+        [
+          "clock_skew"
+        ]
+      ]
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-11T10:31:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "note": "occurred 10:29:30 раньше предыдущего t_eff — t_eff = 10:30 (монотонность)",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a000f-0000-7000-8000-000000000005",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:29:30Z",
+        "url": "https://example.com/e"
+      },
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 4,
+      "received_at": "2026-11-11T22:05:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "198.51.100.23",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v2",
+      "note": "00:05 Kyiv 12 ноября, occurred 23:55 11 ноября — t_eff обрезается до начала дня 00:00",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a000f-0000-7000-8000-000000000006",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T21:55:00Z",
+        "url": "https://example.com/f"
+      },
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 5,
+      "received_at": "2026-11-11T22:10:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "198.51.100.23",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v2",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a000f-0000-7000-8000-000000000007",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T22:09:58Z",
+        "url": "https://example.com/g"
+      },
+      "flags": [
+        []
+      ]
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a000f-0000-7000-8000-000000000001",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a000f-0000-7000-8000-000000000002",
+            "status": "accepted"
+          },
+          {
+            "index": 2,
+            "event_id": "019a000f-0000-7000-8000-000000000003",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a000f-0000-7000-8000-000000000004",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a000f-0000-7000-8000-000000000005",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a000f-0000-7000-8000-000000000006",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 5,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a000f-0000-7000-8000-000000000007",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 7,
+        "billable": 7
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "compare": "none"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:00Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 1,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 5,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 5,
+                "numerator": 5,
+                "denominator": 1,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 0,
+                "numerator": 0,
+                "denominator": 1,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 1500,
+                "numerator": 1500,
+                "denominator": 1,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              }
+            ]
+          }
+        },
+        "note": "v1: длительность 10:05→10:30 = 1500 с"
+      },
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Europe/Kyiv",
+            "compare": "none"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:00Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 1,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 2,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 2,
+                "numerator": 2,
+                "denominator": 1,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 0,
+                "numerator": 0,
+                "denominator": 1,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 598,
+                "numerator": 598,
+                "denominator": 1,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              }
+            ]
+          }
+        },
+        "note": "v2: длительность 00:00→00:09:58 = 598 с"
+      }
+    ]
+  }
+}

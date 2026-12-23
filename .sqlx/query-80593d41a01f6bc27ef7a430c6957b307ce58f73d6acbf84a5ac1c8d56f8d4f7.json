@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_public_current*/ SELECT value FROM public.public_identifier WHERE environment_id=$1 AND rotated_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "public_identifier",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "80593d41a01f6bc27ef7a430c6957b307ce58f73d6acbf84a5ac1c8d56f8d4f7"
+}

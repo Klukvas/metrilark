@@ -1,0 +1,605 @@
+{
+  "screen": "4-04",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h"
+  },
+  "cases": [
+    {
+      "id": "usage-paid",
+      "title": "Платный тариф с кредитами окна; удалённый проект остаётся в разбивке без имени",
+      "operation": "getUsage",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "window": {
+          "kind": "calendar_month",
+          "start": "2026-12-01T00:00:00Z",
+          "end": "2027-01-01T00:00:00Z"
+        },
+        "plan": {
+          "id": "paid_1m",
+          "name": "paid_1m",
+          "included_events": 1000000,
+          "stop_point_events": 1200000,
+          "tolerance_events": 20000,
+          "trusted_stop_point_events": 1500000,
+          "staging_limit_events": 100000,
+          "overage": "none"
+        },
+        "counts": {
+          "accepted": 779000,
+          "billable": 749800,
+          "trusted_billable": 40000,
+          "bot": 29200,
+          "staging": 35000,
+          "diagnostic": 135
+        },
+        "credits": 50000,
+        "by_project": [
+          {
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "name": "Metrilark Demo",
+            "deleted": false,
+            "counts": {
+              "accepted": 612000,
+              "billable": 590000,
+              "trusted_billable": 40000,
+              "bot": 22000,
+              "staging": 31000,
+              "diagnostic": 120
+            }
+          },
+          {
+            "project_id": "prj_01j3tw4000e00800000000007b",
+            "name": "Лендинг",
+            "deleted": false,
+            "counts": {
+              "accepted": 158000,
+              "billable": 151000,
+              "trusted_billable": 0,
+              "bot": 7000,
+              "staging": 4000,
+              "diagnostic": 15
+            }
+          },
+          {
+            "project_id": "prj_01j3tw4000e00800000000009c",
+            "name": null,
+            "deleted": true,
+            "counts": {
+              "accepted": 9000,
+              "billable": 8800,
+              "trusted_billable": 0,
+              "bot": 200,
+              "staging": 0,
+              "diagnostic": 0
+            }
+          }
+        ],
+        "stop_state": {
+          "stopped": false,
+          "trusted_stopped": false,
+          "staging_stopped": false
+        },
+        "updated_at": "2026-12-15T09:59:40Z",
+        "stale": false,
+        "subscription": {
+          "state": "active",
+          "ingest_allowed": true,
+          "past_due_since": null,
+          "ingest_stops_at": null,
+          "auto_deletion_at": null
+        },
+        "sealed": {
+          "until": "2026-12-15T07:00:00Z",
+          "billable": 702000
+        }
+      }
+    },
+    {
+      "id": "usage-paid-stopped",
+      "title": "Точка остановки пройдена: факт остановки — только из stop_state",
+      "operation": "getUsage",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "window": {
+          "kind": "calendar_month",
+          "start": "2026-12-01T00:00:00Z",
+          "end": "2027-01-01T00:00:00Z"
+        },
+        "plan": {
+          "id": "paid_100k",
+          "name": "paid_100k",
+          "included_events": 100000,
+          "stop_point_events": 120000,
+          "tolerance_events": 20000,
+          "trusted_stop_point_events": 150000,
+          "staging_limit_events": 10000,
+          "overage": "none"
+        },
+        "counts": {
+          "accepted": 131000,
+          "billable": 121500,
+          "trusted_billable": 0,
+          "bot": 9500,
+          "staging": 10000,
+          "diagnostic": 3
+        },
+        "credits": 0,
+        "by_project": [
+          {
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "name": "Metrilark Demo",
+            "deleted": false,
+            "counts": {
+              "accepted": 131000,
+              "billable": 121500,
+              "trusted_billable": 0,
+              "bot": 9500,
+              "staging": 10000,
+              "diagnostic": 3
+            }
+          }
+        ],
+        "stop_state": {
+          "stopped": true,
+          "trusted_stopped": false,
+          "staging_stopped": true
+        },
+        "updated_at": "2026-12-15T09:59:40Z",
+        "stale": false,
+        "subscription": {
+          "state": "active",
+          "ingest_allowed": true,
+          "past_due_since": null,
+          "ingest_stops_at": null,
+          "auto_deletion_at": null
+        },
+        "sealed": {
+          "until": "2026-12-15T07:00:00Z",
+          "billable": 119000
+        }
+      }
+    },
+    {
+      "id": "usage-past-due",
+      "title": "past_due: приём до past_due_since + 14 сут, дата остановки на экране",
+      "operation": "getUsage",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "window": {
+          "kind": "calendar_month",
+          "start": "2026-12-01T00:00:00Z",
+          "end": "2027-01-01T00:00:00Z"
+        },
+        "plan": {
+          "id": "paid_1m",
+          "name": "paid_1m",
+          "included_events": 1000000,
+          "stop_point_events": 1200000,
+          "tolerance_events": 20000,
+          "trusted_stop_point_events": 1500000,
+          "staging_limit_events": 100000,
+          "overage": "none"
+        },
+        "counts": {
+          "accepted": 612000,
+          "billable": 590000,
+          "trusted_billable": 40000,
+          "bot": 22000,
+          "staging": 31000,
+          "diagnostic": 120
+        },
+        "credits": 0,
+        "by_project": [
+          {
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "name": "Metrilark Demo",
+            "deleted": false,
+            "counts": {
+              "accepted": 612000,
+              "billable": 590000,
+              "trusted_billable": 40000,
+              "bot": 22000,
+              "staging": 31000,
+              "diagnostic": 120
+            }
+          }
+        ],
+        "stop_state": {
+          "stopped": false,
+          "trusted_stopped": false,
+          "staging_stopped": false
+        },
+        "updated_at": "2026-12-15T09:59:40Z",
+        "stale": false,
+        "subscription": {
+          "state": "past_due",
+          "ingest_allowed": true,
+          "past_due_since": "2026-12-10T06:00:00Z",
+          "ingest_stops_at": "2026-12-24T06:00:00Z",
+          "auto_deletion_at": null
+        },
+        "sealed": {
+          "until": "2026-12-15T07:00:00Z",
+          "billable": 560000
+        }
+      }
+    },
+    {
+      "id": "usage-trial",
+      "title": "trialing: окно trial [старт, +30 сут), 50 % отметки нет",
+      "operation": "getUsage",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "window": {
+          "kind": "trial",
+          "start": "2026-12-01T09:00:00Z",
+          "end": "2026-12-31T09:00:00Z"
+        },
+        "plan": {
+          "id": "trial",
+          "name": "trial",
+          "included_events": 100000,
+          "stop_point_events": 100000,
+          "tolerance_events": 4000,
+          "trusted_stop_point_events": null,
+          "staging_limit_events": 10000,
+          "overage": "none"
+        },
+        "counts": {
+          "accepted": 83000,
+          "billable": 81000,
+          "trusted_billable": 0,
+          "bot": 2000,
+          "staging": 6000,
+          "diagnostic": 40
+        },
+        "credits": 0,
+        "by_project": [
+          {
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "name": "Metrilark Demo",
+            "deleted": false,
+            "counts": {
+              "accepted": 83000,
+              "billable": 81000,
+              "trusted_billable": 0,
+              "bot": 2000,
+              "staging": 6000,
+              "diagnostic": 40
+            }
+          }
+        ],
+        "stop_state": {
+          "stopped": false,
+          "trusted_stopped": false,
+          "staging_stopped": false
+        },
+        "updated_at": "2026-12-15T09:59:40Z",
+        "stale": false,
+        "subscription": {
+          "state": "trialing",
+          "ingest_allowed": true,
+          "past_due_since": null,
+          "ingest_stops_at": "2026-12-31T09:00:00Z",
+          "auto_deletion_at": null
+        },
+        "sealed": {
+          "until": "2026-12-15T07:00:00Z",
+          "billable": 79500
+        }
+      }
+    },
+    {
+      "id": "usage-pending-checkout",
+      "title": "pending из живого checkout: окно и права — как у trial",
+      "operation": "getUsage",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "window": {
+          "kind": "trial",
+          "start": "2026-12-01T09:00:00Z",
+          "end": "2026-12-31T09:00:00Z"
+        },
+        "plan": {
+          "id": "trial",
+          "name": "trial",
+          "included_events": 100000,
+          "stop_point_events": 100000,
+          "tolerance_events": 4000,
+          "trusted_stop_point_events": null,
+          "staging_limit_events": 10000,
+          "overage": "none"
+        },
+        "counts": {
+          "accepted": 83000,
+          "billable": 81000,
+          "trusted_billable": 0,
+          "bot": 2000,
+          "staging": 6000,
+          "diagnostic": 40
+        },
+        "credits": 0,
+        "by_project": [
+          {
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "name": "Metrilark Demo",
+            "deleted": false,
+            "counts": {
+              "accepted": 83000,
+              "billable": 81000,
+              "trusted_billable": 0,
+              "bot": 2000,
+              "staging": 6000,
+              "diagnostic": 40
+            }
+          }
+        ],
+        "stop_state": {
+          "stopped": false,
+          "trusted_stopped": false,
+          "staging_stopped": false
+        },
+        "updated_at": "2026-12-15T09:59:40Z",
+        "stale": false,
+        "subscription": {
+          "state": "pending",
+          "ingest_allowed": true,
+          "past_due_since": null,
+          "ingest_stops_at": "2026-12-31T09:00:00Z",
+          "auto_deletion_at": null
+        },
+        "sealed": {
+          "until": "2026-12-15T07:00:00Z",
+          "billable": 79500
+        }
+      }
+    },
+    {
+      "id": "usage-no-window",
+      "title": "none после trial: window и plan null, счётчики последнего окна, кредиты 0, sealed — текущий месяц",
+      "operation": "getUsage",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "window": null,
+        "plan": null,
+        "counts": {
+          "accepted": 41000,
+          "billable": 40000,
+          "trusted_billable": 0,
+          "bot": 1000,
+          "staging": 500,
+          "diagnostic": 2
+        },
+        "credits": 0,
+        "by_project": [
+          {
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "name": "Metrilark Demo",
+            "deleted": false,
+            "counts": {
+              "accepted": 41000,
+              "billable": 40000,
+              "trusted_billable": 0,
+              "bot": 1000,
+              "staging": 500,
+              "diagnostic": 2
+            }
+          }
+        ],
+        "stop_state": {
+          "stopped": false,
+          "trusted_stopped": false,
+          "staging_stopped": false
+        },
+        "updated_at": "2026-12-15T09:59:40Z",
+        "stale": false,
+        "subscription": {
+          "state": "none",
+          "ingest_allowed": false,
+          "past_due_since": null,
+          "ingest_stops_at": "2026-12-01T09:00:00Z",
+          "auto_deletion_at": "2027-03-01T09:00:00Z"
+        },
+        "sealed": {
+          "until": "2026-12-15T07:00:00Z",
+          "billable": 3100
+        }
+      }
+    },
+    {
+      "id": "usage-canceled",
+      "title": "canceled: окна нет, последнее окно не пересекает текущий месяц — нули",
+      "operation": "getUsage",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "window": null,
+        "plan": null,
+        "counts": {
+          "accepted": 0,
+          "billable": 0,
+          "trusted_billable": 0,
+          "bot": 0,
+          "staging": 0,
+          "diagnostic": 0
+        },
+        "credits": 0,
+        "by_project": [],
+        "stop_state": {
+          "stopped": false,
+          "trusted_stopped": false,
+          "staging_stopped": false
+        },
+        "updated_at": "2026-12-15T09:59:40Z",
+        "stale": false,
+        "subscription": {
+          "state": "canceled",
+          "ingest_allowed": false,
+          "past_due_since": null,
+          "ingest_stops_at": "2026-09-20T00:00:00Z",
+          "auto_deletion_at": "2026-12-31T00:00:00Z"
+        },
+        "sealed": {
+          "until": "2026-12-15T07:00:00Z",
+          "billable": 0
+        }
+      }
+    },
+    {
+      "id": "usage-internal",
+      "title": "internal: числовые поля плана null, шкалы нет, приём разрешён",
+      "operation": "getUsage",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "window": {
+          "kind": "calendar_month",
+          "start": "2026-12-01T00:00:00Z",
+          "end": "2027-01-01T00:00:00Z"
+        },
+        "plan": {
+          "id": "internal",
+          "name": "internal",
+          "included_events": null,
+          "stop_point_events": null,
+          "tolerance_events": null,
+          "trusted_stop_point_events": null,
+          "staging_limit_events": null,
+          "overage": "none"
+        },
+        "counts": {
+          "accepted": 170000,
+          "billable": 170000,
+          "trusted_billable": 170000,
+          "bot": 0,
+          "staging": 0,
+          "diagnostic": 0
+        },
+        "credits": 0,
+        "by_project": [
+          {
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "name": "SLO probe",
+            "deleted": false,
+            "counts": {
+              "accepted": 170000,
+              "billable": 170000,
+              "trusted_billable": 170000,
+              "bot": 0,
+              "staging": 0,
+              "diagnostic": 0
+            }
+          }
+        ],
+        "stop_state": {
+          "stopped": false,
+          "trusted_stopped": false,
+          "staging_stopped": false
+        },
+        "updated_at": "2026-12-15T09:59:40Z",
+        "stale": false,
+        "subscription": {
+          "state": "internal",
+          "ingest_allowed": true,
+          "past_due_since": null,
+          "ingest_stops_at": null,
+          "auto_deletion_at": null
+        },
+        "sealed": {
+          "until": "2026-12-15T07:00:00Z",
+          "billable": 168000
+        }
+      }
+    },
+    {
+      "id": "usage-never-mirrored",
+      "title": "Зеркало не писало ни разу: updated_at null, stale",
+      "operation": "getUsage",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "window": {
+          "kind": "trial",
+          "start": "2026-12-01T09:00:00Z",
+          "end": "2026-12-31T09:00:00Z"
+        },
+        "plan": {
+          "id": "trial",
+          "name": "trial",
+          "included_events": 100000,
+          "stop_point_events": 100000,
+          "tolerance_events": 4000,
+          "trusted_stop_point_events": null,
+          "staging_limit_events": 10000,
+          "overage": "none"
+        },
+        "counts": {
+          "accepted": 0,
+          "billable": 0,
+          "trusted_billable": 0,
+          "bot": 0,
+          "staging": 0,
+          "diagnostic": 0
+        },
+        "credits": 0,
+        "by_project": [],
+        "stop_state": {
+          "stopped": false,
+          "trusted_stopped": false,
+          "staging_stopped": false
+        },
+        "updated_at": null,
+        "stale": true,
+        "subscription": {
+          "state": "trialing",
+          "ingest_allowed": true,
+          "past_due_since": null,
+          "ingest_stops_at": "2026-12-31T09:00:00Z",
+          "auto_deletion_at": null
+        },
+        "sealed": {
+          "until": "2026-12-15T07:00:00Z",
+          "billable": 0
+        }
+      }
+    },
+    {
+      "id": "usage-invariant-broken",
+      "title": "Инвариант зеркала нарушен: 500 internal_error без частичных данных",
+      "operation": "getUsage",
+      "status": 500,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "code": "internal_error",
+        "message": "Request could not be completed"
+      }
+    }
+  ]
+}

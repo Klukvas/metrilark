@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:sdk_deprecation_recent_letter*/ SELECT id FROM public.notification_outbox WHERE organization_id=$1 AND kind='sdk.deprecation' AND created_at>now()-interval '24 hours' LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2acf08b1f02dcdc4a34dae7732a1287cf0dcd5e66f7eff6da5019c998ceb789e"
+}

@@ -1,0 +1,4 @@
+# Build output and raw measurement data stay out of git; summaries and manifests go in.
+target/
+__pycache__/
+results/*/raw/

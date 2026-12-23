@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:usage_quota_state*/ SELECT stop_state,mirrored_at FROM public.quota_state WHERE organization_id=$1 AND window_start=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "stop_state",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "quota_state",
+            "name": "stop_state"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "mirrored_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "quota_state",
+            "name": "mirrored_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "39a2fc6849c08d97f4c64ef4e65d954ff5d6ec68f5a2fb15ca4fdd371426bbe7"
+}

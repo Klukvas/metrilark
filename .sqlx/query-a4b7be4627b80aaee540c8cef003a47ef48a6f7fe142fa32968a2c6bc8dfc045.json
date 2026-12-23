@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_manifest_ledger_cursor*/ SELECT dataset_id,activation_id,epoch,txid,seq,sealed_until FROM public.ledger_cursor WHERE epoch>=0",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "dataset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "activation_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "activation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "epoch",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "epoch"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "txid",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "txid"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "sealed_until",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "sealed_until"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "a4b7be4627b80aaee540c8cef003a47ef48a6f7fe142fa32968a2c6bc8dfc045"
+}

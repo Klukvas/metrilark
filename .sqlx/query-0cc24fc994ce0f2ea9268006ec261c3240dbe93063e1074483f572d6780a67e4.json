@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_verify_projects*/ SELECT id FROM public.project WHERE organization_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0cc24fc994ce0f2ea9268006ec261c3240dbe93063e1074483f572d6780a67e4"
+}

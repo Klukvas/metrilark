@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_trial_spend*/ UPDATE public.user SET trial_used_at=now() WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b5e88642436d7567c41f11ed20663a093aa1c576357401734c8e82961db8c6e0"
+}

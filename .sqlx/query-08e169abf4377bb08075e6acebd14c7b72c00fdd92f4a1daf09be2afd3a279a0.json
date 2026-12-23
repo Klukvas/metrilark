@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_projects*/ SELECT id FROM public.project WHERE organization_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "08e169abf4377bb08075e6acebd14c7b72c00fdd92f4a1daf09be2afd3a279a0"
+}

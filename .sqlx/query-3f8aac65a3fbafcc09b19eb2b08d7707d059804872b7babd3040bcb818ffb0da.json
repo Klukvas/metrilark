@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_holds*/ SELECT kind,organization_id,project_id,key_name FROM public.registry_hold WHERE confirmed_at IS NULL AND voided_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "registry_hold",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "registry_hold",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "registry_hold",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "key_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "registry_hold",
+            "name": "key_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "3f8aac65a3fbafcc09b19eb2b08d7707d059804872b7babd3040bcb818ffb0da"
+}

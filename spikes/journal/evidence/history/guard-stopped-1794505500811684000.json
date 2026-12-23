@@ -1,0 +1,113 @@
+{
+  "run_id": 1794505500811684000,
+  "version": "180006",
+  "actual_guard_process": 48173,
+  "signal": "SIGSTOP",
+  "healthy_commit": {
+    "rows": [],
+    "commands": [
+      "INSERT 0 1"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "pool_limit": 3,
+  "preconditions": [
+    [
+      [
+        "422",
+        "SyncRep",
+        "2345",
+        null,
+        "2026-11-12 17:45:01.027611+00"
+      ]
+    ],
+    [
+      [
+        "423",
+        "SyncRep",
+        "2346",
+        null,
+        "2026-11-12 17:45:01.031398+00"
+      ]
+    ],
+    [
+      [
+        "424",
+        "SyncRep",
+        "2347",
+        null,
+        "2026-11-12 17:45:01.035239+00"
+      ]
+    ]
+  ],
+  "prototype_responses": [
+    {
+      "status": 503,
+      "reason": "pool_checkout_deadline",
+      "deadline_seconds": 1,
+      "observed_seconds": 1.0050577910005813
+    },
+    {
+      "status": 503,
+      "reason": "pool_checkout_deadline",
+      "deadline_seconds": 1,
+      "observed_seconds": 1.0051020419996348
+    },
+    {
+      "status": 503,
+      "reason": "pool_checkout_deadline",
+      "deadline_seconds": 1,
+      "observed_seconds": 1.0032802499990794
+    }
+  ],
+  "observed_parameter_after_11s": "journal_standby",
+  "still_waiting": {
+    "rows": [
+      [
+        "422",
+        "SyncRep"
+      ],
+      [
+        "424",
+        "SyncRep"
+      ],
+      [
+        "423",
+        "SyncRep"
+      ]
+    ],
+    "commands": [
+      "SELECT 3"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "recovery": [
+    {
+      "rows": [],
+      "commands": [
+        "COMMIT"
+      ],
+      "notices": [],
+      "errors": []
+    },
+    {
+      "rows": [],
+      "commands": [
+        "COMMIT"
+      ],
+      "notices": [],
+      "errors": []
+    },
+    {
+      "rows": [],
+      "commands": [
+        "COMMIT"
+      ],
+      "notices": [],
+      "errors": []
+    }
+  ],
+  "outcome": "PASS"
+}

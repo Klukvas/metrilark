@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_quota_mirror_flush_delete*/ DELETE FROM public.quota_mirror_flush WHERE flushed_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "89d1ae4f215346dd0c8267804e1fd2cf3736eba9e19c8bd196cf47a4a1ed1cad"
+}

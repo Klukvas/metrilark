@@ -1,0 +1,30 @@
+{
+  "run_id": 1794508481628533000,
+  "version": "180006",
+  "artifacts": [
+    {
+      "artifact": "evidence/seed.json",
+      "original_ignored": ".private-evidence/seed.original.json",
+      "original_sha256": "1a5cee4c7c40b01bc8f2f6ce32ee5bd57772c299ab41c63e8955b2de7c78acc4",
+      "published_sha256": "0adacdb1c1e780a38e70d724762aa2cbfb72ff3ac0c73341eac2030b5bae5262",
+      "changed_json_pointers": [
+        "/docker_info",
+        "/docker_stats"
+      ],
+      "scope": "machine metadata only; numerical latency/results/counters/times unchanged"
+    },
+    {
+      "artifact": "evidence/benchmark-hourly-summary.json",
+      "original_ignored": ".private-evidence/benchmark-hourly-summary.original.json",
+      "original_sha256": "8afec9bacac72b0c842014783e3b955c36fc6ce2b0117aaf33add5360296cab9",
+      "published_sha256": "13528f3725baff6c3880843688f76db6828a0eca3f4af53e0ff4fb1b6d6e4d93",
+      "changed_json_pointers": [
+        "/before/docker_info",
+        "/before/docker_stats",
+        "/after/docker_stats"
+      ],
+      "scope": "machine metadata only; numerical latency/results/counters/times unchanged"
+    }
+  ],
+  "outcome": "PASS"
+}

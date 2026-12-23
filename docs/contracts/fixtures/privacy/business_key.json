@@ -1,0 +1,1098 @@
+{
+  "$comment": "Формат business_key (валидация шага 1, не очистка). input.source_class — класс источника из авторизации, input.event — тело одиночного события. expected — исход: accepted или 400 invalid_payload с details.fields в порядке таблицы. schema_valid — проходит ли событие event.schema.json (length и charset — правила схемы). Значение ключа не должно попадать в ответ.",
+  "rule_source": "privacy.md#формат-business_key",
+  "cases": [
+    {
+      "id": "order-id",
+      "title": "order-1001",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000001",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "order-1001"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "hash-number",
+      "title": "#1001",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000002",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "#1001"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "ord-year",
+      "title": "ORD-2024-000123",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000003",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "ORD-2024-000123"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "uuid-v4",
+      "title": "UUID v4 в нижнем регистре",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000004",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "3b241101-e2bb-4255-8caf-4136c566a962"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "uuid-v7-upper",
+      "title": "UUID v7 в верхнем регистре",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000005",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "0190F5C2-0000-7000-8000-0000000000F1"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "ulid",
+      "title": "ULID",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000006",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "01HF8Z6Q3M5K2N7P9R4S6T8V0W"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "hex-32",
+      "title": "Hex 32",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000007",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "d41d8cd98f00b204e9800998ecf8427e"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "hex-64",
+      "title": "Hex 64",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000008",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "d41d8cd98f00b204e9800998ecf8427ed41d8cd98f00b204e9800998ecf8427e"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "digits-10",
+      "title": "1234567890",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000009",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "1234567890"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "digits-18",
+      "title": "18-значное число",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000010",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "123456789012345678"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "card-luhn",
+      "title": "4111111111111111 проходит Luhn — принимается осознанно",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000011",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "4111111111111111"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "iban-form",
+      "title": "Форма IBAN — принимается",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000012",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "DE89370400440532013000"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "stripe-pi",
+      "title": "Id платёжного провайдера pi_…",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000013",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "pi_3MtwBwLkdIwHu7ix28a3tqPa"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "stripe-cs",
+      "title": "Id checkout-сессии cs_live_…",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000014",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "cs_live_a1B2c3D4e5F6g7H8"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "txn",
+      "title": "txn_…",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000015",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "txn_1234567890abcdef"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "shopify-gid",
+      "title": "gid://shopify/Order/450789469",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000016",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "gid://shopify/Order/450789469"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "len-128",
+      "title": "Ровно 128 байт",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000017",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "order-99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "case-upper",
+      "title": "ORD-1 (отличается от ord-1 побайтно)",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000018",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "ORD-1"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "case-lower",
+      "title": "ord-1",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000019",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "ord-1"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "plus-7-digits",
+      "title": "+ и 7 цифр — не E.164",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000020",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "+1234567"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "plus-16-digits",
+      "title": "+ и 16 цифр — не E.164",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000021",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "+1234567890123456"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "phone-no-plus",
+      "title": "Телефон без + — принимается",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000022",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "380501234567"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "jwt-short-header",
+      "title": "4 символа после eyJ — не JWT",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000023",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "eyJabcd.x.y"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "charset-bounds",
+      "title": "Граничные символы 0x21 и 0x7E",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000024",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "!order~"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "email",
+      "title": "jane@example.com",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000025",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "jane@example.com"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "space",
+      "title": "order 1001",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000026",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "order 1001"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "cyrillic",
+      "title": "Заказ-1",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000027",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "Заказ-1"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "tab",
+      "title": "Табуляция внутри",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000028",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "order\t1001"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "trailing-newline",
+      "title": "Завершающий \\n (в Python $ совпал бы перед ним)",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000029",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "order-1\n"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "del",
+      "title": "Символ DEL 0x7F",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000030",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "order1"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "bearer",
+      "title": "Bearer abc",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000031",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "Bearer abc"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "jwt",
+      "title": "JWT ≤ 128 байт",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000032",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnbmF0dXJl"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "jwt"
+            }
+          ]
+        },
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "jwt-inside",
+      "title": "JWT как подстрока",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000033",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "order-eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ."
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "jwt"
+            }
+          ]
+        },
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "jwt-long",
+      "title": "Длинный JWT: length и jwt",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000034",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxIn0.c2lnbmF0dXJl"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "length"
+            },
+            {
+              "path": "/business_key",
+              "code": "jwt"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "e164",
+      "title": "+380501234567",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000035",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "+380501234567"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "e164"
+            }
+          ]
+        },
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "e164-8",
+      "title": "+ и 8 цифр",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000036",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "+12345678"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "e164"
+            }
+          ]
+        },
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "e164-15",
+      "title": "+ и 15 цифр",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000037",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "+123456789012345"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "e164"
+            }
+          ]
+        },
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "e164-newline",
+      "title": "E.164 с завершающим \\n — только charset (полное совпадение)",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000038",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "+380501234567\n"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "e164-spaces",
+      "title": "Телефон с пробелами — charset",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000039",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "+380 50 123 45 67"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "empty",
+      "title": "Пустая строка",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000040",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": ""
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "length"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "len-129",
+      "title": "129 байт",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000041",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "order-999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "length"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "len-129-at",
+      "title": "129 байт с @: length и charset",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000042",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "a@9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "length"
+            },
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "cyrillic-130",
+      "title": "65 символов кириллицы = 130 байт: length и charset",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000043",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "length"
+            },
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "browser",
+      "title": "От public_browser любой ключ отклоняется",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000044",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "order-1001"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "browser_source"
+            }
+          ]
+        },
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "browser-email",
+      "title": "От public_browser с @: все нарушенные правила по порядку",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000045",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "jane@example.com"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "browser_source"
+            },
+            {
+              "path": "/business_key",
+              "code": "charset"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "browser-long-jwt",
+      "title": "От public_browser длинный JWT: три кода по порядку",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000046",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxIn0.c2lnbmF0dXJl"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "details": {
+          "fields": [
+            {
+              "path": "/business_key",
+              "code": "browser_source"
+            },
+            {
+              "path": "/business_key",
+              "code": "length"
+            },
+            {
+              "path": "/business_key",
+              "code": "jwt"
+            }
+          ]
+        },
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "non-string",
+      "title": "business_key числом — invalid_payload, ошибка типа схемы",
+      "input": {
+        "source_class": "trusted_server",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000047",
+          "name": "purchase",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "business_key": 1001
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    }
+  ]
+}

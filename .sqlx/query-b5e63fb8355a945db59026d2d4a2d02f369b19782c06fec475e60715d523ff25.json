@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_data_gaps*/ DELETE FROM public.data_gaps WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b5e63fb8355a945db59026d2d4a2d02f369b19782c06fec475e60715d523ff25"
+}

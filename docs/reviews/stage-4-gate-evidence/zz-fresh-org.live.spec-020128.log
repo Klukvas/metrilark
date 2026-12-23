@@ -1,0 +1,17 @@
+start 2026-12-20T02:01:28Z e2e-live/zz-fresh-org.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-fresh-org.live.spec.ts:42:1 › fresh organization: accepted + pending invitation, deletion request, projects page
+[chromium-live] › e2e-live/zz-fresh-org.live.spec.ts:42:1 › fresh organization: accepted + pending invitation, deletion request, projects page
+fenced owner 390 light: status «Организация удаляется.Отменить удаление уже нельзя. Подробнее об удалении | Проекты и отчёты организации удаляются и больше недоступны.»; alerts 0; cancel links 0
+fenced owner 1440 dark: status «Организация удаляется.Отменить удаление уже нельзя. Подробнее об удалении | Проекты и отчёты организации удаляются и больше недоступны.»; alerts 0; cancel links 0
+fenced owner 390 dark: status «Организация удаляется.Отменить удаление уже нельзя. Подробнее об удалении | Проекты и отчёты организации удаляются и больше недоступны.»; alerts 0; cancel links 0
+fenced owner 1440 light: status «Организация удаляется.Отменить удаление уже нельзя. Подробнее об удалении | Проекты и отчёты организации удаляются и больше недоступны.»; alerts 0; cancel links 0
+fenced member 390 light: status «Организация удаляется.Отменить удаление уже нельзя. Подробнее об удалении | Проекты и отчёты организации удаляются и больше недоступны.»; alerts 0; cancel links 0
+fenced member 1440 dark: status «Организация удаляется.Отменить удаление уже нельзя. Подробнее об удалении | Проекты и отчёты организации удаляются и больше недоступны.»; alerts 0; cancel links 0
+fenced member 390 dark: status «Организация удаляется.Отменить удаление уже нельзя. Подробнее об удалении | Проекты и отчёты организации удаляются и больше недоступны.»; alerts 0; cancel links 0
+fenced member 1440 light: status «Организация удаляется.Отменить удаление уже нельзя. Подробнее об удалении | Проекты и отчёты организации удаляются и больше недоступны.»; alerts 0; cancel links 0
+
+  1 passed (5.5s)
+exit 0 end 2026-12-20T02:01:34Z

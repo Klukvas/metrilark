@@ -1,0 +1,83 @@
+{
+  "screen": "4-04",
+  "context": {},
+  "cases": [
+    {
+      "id": "plans-catalog",
+      "title": "Каталог: trial и четыре платные ступени (D-7), политика превышения до подписки, цены null до O-5 (D-6); internal отсутствует",
+      "operation": "listPlans",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "items": [
+          {
+            "id": "trial",
+            "name": "trial",
+            "included_events": 100000,
+            "stop_point_events": 100000,
+            "tolerance_events": 4000,
+            "trusted_stop_point_events": null,
+            "staging_limit_events": 10000,
+            "overage": "none",
+            "self_serve": true,
+            "price": null
+          },
+          {
+            "id": "paid_100k",
+            "name": "paid_100k",
+            "included_events": 100000,
+            "stop_point_events": 120000,
+            "tolerance_events": 20000,
+            "trusted_stop_point_events": 150000,
+            "staging_limit_events": 10000,
+            "overage": "none",
+            "self_serve": true,
+            "price": null,
+            "interval": "month"
+          },
+          {
+            "id": "paid_1m",
+            "name": "paid_1m",
+            "included_events": 1000000,
+            "stop_point_events": 1200000,
+            "tolerance_events": 20000,
+            "trusted_stop_point_events": 1500000,
+            "staging_limit_events": 100000,
+            "overage": "none",
+            "self_serve": true,
+            "price": null,
+            "interval": "month"
+          },
+          {
+            "id": "paid_5m",
+            "name": "paid_5m",
+            "included_events": 5000000,
+            "stop_point_events": 6000000,
+            "tolerance_events": 20000,
+            "trusted_stop_point_events": 7500000,
+            "staging_limit_events": 500000,
+            "overage": "none",
+            "self_serve": true,
+            "price": null,
+            "interval": "month"
+          },
+          {
+            "id": "paid_10m",
+            "name": "paid_10m",
+            "included_events": 10000000,
+            "stop_point_events": 12000000,
+            "tolerance_events": 20000,
+            "trusted_stop_point_events": 15000000,
+            "staging_limit_events": 1000000,
+            "overage": "none",
+            "self_serve": true,
+            "price": null,
+            "interval": "month"
+          }
+        ]
+      }
+    }
+  ]
+}

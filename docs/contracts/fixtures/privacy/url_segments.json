@@ -1,0 +1,895 @@
+{
+  "$comment": "Этап 1, таблица сегментов-идентификаторов: правила 1–6 по порядку, границы. rule — номер правила, которое обязано сработать хотя бы на одном сегменте. Формат как в url.json.",
+  "rule_source": "privacy.md#сегменты-идентификаторы",
+  "cases": [
+    {
+      "id": "email-in-path",
+      "title": "Правило 1, email: /u/jane@example.com",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/u/jane@example.com"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/u/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/u/:redacted"
+      }
+    },
+    {
+      "id": "email-encoded",
+      "title": "Правило 1 после percent-decoding: jane%40example.com",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/u/jane%40example.com"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/u/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/u/:redacted"
+      }
+    },
+    {
+      "id": "phone",
+      "title": "Правило 1, телефон: /call/+380501234567",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/call/+380501234567"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/call/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/call/:redacted"
+      }
+    },
+    {
+      "id": "digits-10",
+      "title": "10 цифр — телефон по правилу 1 раньше правила 3",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/orders/1234567890"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/orders/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/orders/:redacted"
+      }
+    },
+    {
+      "id": "digits-9",
+      "title": "9 цифр — граница эвристики «Телефон»",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/orders/123456789"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/orders/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/orders/:redacted"
+      }
+    },
+    {
+      "id": "digits-8",
+      "title": "8 цифр — правило 3",
+      "rule": "segment:3",
+      "input": {
+        "url": "https://example.com/orders/12345678"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/orders/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/orders/:id"
+      }
+    },
+    {
+      "id": "digits-5",
+      "title": "5 цифр — правило 3",
+      "rule": "segment:3",
+      "input": {
+        "url": "https://example.com/orders/12345"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/orders/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/orders/:id"
+      }
+    },
+    {
+      "id": "digits-4",
+      "title": "4 цифры не заменяются",
+      "input": {
+        "url": "https://example.com/orders/1234"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/orders/1234",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/orders/1234"
+      }
+    },
+    {
+      "id": "date-path",
+      "title": "Дата из коротких чисел не заменяется",
+      "input": {
+        "url": "https://example.com/2024/11/11/post"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/2024/11/11/post",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/2024/11/11/post"
+      }
+    },
+    {
+      "id": "page-2",
+      "title": "Номер страницы не заменяется",
+      "input": {
+        "url": "https://example.com/page/2"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/page/2",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/page/2"
+      }
+    },
+    {
+      "id": "code-404",
+      "title": "Короткий код не заменяется",
+      "input": {
+        "url": "https://example.com/404"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/404",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/404"
+      }
+    },
+    {
+      "id": "at-handle",
+      "title": "Правило 2: сегмент с @",
+      "rule": "segment:2",
+      "input": {
+        "url": "https://example.com/@jane"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/:id"
+      }
+    },
+    {
+      "id": "at-encoded",
+      "title": "Правило 2 после декодирования %40",
+      "rule": "segment:2",
+      "input": {
+        "url": "https://example.com/%40jane"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/:id"
+      }
+    },
+    {
+      "id": "ulid",
+      "title": "Правило 4: ULID",
+      "rule": "segment:4",
+      "input": {
+        "url": "https://example.com/r/01HF8Z6Q3M5K2N7P9R4S6T8V0W"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/r/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/r/:id"
+      }
+    },
+    {
+      "id": "ulid-letters",
+      "title": "Правило 4: 26 символов Crockford без цифр (правило 5 не подходит)",
+      "rule": "segment:4",
+      "input": {
+        "url": "https://example.com/r/ABCDEFGHJKMNPQRSTVWXYZABCD"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/r/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/r/:id"
+      }
+    },
+    {
+      "id": "ulid-lowercase",
+      "title": "Правило 4 без учёта регистра",
+      "rule": "segment:4",
+      "input": {
+        "url": "https://example.com/r/abcdefghjkmnpqrstvwxyzabcd"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/r/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/r/:id"
+      }
+    },
+    {
+      "id": "not-ulid-letter-i",
+      "title": "26 букв с I — не Crockford, остальные правила не подходят",
+      "input": {
+        "url": "https://example.com/r/ABCDEFGHIJKMNPQRSTVWXYZABC"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/r/ABCDEFGHIJKMNPQRSTVWXYZABC",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/r/ABCDEFGHIJKMNPQRSTVWXYZABC"
+      }
+    },
+    {
+      "id": "ulid-25",
+      "title": "25 символов Crockford без цифр не заменяются",
+      "input": {
+        "url": "https://example.com/r/ABCDEFGHJKMNPQRSTVWXYZABC"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/r/ABCDEFGHJKMNPQRSTVWXYZABC",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/r/ABCDEFGHJKMNPQRSTVWXYZABC"
+      }
+    },
+    {
+      "id": "alnum-16",
+      "title": "Правило 5: 16 символов, цифры и буквы",
+      "rule": "segment:5",
+      "input": {
+        "url": "https://example.com/i/ab3de5fg7hj9kl1m"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/i/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/i/:id"
+      }
+    },
+    {
+      "id": "alnum-15",
+      "title": "15 символов не заменяются",
+      "input": {
+        "url": "https://example.com/i/ab3de5fg7hj9kl1"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/i/ab3de5fg7hj9kl1",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/i/ab3de5fg7hj9kl1"
+      }
+    },
+    {
+      "id": "letters-16",
+      "title": "16 букв без цифры не заменяются",
+      "input": {
+        "url": "https://example.com/i/abcdefghijklmnop"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/i/abcdefghijklmnop",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/i/abcdefghijklmnop"
+      }
+    },
+    {
+      "id": "hex-31",
+      "title": "31 hex-символ — не «Hex», но правило 5",
+      "rule": "segment:5",
+      "input": {
+        "url": "https://example.com/f/d41d8cd98f00b204e9800998ecf8427"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/f/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/f/:id"
+      }
+    },
+    {
+      "id": "token-mixed",
+      "title": "Правило 6: _ и -, цифра, заглавная и строчная",
+      "rule": "segment:6",
+      "input": {
+        "url": "https://example.com/reset/V1StGXR8_Z5jdHi6B-myT"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/reset/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/reset/:id"
+      }
+    },
+    {
+      "id": "token-lower",
+      "title": "То же без заглавных — не заменяется",
+      "input": {
+        "url": "https://example.com/reset/v1stgxr8_z5jdhi6b-myt"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/reset/v1stgxr8_z5jdhi6b-myt",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/reset/v1stgxr8_z5jdhi6b-myt"
+      }
+    },
+    {
+      "id": "token-16",
+      "title": "Правило 6, ровно 16 символов",
+      "rule": "segment:6",
+      "input": {
+        "url": "https://example.com/t/Ab3_defghijklmno"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/t/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/t/:id"
+      }
+    },
+    {
+      "id": "token-15",
+      "title": "Правило 6, 15 символов — не заменяется",
+      "input": {
+        "url": "https://example.com/t/Ab3_defghijklmn"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/t/Ab3_defghijklmn",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/t/Ab3_defghijklmn"
+      }
+    },
+    {
+      "id": "slug-words",
+      "title": "Slug из слов не трогается",
+      "input": {
+        "url": "https://example.com/blog/how-to-install-2024"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/blog/how-to-install-2024",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/blog/how-to-install-2024"
+      }
+    },
+    {
+      "id": "slug-name",
+      "title": "Персональный slug не трогается (известный пробел этапа 1)",
+      "input": {
+        "url": "https://example.com/users/john-smith-12345"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/users/john-smith-12345",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/users/john-smith-12345"
+      }
+    },
+    {
+      "id": "slug-capitalized",
+      "title": "Slug с заглавными, цифрой и дефисом, 16 символов — правило 6",
+      "rule": "segment:6",
+      "input": {
+        "url": "https://example.com/users/John-Smith-12345"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/users/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/users/:id"
+      }
+    },
+    {
+      "id": "jwt",
+      "title": "Правило 1, JWT",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/auth/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnbmF0dXJl"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/auth/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/auth/:redacted"
+      }
+    },
+    {
+      "id": "bearer",
+      "title": "Правило 1, Bearer после декодирования",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/t/Bearer%20abc"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/t/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/t/:redacted"
+      }
+    },
+    {
+      "id": "ipv4",
+      "title": "Правило 1, IPv4",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/host/10.0.0.1"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/host/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/host/:redacted"
+      }
+    },
+    {
+      "id": "ipv6",
+      "title": "Правило 1, IPv6",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/host/2001:db8::1"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/host/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/host/:redacted"
+      }
+    },
+    {
+      "id": "uuid",
+      "title": "Правило 1, UUID → :redacted, не :id",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/orders/550e8400-e29b-41d4-a716-446655440000"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/orders/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/orders/:redacted"
+      }
+    },
+    {
+      "id": "hex-32",
+      "title": "Правило 1, hex из 32 символов",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/f/d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/f/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/f/:redacted"
+      }
+    },
+    {
+      "id": "secret",
+      "title": "Правило 1, секрет",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/k/Q7mZ2xK9pL4vN8wR1tY6uB3cE5hJ0aGd"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/k/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/k/:redacted"
+      }
+    },
+    {
+      "id": "entropy-3",
+      "title": "Секрет с энтропией ровно 3,0 бит",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/k/ghijklmnghijklmnghijklmnghijklmn"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/k/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/k/:redacted"
+      }
+    },
+    {
+      "id": "entropy-low",
+      "title": "32 буквы с энтропией < 3,0 и без цифр не заменяются",
+      "input": {
+        "url": "https://example.com/k/ghijklmghijklmghijklmghijklmghij"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/k/ghijklmghijklmghijklmghijklmghij",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/k/ghijklmghijklmghijklmghijklmghij"
+      }
+    },
+    {
+      "id": "card",
+      "title": "Правило 1, номер карты с дефисами",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/c/4111-1111-1111-1111"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/c/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/c/:redacted"
+      }
+    },
+    {
+      "id": "iban",
+      "title": "Правило 1, IBAN",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/pay/DE89370400440532013000"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/pay/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/pay/:redacted"
+      }
+    },
+    {
+      "id": "iban-bad-checksum",
+      "title": "Форма IBAN с неверной контрольной суммой — правило 5",
+      "rule": "segment:5",
+      "input": {
+        "url": "https://example.com/pay/DE00370400440532013000"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/pay/:id",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/pay/:id"
+      }
+    },
+    {
+      "id": "mixed",
+      "title": "Несколько сегментов: заменяются только идентификаторы",
+      "rule": "segment:3",
+      "input": {
+        "url": "https://example.com/users/12345/orders/jane@example.com/items/2"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/users/:id/orders/:redacted/items/2",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/users/:id/orders/:redacted/items/2"
+      }
+    },
+    {
+      "id": "markers",
+      "title": "Маркеры :id и :redacted на входе не меняются",
+      "input": {
+        "url": "https://example.com/users/:id/files/:redacted"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/users/:id/files/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/users/:id/files/:redacted"
+      }
+    }
+  ]
+}

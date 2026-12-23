@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_ingest_last*/ DELETE FROM public.ingest_last WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fe27631052e4c6bdf15b272f06a145915c095be7e62dccbe5188ae9d09358e01"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_rename*/ UPDATE public.project SET name=$2 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "05103e6a9797b5016701c8c722cf17f53e9e943e815b62106c4ea3e0bf3dc978"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_session_reauthenticate*/ UPDATE public.auth_session SET reauth_at=now() WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0580793303827ef9e1c9348dffb31d7ad22259541412768bec175f7dc66ebdca"
+}

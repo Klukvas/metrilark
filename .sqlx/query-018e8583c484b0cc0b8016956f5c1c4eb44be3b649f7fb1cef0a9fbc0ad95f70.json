@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_expired_requests*/ SELECT id FROM public.registration_request WHERE expires_at<=now() AND id>$1 ORDER BY id LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "registration_request",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "018e8583c484b0cc0b8016956f5c1c4eb44be3b649f7fb1cef0a9fbc0ad95f70"
+}

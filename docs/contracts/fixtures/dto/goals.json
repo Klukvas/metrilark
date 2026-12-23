@@ -1,0 +1,119 @@
+{
+  "screen": "1-08",
+  "schema": "ReportEnvelope",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "project_id": "prj_01j3tw4000e008000000000051",
+    "project_timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-03-01"
+  },
+  "cases": [
+    {
+      "id": "goals-browser-and-server",
+      "title": "Браузерная цель с конверсией и серверная цель: конверсия null с no_visitor_identity, сравнение — no_value; серверная цель без базы",
+      "operation": "getGoalsReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "compare": "previous_period",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "goals": {
+            "rows": [
+              {
+                "goal_id": "goal_01j3tw4000e008000000000061",
+                "name": "Регистрация",
+                "source_class": "public_browser",
+                "metrics": [
+                  {
+                    "key": "conversion_rate",
+                    "unit": "fraction",
+                    "value": 0.039,
+                    "numerator": 46,
+                    "denominator": 1180,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false,
+                    "change_kind": "absolute",
+                    "previous": 0.0345,
+                    "previous_numerator": 38,
+                    "previous_denominator": 1102,
+                    "change": 0.0045
+                  },
+                  {
+                    "key": "goal_events",
+                    "unit": "count",
+                    "value": 52,
+                    "estimate": false,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 41,
+                    "change": 0.2683
+                  }
+                ]
+              },
+              {
+                "goal_id": "goal_01j3tw4000e008000000000062",
+                "name": "Оплата заказа (подтверждено сервером)",
+                "source_class": "trusted_server",
+                "metrics": [
+                  {
+                    "key": "conversion_rate",
+                    "unit": "fraction",
+                    "value": null,
+                    "reason": "no_visitor_identity",
+                    "estimate": true,
+                    "suppressed": false,
+                    "change_kind": "absolute",
+                    "previous": null,
+                    "previous_reason": "no_visitor_identity",
+                    "change": null,
+                    "change_reason": "no_value"
+                  },
+                  {
+                    "key": "goal_events",
+                    "unit": "count",
+                    "value": 19,
+                    "estimate": false,
+                    "suppressed": false,
+                    "change_kind": "relative",
+                    "previous": 0,
+                    "change": null,
+                    "change_reason": "no_baseline"
+                  }
+                ]
+              }
+            ]
+          },
+          "comparison": {
+            "from": "2026-10-25",
+            "to": "2026-10-31"
+          }
+        }
+      }
+    }
+  ]
+}

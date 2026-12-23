@@ -1,0 +1,205 @@
+{
+  "$comment": "Отпечаток повтора считается по результату этапа 1. Одно тело приходит в нескольких контекстах (IP, received_at, config_version с настройками этапа 2): expected.stage1 — клиентские поля после этапа 1, одинаковые для всех; expected.stage2 — referrer и путь после этапа 2 для каждого контекста. HMAC-векторы — vectors/fingerprint.json.",
+  "rule_source": "privacy.md#отпечаток-повтора",
+  "cases": [
+    {
+      "id": "other-ip",
+      "title": "Повтор с другого IP: этап 1 тот же",
+      "input": {
+        "body": {
+          "schema_version": 1,
+          "event_id": "019a0f10-0000-7000-8000-000000000001",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T23:59:00Z",
+          "url": "https://Example.com/users/john-smith/?utm_source=newsletter&gclid=abc#top",
+          "referrer": "https://blog.example.com/post",
+          "properties": {
+            "plan": "pro",
+            "contact": "jane@example.com",
+            "customer_email": "x"
+          }
+        },
+        "requests": [
+          {
+            "ip": "203.0.113.7",
+            "received_at": "2026-11-11T23:59:10Z",
+            "config_version": 3,
+            "project_domains": [],
+            "path_templates": []
+          },
+          {
+            "ip": "198.51.100.20",
+            "received_at": "2026-11-11T23:59:40Z",
+            "config_version": 3,
+            "project_domains": [],
+            "path_templates": []
+          }
+        ]
+      },
+      "expected": {
+        "stage1": {
+          "url": {
+            "host": "example.com",
+            "path": "/users/john-smith",
+            "utm_source": "newsletter",
+            "utm_medium": null,
+            "utm_campaign": null,
+            "utm_term": null,
+            "utm_content": null,
+            "ref": null
+          },
+          "referrer_host": "blog.example.com",
+          "properties": {
+            "plan": "pro",
+            "contact": "[redacted]"
+          },
+          "business_key": null
+        },
+        "stage2": [
+          {
+            "referrer_host": "blog.example.com",
+            "path": "/users/john-smith"
+          },
+          {
+            "referrer_host": "blog.example.com",
+            "path": "/users/john-smith"
+          }
+        ]
+      }
+    },
+    {
+      "id": "after-midnight",
+      "title": "Повтор после полуночи (новая соль): этап 1 тот же",
+      "input": {
+        "body": {
+          "schema_version": 1,
+          "event_id": "019a0f10-0000-7000-8000-000000000001",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T23:59:00Z",
+          "url": "https://Example.com/users/john-smith/?utm_source=newsletter&gclid=abc#top",
+          "referrer": "https://blog.example.com/post",
+          "properties": {
+            "plan": "pro",
+            "contact": "jane@example.com",
+            "customer_email": "x"
+          }
+        },
+        "requests": [
+          {
+            "ip": "203.0.113.7",
+            "received_at": "2026-11-11T23:59:10Z",
+            "config_version": 3,
+            "project_domains": [],
+            "path_templates": []
+          },
+          {
+            "ip": "203.0.113.7",
+            "received_at": "2026-11-12T00:00:30Z",
+            "config_version": 3,
+            "project_domains": [],
+            "path_templates": []
+          }
+        ]
+      },
+      "expected": {
+        "stage1": {
+          "url": {
+            "host": "example.com",
+            "path": "/users/john-smith",
+            "utm_source": "newsletter",
+            "utm_medium": null,
+            "utm_campaign": null,
+            "utm_term": null,
+            "utm_content": null,
+            "ref": null
+          },
+          "referrer_host": "blog.example.com",
+          "properties": {
+            "plan": "pro",
+            "contact": "[redacted]"
+          },
+          "business_key": null
+        },
+        "stage2": [
+          {
+            "referrer_host": "blog.example.com",
+            "path": "/users/john-smith"
+          },
+          {
+            "referrer_host": "blog.example.com",
+            "path": "/users/john-smith"
+          }
+        ]
+      }
+    },
+    {
+      "id": "config-change",
+      "title": "Повтор после смены config_version: этап 2 другой, этап 1 тот же",
+      "input": {
+        "body": {
+          "schema_version": 1,
+          "event_id": "019a0f10-0000-7000-8000-000000000001",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T23:59:00Z",
+          "url": "https://Example.com/users/john-smith/?utm_source=newsletter&gclid=abc#top",
+          "referrer": "https://blog.example.com/post",
+          "properties": {
+            "plan": "pro",
+            "contact": "jane@example.com",
+            "customer_email": "x"
+          }
+        },
+        "requests": [
+          {
+            "ip": "203.0.113.7",
+            "received_at": "2026-11-11T23:59:10Z",
+            "config_version": 3,
+            "project_domains": [],
+            "path_templates": []
+          },
+          {
+            "ip": "203.0.113.7",
+            "received_at": "2026-11-11T23:59:40Z",
+            "config_version": 4,
+            "project_domains": [
+              "example.com"
+            ],
+            "path_templates": [
+              "/users/:id"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "stage1": {
+          "url": {
+            "host": "example.com",
+            "path": "/users/john-smith",
+            "utm_source": "newsletter",
+            "utm_medium": null,
+            "utm_campaign": null,
+            "utm_term": null,
+            "utm_content": null,
+            "ref": null
+          },
+          "referrer_host": "blog.example.com",
+          "properties": {
+            "plan": "pro",
+            "contact": "[redacted]"
+          },
+          "business_key": null
+        },
+        "stage2": [
+          {
+            "referrer_host": "blog.example.com",
+            "path": "/users/john-smith"
+          },
+          {
+            "referrer_host": null,
+            "path": "/users/:id"
+          }
+        ]
+      }
+    }
+  ]
+}

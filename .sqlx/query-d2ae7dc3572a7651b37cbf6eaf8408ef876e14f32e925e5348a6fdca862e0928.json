@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_diagnostic_token*/ DELETE FROM public.diagnostic_token WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d2ae7dc3572a7651b37cbf6eaf8408ef876e14f32e925e5348a6fdca862e0928"
+}

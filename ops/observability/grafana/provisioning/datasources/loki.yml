@@ -1,0 +1,9 @@
+# Logs of both nodes; Alloy has dropped what privacy.md forbids (4-08 S2).
+apiVersion: 1
+datasources:
+  - name: loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: ${METRILARK_LOKI_URL}
+    editable: false

@@ -1,0 +1,150 @@
+# Alerting rules «Удаление, реестр, паузы» of docs/operations/README.md
+# «Алерты» (4-08 D1). Prometheus format: promtool tests them,
+# scripts/ci/alert_rules_convert.py turns them into Grafana rules. The alert
+# name is the id of its row.
+#
+# The age gauges are written by every worker once a cycle from the control
+# plane (crates/storage/src/deletion_runner/observe.rs), before the runner
+# checks pause and leadership, and read 0 while nothing is open: one series
+# per instance, so every rule takes `max`. The deletion queue's two series
+# (`deletion_mutations_unfinished`, `deletion_windows_missed_consecutive`)
+# come from the leading worker only and read 0 elsewhere; the missed-window
+# count lives in memory, so a restart starts it from 0 and the alert comes
+# later, never falsely (backstop: deletion_not_done_24h).
+#
+# `deletion_mutations_killed_total` is not zero-initialised: a series appears
+# with its first increment, so the rule reads `increase(x[1h]) > 0 or
+# (x unless (x <= last_over_time(x[1d] offset 1h)))` (see processing.yml).
+#
+# The hour gates read hour() of the evaluation time in UTC, as the windows
+# of crates/processing/src/deletion/ch/window.rs do (01-03 and 10-12 UTC).
+groups:
+  - name: deletion
+    interval: 30s
+    rules:
+      # ADR-0007 п. 13: a scheduled job whose purge_after passed more than an
+      # hour ago and that is still not fenced.
+      - alert: deletion_fence_overdue
+        expr: max(deletion_fence_overdue_seconds) > 3600
+        for: 5m
+        labels:
+          severity: alert
+        annotations:
+          summary: "A deletion job is still not fenced more than 1 h after purge_after"
+          runbook_url: docs/operations/runbooks/deletion-overdue.md
+      - alert: deletion_fence_ack_missing
+        expr: max(deletion_fence_ack_missing_seconds) > 3600
+        for: 5m
+        labels:
+          severity: alert
+        annotations:
+          summary: "A fenced deletion job has had no fence_ack for more than 1 h"
+          runbook_url: docs/operations/runbooks/deletion-overdue.md
+      # The age counts from fence_ack of any job not yet deleted.
+      - alert: deletion_not_done_20h
+        expr: max(deletion_acked_unfinished_seconds) > 20 * 3600
+        labels:
+          severity: alert
+        annotations:
+          summary: "A deletion job is not deleted 20 h after fence_ack"
+          runbook_url: docs/operations/runbooks/deletion-overdue.md
+      - alert: deletion_not_done_24h
+        expr: max(deletion_acked_unfinished_seconds) > 24 * 3600
+        labels:
+          severity: page
+        annotations:
+          summary: "A deletion job is not deleted 24 h after fence_ack"
+          runbook_url: docs/operations/runbooks/deletion-overdue.md
+      # The queue counts a window that closed with targets for ClickHouse and
+      # no batch sent; a window that sent one resets it.
+      - alert: deletion_window_missed_twice
+        expr: max(deletion_windows_missed_consecutive) >= 2
+        labels:
+          severity: page
+        annotations:
+          summary: "Two maintenance windows in a row closed with deletion targets and no mutation sent"
+          runbook_url: docs/operations/runbooks/deletion-overdue.md
+      # ADR-0007 п. 13: the queue kills a failed mutation or one running past
+      # 2 h (HUNG_AFTER).
+      - alert: deletion_mutation_stuck
+        expr: >-
+          increase(deletion_mutations_killed_total[1h]) > 0
+          or (deletion_mutations_killed_total unless (deletion_mutations_killed_total <= last_over_time(deletion_mutations_killed_total[1d] offset 1h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "A ClickHouse deletion mutation failed or hung for more than 2 h and was killed"
+          runbook_url: docs/operations/runbooks/deletion-overdue.md
+      # Reading of «окно длиннее 2 ч»: mutations of a window still running in
+      # the hour after it closed (the windows end at 03:00 and 12:00 UTC).
+      - alert: deletion_maintenance_window_long
+        expr: max(deletion_mutations_unfinished) > 0 and on() (hour() == 3 or hour() == 12)
+        labels:
+          severity: alert
+        annotations:
+          summary: "Deletion mutations are still running in the hour after the maintenance window closed"
+          runbook_url: docs/operations/runbooks/deletion-overdue.md
+      # The age gauges above are written by observe.rs once a cycle. A failed
+      # read keeps their last values and counts here (+0 at start); failures
+      # in nearly every cycle of 5 min (one cycle is 60 s) mean the gauges
+      # no longer say anything, so every rule above them is blind.
+      - alert: deletion_observe_failing
+        expr: increase(deletion_observe_failures_total[5m]) >= 4
+        labels:
+          severity: alert
+        annotations:
+          summary: "The worker cannot read the control plane for the deletion gauges: several cycles in a row failed"
+          runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: registry
+    interval: 30s
+    rules:
+      # ADR-0007 п. 11: the oldest row of registry_copy_outbox. The ADR has no
+      # exemption for a pause: while `deletion_runner` or `all` stands in
+      # maintenance_pause the runner returns before draining the outbox, so
+      # this rule pages in a deliberate pause too (restore step 16 lifts it).
+      - alert: registry_copy_outbox_stale
+        expr: max(registry_copy_outbox_oldest_seconds) > 300
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "The registry copy outbox has a row older than 5 min (also while a runner pause stands: the runner does not drain it then)"
+          runbook_url: docs/operations/runbooks/registry-hold.md
+      # ADR-0008 п. 7: holds of kind project or organization stop at once;
+      # kind user or property_key wait for a person (alert at once, page
+      # after 24 h inside working hours 10:00-20:00 UTC).
+      - alert: registry_hold_immediate
+        expr: max(registry_holds_unconfirmed{scope="project_org"}) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "A registry hold of a project or organization is unconfirmed"
+          runbook_url: docs/operations/runbooks/registry-hold.md
+      - alert: registry_hold_user_key_alert
+        expr: max(registry_holds_unconfirmed{scope="user_key"}) > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "A registry hold of a user or property key is unconfirmed"
+          runbook_url: docs/operations/runbooks/registry-hold.md
+      - alert: registry_hold_user_key_page
+        expr: >-
+          max(registry_hold_oldest_seconds{scope="user_key"}) > 24 * 3600
+          and on() (hour() >= 10 and hour() < 20)
+        labels:
+          severity: page
+        annotations:
+          summary: "A registry hold of a user or property key has been unconfirmed for more than 24 h"
+          runbook_url: docs/operations/runbooks/registry-hold.md
+  - name: pauses
+    interval: 30s
+    rules:
+      # The README names no runbook for this id; deletion-overdue.md is the
+      # area runbook that explains the pause rows (maintenance_pause).
+      - alert: maintenance_pause_stuck
+        expr: max(maintenance_pause_oldest_seconds) > 6 * 3600
+        labels:
+          severity: alert
+        annotations:
+          summary: "A maintenance_pause row has stood for more than 6 h"
+          runbook_url: docs/operations/runbooks/deletion-overdue.md

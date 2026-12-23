@@ -1,0 +1,11 @@
+﻿"dimension_value","is_other","metric","unit","value","numerator","denominator","estimate","reason"
+"pageview",false,"visitors","visitor_days",1,,,true,
+"pageview",false,"visits","count",1,,,true,
+"pageview",false,"pageviews","count",2,,,false,
+"pageview",false,"events","count",0,,,false,
+"pageview",false,"bounce_rate","fraction",0.0,0,1,true,
+"signup",false,"visitors","visitor_days",0,,,true,
+"signup",false,"visits","count",0,,,true,
+"signup",false,"pageviews","count",0,,,false,
+"signup",false,"events","count",0,,,false,
+"signup",false,"bounce_rate","fraction",,0,0,true,"no_denominator"

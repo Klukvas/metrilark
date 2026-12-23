@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_write_pause*/ SELECT job FROM public.maintenance_pause WHERE job IN ('billing_write')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "job",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "maintenance_pause",
+            "name": "job"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "dd77236db2d24fef23e0d4f8dae554cc737ef2877b85a788ef3e6d7fb7fd17c5"
+}

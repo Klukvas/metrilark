@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_exports_delete*/ DELETE FROM public.export WHERE state IN ('expired','failed') AND object_key IS NULL AND finished_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ccec6a38a85e0b7a208fce79fa18bf3e953daf9aaac58a4d19008a7c6103421c"
+}

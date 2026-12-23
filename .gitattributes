@@ -1,0 +1,2 @@
+# Golden export files are compared byte for byte: keep their BOM and CRLF.
+docs/contracts/fixtures/csv/golden/** -text

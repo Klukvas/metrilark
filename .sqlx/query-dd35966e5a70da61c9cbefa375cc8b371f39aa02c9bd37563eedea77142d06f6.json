@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:probe_identifier*/ SELECT value FROM public.public_identifier WHERE environment_id=$1 AND rotated_at IS NULL AND revoked_at IS NULL AND suspended_at IS NULL AND valid_until IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "public_identifier",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "dd35966e5a70da61c9cbefa375cc8b371f39aa02c9bd37563eedea77142d06f6"
+}

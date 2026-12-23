@@ -1,0 +1,10 @@
+# Host settings of a node (4-09 S13, ADR-0009). cloud-init sets the first two
+# at first boot already; this file keeps them across later changes.
+# No core dumps: they would carry the visitor salt and secrets.
+kernel.core_pattern = |/bin/false
+fs.suid_dumpable = 0
+# Docker forwards between its bridges and the uplinks.
+net.ipv4.ip_forward = 1
+# Strict reverse path: a packet claiming a WireGuard address must come in on wg0.
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.default.rp_filter = 1

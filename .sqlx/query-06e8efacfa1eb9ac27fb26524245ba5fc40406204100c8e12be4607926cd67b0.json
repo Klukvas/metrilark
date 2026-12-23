@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:failover_tokens_new_email_clear*/ UPDATE public.one_time_token SET new_email=NULL,new_email_canonical=NULL WHERE kind='email_change'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "06e8efacfa1eb9ac27fb26524245ba5fc40406204100c8e12be4607926cd67b0"
+}

@@ -1,0 +1,9 @@
+﻿"date","incomplete","metric","unit","value","numerator","denominator","estimate","reason"
+2026-11-11,false,"visitors","visitor_days",1,,,true,
+2026-11-11,false,"visits","count",1,,,true,
+2026-11-11,false,"pageviews","count",2,,,false,
+2026-11-11,false,"events","count",0,,,false,
+2026-11-11,false,"server_events","count",1,,,false,
+2026-11-11,false,"views_per_visit","ratio",2.0,2,1,true,
+2026-11-11,false,"bounce_rate","fraction",0.0,0,1,true,
+2026-11-11,false,"visit_duration","seconds",600.0,600,1,true,

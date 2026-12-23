@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_notice_window_closes*/ SELECT organization_id,window_start,window_end,plan_id,over_100 FROM public.quota_window_close WHERE window_end>now()-interval '62 days'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "quota_window_close",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "window_start",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "quota_window_close",
+            "name": "window_start"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "window_end",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "quota_window_close",
+            "name": "window_end"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "plan_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "quota_window_close",
+            "name": "plan_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "over_100",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "quota_window_close",
+            "name": "over_100"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e34fb637ad10d2552b4f8765e3bd4b8cfac7f4fc0249437c71c38a04e4c220e5"
+}

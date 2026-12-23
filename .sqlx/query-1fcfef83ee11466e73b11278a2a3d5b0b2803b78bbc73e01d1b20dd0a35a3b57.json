@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_project_settings*/ DELETE FROM public.project_settings WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1fcfef83ee11466e73b11278a2a3d5b0b2803b78bbc73e01d1b20dd0a35a3b57"
+}

@@ -1,0 +1,32 @@
+{
+  "screen": "1-06",
+  "schema": "ProjectSettings",
+  "cases": [
+    {
+      "operation": "getProjectSettings",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "config_version": 1,
+        "domains": [],
+        "path_templates": [],
+        "property_allowlist": [],
+        "property_denylist": [],
+        "blocked_event_names": [],
+        "property_policy": "open",
+        "updated_at": "2026-03-01T08:00:00Z",
+        "updated_by": null
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "id": "project-settings-current",
+      "title": "Sanitized API response: getProjectSettings"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "run_id": 1794505771787649000,
+  "version": "180006",
+  "cases": [
+    {
+      "operation": "create_partition",
+      "holder_pid": 492,
+      "ddl_pid": 493,
+      "actor_pid": 494,
+      "precondition": [
+        [
+          "493",
+          "relation",
+          "{492}"
+        ]
+      ],
+      "ddl_locks": [
+        [
+          "20353",
+          "arrival_create_partition_1794505769652780000",
+          "p",
+          "AccessExclusiveLock",
+          "false"
+        ]
+      ],
+      "actor_state": {
+        "rows": [
+          [
+            "494",
+            "relation",
+            "{493}"
+          ]
+        ],
+        "commands": [
+          "SELECT 1"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "insert_seconds": 0.9980264170008013,
+      "insert_result": {
+        "rows": [],
+        "commands": [
+          "INSERT 0 1"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "ddl_result": {
+        "rows": [],
+        "commands": [],
+        "notices": [],
+        "errors": [
+          {
+            "S": "ERROR",
+            "V": "ERROR",
+            "C": "55P03",
+            "M": "canceling statement due to lock timeout",
+            "F": "postgres.c",
+            "L": "3437",
+            "R": "ProcessInterrupts"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "ordinary_detach",
+      "holder_pid": 498,
+      "ddl_pid": 499,
+      "actor_pid": 500,
+      "precondition": [
+        [
+          "499",
+          "relation",
+          "{498}"
+        ]
+      ],
+      "ddl_locks": [
+        [
+          "20365",
+          "arrival_ordinary_detach_1794505769652780000",
+          "p",
+          "AccessExclusiveLock",
+          "false"
+        ]
+      ],
+      "actor_state": {
+        "rows": [
+          [
+            "500",
+            "relation",
+            "{499}"
+          ]
+        ],
+        "commands": [
+          "SELECT 1"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "insert_seconds": 0.9963804999933927,
+      "insert_result": {
+        "rows": [],
+        "commands": [
+          "INSERT 0 1"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "ddl_result": {
+        "rows": [],
+        "commands": [],
+        "notices": [],
+        "errors": [
+          {
+            "S": "ERROR",
+            "V": "ERROR",
+            "C": "55P03",
+            "M": "canceling statement due to lock timeout",
+            "F": "postgres.c",
+            "L": "3437",
+            "R": "ProcessInterrupts"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "attach",
+      "holder_pid": 504,
+      "ddl_pid": 505,
+      "actor_pid": 506,
+      "precondition": {
+        "ddl_locks_held": [
+          [
+            "20377",
+            "arrival_attach_1794505769652780000",
+            "p",
+            "ShareUpdateExclusiveLock",
+            "true"
+          ],
+          [
+            "20386",
+            "arrival_attach_1794505769652780000_future",
+            "r",
+            "AccessExclusiveLock",
+            "true"
+          ]
+        ]
+      },
+      "ddl_locks": [
+        [
+          "20377",
+          "arrival_attach_1794505769652780000",
+          "p",
+          "ShareUpdateExclusiveLock",
+          "true"
+        ],
+        [
+          "20386",
+          "arrival_attach_1794505769652780000_future",
+          "r",
+          "AccessExclusiveLock",
+          "true"
+        ]
+      ],
+      "actor_state": {
+        "rows": [
+          [
+            "506",
+            "ClientRead",
+            "{}"
+          ]
+        ],
+        "commands": [
+          "SELECT 1"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "insert_seconds": 0.0018689589996938594,
+      "insert_result": {
+        "rows": [],
+        "commands": [
+          "INSERT 0 1"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "ddl_result": {
+        "rows": [],
+        "commands": [
+          "ALTER TABLE"
+        ],
+        "notices": [],
+        "errors": []
+      }
+    }
+  ],
+  "outcome": "PASS"
+}

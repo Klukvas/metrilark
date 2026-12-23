@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_export_object_deleted*/ UPDATE public.export SET object_key=NULL WHERE id=$1 AND object_key=$2 AND state IN ('expired','failed')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4648b0c8344584ad677b51341d4d1c6f6c8fee401cc7d80912ce33f588a6e8dc"
+}

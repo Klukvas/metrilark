@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:reconcile_hold_reopen*/ UPDATE public.registry_hold SET confirmed_at=NULL WHERE registry_seq=$1 AND confirmed_at IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b8153e5839ab3ab7dc10d7c969cd49607622ed3487f5dfe81bd4d3fac2e7c276"
+}

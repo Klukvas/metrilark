@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_anomaly_unnotified*/ SELECT project_id,hour_utc,kind FROM public.quota_anomaly WHERE notified_at IS NULL AND project_id>$2 ORDER BY project_id,hour_utc,kind LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "quota_anomaly",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "hour_utc",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "quota_anomaly",
+            "name": "hour_utc"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "quota_anomaly",
+            "name": "kind"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "637dcd1311789ffc2deb670ad77fa880a3471996a65ca45776794773d7de2574"
+}

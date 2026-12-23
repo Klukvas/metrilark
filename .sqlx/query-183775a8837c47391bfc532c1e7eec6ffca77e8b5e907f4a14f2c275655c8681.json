@@ -1,0 +1,1 @@
+{"db_name": "PostgreSQL", "query": "/*cp:salt_lock*/ SELECT public.salt_leader_try() AS acquired", "describe": {"columns": [], "parameters": {"Left": []}, "nullable": []}, "hash": "183775a8837c47391bfc532c1e7eec6ffca77e8b5e907f4a14f2c275655c8681"}

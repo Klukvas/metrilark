@@ -1,0 +1,177 @@
+{
+  "screen": "1-08",
+  "schema": "ReportEnvelope",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "project_id": "prj_01j3tw4000e008000000000051",
+    "project_timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-03-01"
+  },
+  "cases": [
+    {
+      "id": "funnel-data-unavailable",
+      "title": "Воронка за день целиком в разрыве: steps и conversion_rate null с data_unavailable, без numerator и denominator (N-03)",
+      "operation": "getFunnelReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-09",
+        "to": "2026-11-09",
+        "funnel_id": "fnl_01j3tw4000e008000000001w01",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-09",
+          "to": "2026-11-09",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [
+          {
+            "from": "2026-11-08T22:00:00Z",
+            "to": "2026-11-09T22:00:00Z",
+            "reason": "journal_new_epoch"
+          }
+        ],
+        "data": {
+          "funnel": {
+            "window": "visit",
+            "unit": "visitor_days",
+            "estimate": true,
+            "steps": null,
+            "conversion_rate": null,
+            "reason": "data_unavailable"
+          }
+        }
+      }
+    },
+    {
+      "id": "funnel-foreign-timezone-in-gap",
+      "title": "Воронка в чужой timezone, день UTC целиком в разрыве: data_unavailable важнее timezone_differs_from_project",
+      "operation": "getFunnelReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-09",
+        "to": "2026-11-09",
+        "timezone": "UTC",
+        "funnel_id": "fnl_01j3tw4000e008000000001w01",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-09",
+          "to": "2026-11-09",
+          "timezone": "Etc/UTC",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [
+          {
+            "from": "2026-11-08T22:00:00Z",
+            "to": "2026-11-10T00:00:00Z",
+            "reason": "journal_new_epoch"
+          }
+        ],
+        "data": {
+          "funnel": {
+            "window": "visit",
+            "unit": "visitor_days",
+            "estimate": true,
+            "steps": null,
+            "conversion_rate": null,
+            "reason": "data_unavailable"
+          }
+        }
+      }
+    },
+    {
+      "id": "funnel-after-midnight",
+      "title": "Воронка «по вчера» через 20 с после полуночи: watermark ещё не дошёл до полуночи — is_complete false, хотя период без «сегодня» (m-06)",
+      "operation": "getFunnelReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-10",
+        "to": "2026-11-10",
+        "funnel_id": "fnl_01j3tw4000e008000000001w01",
+        "now": "2026-11-10T22:00:20Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-10",
+          "to": "2026-11-10",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-10T22:00:20Z",
+        "freshness": {
+          "processed_until": "2026-11-10T21:59:49Z",
+          "is_complete": false
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "funnel": {
+            "window": "visit",
+            "unit": "visitor_days",
+            "estimate": true,
+            "steps": [
+              {
+                "index": 1,
+                "match": {
+                  "type": "pageview",
+                  "path": "/pricing"
+                },
+                "visitors": 120
+              },
+              {
+                "index": 2,
+                "match": {
+                  "type": "event",
+                  "name": "signup"
+                },
+                "visitors": 45,
+                "dropoff": 75
+              }
+            ],
+            "conversion_rate": 0.375,
+            "numerator": 45,
+            "denominator": 120,
+            "low_sample": false
+          }
+        }
+      }
+    }
+  ]
+}

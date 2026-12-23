@@ -1,0 +1,18 @@
+# pg_hba of journal-pg (4-09 S8, ADR-0001 §12; 4-08 P4). The first matching
+# line wins, so every reject precedes the broader line that would admit it.
+# The socket directory belongs to the slot's account and is shared only with
+# that slot's journal-guard and journal-init, so `local trust` reaches no
+# other process (as in dev); the operator's logins never use it.
+# Known limit: the operator /32 line is unreachable until the operator is a
+# WireGuard peer (gap OPWG, stage 6-01); it fails closed meanwhile.
+# TYPE  DATABASE                         USER                                  ADDRESS                                              METHOD
+local   all                              failover,journal_operator                                                                  reject
+local   all                              all                                                                                        trust
+host    replication                      replicator                            ${METRILARK_PEER_WIREGUARD_ADDRESS}/32               scram-sha-256
+host    ${METRILARK_JOURNAL_DATABASE}    failover,journal_operator             ${METRILARK_NETWORK_OPERATOR_WIREGUARD_ADDRESS}/32   scram-sha-256
+host    all                              failover,journal_operator,replicator  ${METRILARK_DATA_COMPOSE_CIDR}                       reject
+host    all                              failover,journal_operator,replicator  ${METRILARK_NETWORK_WIREGUARD_CIDR}                  reject
+host    ${METRILARK_JOURNAL_DATABASE}    monitor                               ${METRILARK_DATA_COMPOSE_CIDR}                       scram-sha-256
+host    all                              monitor                               ${METRILARK_NETWORK_WIREGUARD_CIDR}                  reject
+host    ${METRILARK_JOURNAL_DATABASE}    all                                   ${METRILARK_DATA_COMPOSE_CIDR}                       scram-sha-256
+host    ${METRILARK_JOURNAL_DATABASE}    all                                   ${METRILARK_NETWORK_WIREGUARD_CIDR}                  scram-sha-256

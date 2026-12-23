@@ -1,0 +1,39 @@
+# Custom queries of postgres_exporter (4-08 R3), read by both exporters of a
+# node through --extend.query-path (v0.20.1 marks the flag deprecated but
+# still honours it; there is no other way to add a query). They run as the
+# monitoring login (pg_read_all_stats, no other privilege): pg_stat_activity
+# and pg_stat_wal_receiver are the only relations read.
+#
+# pg_role_xact: age of the oldest transaction that holds an xid, per login,
+# for journal_role_xid_long (ADR-0001 §7). No row for a login without such a
+# transaction: the rule reads absence as quiet. On the control cluster none of
+# the four logins exists, so the query returns nothing there.
+pg_role_xact:
+  query: >-
+    SELECT usename::text AS usename,
+           COALESCE(max(EXTRACT(EPOCH FROM clock_timestamp() - xact_start)), 0)::float8 AS max_xid_age_seconds
+    FROM pg_stat_activity
+    WHERE backend_xid IS NOT NULL
+      AND usename IN ('journal_maint', 'ledger_journal', 'budget_sampler', 'failover')
+    GROUP BY usename
+  master: true
+  metrics:
+    - usename:
+        usage: "LABEL"
+        description: "Login that holds the transaction"
+    - max_xid_age_seconds:
+        usage: "GAUGE"
+        description: "Age in seconds of the oldest transaction with an xid of this login"
+
+# pg_wal_receiver: 1 while this server receives WAL from its primary. A
+# primary has no receiver and reports 0, a replica that lost its stream
+# reports 0 too; control_plane_replica_lag reads it only on a replica
+# (pg_replication_is_replica), because the lag metric alone is 0 for a
+# replica that is disconnected and idle.
+pg_wal_receiver:
+  query: "SELECT count(*)::float8 AS streaming FROM pg_stat_wal_receiver WHERE status = 'streaming'"
+  master: true
+  metrics:
+    - streaming:
+        usage: "GAUGE"
+        description: "1 while the WAL receiver is streaming, else 0"

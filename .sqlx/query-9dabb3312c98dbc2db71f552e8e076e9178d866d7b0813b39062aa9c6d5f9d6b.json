@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_export*/ DELETE FROM public.export WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9dabb3312c98dbc2db71f552e8e076e9178d866d7b0813b39062aa9c6d5f9d6b"
+}

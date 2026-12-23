@@ -1,0 +1,35 @@
+{
+  "screen": "1-06",
+  "schema": "OrganizationSummaryList",
+  "cases": [
+    {
+      "operation": "listOrganizations",
+      "status": 200,
+      "request": {
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "items": [
+          {
+            "deletion": null,
+            "id": "org_01j3tw4000e00800000000005h",
+            "lifecycle_state": "active",
+            "name": "Metrilark Demo",
+            "registry_hold": null,
+            "role": "owner"
+          },
+          {
+            "deletion": null,
+            "id": "org_01j3tw4000e00800000000007a",
+            "lifecycle_state": "active",
+            "name": "Очень длинное название второй организации для проверки переноса в переключателе",
+            "registry_hold": null,
+            "role": "viewer"
+          }
+        ]
+      },
+      "id": "organizations-current",
+      "title": "Sanitized API response: listOrganizations"
+    }
+  ]
+}

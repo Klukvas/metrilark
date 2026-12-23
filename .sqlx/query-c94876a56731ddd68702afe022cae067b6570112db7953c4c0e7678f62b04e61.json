@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:observe_holds*/ SELECT kind,held_at FROM public.registry_hold WHERE confirmed_at IS NULL AND voided_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "registry_hold",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "held_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "registry_hold",
+            "name": "held_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "c94876a56731ddd68702afe022cae067b6570112db7953c4c0e7678f62b04e61"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_people_holds*/ SELECT user_id FROM public.registry_hold WHERE kind='user' AND user_id=ANY($1) AND confirmed_at IS NULL AND voided_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "registry_hold",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "56a0add197f0b467752dcc04ba76be88a041e0a1a6e465a76b4676ca5ba35943"
+}

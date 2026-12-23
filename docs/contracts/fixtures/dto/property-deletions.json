@@ -1,0 +1,138 @@
+{
+  "screen": "4-13",
+  "schema": "PropertyDeletion",
+  "$comment": "requestPropertyDeletion (202, admin, step-up) and getPropertyDeletion: hidden → purging → verifying → completed; live_purge_deadline = requested_at + 48 h, backups_expire_by = purge + 35 days, null before the purge. Checks: checks/dto_property_deletions.py.",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "project_id": "prj_01j3tw4000e008000000000051"
+  },
+  "cases": [
+    {
+      "id": "property-deletion-created",
+      "title": "Admin удаляет данные двух ключей задним числом после step-up: 202, операция hidden — ключи уже скрыты из отчётов и заблокированы",
+      "operation": "requestPropertyDeletion",
+      "status": 202,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "now": "2026-12-15T09:40:00Z",
+        "body": {
+          "keys": [
+            "customer_email",
+            "coupon"
+          ]
+        }
+      },
+      "response": {
+        "id": "pdl_01j3tw4000e008000000000a01",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "keys": [
+          "customer_email",
+          "coupon"
+        ],
+        "state": "hidden",
+        "requested_at": "2026-12-15T09:40:00Z",
+        "requested_by": {
+          "kind": "user",
+          "user_id": "usr_01j3tw4000e0080000000000a1",
+          "name": "Анна Коваль",
+          "user_deleted": false
+        },
+        "live_purge_deadline": "2026-12-17T09:40:00Z",
+        "completed_at": null,
+        "backups_expire_by": null
+      }
+    },
+    {
+      "id": "property-deletion-purging",
+      "title": "Идёт удаление из аналитического хранилища (мутации ClickHouse): срок копий ещё не известен",
+      "operation": "getPropertyDeletion",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "property_deletion_id": "pdl_01j3tw4000e008000000000a01",
+        "now": "2026-12-16T02:00:00Z"
+      },
+      "response": {
+        "id": "pdl_01j3tw4000e008000000000a01",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "keys": [
+          "customer_email",
+          "coupon"
+        ],
+        "state": "purging",
+        "requested_at": "2026-12-15T09:40:00Z",
+        "requested_by": {
+          "kind": "user",
+          "user_id": "usr_01j3tw4000e0080000000000a1",
+          "name": "Анна Коваль",
+          "user_deleted": false
+        },
+        "live_purge_deadline": "2026-12-17T09:40:00Z",
+        "completed_at": null,
+        "backups_expire_by": null
+      }
+    },
+    {
+      "id": "property-deletion-verifying",
+      "title": "Данные удалены, идёт проверка их отсутствия: копии истекут через 35 суток после удаления",
+      "operation": "getPropertyDeletion",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "property_deletion_id": "pdl_01j3tw4000e0080000000009z1",
+        "now": "2026-12-13T12:00:00Z"
+      },
+      "response": {
+        "id": "pdl_01j3tw4000e0080000000009z1",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "keys": [
+          "phone"
+        ],
+        "state": "verifying",
+        "requested_at": "2026-12-12T08:00:00Z",
+        "requested_by": {
+          "kind": "user",
+          "user_id": "usr_01j3tw4000e0080000000000a2",
+          "name": "Олег Литвин",
+          "user_deleted": false
+        },
+        "live_purge_deadline": "2026-12-14T08:00:00Z",
+        "completed_at": null,
+        "backups_expire_by": "2027-01-17T09:00:00Z"
+      }
+    },
+    {
+      "id": "property-deletion-completed",
+      "title": "Удаление завершено; запросивший его участник с тех пор удалил аккаунт — «Удалённый пользователь»",
+      "operation": "getPropertyDeletion",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "property_deletion_id": "pdl_01j3tw4000e0080000000009y1",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "pdl_01j3tw4000e0080000000009y1",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "keys": [
+          "utm_email"
+        ],
+        "state": "completed",
+        "requested_at": "2026-12-01T08:00:00Z",
+        "requested_by": {
+          "kind": "user",
+          "user_id": "usr_01j3tw4000e0080000000000a3",
+          "name": null,
+          "user_deleted": true
+        },
+        "live_purge_deadline": "2026-12-03T08:00:00Z",
+        "completed_at": "2026-12-03T06:00:00Z",
+        "backups_expire_by": "2027-01-06T20:00:00Z"
+      }
+    }
+  ]
+}

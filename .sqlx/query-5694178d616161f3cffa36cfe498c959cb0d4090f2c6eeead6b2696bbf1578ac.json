@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_ingest_outcome_flush_delete*/ DELETE FROM public.ingest_outcome_flush WHERE flushed_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5694178d616161f3cffa36cfe498c959cb0d4090f2c6eeead6b2696bbf1578ac"
+}

@@ -1,0 +1,82 @@
+# The full journal of the local staging stand (ticket 4-14 S6, decision D-8):
+# the dev-compose 2-01 cluster itself, loaded by scripts/dev/staging-up.sh
+# after deploy/local-staging.yml when the stand is `up --journal full`
+# (staging-smoke, restore drills of 4-07, runbooks of 4-08).
+#
+# Every service extends its definition in docker-compose.dev.yml, which this
+# file only reads: a 3 GiB primary with pg_hba by role (the superuser only
+# on the unix socket), a 1 GiB synchronous standby, journal-migrate and
+# journal-init over that socket, one journal-guard on each node. What the
+# stand adds is its label, so `down` finds every container and volume, the
+# guards' 64 MiB of the plan's budget (§3), and the guards' /metrics for the
+# stand's Prometheus (4-08 S5b): each guard listens on every interface of its
+# container and joins the observability network, as Caddy's :2020 does, and
+# publishes no port, so the endpoint stays inside the container networks.
+#
+# compose.env (scripts/dev/stand_services.py) gives what the dev definitions
+# interpolate: the superuser `postgres` with the stand's journal-admin
+# password, loopback host ports chosen before `up`, and the Linux release
+# binaries of scripts/ci/staging_build.py --linux (no features). Extending
+# interpolates the whole dev file, so its other required values get a
+# placeholder no stand service reads.
+#
+# The services keep the dev profile `journal`: a plain `up` starts none of
+# them, and staging-up.sh brings them up in order (primary, standby, migrate,
+# init, guards), as scripts/ci/journal_e8.py does, since the one-shot
+# migrate and init cannot ride `up --wait`.
+
+volumes:
+  journal-pg-socket:
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+  journal-slot-a:
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+
+services:
+  journal-pg:
+    extends: {file: ../docker-compose.dev.yml, service: journal-pg}
+    entrypoint: ["/bin/bash", "/stand/journal-operator-hba.sh", "command"]
+    environment:
+      STAND_JOURNAL_OPERATOR_IPV4: ${STAND_JOURNAL_OPERATOR_IPV4:-}
+    volumes:
+      - ./local-staging/journal-operator-hba.sh:/stand/journal-operator-hba.sh:ro
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+
+  journal-pg-standby:
+    extends: {file: ../docker-compose.dev.yml, service: journal-pg-standby}
+    entrypoint: ["/bin/bash", "/stand/journal-operator-hba.sh", "command"]
+    environment:
+      STAND_JOURNAL_OPERATOR_IPV4: ${STAND_JOURNAL_OPERATOR_IPV4:-}
+    volumes:
+      - ./local-staging/journal-operator-hba.sh:/stand/journal-operator-hba.sh:ro
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+
+  journal-migrate:
+    extends: {file: ../docker-compose.dev.yml, service: journal-migrate}
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+
+  journal-init:
+    extends: {file: ../docker-compose.dev.yml, service: journal-init}
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+
+  journal-guard:
+    extends: {file: ../docker-compose.dev.yml, service: journal-guard}
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+    mem_limit: 64m
+    environment: &guard-metrics
+      METRILARK__JOURNAL_GUARD__OPS_LISTEN_ADDR: 0.0.0.0:9184
+    networks: &guard-networks [default, observability]
+
+  journal-guard-standby:
+    extends: {file: ../docker-compose.dev.yml, service: journal-guard-standby}
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+    mem_limit: 64m
+    environment: *guard-metrics
+    networks: *guard-networks

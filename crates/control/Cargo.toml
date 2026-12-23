@@ -1,0 +1,22 @@
+[package]
+name = "metrilark-control"
+description = "Metrilark control module"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+chrono.workspace = true
+rand.workspace = true
+sha2.workspace = true
+idna.workspace = true
+publicsuffix = { version = "2.3.0", default-features = false }
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_revoke_audit*/ INSERT INTO public.operator_event (actor_kind,target_type,target_id,action) VALUES ('operator','user',$1,'auth.revoke_user')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9a3933964d5fb519c6d79e20932b4e14c1e51b181a18f808fb421385ef0fc402"
+}

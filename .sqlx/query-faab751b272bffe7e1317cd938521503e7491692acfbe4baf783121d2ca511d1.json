@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:observe_outbox_oldest*/ SELECT created_at FROM public.registry_copy_outbox WHERE id IS NOT NULL ORDER BY id LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "registry_copy_outbox",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "faab751b272bffe7e1317cd938521503e7491692acfbe4baf783121d2ca511d1"
+}

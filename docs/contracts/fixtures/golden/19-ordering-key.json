@@ -1,0 +1,323 @@
+{
+  "case": 19,
+  "id": "ordering-key",
+  "title": "Ключ порядка против сортировки по времени",
+  "checks": "Порядок внутри visitor-дня — (accepted_at, batch_index, event_id), а не occurred_at и не порядок прихода; accepted_at принятого события равен received_at его запроса",
+  "why": "Реализация, сортирующая по occurred_at или по времени прихода запросов, получит другие уровни воронки",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-11-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    },
+    "funnels": [
+      {
+        "id": "fnl_01j3tw4000e008000000001w01",
+        "name": "Воронка 1 (visit)",
+        "steps": [
+          {
+            "type": "pageview",
+            "path": "/pricing"
+          },
+          {
+            "type": "event",
+            "name": "signup"
+          }
+        ],
+        "window": "visit"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T10:02:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "note": "в пакете signup стоит раньше /pricing, хотя произошёл позже, и event_id у него больше: по batch_index шаг 2 раньше шага 1 (сортировка по event_id дала бы уровень 2)",
+      "body": {
+        "batch_id": "b19",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a0013-0000-7000-8000-000000000002",
+            "name": "signup",
+            "occurred_at": "2026-11-11T10:01:00Z"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a0013-0000-7000-8000-000000000001",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/pricing"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-11T10:05:00.000000Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "198.51.100.23",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v2",
+      "note": "пришёл первым, но event_id больше",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0013-0000-7000-8000-0000000000bb",
+        "name": "signup",
+        "occurred_at": "2026-11-11T10:04:58Z"
+      }
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-11T10:05:00.000000Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "198.51.100.23",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v2",
+      "note": "тот же accepted_at (= received_at) до микросекунды: порядок по event_id — /pricing раньше signup, уровень 2 (по порядку прихода было бы 1)",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0013-0000-7000-8000-0000000000aa",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:04:58Z",
+        "url": "https://example.com/pricing"
+      }
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0013-0000-7000-8000-000000000002",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a0013-0000-7000-8000-000000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0013-0000-7000-8000-0000000000bb",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0013-0000-7000-8000-0000000000aa",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 4,
+        "billable": 4
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "compare": "none"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:00Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 2,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 2,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 2,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 2,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 1,
+                "numerator": 2,
+                "denominator": 2,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 0,
+                "numerator": 0,
+                "denominator": 2,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 0,
+                "numerator": 0,
+                "denominator": 2,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              }
+            ]
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getFunnelReport",
+          "path": {
+            "funnel_id": "fnl_01j3tw4000e008000000001w01"
+          },
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:00Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "funnel": {
+              "window": "visit",
+              "unit": "visitor_days",
+              "estimate": true,
+              "steps": [
+                {
+                  "index": 1,
+                  "match": {
+                    "type": "pageview",
+                    "path": "/pricing"
+                  },
+                  "visitors": 2
+                },
+                {
+                  "index": 2,
+                  "match": {
+                    "type": "event",
+                    "name": "signup"
+                  },
+                  "visitors": 1,
+                  "dropoff": 1
+                }
+              ],
+              "conversion_rate": 0.5,
+              "numerator": 1,
+              "denominator": 2,
+              "low_sample": true
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:probe_create_organization*/ INSERT INTO public.organization (id,name,created_by,trial_eligible) VALUES ($1,'SLO probe',$2,$3) ON CONFLICT (id) DO NOTHING RETURNING created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "574cc4b416bc44711933383853e53c1154de316aa7efee159a2bb7fb32da2d26"
+}

@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:sdk_deprecation_projects_versions*/ SELECT sdk_name,major,minor,patch FROM public.sdk_version_seen WHERE project_id=ANY($1) AND last_seen_at>now()-interval '30 days' AND (source_class='trusted_server' OR hours_seen>=24)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sdk_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "sdk_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "major",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "major"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "minor",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "minor"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "patch",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "patch"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3208a333e11d680c502dbf49fcc1bf3906ec312091e320a9580ed952d8b78cb7"
+}

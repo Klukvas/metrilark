@@ -1,0 +1,671 @@
+{
+  "case": 21,
+  "id": "dedup-order",
+  "title": "Порядок проверок приёма и окна дедупликации",
+  "checks": "Поиск ключей до проверок времени; границы W = 96 ч и 7 дней business_key включительно; ключ business_key включает name; ключ event_id включает source_class; отпечаток не зависит от смещения в occurred_at и от properties {} против отсутствующих; границы допуска в будущее включительно; business_key от браузера — invalid_payload",
+  "why": "ADR-0002 п. 1–3, 6, 8, 9: повтор после L внутри окна должен быть duplicate, а не event_too_old; ручной расчёт флагов: seq 1 принят с опозданием 71 ч → late; seq 6 принят с +24 ч → clock_skew; остальные принятые имеют ≤10 мин опоздания или серверные +15 мин без clock_skew; у duplicate/conflict/rejected флагов новой записи нет.",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-11-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    }
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000001",
+        "name": "purchase",
+        "occurred_at": "2026-11-08T11:00:00Z",
+        "business_key": "order-2001"
+      },
+      "note": "опоздание 71 ч — принято (L сервера 72 ч)",
+      "flags": [
+        [
+          "late"
+        ]
+      ]
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-11T10:30:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:29:58Z",
+        "url": "https://example.com/"
+      },
+      "note": "тот же event_id, что у серверной покупки, но другой source_class — другой ключ",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-11T10:31:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T12:29:58+02:00",
+        "url": "https://example.com/",
+        "properties": {}
+      },
+      "note": "повтор браузерного события с тем же event_id: тот же момент со смещением +02:00 и properties: {} вместо отсутствующих — тот же отпечаток, duplicate",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 4,
+      "received_at": "2026-11-11T12:00:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000001",
+        "name": "purchase",
+        "occurred_at": "2026-11-08T11:00:00Z",
+        "business_key": "order-2001"
+      },
+      "note": "тот же payload через 2 ч: опоздание уже 73 ч, но поиск ключа идёт до проверки времени — duplicate",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 5,
+      "received_at": "2026-11-12T09:00:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000006",
+        "name": "signup",
+        "occurred_at": "2026-11-12T09:15:00Z"
+      },
+      "note": "ровно +15 мин в будущем — граница допуска сервера включительна",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 6,
+      "received_at": "2026-11-12T09:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "198.51.100.23",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v2",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-0000000000b1",
+        "name": "pageview",
+        "occurred_at": "2026-11-13T09:00:00Z",
+        "url": "https://example.com/"
+      },
+      "note": "ровно +24 ч в будущем — принято с clock_skew (граница включительна)",
+      "flags": [
+        [
+          "clock_skew"
+        ]
+      ]
+    },
+    {
+      "seq": 7,
+      "received_at": "2026-11-12T09:10:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "198.51.100.23",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v2",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-0000000000b2",
+        "name": "pageview",
+        "occurred_at": "2026-11-12T09:09:58Z",
+        "url": "https://example.com/",
+        "business_key": "x1"
+      },
+      "note": "business_key от public_browser — invalid_payload (правило browser_source)",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 8,
+      "received_at": "2026-11-15T10:00:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000001",
+        "name": "purchase",
+        "occurred_at": "2026-11-08T11:00:00Z",
+        "business_key": "order-2001"
+      },
+      "note": "ровно W = 96 ч от accepted_at — ключ ещё действует: duplicate",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 9,
+      "received_at": "2026-11-15T10:00:01Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000001",
+        "name": "purchase",
+        "occurred_at": "2026-11-08T11:00:00Z",
+        "business_key": "order-2001"
+      },
+      "note": "96 ч + 1 с — ключ event_id истёк; business_key ещё действует (7 дней): business_key_duplicate по порядку шагов ADR-0002 п. 9",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 10,
+      "received_at": "2026-11-17T09:00:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000002",
+        "name": "purchase",
+        "occurred_at": "2026-11-08T11:00:00Z",
+        "business_key": "order-2001"
+      },
+      "note": "повтор webhook с новым event_id на 6-й день: business_key_duplicate раньше event_too_old",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 11,
+      "received_at": "2026-11-18T10:00:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000003",
+        "name": "purchase",
+        "occurred_at": "2026-11-18T09:59:00Z",
+        "business_key": "order-2001"
+      },
+      "note": "ровно 7 дней от accepted_at оригинала — граница окна business_key включительна",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 12,
+      "received_at": "2026-11-18T10:00:01Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000004",
+        "name": "purchase",
+        "occurred_at": "2026-11-18T10:00:00Z",
+        "business_key": "order-2001"
+      },
+      "note": "7 дней + 1 с — ключ business_key истёк, событие новое",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 13,
+      "received_at": "2026-11-18T11:00:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000005",
+        "name": "refund",
+        "occurred_at": "2026-11-18T10:59:00Z",
+        "business_key": "order-2001"
+      },
+      "note": "тот же business_key, другое имя — другой ключ (env, name, business_key)",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 14,
+      "received_at": "2026-11-19T10:00:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-0000000000e1",
+        "name": "signup",
+        "occurred_at": "2026-11-19T10:15:00.001Z"
+      },
+      "note": "+15 мин + 1 мс в будущем — invalid_occurred_at",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 15,
+      "received_at": "2026-11-19T10:00:01Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "192.0.2.9",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v3",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-0000000000e2",
+        "name": "pageview",
+        "occurred_at": "2026-11-20T10:00:01.001Z",
+        "url": "https://example.com/"
+      },
+      "note": "+24 ч + 1 мс в будущем — invalid_occurred_at",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 16,
+      "received_at": "2026-11-19T10:00:02Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "192.0.2.9",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v3",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-0000000000e3",
+        "name": "pageview",
+        "occurred_at": "2026-11-18T10:00:01.999Z",
+        "url": "https://example.com/"
+      },
+      "note": "опоздание 24 ч + 1 мс (L браузера) — event_too_old",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 17,
+      "received_at": "2026-11-19T10:00:03Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-0000000000e4",
+        "name": "signup",
+        "occurred_at": "2026-11-16T10:00:02.999Z"
+      },
+      "note": "опоздание 72 ч + 1 мс (L сервера) — event_too_old",
+      "flags": [
+        []
+      ]
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000001",
+            "status": "accepted",
+            "accepted_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000001",
+            "status": "duplicate"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000001",
+            "status": "duplicate",
+            "accepted_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      {
+        "seq": 5,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000006",
+            "status": "accepted",
+            "accepted_at": "2026-11-12T09:00:00Z"
+          }
+        ]
+      },
+      {
+        "seq": 6,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-0000000000b1",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 7,
+        "http_status": 400,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-0000000000b2",
+            "status": "rejected",
+            "code": "invalid_payload"
+          }
+        ],
+        "error_code": "invalid_payload"
+      },
+      {
+        "seq": 8,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000001",
+            "status": "duplicate",
+            "accepted_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      {
+        "seq": 9,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000001",
+            "status": "duplicate",
+            "code": "business_key_duplicate",
+            "accepted_at": "2026-11-11T10:00:00Z",
+            "original_event_id": "019a0015-0000-7000-8000-000000000001"
+          }
+        ]
+      },
+      {
+        "seq": 10,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000002",
+            "status": "duplicate",
+            "code": "business_key_duplicate",
+            "accepted_at": "2026-11-11T10:00:00Z",
+            "original_event_id": "019a0015-0000-7000-8000-000000000001"
+          }
+        ]
+      },
+      {
+        "seq": 11,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000003",
+            "status": "duplicate",
+            "code": "business_key_duplicate",
+            "accepted_at": "2026-11-11T10:00:00Z",
+            "original_event_id": "019a0015-0000-7000-8000-000000000001"
+          }
+        ]
+      },
+      {
+        "seq": 12,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000004",
+            "status": "accepted",
+            "accepted_at": "2026-11-18T10:00:01Z"
+          }
+        ]
+      },
+      {
+        "seq": 13,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-000000000005",
+            "status": "accepted",
+            "accepted_at": "2026-11-18T11:00:00Z"
+          }
+        ]
+      },
+      {
+        "seq": 14,
+        "http_status": 400,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-0000000000e1",
+            "status": "rejected",
+            "code": "invalid_occurred_at"
+          }
+        ],
+        "error_code": "invalid_occurred_at"
+      },
+      {
+        "seq": 15,
+        "http_status": 400,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-0000000000e2",
+            "status": "rejected",
+            "code": "invalid_occurred_at"
+          }
+        ],
+        "error_code": "invalid_occurred_at"
+      },
+      {
+        "seq": 16,
+        "http_status": 400,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-0000000000e3",
+            "status": "rejected",
+            "code": "event_too_old"
+          }
+        ],
+        "error_code": "event_too_old"
+      },
+      {
+        "seq": 17,
+        "http_status": 400,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0015-0000-7000-8000-0000000000e4",
+            "status": "rejected",
+            "code": "event_too_old"
+          }
+        ],
+        "error_code": "event_too_old"
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 6,
+        "billable": 6
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-18",
+            "timezone": "Europe/Kyiv",
+            "compare": "none"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-18",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:00Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 2,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 2,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 2,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 4,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 1,
+                "numerator": 2,
+                "denominator": 2,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 1,
+                "numerator": 2,
+                "denominator": 2,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 0,
+                "numerator": 0,
+                "denominator": 2,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              }
+            ]
+          }
+        },
+        "note": "серверные: S1, signup, S4, refund; браузерные: v1 11-го и v2 12-го"
+      }
+    ]
+  }
+}

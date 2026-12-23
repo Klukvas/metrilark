@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_inbox_seen*/ SELECT processed_at FROM public.webhook_inbox WHERE provider=$1 AND provider_event_id=$2 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "processed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "webhook_inbox",
+            "name": "processed_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "594f8b067cf947145c7411326769c85cedb1170c2adc2ce013b33b4690fdaf87"
+}

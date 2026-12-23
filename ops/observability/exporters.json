@@ -1,0 +1,35 @@
+{
+  "_comment": "Closed list of series the alert rules may use besides the metrics the Rust crates define (4-08 D-3). Exporters and versions: ADR-0009 «Экспортёры». A prefix or name is added here only together with its exporter; a textfile metric only together with the script that writes it (the alert-metrics check looks for the name in that script).",
+  "exporters": {
+    "node_exporter": { "prefixes": ["node_"] },
+    "postgres_exporter": { "prefixes": ["pg_"] },
+    "cadvisor": { "prefixes": ["container_"] },
+    "clickhouse": {
+      "prefixes": [
+        "ClickHouseMetrics_",
+        "ClickHouseProfileEvents_",
+        "ClickHouseAsyncMetrics_",
+        "ClickHouseStatusInfo_"
+      ]
+    },
+    "caddy": { "prefixes": ["caddy_"] },
+    "blackbox_exporter": { "prefixes": ["probe_"] },
+    "prometheus": { "names": ["up"], "prefixes": ["scrape_"] }
+  },
+  "textfile": [
+    { "name": "pgbackrest_repo_archive_gap", "script": "scripts/backup/pg_archive_gap.py" },
+    { "name": "pgbackrest_repo_archive_gap_unknown", "script": "scripts/backup/pg_archive_gap.py" },
+    { "name": "pgbackrest_repo_archive_lag_segments", "script": "scripts/backup/pg_archive_gap.py" },
+    { "name": "pgbackrest_repo_archive_lag_seconds", "script": "scripts/backup/pg_archive_gap.py" },
+    { "name": "pgbackrest_repo_archive_lag_unknown", "script": "scripts/backup/pg_archive_gap.py" },
+    { "name": "pgbackrest_repo_detached", "script": "scripts/backup/pg_archive_gap.py" },
+    { "name": "pgbackrest_repo_detached_since_timestamp_seconds", "script": "scripts/backup/pg_archive_gap.py" },
+    { "name": "pgbackrest_archive_push_queue_bytes", "script": "infra/hosts/backup.sh" },
+    { "name": "pgbackrest_archive_push_queue_max_bytes", "script": "infra/hosts/backup.sh" },
+    { "name": "clickhouse_backup_shadow_bytes", "script": "scripts/backup/ch_backup.sh" },
+    { "name": "metrilark_backup_done_pending", "script": "infra/hosts/backup.sh" },
+    { "name": "metrilark_backup_done_pending_oldest_age_seconds", "script": "infra/hosts/backup.sh" },
+    { "name": "metrilark_backup_last_success_timestamp_seconds", "script": "infra/hosts/backup.sh" },
+    { "name": "metrilark_tang_up", "script": "infra/hosts/tang-check.sh" }
+  ]
+}

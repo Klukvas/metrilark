@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_registration_lock*/ SELECT email,email_canonical FROM public.registration_request WHERE id=$1 AND expires_at>now() FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "registration_request",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email_canonical",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "registration_request",
+            "name": "email_canonical"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "28cf910b32f2895384c296e24cc03610da73c8a0d34fe132d96ef83342fd8270"
+}

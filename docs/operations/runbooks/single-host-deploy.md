@@ -1,0 +1,142 @@
+# Деплой, откат и smoke одного узла (этап 6)
+
+Контракт — [план этапа 6](../../plans/stage-6/single-host.md) п. 5–7. Хост готовит `infra/hosts/single-bootstrap.sh` ([single-host-bootstrap.md](single-host-bootstrap.md)); этот runbook — про каждый релиз после него. Ниже `<domain>`, `<deploy-host>`, `<sha>` — заглушки: настоящие имена живут только в GitHub Environment `production`.
+
+**Статус проверки.** Скрипты проверены только офлайн: `bash -n`, `shellcheck`, `--dry-run` против абзаца «Порядок» ([operations](../README.md), шаг CI `release-order`), unit-тесты `scripts/ci/tests/host_deploy_test.py` и `scripts/ci/tests/deploy_gate_test.py` (`flock` и `setsid` в них заменены заглушками с теми же системными вызовами). Ни один шаг не выполнялся на настоящем хосте: всё, что ниже описывает поведение на сервере, — **не проверено на стенде**, пока первый деплой не пройдёт.
+
+## Команды деплоя, отката и smoke
+
+Обычно их выполняет workflow `.github/workflows/release.yml`; вручную — тем же ключом деплоя (ключ `metrilark-deploy`, forced command шлюза). Запрос — только `SSH_ORIGINAL_COMMAND`, аргументов у шлюза нет.
+
+| Что | Команда |
+|---|---|
+| Загрузить бандл релиза | `ssh metrilark-deploy@<deploy-host> upload <sha> < bundle.tar.zst` |
+| Передать выданные секреты | `ssh metrilark-deploy@<deploy-host> issued < issued.env` |
+| Деплой | `ssh metrilark-deploy@<deploy-host> deploy <sha>` |
+| Деплой с пересозданием control-pg | `ssh metrilark-deploy@<deploy-host> deploy <sha> --restart-control-plane` |
+| Откат на релиз, который уже работал на этом хосте | `ssh metrilark-deploy@<deploy-host> rollback <previous-sha>` |
+| Что развёрнуто | `ssh metrilark-deploy@<deploy-host> status` |
+| План без изменений (на хосте, оператор `metrilark-ops`) | `sudo bash /var/lib/metrilark/releases/<sha>/scripts/deploy/host-deploy.sh --dry-run <sha>` |
+| Журнал прогона (на хосте) | `sudo ls -t /var/lib/metrilark/state/deploy-logs/` |
+
+Smoke после деплоя (job `smoke`, п. 7): `https://app.<domain>/login` → 200; `http://app.<domain>/` → 308 на https; `POST https://ingest.<domain>/v1/events` с пустым телом → 4xx и JSON с полем `code`; `GET https://ingest.<domain>/js/script.js` → 200; заголовок `Strict-Transport-Security: max-age=63072000` без `includeSubDomains`. Красный smoke при коде деплоя 0 → один `rollback <предыдущий sha>`.
+
+## Ключ деплоя = root на хосте
+
+Шлюз запускает от root скрипты из загруженного бандла (`host-deploy.sh`, `host/apply.sh`, compose-файл). `release.json` хеширует только сам бандл и ни к чему внешнему не привязан. Значит, **кто держит ключ деплоя CI, тот root на этом хосте**: он может загрузить свой бандл и выполнить его.
+
+- Что ограничивают forced command, отсутствие shell, закрытая грамматика, лимит загрузки и блокировка: ошибки и случайное злоупотребление. Решительного владельца ключа они не останавливают.
+- При подозрении на утечку ключа считать скомпрометированным **хост**, а не только ключ:
+  1. удалить файл `/etc/ssh/authorized_keys.d/metrilark-deploy` — новые входы по ключу прекращаются;
+  2. уже запущенный отсоединённый прогон это не останавливает: найти его — `sudo pgrep -af 'host-deploy.sh'` (и журнал в `/var/lib/metrilark/state/deploy-logs/`), остановить — сигналом всей сессии, не одному процессу: `sudo kill -TERM -- -<pgid>` (`<pgid>` — вторая колонка `ps -o pid,pgid,args -p <pid>`; обычный `kill <pid>` остановит только оболочку, а запущенный ею дочерний `docker` продолжит работу), затем прочитать `status`; **не проверено на стенде**; блокировку `/run/metrilark-deploy-gate.lock` он держит до выхода;
+  3. просмотреть `/var/lib/metrilark/releases.log`, журналы прогонов и каталоги `/var/lib/metrilark/releases/*` на незнакомые sha;
+  4. сменить каждое значение из `/etc/metrilark/store/generated.env` и `/etc/metrilark/store/issued.env` (у выдавших их сервисов — тоже), выпустить новый ключ деплоя (`DEPLOY_SSH_KEY` и файл ключа);
+  5. если незнакомый релиз запускался — пересобрать хост с нуля по [single-host-bootstrap.md](single-host-bootstrap.md) и восстановить данные из бэкапа: root-доступ мог оставить что угодно.
+- Подписи нет сознательно: ключ подписи лежал бы в том же хранилище секретов CI. Вариант на потом (day 2): отдельная подпись над `release.json` ключом, закреплённым при bootstrap и хранящимся вне CI; шлюз проверяет её до распаковки.
+
+## Шлюз `metrilark-deploy-gate`
+
+Исходник — `scripts/deploy/deploy-gate.sh`. Принимает ровно одну из строк:
+
+```
+upload <sha>
+issued
+deploy <sha>
+deploy <sha> --restart-control-plane
+rollback <sha>
+status
+```
+
+`<sha>` — 40 строчных hex-символов. Иное (пустая строка, длиннее 128 символов, символ вне `[a-z0-9 -]`, лишнее слово, аргумент у самого шлюза) — строка `deploy-gate: request refused` и код 1; запрос и stdin никогда не печатаются.
+
+- `upload`: сначала проверка места — на файловой системе `/var/lib/metrilark/releases` должно быть свободно ≥ 2 GiB (распакованный лимит 1 GiB + запас 1 GiB), иначе код 2. Stdin ≤ 256 MiB (tar.zst), распакованный tar ≤ 1 GiB; сжатый поток и tar идут только через pipe, на диск пишется только дерево, в новый каталог `releases/.incoming-<sha>.*`. Ссылки, абсолютные пути, `..`, устройства, превышение лимита — отказ (код 2), каталог удаляется целиком. Остатки прерванной загрузки (`.incoming-*`) удаляются под блокировкой следующей. `release.json` должен назвать этот `<sha>` и sha256 каждого файла дерева: файл лишний, отсутствующий или изменённый — отказ (код 2). Preflight `host-deploy.sh` повторяет ту же сверку перед каждым деплоем и откатом. Затем каталог встаёт на место `releases/<sha>`; если `<sha>` развёрнут (`current=` или `/opt/metrilark` указывают на него), остаётся развёрнутая копия, загрузка отбрасывается.
+- `issued`: stdin ≤ 64 KiB, строки `<имя manifest>=<значение>`, каждое из имён ровно один раз, значение — печатные ASCII до 4096 байт: `s3-exports-access-key-id`, `s3-exports-secret-key`, `s3-evidence-access-key-id`, `s3-evidence-secret-key`, `s3-backup-access-key-id`, `s3-backup-secret-key`, `smtp-username`, `smtp-password`, `clickhouse-backup-age-recipient`, `dns-acme-token`. Файл `/etc/metrilark/store/issued.env` заменяется целиком (0600 root, временный файл и rename). Имя GitHub → manifest: нижний регистр, `_` → `-`; исключения `HETZNER_DNS_TOKEN` → `dns-acme-token`, `OWNER_RECOVERY_AGE_RECIPIENT` → `clickhouse-backup-age-recipient`.
+- `status`: блокировку не берёт и не ждёт. Ровно одна строка `current=<sha>` или `current=none`, затем `kept=<sha>` на каждый сохранённый релиз. `current=` — содержимое `/var/lib/metrilark/state/current`, которое пишет только шаг `record` (атомарно, после всех проверок); упавший релиз туда не попадает, автоматический откат записывает прежний sha. Секретов в выводе нет.
+- `deploy`, `rollback`: `releases/<sha>/scripts/deploy/host-deploy.sh` запускается отсоединённо: своя сессия (`setsid -w`, шлюз ждёт именно её), пустое окружение (только фиксированный `PATH`), stdin `/dev/null`, вывод — в `/var/lib/metrilark/state/deploy-logs/<UTC>-<verb>-<sha>.log` (0600 в каталоге 0700, хранятся 30 последних, каждый не больше 16 MiB: дальше одна строка об обрезке, прогон продолжается). Шлюз пересылает журнал в сессию, пока она жива, и выходит с кодом `host-deploy.sh`. Оборванная сессия или отменённый job CI прогон не останавливают; блокировку держит сам прогон до своего конца. После обрыва исход виден по `status` и журналу.
+- Один запрос за раз (`flock /run/metrilark-deploy-gate.lock`): пока он занят, `upload`, `issued`, `deploy`, `rollback` сразу выходят с кодом **75** и ничего не меняют, в очередь не встают.
+
+## Что делает `host-deploy.sh`
+
+Вывод — только `step <имя>: <что>` перед каждым шагом и в конце `result: ok release=<sha>` или `result: failed step=<имя> exit=<код>` (при упавшем автоматическом откате добавляется ` rollback-step=<шаг отката>`); подробности и ошибки — в stderr, через шлюз всё попадает в один журнал. Секреты не печатаются и не попадают в аргументы процессов: значения идут через pipe в stdin одноразовых контейнеров и лежат только в файлах 0600 root.
+
+| Шаг | Первый запуск | Следующие |
+|---|---|---|
+| preflight | нет файлов `/etc/metrilark/node-environment`, `recovery.json`, `recovery-compare.json`; root; `flock /run/metrilark-deploy.lock` (занят → 75); бандл целый по `release.json`; проверка заглушек рендера (правило ниже); `compose-profiles` = `single`; есть `/etc/metrilark/escrow-recipient`; все выданные секреты есть; версия SDK одна в `package.json`, `app.sdk_releases`, `sdk_release.sql`; ≥ 10 GiB свободно; guard образа ClickHouse | то же |
+| pull | `docker pull` по digest из `images.lock`, локальный тег, сверка ID; прочие закреплённые образы рендера; guard control-pg (пересоздание — только с `--restart-control-plane`, и не во время копии pgBackRest; смена мажора PostgreSQL — отказ) | то же |
+| secrets | `host_secrets.py generate` → `/etc/metrilark/store/generated.env`; эскроу `host/single-escrow.sh` (сбой → код 2, данных ещё нет); `release_secrets.py tar --node single` → `/etc/metrilark/secrets` (каждый файл через rename) | дописываются только недостающие значения; файлы секретов, которых больше нет в manifest, называются в журнале и остаются: удаляет человек |
+| install | `/opt/metrilark` → `releases/<sha>/single` (ссылка, через rename); бинарники актёров; `host/apply.sh` через `/opt/metrilark` | то же |
+| backup | решает состояние системы, не `releases.log`: нет `/srv/control-pg/PG_VERSION` → пропуск | нет маркера `/var/lib/metrilark/backups/pgbackrest-detached` (repo2 ещё не отсоединён, значит stanza ещё не создавалась: первый запуск оборвался между initdb и `stanza-create`) → пропуск с записью в журнале; иначе `pgbackrest --repo=1 info`: stanza есть → `host/backup.sh pg` до миграций, stanza нет → пропуск, ответ не прочитан → сбой (код 3), без миграций |
+| data | проверка `config --hash`: копия сервиса control-pg из рендера (без портов, `depends_on`, сетей) создаётся, не запускаясь, в одноразовом проекте `metrilark-hash-probe` и удаляется; guard control-pg по хешу Compose; сервис ClickHouse не меняется; initdb control-pg и journal-pg-a (тот же образ, uid сервиса, пароль из stdin, `--encoding=UTF8 --locale=en_US.utf8`); `up --wait --no-deps`; `host/backup.sh repo-detach 2`; `stanza-create`; `host/backup.sh check` | PGDATA не трогается; repo2 остаётся отсоединённым по маркеру |
+| migrate | `migrate`, `migrate-journal` (только expand), пароли логинов; journal-init слота A; `ledger_cursor_bootstrap`; строки `sdk_release`; конфиги актёров обоих слотов; слот репликации `journal_standby`, `pg_basebackup -S` без `--write-recovery-conf` (пароль не попадает в `postgresql.auto.conf`; `primary_conninfo` и `primary_slot_name` journal-pg-b получает в командной строке из рендера), `standby.signal`, ожидание streaming; guards | миграции, пароли, `sdk_release`; конфиги — только при изменении; слот B — см. «Потерянный слот» |
+| migrate-clickhouse … tracker-alias | как в абзаце «Порядок»: worker (`127.0.0.1:9103/readyz`), api (`:9101`), ingest (`:9102`, затем HTTPS через Caddy, если он уже с сертификатом), web, caddy (до 300 попыток без сертификата), публикация `/js/v<версия>/script.js` и алиас | то же |
+| record | `/var/lib/metrilark/releases.log`; хранятся 3 последних релиза, остальные удаляются вместе с образами; висящие образы — `docker image prune`; тома — никогда (сбой очистки — предупреждение в журнале, не сбой релиза); последним — `/var/lib/metrilark/state/current` (только здесь) | то же |
+
+Откат (`rollback <sha>`): preflight (sha должен быть в `releases.log` — релиз, который ни разу не работал на этом хосте, отклоняется кодом 2; бандл целый) → restore (ссылка на старый релиз, его бинарники, `host/apply.sh`; control-pg не пересоздаётся) → tracker-alias → caddy → web → ingest → api → worker → record. Ни data, ни миграций: схема не откатывается, глубина — один релиз.
+
+### Правило проверки заглушек рендера
+
+Один сканер на обе стороны — `scripts/deploy/placeholder-scan.sh <каталог single/>`: его вызывает сборщик бандла в CI и preflight из бандла. Код 0 — чисто; 1 — найдены заглушки, имена файлов (без содержимого) в stderr; 2 — неверный вызов или каталог не читается. Эталон — `scripts/release.sh`: `grep -l PENDING` только в `*/compose.json`. Здесь строже:
+
+1. `single/compose.json`: `PENDING|\.invalid([^A-Za-z0-9-]|$)|registry-namespace-placeholder`.
+2. Остальные **отрендеренные** файлы `single/`: `PENDING-[0-9]|\.invalid([^A-Za-z0-9-]|$)|registry-namespace-placeholder`. Заглушка значения в этом репозитории всегда имеет вид `PENDING-<цифры>…`.
+3. Файлы из массива `COPIED_FILES` сканера — побайтные копии скриптов репозитория (список рендера `single_copies` в `infra/render_single.py`): это код, проверенный sha256 через `release.json`, и его собственные проверки называют эти слова (`host/single-escrow.sh` отвергает значения `*.invalid*`). Не сканируются; расхождение списка с рендером ловит тест в CI.
+4. `host/installimage.conf` исключён по имени: в нём имя образа ОС (`IMAGE PENDING-6-01`), которое владелец даёт при установке; его читает только bootstrap, деплой — никогда.
+
+Исключений для ключей нет (repo2 — тоже).
+
+### Потерянный слот B
+
+`max_slot_wal_keep_size = 4GB`: отставший standby может потерять слот (`wal_status = 'lost'`). Тогда шаг migrate:
+
+1. проверяет, что journal-pg-a — primary (`pg_is_in_recovery() = false`), а в PGDATA слота B, если там кластер, есть `standby.signal`. Иначе (был failover, B повышен) — отказ, код 2, ничего не тронуто: решает человек;
+2. останавливает journal-guard-b и journal-pg-b;
+3. удаляет слот `journal_standby` и создаёт заново (потерянный слот basebackup не обслуживает);
+4. очищает только PGDATA слота B, делает `pg_basebackup -S` и ждёт streaming.
+
+## Коды выхода
+
+| Код | Значение | Что делать |
+|---|---|---|
+| 0 | релиз развёрнут | smoke |
+| 1 | неверный вызов | исправить вызов |
+| 2 | отказ, **ничего не изменено**: любой сбой preflight, отказ guard в pull, отказ эскроу в secrets; `/opt/metrilark`, контейнеры и данные не тронуты (pull мог добавить образы, secrets — недостающие сгенерированные значения, которыми ещё никто не пользуется); у шлюза — отклонённые загрузка или `issued` | причина в журнале; повторить после исправления |
+| 3 | сбой или отказ начиная с шага install, до перезапуска приложений (`/opt/metrilark` уже новый; схема могла расшириться, работающие приложения с ней совместимы) | причина в журнале; повторить деплой |
+| 4 | сбой шага приложений, автоматический откат на предыдущий релиз прошёл | хост на старом релизе; второго отката не делать |
+| 5 | автоматический откат (любой его шаг, включая preflight) или ручной откат не прошёл, не записан `releases.log`, или откатываться некуда (первый релиз) | нужен человек: `status`, журнал прогона, `docker ps`, логи сервисов |
+| 75 | занято: идёт другой запрос; ничего не изменено | повторить позже |
+
+Какой шаг каким кодом может закончиться:
+
+| Шаг | Коды |
+|---|---|
+| (вызов, блокировка) | 1, 2 (не root, файлы тестовой машины), 75 |
+| preflight | 2 |
+| pull, secrets | 2 (отказ), 3 (прочий сбой) |
+| install, backup, data, migrate, migrate-clickhouse | 3 |
+| worker, api, ingest, web, caddy, tracker-alias | 4 (откат прошёл), 5 (откат не прошёл или откатываться некуда) |
+| record | 5 |
+| откат по запросу: preflight / остальные шаги | 2 / 5 |
+
+## Первый запуск: на что смотреть
+
+- `step data` создаёт кластеры. Если в PGDATA есть файлы, но нет `PG_VERSION`, скрипт останавливается и ничего не удаляет: разобраться руками.
+- Слот B. «Готов» — строка `application_name = 'journal_standby'`, `state = 'streaming'` в `pg_stat_replication` на journal-pg-a. Одноразовый контейнер `pg_basebackup` берёт адрес `journal-pg-b` в сети `metrilark_data` (`--ip`), потому что hba журнала пускает `replication replicator` только с него.
+- Конфиги актёров: `node_incarnation` обоих слотов — `journal_meta.incarnation` активного источника. Актёр на standby этот ключ не сверяет (crates/ingestion/src/journal_readback/run.rs, `check_role`); копия квитанции bootstrap в `receipts_dir` слота B не нужна: `receipts_dir` — каталог, куда актёр пишет свои квитанции (владелец — uid слота, 0700).
+- Сертификат: первый заказ DNS-01 может занять минуты; шаг caddy ждёт до 300 попыток.
+- Приёмка (п. 6): хотя бы один раунд жизненного цикла журнала дошёл до `complete`.
+
+## Что покажет только настоящий хост (не проверено на стенде)
+
+- В Python хоста есть `tarfile` с `filter=` (без него шлюз отклоняет любую загрузку).
+- `config --hash` совпадает с меткой контейнера, когда `/opt/metrilark` — ссылка; проба `metrilark-hash-probe` создаётся и удаляется.
+- initdb под uid 999 / 2101 с `--read-only`, `--pwfile=/dev/stdin` и локалью `en_US.utf8`.
+- `repo-idle` без control-pg; `stanza-create` на пустом repo1 после `repo-detach 2`; ответ `pgbackrest --repo=1 info --output=json` для отсутствующей stanza (код статуса 1) — при подключённом и при отсоединённом repo2.
+- Что `metrilark migrate`, `migrate-journal`, `migrate-clickhouse` и journal-init пишут в журнал прогона: ни секретов, ни текста SQL там быть не должно.
+- basebackup с hba журнала и pgpass standby; восстановление потерянного слота.
+- `docker pull` под `env -i`; выпуск сертификата; выгрузка эскроу.
+- Отсоединённый прогон под настоящими `setsid` и `flock` при обрыве ssh; место на диске при загрузке; бюджеты попыток readyz и web.
+
+## Известные ограничения
+
+- `metrilark-host` не принимает профиль `single` (crates/ops/src/host/node.rs): шаги восстановления узла — вручную.
+- Ни одна строка этого runbook о поведении на сервере не подтверждена прогоном.

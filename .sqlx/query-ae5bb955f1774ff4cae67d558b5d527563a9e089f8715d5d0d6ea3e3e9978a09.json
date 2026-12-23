@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_invitation_older_cancel*/ UPDATE public.notification_outbox SET state='cancelled' WHERE invitation_id=$1 AND kind='invitation' AND (created_at,id)<($2,$3) AND state IN ('pending','deferred','sending')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ae5bb955f1774ff4cae67d558b5d527563a9e089f8715d5d0d6ea3e3e9978a09"
+}

@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:usage_plan_version*/ SELECT plan_id,included_events,stop_point_pct,trusted_stop_pct,tolerance,staging_limit FROM public.plan_version WHERE organization_id=$1 AND limits_effective_at<=now() ORDER BY limits_effective_at DESC,version DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "plan_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan_version",
+            "name": "plan_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "included_events",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan_version",
+            "name": "included_events"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "stop_point_pct",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan_version",
+            "name": "stop_point_pct"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "trusted_stop_pct",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan_version",
+            "name": "trusted_stop_pct"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "tolerance",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan_version",
+            "name": "tolerance"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "staging_limit",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan_version",
+            "name": "staging_limit"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "afab2b8ebbbcdf0db5800dce38161c612aee038e6d957a963c8e9f93af078e7f"
+}

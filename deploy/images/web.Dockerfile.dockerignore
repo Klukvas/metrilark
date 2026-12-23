@@ -1,0 +1,10 @@
+# Context of web.Dockerfile is frontend/: send the sources, never local
+# dependencies, builds or test results.
+**/node_modules
+.next
+coverage
+playwright-report
+test-results
+e2e-live/.auth
+*.log
+.env*

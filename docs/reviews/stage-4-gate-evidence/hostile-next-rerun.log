@@ -1,0 +1,55 @@
+start 2026-12-20T02:25:15Z e2e-live/zz-hostile-rerun.live.spec.ts
+stand: build 7f22c6c58 (images built at step 23); demo owner, one login
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-hostile-rerun.live.spec.ts:19:1 › hostile next re-run: one login, every request host logged
+[chromium-live] › e2e-live/zz-hostile-rerun.live.spec.ts:19:1 › hostile next re-run: one login, every request host logged
+--- form 1, submitted with the one login: next=/.//evil.example
+
+response: 200 GET https://app.metrilark.localhost:65188/login (document)
+
+navigated: https://app.metrilark.localhost:65188/login?next=/.//evil.example
+
+navigated: https://app.metrilark.localhost:65188/login?next=/.//evil.example
+
+response: 200 GET https://app.metrilark.localhost:65188/ (document)
+
+navigated: https://app.metrilark.localhost:65188/
+
+navigated: https://app.metrilark.localhost:65188/
+
+navigated: https://app.metrilark.localhost:65188/o/org_01ma87fgy1fmcbvh996des0rb4/projects
+
+response: 200 GET https://app.metrilark.localhost:65188/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects (fetch)
+
+response: 200 GET https://app.metrilark.localhost:65188/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/reports/portfolio (fetch)
+
+landed: origin https://app.metrilark.localhost:65188, path /o/org_01ma87fgy1fmcbvh996des0rb4/projects
+
+--- form visited with the session already open (not submitted): next=//evil.example
+
+response: 200 GET https://app.metrilark.localhost:65188/login (document)
+
+navigated: https://app.metrilark.localhost:65188/login?next=%2F%2Fevil.example
+
+navigated: https://app.metrilark.localhost:65188/login?next=%2F%2Fevil.example
+
+after 3 s: origin https://app.metrilark.localhost:65188, path /login
+
+--- form visited with the session already open (not submitted): next=https://evil.example/
+
+response: 200 GET https://app.metrilark.localhost:65188/login (document)
+
+navigated: https://app.metrilark.localhost:65188/login?next=https%3A%2F%2Fevil.example%2F
+
+navigated: https://app.metrilark.localhost:65188/login?next=https%3A%2F%2Fevil.example%2F
+
+after 3 s: origin https://app.metrilark.localhost:65188, path /login
+
+request hosts: ["app.metrilark.localhost:65188"]
+
+requests to evil.example: 0 []
+
+  1 passed (8.4s)
+exit 0 end 2026-12-20T02:25:24Z

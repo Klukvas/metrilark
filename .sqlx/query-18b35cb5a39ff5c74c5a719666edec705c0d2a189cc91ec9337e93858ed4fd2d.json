@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_invitation_lock*/ SELECT state FROM public.invitation WHERE id=$1 AND organization_id=$2 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invitation",
+            "name": "state"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "18b35cb5a39ff5c74c5a719666edec705c0d2a189cc91ec9337e93858ed4fd2d"
+}

@@ -1,0 +1,54 @@
+start 2026-12-19T23:22:34Z e2e-live/zz-final-visual.live.spec.ts
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:23:1 › final 15a: projects in deletion — scheduled, long name, focus
+[chromium-live] › e2e-live/zz-final-visual.live.spec.ts:23:1 › final 15a: projects in deletion — scheduled, long name, focus
+deleting-projects 390 light: horizontal overflow 0px, entry width 358
+
+deleting-projects 390 dark: horizontal overflow 0px, entry width 358
+
+deleting-projects 1440 light: horizontal overflow 0px, entry width 1168
+
+deleting-projects 1440 dark: horizontal overflow 0px, entry width 1168
+
+focus on the settings link: solid 2px none
+
+[2/2] [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:58:1 › final 15d-2: a hostile next in a fresh context, every navigation logged
+[chromium-live] › e2e-live/zz-final-visual.live.spec.ts:58:1 › final 15d-2: a hostile next in a fresh context, every navigation logged
+navigated: https://app.metrilark.localhost:65188/login?next=/.//evil.example
+
+navigated: https://app.metrilark.localhost:65188/login?next=/.//evil.example
+
+login page: https://app.metrilark.localhost:65188/login?next=/.//evil.example
+
+  1) [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:58:1 › final 15d-2: a hostile next in a fresh context, every navigation logged 
+
+    Error: expect(page).not.toHaveURL(expected) failed
+
+    Expected pattern: not /\/login(?:\?|$)/
+    Received string: "https://app.metrilark.localhost:65188/login?next=/.//evil.example"
+    Timeout: 30000ms
+
+    Call log:
+      - Expect "not toHaveURL" with timeout 30000ms
+        63 × locator resolved to <html lang="ru" class="_5eZryq_variable FJCVfG_variable">…</html>
+           - unexpected value "https://app.metrilark.localhost:65188/login?next=/.//evil.example"
+
+
+      69 |   await page.getByLabel("Пароль", { exact: true }).fill(stand.password);
+      70 |   await page.getByRole("button", { name: "Войти", exact: true }).click();
+    > 71 |   await expect(page).not.toHaveURL(/\/login(?:\?|$)/, { timeout: 30_000 });
+         |                          ^
+      72 |   await page.waitForLoadState("networkidle");
+      73 |   const landed = new URL(page.url());
+      74 |   console.log(`hostile next landed on: ${landed.href}`);
+        at <wt>/frontend/e2e-live/zz-final-visual.live.spec.ts:71:26
+
+    Error Context: test-results/zz-final-visual.live-final-6eeb3-ext-every-navigation-logged-chromium-live/error-context.md
+
+
+  1 failed
+    [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:58:1 › final 15d-2: a hostile next in a fresh context, every navigation logged 
+  1 passed (32.2s)
+exit 1 end 2026-12-19T23:23:07Z

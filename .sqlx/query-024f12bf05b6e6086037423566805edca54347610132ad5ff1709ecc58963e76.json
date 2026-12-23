@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_keys_now*/ SELECT now() AS server_now",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "024f12bf05b6e6086037423566805edca54347610132ad5ff1709ecc58963e76"
+}

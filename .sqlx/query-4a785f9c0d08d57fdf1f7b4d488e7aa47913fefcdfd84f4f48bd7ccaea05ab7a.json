@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_environment_insert*/ INSERT INTO public.environment (project_id,kind,hostname_filter_enabled) VALUES ($1,$2,$3) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "environment",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4a785f9c0d08d57fdf1f7b4d488e7aa47913fefcdfd84f4f48bd7ccaea05ab7a"
+}

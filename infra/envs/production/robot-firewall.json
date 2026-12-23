@@ -1,0 +1,12 @@
+{
+  "comment": "Robot firewall of the AX42 main node (4-09 S3, D-3). Robot is stateless: return traffic needs the ACK rule on ephemeral ports. Sources are symbolic; the operator resolves operator and secondary to their addresses when applying in 6-01. nftables on the node is the enforced second layer (S13). Databases, metrics and logs are reachable only inside WireGuard.",
+  "input": [
+    {"name": "http", "protocol": "tcp", "dst_port": "80", "src": "any", "action": "accept"},
+    {"name": "https", "protocol": "tcp", "dst_port": "443", "src": "any", "action": "accept"},
+    {"name": "ssh from the operator", "protocol": "tcp", "dst_port": "22", "src": "operator", "action": "accept"},
+    {"name": "wireguard from the secondary node", "protocol": "udp", "dst_port": "51820", "src": "secondary", "action": "accept"},
+    {"name": "icmp", "protocol": "icmp", "dst_port": null, "src": "any", "action": "accept"},
+    {"name": "tcp return traffic", "protocol": "tcp", "dst_port": "32768-65535", "tcp_flags": "ack", "src": "any", "action": "accept"},
+    {"name": "discard the rest", "action": "discard"}
+  ]
+}

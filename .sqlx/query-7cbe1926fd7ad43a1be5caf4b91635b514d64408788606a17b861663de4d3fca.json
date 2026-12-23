@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_notice_sent*/ SELECT organization_id,window_start,threshold,repeat_after,now() AS server_now FROM public.quota_notice WHERE window_start>=$1 AND threshold IN ('80','100','stop')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "quota_notice",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "window_start",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "quota_notice",
+            "name": "window_start"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "threshold",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "quota_notice",
+            "name": "threshold"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "repeat_after",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "quota_notice",
+            "name": "repeat_after"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "7cbe1926fd7ad43a1be5caf4b91635b514d64408788606a17b861663de4d3fca"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_webhook_subscription_insert*/ INSERT INTO public.subscription (organization_id,plan_id,state,provider,provider_ref,past_due_since,current_period_end,canceled_at,cancel_at_period_end,scheduled_plan_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "295e0486eea5d86cf03d86c454d2aaacc8ec5b9c341d850a486fb797cef520b6"
+}

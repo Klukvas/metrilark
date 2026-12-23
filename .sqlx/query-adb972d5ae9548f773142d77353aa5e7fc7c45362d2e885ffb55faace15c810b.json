@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_project*/ UPDATE public.project SET name=NULL,timezone=NULL,timezone_next=NULL,timezone_switch_at=NULL,timezone_floor_date=NULL,timezone_floor_day_start=NULL,timezone_effective_at=NULL,primary_goal_id=NULL WHERE id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "adb972d5ae9548f773142d77353aa5e7fc7c45362d2e885ffb55faace15c810b"
+}

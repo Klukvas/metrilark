@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metrilark demo site</title>
+  <!-- Written by scripts/dev/stand_bootstrap.py: the demo project's PublicId
+       and the stand's ingest endpoint. -->
+  <script src="/demo-config.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Metrilark demo site</h1>
+    <p>A page of the local staging stand (ticket 4-14). Opening it sends one
+      pageview through Caddy to ingest with the browser SDK.</p>
+  </main>
+  <script>
+    // The tag a customer pastes, built from the stand's config: the SDK reads
+    // data-project and data-endpoint from its own script element.
+    (function () {
+      var config = window.metrilarkDemo;
+      if (!config) {
+        document.body.setAttribute("data-demo", "unconfigured");
+        return;
+      }
+      var tag = document.createElement("script");
+      tag.src = "/sdk/script.js";
+      tag.setAttribute("data-project", config.project);
+      tag.setAttribute("data-endpoint", config.endpoint);
+      document.head.appendChild(tag);
+    })();
+  </script>
+</body>
+</html>

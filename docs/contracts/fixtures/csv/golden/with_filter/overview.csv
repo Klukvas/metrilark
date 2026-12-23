@@ -1,0 +1,9 @@
+﻿"metric","unit","value","numerator","denominator","estimate","reason"
+"visitors","visitor_days",1,,,true,
+"visits","count",1,,,true,
+"pageviews","count",2,,,false,
+"events","count",0,,,false,
+"server_events","count",1,,,false,
+"views_per_visit","ratio",2.0,2,1,true,
+"bounce_rate","fraction",0.0,0,1,true,
+"visit_duration","seconds",600.0,600,1,true,

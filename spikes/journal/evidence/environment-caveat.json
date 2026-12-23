@@ -1,0 +1,31 @@
+{
+  "run_id": 1794509690171273000,
+  "kind": "environment_provenance",
+  "source": "orchestrator read-only Docker inspection at2026-11-12T18:53:40Z, relayed to developer",
+  "coordination_scope": "3-00 and1-13 task-owned heavy operations were held; not a global host exclusivity claim",
+  "unrelated_container_groups_anonymized": [
+    {
+      "count": 2,
+      "StartedAt": [
+        "2026-11-12T18:24:08.52Z",
+        "2026-11-12T18:24:08.70Z"
+      ],
+      "relation_to_measurement": "inside strictpair before lasttimedend18:29:40.845257Z"
+    },
+    {
+      "kind": "backgroundPostgreSQL",
+      "StartedAt": "2026-11-12T14:31Z"
+    },
+    {
+      "count": 5,
+      "kind": "backgroundE2Econtainers",
+      "StartedAt_range": [
+        "2026-11-12T12:08Z",
+        "2026-11-12T12:17Z"
+      ]
+    }
+  ],
+  "causality": "No CPU/IO causal attribution or automatic explanation of failures; no counter/percentile recomputation or performance rerun",
+  "privacy": "foreign container/project names omitted",
+  "operations": "no foreign container touched"
+}

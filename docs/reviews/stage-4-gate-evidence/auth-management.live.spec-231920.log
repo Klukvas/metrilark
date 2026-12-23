@@ -1,0 +1,7 @@
+start 2026-12-19T23:19:20Z e2e-live/auth-management.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/auth-management.live.spec.ts:6:1 › live API: auth and organization management journey
+  1 passed (5.3s)
+exit 0 end 2026-12-19T23:19:25Z

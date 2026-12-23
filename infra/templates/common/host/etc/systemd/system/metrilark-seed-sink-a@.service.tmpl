@@ -1,0 +1,49 @@
+# One request to the seed sink (4-07 S15, ADR-0001 §4а) for journal slot a,
+# on the socket's connection (4-09 S13). The request and the exit code
+# travel over the socket; that protocol is 4-08 S19's.
+[Unit]
+Description=Metrilark seed-sink, journal slot a
+CollectMode=inactive-or-failed
+
+[Service]
+Type=oneshot
+User=${METRILARK_JOURNAL_SLOT_A_ACCOUNT}
+Group=${METRILARK_JOURNAL_SLOT_A_ACCOUNT}
+# The slot's own config, fixed here and never chosen by the caller: the
+# binary accepts only the two slot paths (decision for 4-08 S19).
+ExecStart=/usr/local/lib/metrilark/bin/metrilark-seed-sink --config /etc/metrilark/slot_a/seed-sink.conf
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+# A session either finishes or is killed: no actor lingers. Not sooner than
+# a legitimate session can take (crates/ingestion seed sink_actor): the actor
+# itself waits up to IDLE = 30 min for the producer's next frame, then moves
+# at most MAX_STORE_BYTES = 1 GiB (received, written, fsynced, read back in
+# full, paged out again by ReadSlot: about 4 GiB of I/O, 34 min at a 2 MiB/s
+# floor on a busy NVMe). 30 + 34 = 64 min, with margin 90 min. A silent
+# producer is cut by the actor's IDLE first; this only stops a hung actor.
+TimeoutStartSec=90min
+# The slot's own directory only: PGDATA, its socket, receipts and seeds.
+# Its config directory is read-only like the rest (ProtectSystem=strict).
+ProtectSystem=strict
+ReadWritePaths=${METRILARK_JOURNAL_ROOT}/slot_a
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077

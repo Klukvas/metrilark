@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_letter_reached_hundred*/ INSERT INTO public.notification_outbox (kind,user_id,organization_id,recipient_limit_hmac) VALUES ('quota.reached_100',$1,$2,$3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6ac598cdf5e85bf6fecaf8925ad3cda173126f342fe28f890e109d7ca4dd91ac"
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": 1794509511723870000,
+  "version": "180006",
+  "owned_container_ids": [
+    "f415b5014db2a8848eda799c58fa1c4ff34f97a41038a308941019e6b89afa34",
+    "c7fde7b6753ae09238192ecde139c40c61ad4fd6d5ccdc3451011f300ba4bc96",
+    "99b33dc856ef15e9b6fb4628c08b4bc9f0d343b7d2812fa6c01aab2155d44e9f"
+  ],
+  "scoped_volumes_removed": true,
+  "remaining_owned_containers": 0,
+  "outcome": "PASS"
+}

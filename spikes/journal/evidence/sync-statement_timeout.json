@@ -1,0 +1,77 @@
+{
+  "case": "statement_timeout",
+  "run_id": 1794505080940158000,
+  "version": "180006",
+  "pid": 298,
+  "precondition": [
+    [
+      "298",
+      "SyncRep",
+      "872",
+      null,
+      "2026-11-12 17:38:00.938249+00"
+    ]
+  ],
+  "during": {
+    "fresh_snapshot": [
+      [
+        "0",
+        "872",
+        "0/30A6CE8",
+        "0/30A6BF8"
+      ]
+    ]
+  },
+  "effective_statement_timeout": "500ms",
+  "same_session_pg_sleep_calibration": {
+    "rows": [],
+    "commands": [],
+    "notices": [],
+    "errors": [
+      {
+        "S": "ERROR",
+        "V": "ERROR",
+        "C": "57014",
+        "M": "canceling statement due to statement timeout",
+        "F": "postgres.c",
+        "L": "3444",
+        "R": "ProcessInterrupts"
+      }
+    ]
+  },
+  "after_timeout_backend": [
+    [
+      "SyncRep"
+    ]
+  ],
+  "wire_readable_after_deadline": false,
+  "after_timeout_before_release": {
+    "fresh_snapshot": [
+      [
+        "0",
+        "872",
+        "0/30A6CE8",
+        "0/30A6BF8"
+      ]
+    ]
+  },
+  "wire": {
+    "rows": [],
+    "commands": [
+      "COMMIT"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "after_action": {
+    "fresh_snapshot": [
+      [
+        "1",
+        "873",
+        "0/30A6CE8",
+        "0/30A6CE8"
+      ]
+    ]
+  },
+  "outcome": "CONTRADICTED"
+}

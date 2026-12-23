@@ -1,0 +1,8 @@
+start 2026-12-19T23:06:02Z e2e-live/registry-hold.live.spec.ts
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium-live] › e2e-live/registry-hold.live.spec.ts:90:1 › live hold: a project on hold shows the hold screen instead of its data; the release brings the data back; axe
+[2/2] [chromium-live] › e2e-live/registry-hold.live.spec.ts:111:1 › live hold: an organization on hold closes its journal and its projects; the release brings them back; axe
+  2 passed (3.0s)
+exit 0 end 2026-12-19T23:06:06Z

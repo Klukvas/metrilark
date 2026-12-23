@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_exports_shred*/ UPDATE public.export SET enc_identity=NULL WHERE organization_id=$1 AND (project_id=$2 OR $2 IS NULL) AND state IN ('expired','failed')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7f50f6f598f045eb74d141fc083218eb8e74a086d0ac44bd7e3170bbfdd93754"
+}

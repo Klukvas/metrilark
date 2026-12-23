@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_report_registry_keys*/ SELECT key,status,probable_identifier FROM public.property_key_registry WHERE project_id=$1 ORDER BY key",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "key"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "probable_identifier",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "probable_identifier"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "33dcefc37ff5bdcf7784198948a8881d7491f9a3bc5b5908205ed64d545bdd41"
+}

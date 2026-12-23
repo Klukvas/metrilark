@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_invitation_token*/ SELECT kind,invitation_id FROM public.one_time_token WHERE token_hash=$1 AND consumed_at IS NULL AND expires_at>now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "one_time_token",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "invitation_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "one_time_token",
+            "name": "invitation_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "119fefd6d80aad59203c8560348717fd61b15506324da4e36bcee3b0c2b7cec1"
+}

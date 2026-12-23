@@ -1,0 +1,30 @@
+[
+  {
+    "width": 390,
+    "theme": "light",
+    "fencedEntries": 1,
+    "linksInFencedEntry": 0,
+    "scrollOverflow": 0
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "fencedEntries": 1,
+    "linksInFencedEntry": 0,
+    "scrollOverflow": 0
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "fencedEntries": 1,
+    "linksInFencedEntry": 0,
+    "scrollOverflow": 0
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "fencedEntries": 1,
+    "linksInFencedEntry": 0,
+    "scrollOverflow": 0
+  }
+]

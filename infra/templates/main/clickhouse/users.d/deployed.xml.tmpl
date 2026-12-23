@@ -1,0 +1,70 @@
+<!-- Deployed ClickHouse users (4-09 S8, D-6), merged over the repository's
+     config/clickhouse/users.xml, which keeps profiles and grants for every
+     environment. Here each user loses its from_env password, so no password
+     is ever read from a container's environment, and gets a SHA-256 hash
+     instead. The hashes are substituted from include_from: a file that
+     release.sh (S14) writes from SOPS on the node, root 0400, mounted read
+     only. A missing hash fails the start. metrilark, the migration identity,
+     answers only on the loopback (operator through `docker exec`); no user
+     keeps ::/0 (B2-5). -->
+<clickhouse>
+  <include_from>/etc/clickhouse-server/secrets/password-hashes.xml</include_from>
+  <users>
+    <metrilark>
+      <password remove="remove"/>
+      <password_sha256_hex incl="clickhouse_metrilark_password_sha256_hex"/>
+      <networks replace="replace">
+        <ip>127.0.0.1</ip>
+        <ip>::1</ip>
+      </networks>
+    </metrilark>
+    <worker>
+      <password remove="remove"/>
+      <password_sha256_hex incl="clickhouse_worker_password_sha256_hex"/>
+      <networks replace="replace">
+        <ip>${METRILARK_DATA_COMPOSE_CIDR}</ip>
+        <ip>${METRILARK_NETWORK_WIREGUARD_CIDR}</ip>
+      </networks>
+    </worker>
+    <builder>
+      <password remove="remove"/>
+      <password_sha256_hex incl="clickhouse_builder_password_sha256_hex"/>
+      <networks replace="replace">
+        <ip>${METRILARK_DATA_COMPOSE_CIDR}</ip>
+        <ip>${METRILARK_NETWORK_WIREGUARD_CIDR}</ip>
+      </networks>
+    </builder>
+    <query_ro>
+      <password remove="remove"/>
+      <password_sha256_hex incl="clickhouse_query_ro_password_sha256_hex"/>
+      <networks replace="replace">
+        <ip>${METRILARK_DATA_COMPOSE_CIDR}</ip>
+        <ip>${METRILARK_NETWORK_WIREGUARD_CIDR}</ip>
+      </networks>
+    </query_ro>
+    <maint>
+      <password remove="remove"/>
+      <password_sha256_hex incl="clickhouse_maint_password_sha256_hex"/>
+      <networks replace="replace">
+        <ip>${METRILARK_DATA_COMPOSE_CIDR}</ip>
+        <ip>${METRILARK_NETWORK_WIREGUARD_CIDR}</ip>
+      </networks>
+    </maint>
+    <reprocess>
+      <password remove="remove"/>
+      <password_sha256_hex incl="clickhouse_reprocess_password_sha256_hex"/>
+      <networks replace="replace">
+        <ip>${METRILARK_DATA_COMPOSE_CIDR}</ip>
+        <ip>${METRILARK_NETWORK_WIREGUARD_CIDR}</ip>
+      </networks>
+    </reprocess>
+    <backup>
+      <password remove="remove"/>
+      <password_sha256_hex incl="clickhouse_backup_password_sha256_hex"/>
+      <networks replace="replace">
+        <ip>${METRILARK_DATA_COMPOSE_CIDR}</ip>
+        <ip>${METRILARK_NETWORK_WIREGUARD_CIDR}</ip>
+      </networks>
+    </backup>
+  </users>
+</clickhouse>

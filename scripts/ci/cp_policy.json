@@ -1,0 +1,2983 @@
+{
+  "version": 1,
+  "source": "docs/architecture/data-model.md#роли-control-plane",
+  "login_roles": [
+    "cp_api",
+    "cp_janitor",
+    "cp_operator_cli",
+    "cp_readonly",
+    "cp_ingest",
+    "salt_rotator",
+    "cp_collector",
+    "ledger_writer",
+    "cp_deletion_runner",
+    "cp_failover",
+    "cp_restore"
+  ],
+  "future_roles": [],
+  "ordinary_columns": {
+    "user": [
+      "id",
+      "state",
+      "deleted_at",
+      "authz_version",
+      "email_change_seq",
+      "failed_streak",
+      "trial_used_at",
+      "created_at"
+    ],
+    "authenticator": [
+      "id",
+      "user_id",
+      "kind",
+      "pepper_kid",
+      "disabled_at",
+      "created_at",
+      "updated_at"
+    ],
+    "auth_session": [
+      "public_id",
+      "user_id",
+      "created_at",
+      "last_seen_at",
+      "idle_expires_at",
+      "absolute_expires_at",
+      "auth_at",
+      "reauth_at",
+      "amr",
+      "aal",
+      "device_label",
+      "revoked_at",
+      "revoke_reason"
+    ],
+    "registration_request": [
+      "id",
+      "created_at",
+      "expires_at"
+    ],
+    "organization": [
+      "id",
+      "name",
+      "lifecycle_state",
+      "created_by",
+      "created_at",
+      "trial_started_at",
+      "trial_eligible",
+      "unpaid_since",
+      "data_kept_at",
+      "deletion_requested_at",
+      "fenced_at",
+      "deleted_at",
+      "requested_by",
+      "provider_customer_ref",
+      "verification",
+      "autodelete_warned_at"
+    ],
+    "membership": [
+      "organization_id",
+      "user_id",
+      "role",
+      "joined_at"
+    ],
+    "invitation": [
+      "id",
+      "organization_id",
+      "role",
+      "state",
+      "invited_by",
+      "created_at",
+      "expires_at",
+      "closed_at",
+      "delivery",
+      "delivery_at"
+    ],
+    "project": [
+      "id",
+      "organization_id",
+      "name",
+      "timezone",
+      "timezone_next",
+      "timezone_switch_at",
+      "timezone_floor_date",
+      "timezone_floor_day_start",
+      "timezone_effective_at",
+      "lifecycle_state",
+      "generation",
+      "deletion_requested_at",
+      "fenced_at",
+      "deleted_at",
+      "requested_by",
+      "raw_floor_date",
+      "agg_floor_date",
+      "verification",
+      "created_at",
+      "first_analytic_date",
+      "primary_goal_id"
+    ],
+    "project_settings": [
+      "project_id",
+      "config_version",
+      "path_templates",
+      "property_policy",
+      "property_denylist",
+      "property_allowlist",
+      "deleted_property_keys",
+      "blocked_event_names",
+      "updated_at",
+      "updated_by"
+    ],
+    "project_domain": [
+      "project_id",
+      "hostname"
+    ],
+    "environment": [
+      "id",
+      "project_id",
+      "kind",
+      "hostname_filter_enabled",
+      "created_at",
+      "ingest_paused_at",
+      "ingest_pause_reason",
+      "paused_by"
+    ],
+    "public_identifier": [
+      "id",
+      "environment_id",
+      "value",
+      "created_at",
+      "rotated_at",
+      "valid_until",
+      "suspended_at",
+      "revoked_at",
+      "revoke_reason"
+    ],
+    "backend_key": [
+      "id",
+      "environment_id",
+      "name",
+      "prefix",
+      "scopes",
+      "display_suffix",
+      "created_at",
+      "created_by",
+      "expires_at",
+      "last_used_at",
+      "browser_use_seen_at",
+      "suspended_at",
+      "revoked_at",
+      "revoke_reason"
+    ],
+    "audit_event": [
+      "id",
+      "at",
+      "actor_kind",
+      "actor_user_id",
+      "target_type",
+      "target_id",
+      "details",
+      "organization_id",
+      "action"
+    ],
+    "account_event": [
+      "id",
+      "user_id",
+      "at",
+      "hour_utc",
+      "action",
+      "details",
+      "count",
+      "first_at",
+      "last_at"
+    ],
+    "operator_event": [
+      "id",
+      "at",
+      "actor_kind",
+      "actor_user_id",
+      "target_type",
+      "target_id",
+      "details",
+      "action"
+    ],
+    "visitor_salt": [
+      "timezone",
+      "local_date",
+      "created_at"
+    ],
+    "deletion_registry": [
+      "registry_seq",
+      "kind",
+      "organization_id",
+      "project_id",
+      "user_id",
+      "up_to_generation",
+      "key_name",
+      "id",
+      "fenced_at"
+    ],
+    "registry_hold": [
+      "registry_seq",
+      "kind",
+      "organization_id",
+      "project_id",
+      "user_id",
+      "up_to_generation",
+      "key_name",
+      "held_at",
+      "confirmed_at",
+      "voided_at"
+    ],
+    "deletion_job": [
+      "id",
+      "kind",
+      "organization_id",
+      "project_id",
+      "property_keys",
+      "state",
+      "lifecycle_seq",
+      "cancel_pending_at",
+      "requested_at",
+      "requested_by",
+      "purge_after",
+      "fenced_at",
+      "fence_acked_at",
+      "purged_at",
+      "completed_at",
+      "attempts",
+      "last_error",
+      "verification",
+      "subscription_cancel_by_deletion",
+      "notify_user_ids",
+      "target_name",
+      "last_failed_at"
+    ],
+    "lifecycle_event": [
+      "lifecycle_seq",
+      "target_kind",
+      "target_id",
+      "deletion_job_id",
+      "event",
+      "at"
+    ],
+    "registry_copy_outbox": [
+      "id",
+      "registry_seq",
+      "lifecycle_seq",
+      "created_at"
+    ],
+    "notification_outbox": [
+      "id",
+      "kind",
+      "user_id",
+      "invitation_id",
+      "registration_request_id",
+      "organization_id",
+      "project_id",
+      "deletion_job_id",
+      "email_change_seq",
+      "recipient_limit_hmac",
+      "state",
+      "attempts",
+      "created_at",
+      "sent_at",
+      "terminal_at",
+      "smtp_code"
+    ],
+    "one_time_token": [
+      "id",
+      "kind",
+      "user_id",
+      "invitation_id",
+      "registration_request_id",
+      "expires_at",
+      "consumed_at",
+      "created_at",
+      "email_change_seq",
+      "outbox_id"
+    ],
+    "property_key_registry": [
+      "project_id",
+      "key",
+      "status",
+      "value_types",
+      "events_7d",
+      "max_daily_cardinality",
+      "probable_identifier",
+      "high_cardinality",
+      "redacted_values_7d",
+      "first_seen_on",
+      "last_seen_on"
+    ],
+    "event_name_registry": [
+      "project_id",
+      "name",
+      "events_7d",
+      "source_class",
+      "first_seen_on",
+      "last_seen_on",
+      "probable_identifier",
+      "over_daily_limit"
+    ],
+    "export": [
+      "id",
+      "organization_id",
+      "project_id",
+      "generation",
+      "requested_by",
+      "state",
+      "request",
+      "object_key",
+      "plaintext_size",
+      "size_bytes",
+      "error_code",
+      "created_at",
+      "finished_at",
+      "expires_at"
+    ],
+    "frozen_day_digest": [
+      "project_id",
+      "environment_id",
+      "analytic_date",
+      "frozen_at",
+      "metrics_v",
+      "visitors",
+      "visits",
+      "pageviews",
+      "events",
+      "dim_hash"
+    ],
+    "data_gaps": [
+      "id",
+      "project_id",
+      "environment_id",
+      "from_ts",
+      "to_ts",
+      "reason",
+      "created_at"
+    ],
+    "maintenance_pause": [
+      "job",
+      "paused_at",
+      "reason",
+      "actor"
+    ],
+    "email_bounce_cursor": [
+      "provider",
+      "polled_at",
+      "last_error"
+    ],
+    "email_suppression": [
+      "reason",
+      "created_at",
+      "expires_at"
+    ],
+    "plan": [
+      "id",
+      "name",
+      "included_events",
+      "stop_point_pct",
+      "trusted_stop_pct",
+      "tolerance",
+      "staging_limit",
+      "self_serve",
+      "created_at",
+      "price_minor",
+      "currency",
+      "provider_price_ref"
+    ],
+    "plan_version": [
+      "organization_id",
+      "version",
+      "effective_from",
+      "limits_effective_at",
+      "plan_id",
+      "included_events",
+      "stop_point_pct",
+      "trusted_stop_pct",
+      "tolerance",
+      "staging_limit",
+      "created_at"
+    ],
+    "subscription": [
+      "organization_id",
+      "plan_id",
+      "state",
+      "past_due_since",
+      "current_period_end",
+      "canceled_at",
+      "cancel_at_period_end",
+      "updated_at",
+      "provider",
+      "scheduled_plan_id"
+    ],
+    "plan_window_credit": [
+      "organization_id",
+      "window_start",
+      "units",
+      "actor",
+      "created_at"
+    ],
+    "quota_state": [
+      "organization_id",
+      "window_start",
+      "stop_state",
+      "seeded_epoch",
+      "mirrored_at"
+    ],
+    "quota_state_project": [
+      "organization_id",
+      "window_start",
+      "project_id",
+      "prod_accepted",
+      "prod_billable",
+      "trusted_billable",
+      "bot",
+      "staging",
+      "diagnostic"
+    ],
+    "quota_notice": [
+      "organization_id",
+      "window_start",
+      "threshold",
+      "first_sent_at",
+      "repeat_after"
+    ],
+    "quota_anomaly": [
+      "project_id",
+      "hour_utc",
+      "kind",
+      "value",
+      "created_at",
+      "notified_at"
+    ],
+    "quota_window_close": [
+      "organization_id",
+      "window_start",
+      "window_end",
+      "plan_id",
+      "included_events",
+      "billable_units",
+      "over_100",
+      "closed_at"
+    ],
+    "quota_mirror_flush": [
+      "instance_id",
+      "flushed_at"
+    ],
+    "ledger_cursor": [
+      "dataset_id",
+      "activation_id",
+      "epoch",
+      "txid",
+      "seq",
+      "sealed_until"
+    ],
+    "ledger_ordinary_seal": [],
+    "usage_open": [
+      "organization_id",
+      "environment_id",
+      "env_kind",
+      "source_class",
+      "bill_class",
+      "tariff_rules_version",
+      "hour_utc",
+      "units"
+    ],
+    "usage_ledger": [
+      "organization_id",
+      "environment_id",
+      "env_kind",
+      "source_class",
+      "bill_class",
+      "tariff_rules_version",
+      "hour_utc",
+      "units",
+      "sealed_at"
+    ],
+    "usage_adjustment": [
+      "id",
+      "organization_id",
+      "environment_id",
+      "env_kind",
+      "source_class",
+      "bill_class",
+      "tariff_rules_version",
+      "hour_utc",
+      "window_start",
+      "units",
+      "kind",
+      "reason",
+      "actor",
+      "created_at"
+    ],
+    "ledger_ordinary_seal_violation": [],
+    "ledger_gap": [
+      "id",
+      "organization_id",
+      "from_hour",
+      "to_hour",
+      "reason",
+      "epoch_before",
+      "epoch_after",
+      "actor",
+      "created_at"
+    ],
+    "ledger_restore_gap_operation": [
+      "operation_id",
+      "organization_id",
+      "project_id",
+      "env_kind",
+      "source_class",
+      "hour_utc",
+      "units",
+      "adjustment_id",
+      "created_at"
+    ],
+    "diagnostic_token": [
+      "id",
+      "project_id",
+      "environment_id",
+      "source_class",
+      "expires_at",
+      "used_event_tags",
+      "replaced_at",
+      "last_outcome",
+      "last_attempt_at",
+      "created_by",
+      "created_at"
+    ],
+    "ingest_outcome_hourly": [
+      "project_id",
+      "environment_id",
+      "source_class",
+      "hour_utc",
+      "outcome",
+      "events"
+    ],
+    "ingest_last": [
+      "project_id",
+      "environment_id",
+      "source_class",
+      "last_accepted_at",
+      "last_rejected_at",
+      "last_reject_code"
+    ],
+    "ingest_outcome_flush": [
+      "instance_id",
+      "flushed_at"
+    ],
+    "sdk_release": [
+      "sdk_name",
+      "major",
+      "minor",
+      "patch",
+      "released_at",
+      "support_ends_at"
+    ],
+    "sdk_version_seen": [
+      "project_id",
+      "environment_id",
+      "source_class",
+      "sdk_name",
+      "major",
+      "minor",
+      "patch",
+      "first_seen_at",
+      "last_seen_at",
+      "hours_seen"
+    ],
+    "sdk_seen_flush": [
+      "instance_id",
+      "flushed_at"
+    ],
+    "goal": [
+      "id",
+      "project_id",
+      "definition",
+      "created_at",
+      "updated_at"
+    ],
+    "funnel": [
+      "id",
+      "project_id",
+      "definition",
+      "created_at",
+      "updated_at"
+    ],
+    "ledger_rebase_operation": [
+      "operation_id",
+      "expected_dataset",
+      "expected_activation",
+      "expected_epoch",
+      "expected_txid",
+      "expected_seq",
+      "target_dataset",
+      "target_activation",
+      "target_epoch",
+      "target_txid",
+      "target_seq",
+      "created_at"
+    ],
+    "webhook_inbox": [
+      "provider",
+      "provider_event_id",
+      "received_at",
+      "processed_at",
+      "payload_hash"
+    ],
+    "checkout": [
+      "id",
+      "organization_id",
+      "plan_id",
+      "state",
+      "provider",
+      "error_code",
+      "created_at",
+      "expires_at",
+      "terminal_at"
+    ],
+    "provider_outbox": [
+      "id",
+      "organization_id",
+      "deletion_job_id",
+      "kind",
+      "provider",
+      "state",
+      "attempts",
+      "next_attempt_at",
+      "last_error_code",
+      "created_at",
+      "done_at"
+    ],
+    "billing_rate": [
+      "organization_id",
+      "kind",
+      "created_at"
+    ],
+    "billing_idempotency": [
+      "organization_id",
+      "key",
+      "operation",
+      "request_hash",
+      "checkout_id",
+      "created_at"
+    ]
+  },
+  "sensitive_reads": {
+    "authenticator.secret": [
+      "cp_api"
+    ],
+    "backend_key.secret_hash": [
+      "cp_api",
+      "cp_ingest"
+    ],
+    "auth_session.id_hash": [
+      "cp_api"
+    ],
+    "export.enc_identity": [],
+    "one_time_token.token_hash": [
+      "cp_api"
+    ],
+    "one_time_token.new_email": [
+      "cp_api"
+    ],
+    "one_time_token.new_email_canonical": [
+      "cp_api"
+    ],
+    "notification_outbox.recipient": [
+      "cp_api"
+    ],
+    "visitor_salt.salt": [
+      "cp_ingest"
+    ],
+    "user.email": [
+      "cp_api"
+    ],
+    "user.email_canonical": [
+      "cp_api"
+    ],
+    "user.name": [
+      "cp_api"
+    ],
+    "invitation.email": [
+      "cp_api"
+    ],
+    "invitation.email_canonical": [
+      "cp_api"
+    ],
+    "registration_request.email": [
+      "cp_api"
+    ],
+    "registration_request.email_canonical": [
+      "cp_api"
+    ],
+    "email_bounce_cursor.cursor": [
+      "cp_api"
+    ],
+    "email_suppression.address_hmac": [
+      "cp_api",
+      "cp_janitor",
+      "cp_operator_cli"
+    ],
+    "ledger_ordinary_seal.input_sha256": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.journal_exposure_sha256": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.journal_cycle_id": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.journal_exposure_cycle_id": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.journal_exposure_continuity_id": [
+      "ledger_writer"
+    ],
+    "ledger_restore_gap_operation.input_sha256": [],
+    "ledger_restore_gap_operation.actuals_receipt_id": [],
+    "ledger_restore_gap_operation.actuals_sha256": [],
+    "ledger_restore_gap_operation.source_receipt_id": [],
+    "ledger_restore_gap_operation.source_sha256": [],
+    "ledger_restore_gap_operation.exposure_source_id": [],
+    "ledger_restore_gap_operation.exposure_sha256": [],
+    "ledger_ordinary_seal.certificate_id": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.dataset_id": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.activation_id": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.epoch": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.cursor_txid": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.cursor_seq": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.anchor_t_k": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.anchor_x_k": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.observed_h": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.processed_until": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.ordinary_until": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.proof_version": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.created_at": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.journal_exposure_state": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal.journal_exposure_floor_p": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal_violation.certificate_id": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal_violation.adjustment_id": [
+      "ledger_writer"
+    ],
+    "ledger_ordinary_seal_violation.at": [
+      "ledger_writer"
+    ],
+    "ledger_cursor.ordinary_certificate_id": [],
+    "ledger_cursor.ordinary_rebase_operation_id": [],
+    "usage_adjustment.ref": [
+      "cp_api",
+      "ledger_writer"
+    ],
+    "ledger_restore_gap_operation.ordinary_certificate_id": [],
+    "diagnostic_token.token_hash": [],
+    "ledger_rebase_operation.receipt_id": [],
+    "ledger_rebase_operation.receipt_sha256": [],
+    "ledger_rebase_operation.input_sha256": [],
+    "subscription.provider_ref": [
+      "cp_api"
+    ],
+    "checkout.provider_session_ref": [
+      "cp_api"
+    ],
+    "checkout.url": [
+      "cp_api"
+    ],
+    "provider_outbox.provider_ref": [
+      "cp_api"
+    ]
+  },
+  "grants": {
+    "cp_api": {
+      "auth_session": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "one_time_token": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "registration_request": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "authenticator": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "membership": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "invitation": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "project_settings": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "project_domain": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "account_event": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "public_identifier": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "backend_key": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "environment": {
+        "S": {
+          "except": [
+            "ingest_paused_at",
+            "ingest_pause_reason",
+            "paused_by"
+          ]
+        },
+        "I": {
+          "except": [
+            "ingest_paused_at",
+            "ingest_pause_reason",
+            "paused_by"
+          ]
+        },
+        "U": [
+          "hostname_filter_enabled"
+        ]
+      },
+      "plan": {
+        "S": "*"
+      },
+      "plan_version": {
+        "S": "*",
+        "I": "*"
+      },
+      "audit_event": {
+        "S": "*",
+        "I": "*"
+      },
+      "data_gaps": {
+        "S": "*"
+      },
+      "registry_hold": {
+        "S": "*"
+      },
+      "lifecycle_event": {
+        "S": "*"
+      },
+      "maintenance_pause": {
+        "S": "*"
+      },
+      "deletion_job": {
+        "S": {
+          "except": [
+            "last_failed_at"
+          ]
+        }
+      },
+      "user": {
+        "S": "*",
+        "I": "*",
+        "U": {
+          "except": [
+            "state",
+            "deleted_at"
+          ]
+        }
+      },
+      "organization": {
+        "S": "*",
+        "I": {
+          "except": [
+            "lifecycle_state"
+          ]
+        },
+        "U": {
+          "except": [
+            "lifecycle_state"
+          ]
+        }
+      },
+      "project": {
+        "S": "*",
+        "I": {
+          "except": [
+            "lifecycle_state",
+            "generation",
+            "raw_floor_date",
+            "agg_floor_date"
+          ]
+        },
+        "U": {
+          "except": [
+            "lifecycle_state",
+            "generation",
+            "raw_floor_date",
+            "agg_floor_date"
+          ]
+        }
+      },
+      "notification_outbox": {
+        "S": "*",
+        "D": "*",
+        "I": {
+          "except": [
+            "terminal_at"
+          ]
+        },
+        "U": {
+          "except": [
+            "terminal_at"
+          ]
+        }
+      },
+      "export": {
+        "S": {
+          "except": [
+            "enc_identity"
+          ]
+        },
+        "I": "*",
+        "U": [
+          "state",
+          "object_key",
+          "enc_identity",
+          "plaintext_size",
+          "size_bytes",
+          "error_code",
+          "finished_at",
+          "expires_at"
+        ]
+      },
+      "property_key_registry": {
+        "S": "*",
+        "U": [
+          "status"
+        ]
+      },
+      "event_name_registry": {
+        "S": "*"
+      },
+      "email_bounce_cursor": {
+        "S": "*",
+        "U": "*"
+      },
+      "email_suppression": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "subscription": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "quota_notice": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "quota_state": {
+        "S": "*"
+      },
+      "quota_state_project": {
+        "S": "*"
+      },
+      "quota_window_close": {
+        "S": "*"
+      },
+      "quota_mirror_flush": {
+        "S": "*"
+      },
+      "plan_window_credit": {
+        "S": "*"
+      },
+      "ledger_cursor": {
+        "S": {
+          "except": [
+            "ordinary_certificate_id",
+            "ordinary_rebase_operation_id"
+          ]
+        }
+      },
+      "usage_ledger": {
+        "S": "*"
+      },
+      "usage_adjustment": {
+        "S": "*"
+      },
+      "quota_anomaly": {
+        "S": "*",
+        "U": [
+          "notified_at"
+        ]
+      },
+      "diagnostic_token": {
+        "S": {
+          "except": [
+            "token_hash"
+          ]
+        },
+        "I": "*",
+        "U": [
+          "replaced_at"
+        ]
+      },
+      "ingest_outcome_hourly": {
+        "S": "*"
+      },
+      "ingest_last": {
+        "S": "*"
+      },
+      "ingest_outcome_flush": {
+        "S": "*"
+      },
+      "sdk_version_seen": {
+        "S": "*"
+      },
+      "sdk_release": {
+        "S": "*"
+      },
+      "sdk_seen_flush": {
+        "S": "*"
+      },
+      "goal": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "funnel": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "webhook_inbox": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "checkout": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "provider_outbox": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "billing_rate": {
+        "S": "*",
+        "I": "*"
+      },
+      "billing_idempotency": {
+        "S": "*",
+        "I": "*"
+      }
+    },
+    "cp_janitor": {
+      "audit_event": {
+        "S": "*",
+        "D": "*"
+      },
+      "account_event": {
+        "S": "*",
+        "D": "*"
+      },
+      "operator_event": {
+        "S": "*",
+        "D": "*"
+      },
+      "auth_session": {
+        "S": {
+          "except": [
+            "id_hash"
+          ]
+        },
+        "D": "*"
+      },
+      "one_time_token": {
+        "S": [
+          "id",
+          "kind",
+          "expires_at",
+          "consumed_at"
+        ],
+        "U": [
+          "new_email",
+          "new_email_canonical"
+        ],
+        "D": "*"
+      },
+      "notification_outbox": {
+        "S": [
+          "id",
+          "state",
+          "created_at",
+          "sent_at",
+          "terminal_at",
+          "deletion_job_id"
+        ],
+        "D": "*"
+      },
+      "registration_request": {
+        "S": [
+          "id",
+          "expires_at"
+        ],
+        "D": "*"
+      },
+      "invitation": {
+        "S": [
+          "id",
+          "state",
+          "closed_at",
+          "expires_at"
+        ],
+        "U": [
+          "email",
+          "email_canonical",
+          "state",
+          "closed_at"
+        ]
+      },
+      "export": {
+        "S": [
+          "id",
+          "state",
+          "created_at",
+          "expires_at",
+          "finished_at",
+          "object_key",
+          "size_bytes"
+        ],
+        "U": [
+          "enc_identity",
+          "state",
+          "error_code",
+          "finished_at",
+          "object_key"
+        ],
+        "D": "*"
+      },
+      "deletion_job": {
+        "S": [
+          "id",
+          "state",
+          "completed_at"
+        ],
+        "U": [
+          "last_error",
+          "target_name"
+        ]
+      },
+      "maintenance_pause": {
+        "S": "*"
+      },
+      "email_suppression": {
+        "S": "*",
+        "D": "*"
+      },
+      "quota_state": {
+        "S": "*",
+        "D": "*"
+      },
+      "quota_state_project": {
+        "S": "*",
+        "D": "*"
+      },
+      "quota_notice": {
+        "S": "*",
+        "D": "*"
+      },
+      "quota_anomaly": {
+        "S": "*",
+        "D": "*"
+      },
+      "quota_window_close": {
+        "S": "*",
+        "D": "*"
+      },
+      "quota_mirror_flush": {
+        "S": [
+          "flushed_at"
+        ],
+        "D": "*"
+      },
+      "diagnostic_token": {
+        "S": {
+          "except": [
+            "token_hash"
+          ]
+        },
+        "D": "*"
+      },
+      "ingest_outcome_hourly": {
+        "S": "*",
+        "D": "*"
+      },
+      "ingest_outcome_flush": {
+        "S": "*",
+        "D": "*"
+      },
+      "sdk_version_seen": {
+        "S": "*",
+        "D": "*"
+      },
+      "sdk_seen_flush": {
+        "S": "*",
+        "D": "*"
+      },
+      "webhook_inbox": {
+        "S": [
+          "provider",
+          "provider_event_id",
+          "processed_at"
+        ],
+        "D": "*"
+      },
+      "checkout": {
+        "S": [
+          "id",
+          "state",
+          "terminal_at"
+        ],
+        "D": "*"
+      },
+      "provider_outbox": {
+        "S": [
+          "id",
+          "state",
+          "done_at"
+        ],
+        "D": "*"
+      },
+      "billing_rate": {
+        "S": [
+          "created_at"
+        ],
+        "D": "*"
+      },
+      "billing_idempotency": {
+        "S": [
+          "created_at"
+        ],
+        "D": "*"
+      }
+    },
+    "cp_operator_cli": {
+      "operator_event": {
+        "S": "*",
+        "I": "*"
+      },
+      "audit_event": {
+        "S": "*",
+        "I": "*"
+      },
+      "environment": {
+        "S": "*",
+        "I": "*",
+        "U": [
+          "ingest_paused_at",
+          "ingest_pause_reason",
+          "paused_by"
+        ]
+      },
+      "plan_version": {
+        "S": "*",
+        "I": "*"
+      },
+      "public_identifier": {
+        "S": "*",
+        "I": "*"
+      },
+      "membership": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "deletion_registry": {
+        "S": "*"
+      },
+      "deletion_job": {
+        "S": {
+          "except": [
+            "last_failed_at"
+          ]
+        }
+      },
+      "registry_hold": {
+        "S": "*"
+      },
+      "maintenance_pause": {
+        "S": "*"
+      },
+      "organization": {
+        "S": "*",
+        "I": {
+          "except": [
+            "lifecycle_state"
+          ]
+        }
+      },
+      "project": {
+        "S": "*",
+        "I": {
+          "except": [
+            "lifecycle_state",
+            "generation"
+          ]
+        }
+      },
+      "notification_outbox": {
+        "I": {
+          "except": [
+            "recipient",
+            "terminal_at"
+          ]
+        }
+      },
+      "user": {
+        "S": [
+          "id",
+          "state",
+          "authz_version"
+        ],
+        "U": [
+          "authz_version"
+        ]
+      },
+      "auth_session": {
+        "S": [
+          "user_id",
+          "revoked_at"
+        ],
+        "U": [
+          "revoked_at",
+          "revoke_reason"
+        ]
+      },
+      "email_suppression": {
+        "S": "*",
+        "D": "*"
+      },
+      "plan_window_credit": {
+        "S": "*",
+        "I": "*"
+      },
+      "ledger_gap": {
+        "S": "*"
+      },
+      "project_settings": {
+        "I": [
+          "project_id"
+        ]
+      }
+    },
+    "cp_readonly": {
+      "user": {
+        "S": {
+          "except": [
+            "email",
+            "email_canonical",
+            "name"
+          ]
+        }
+      },
+      "authenticator": {
+        "S": {
+          "except": [
+            "secret"
+          ]
+        }
+      },
+      "auth_session": {
+        "S": {
+          "except": [
+            "id_hash"
+          ]
+        }
+      },
+      "registration_request": {
+        "S": {
+          "except": [
+            "email",
+            "email_canonical"
+          ]
+        }
+      },
+      "organization": {
+        "S": {
+          "except": []
+        }
+      },
+      "membership": {
+        "S": {
+          "except": []
+        }
+      },
+      "invitation": {
+        "S": {
+          "except": [
+            "email",
+            "email_canonical"
+          ]
+        }
+      },
+      "project": {
+        "S": {
+          "except": []
+        }
+      },
+      "project_settings": {
+        "S": {
+          "except": []
+        }
+      },
+      "project_domain": {
+        "S": {
+          "except": []
+        }
+      },
+      "environment": {
+        "S": {
+          "except": []
+        }
+      },
+      "public_identifier": {
+        "S": {
+          "except": []
+        }
+      },
+      "backend_key": {
+        "S": {
+          "except": [
+            "secret_hash"
+          ]
+        }
+      },
+      "audit_event": {
+        "S": {
+          "except": []
+        }
+      },
+      "account_event": {
+        "S": {
+          "except": []
+        }
+      },
+      "operator_event": {
+        "S": {
+          "except": []
+        }
+      },
+      "deletion_registry": {
+        "S": {
+          "except": []
+        }
+      },
+      "registry_hold": {
+        "S": {
+          "except": []
+        }
+      },
+      "deletion_job": {
+        "S": {
+          "except": []
+        }
+      },
+      "lifecycle_event": {
+        "S": {
+          "except": []
+        }
+      },
+      "registry_copy_outbox": {
+        "S": {
+          "except": []
+        }
+      },
+      "notification_outbox": {
+        "S": {
+          "except": [
+            "recipient"
+          ]
+        }
+      },
+      "one_time_token": {
+        "S": {
+          "except": [
+            "token_hash",
+            "new_email",
+            "new_email_canonical"
+          ]
+        }
+      },
+      "property_key_registry": {
+        "S": {
+          "except": []
+        }
+      },
+      "event_name_registry": {
+        "S": {
+          "except": []
+        }
+      },
+      "export": {
+        "S": {
+          "except": [
+            "enc_identity"
+          ]
+        }
+      },
+      "frozen_day_digest": {
+        "S": {
+          "except": []
+        }
+      },
+      "data_gaps": {
+        "S": {
+          "except": []
+        }
+      },
+      "maintenance_pause": {
+        "S": {
+          "except": []
+        }
+      },
+      "plan": {
+        "S": {
+          "except": []
+        }
+      },
+      "plan_version": {
+        "S": {
+          "except": []
+        }
+      },
+      "subscription": {
+        "S": {
+          "except": [
+            "provider_ref"
+          ]
+        }
+      },
+      "plan_window_credit": {
+        "S": {
+          "except": []
+        }
+      },
+      "quota_state": {
+        "S": {
+          "except": []
+        }
+      },
+      "quota_state_project": {
+        "S": {
+          "except": []
+        }
+      },
+      "quota_notice": {
+        "S": {
+          "except": []
+        }
+      },
+      "quota_anomaly": {
+        "S": {
+          "except": []
+        }
+      },
+      "quota_window_close": {
+        "S": {
+          "except": []
+        }
+      },
+      "quota_mirror_flush": {
+        "S": {
+          "except": []
+        }
+      },
+      "ledger_cursor": {
+        "S": {
+          "except": [
+            "ordinary_certificate_id",
+            "ordinary_rebase_operation_id"
+          ]
+        }
+      },
+      "usage_open": {
+        "S": {
+          "except": []
+        }
+      },
+      "usage_ledger": {
+        "S": {
+          "except": []
+        }
+      },
+      "usage_adjustment": {
+        "S": {
+          "except": [
+            "ref"
+          ]
+        }
+      },
+      "ledger_gap": {
+        "S": {
+          "except": []
+        }
+      },
+      "ledger_restore_gap_operation": {
+        "S": {
+          "except": [
+            "input_sha256",
+            "actuals_receipt_id",
+            "actuals_sha256",
+            "source_receipt_id",
+            "source_sha256",
+            "exposure_source_id",
+            "exposure_sha256",
+            "ordinary_certificate_id"
+          ]
+        }
+      },
+      "diagnostic_token": {
+        "S": {
+          "except": [
+            "token_hash"
+          ]
+        }
+      },
+      "ingest_outcome_hourly": {
+        "S": "*"
+      },
+      "ingest_last": {
+        "S": "*"
+      },
+      "ingest_outcome_flush": {
+        "S": "*"
+      },
+      "sdk_version_seen": {
+        "S": "*"
+      },
+      "sdk_release": {
+        "S": "*"
+      },
+      "sdk_seen_flush": {
+        "S": "*"
+      },
+      "goal": {
+        "S": {
+          "except": []
+        }
+      },
+      "funnel": {
+        "S": {
+          "except": []
+        }
+      },
+      "ledger_rebase_operation": {
+        "S": {
+          "except": [
+            "receipt_id",
+            "receipt_sha256",
+            "input_sha256"
+          ]
+        }
+      },
+      "webhook_inbox": {
+        "S": {
+          "except": []
+        }
+      },
+      "checkout": {
+        "S": {
+          "except": [
+            "provider_session_ref",
+            "url"
+          ]
+        }
+      },
+      "provider_outbox": {
+        "S": {
+          "except": [
+            "provider_ref"
+          ]
+        }
+      },
+      "billing_rate": {
+        "S": {
+          "except": []
+        }
+      },
+      "billing_idempotency": {
+        "S": {
+          "except": []
+        }
+      }
+    },
+    "cp_ingest": {
+      "backend_key": {
+        "S": {
+          "except": [
+            "name",
+            "created_by"
+          ]
+        }
+      },
+      "public_identifier": {
+        "S": "*"
+      },
+      "visitor_salt": {
+        "S": "*",
+        "I": [
+          "timezone",
+          "local_date"
+        ]
+      }
+    },
+    "salt_rotator": {
+      "visitor_salt": {
+        "S": [
+          "timezone",
+          "local_date",
+          "created_at"
+        ],
+        "I": [
+          "timezone",
+          "local_date"
+        ],
+        "D": "*"
+      }
+    },
+    "cp_collector": {
+      "frozen_day_digest": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "property_key_registry": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "event_name_registry": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "data_gaps": {
+        "S": "*",
+        "D": "*"
+      },
+      "organization": {
+        "S": "*"
+      },
+      "deletion_registry": {
+        "S": "*"
+      },
+      "registry_hold": {
+        "S": "*"
+      },
+      "maintenance_pause": {
+        "S": "*"
+      },
+      "project": {
+        "S": "*",
+        "U": [
+          "raw_floor_date",
+          "agg_floor_date"
+        ]
+      }
+    },
+    "ledger_writer": {
+      "project": {
+        "S": [
+          "id",
+          "organization_id"
+        ]
+      },
+      "ledger_cursor": {
+        "S": {
+          "except": [
+            "ordinary_certificate_id",
+            "ordinary_rebase_operation_id"
+          ]
+        },
+        "U": [
+          "txid",
+          "seq",
+          "sealed_until"
+        ]
+      },
+      "ledger_ordinary_seal": {
+        "S": "*"
+      },
+      "ledger_ordinary_seal_violation": {
+        "S": "*"
+      },
+      "usage_open": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "usage_ledger": {
+        "S": "*",
+        "I": "*"
+      },
+      "usage_adjustment": {
+        "S": "*",
+        "I": "*"
+      },
+      "quota_window_close": {
+        "S": "*",
+        "I": "*"
+      },
+      "ledger_gap": {
+        "S": "*"
+      },
+      "plan_version": {
+        "S": "*"
+      },
+      "plan_window_credit": {
+        "S": "*"
+      },
+      "environment": {
+        "S": "*"
+      },
+      "deletion_registry": {
+        "S": "*"
+      },
+      "data_gaps": {
+        "S": "*"
+      }
+    },
+    "cp_deletion_runner": {
+      "deletion_registry": {
+        "S": "*"
+      },
+      "registry_hold": {
+        "S": "*"
+      },
+      "maintenance_pause": {
+        "S": "*"
+      },
+      "deletion_job": {
+        "S": "*",
+        "U": [
+          "fence_acked_at",
+          "attempts",
+          "last_error",
+          "verification",
+          "last_failed_at"
+        ]
+      },
+      "lifecycle_event": {
+        "S": "*"
+      },
+      "registry_copy_outbox": {
+        "S": "*",
+        "D": "*"
+      },
+      "export": {
+        "S": [
+          "id",
+          "organization_id",
+          "project_id",
+          "state",
+          "request"
+        ],
+        "U": [
+          "enc_identity",
+          "state",
+          "error_code",
+          "request",
+          "expires_at",
+          "finished_at"
+        ],
+        "D": "*"
+      },
+      "environment": {
+        "S": "*",
+        "U": [
+          "ingest_paused_at",
+          "ingest_pause_reason",
+          "paused_by"
+        ]
+      },
+      "organization": {
+        "S": "*",
+        "U": [
+          "name",
+          "verification"
+        ]
+      },
+      "project": {
+        "S": "*",
+        "U": [
+          "name",
+          "timezone",
+          "timezone_next",
+          "timezone_switch_at",
+          "timezone_floor_date",
+          "timezone_floor_day_start",
+          "timezone_effective_at",
+          "primary_goal_id",
+          "first_analytic_date",
+          "verification"
+        ]
+      },
+      "backend_key": {
+        "S": [
+          "id",
+          "environment_id"
+        ],
+        "U": [
+          "name",
+          "created_by",
+          "suspended_at",
+          "revoked_at",
+          "revoke_reason"
+        ]
+      },
+      "public_identifier": {
+        "S": [
+          "id",
+          "environment_id"
+        ],
+        "U": [
+          "suspended_at",
+          "revoked_at",
+          "revoke_reason"
+        ]
+      },
+      "invitation": {
+        "S": [
+          "id",
+          "organization_id"
+        ],
+        "D": "*"
+      },
+      "diagnostic_token": {
+        "S": {
+          "except": [
+            "token_hash"
+          ]
+        },
+        "D": "*"
+      },
+      "project_settings": {
+        "S": "*",
+        "D": "*"
+      },
+      "project_domain": {
+        "S": "*",
+        "D": "*"
+      },
+      "goal": {
+        "S": "*",
+        "D": "*"
+      },
+      "funnel": {
+        "S": "*",
+        "D": "*"
+      },
+      "property_key_registry": {
+        "S": "*",
+        "D": "*"
+      },
+      "event_name_registry": {
+        "S": "*",
+        "D": "*"
+      },
+      "sdk_version_seen": {
+        "S": "*",
+        "D": "*"
+      },
+      "ingest_outcome_hourly": {
+        "S": "*",
+        "D": "*"
+      },
+      "ingest_last": {
+        "S": "*",
+        "D": "*"
+      },
+      "frozen_day_digest": {
+        "S": "*",
+        "D": "*"
+      },
+      "data_gaps": {
+        "S": "*",
+        "D": "*"
+      },
+      "membership": {
+        "S": "*",
+        "D": "*"
+      },
+      "quota_state": {
+        "S": "*",
+        "D": "*"
+      },
+      "quota_state_project": {
+        "S": "*",
+        "D": "*"
+      },
+      "quota_notice": {
+        "S": "*",
+        "D": "*"
+      },
+      "quota_window_close": {
+        "S": "*",
+        "D": "*"
+      }
+    },
+    "cp_failover": {
+      "maintenance_pause": {
+        "S": "*",
+        "I": "*",
+        "U": "*",
+        "D": "*"
+      },
+      "registry_hold": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "operator_event": {
+        "S": "*",
+        "I": "*"
+      },
+      "deletion_registry": {
+        "S": "*"
+      },
+      "lifecycle_event": {
+        "S": "*"
+      },
+      "organization": {
+        "S": "*"
+      },
+      "project": {
+        "S": "*"
+      },
+      "ledger_cursor": {
+        "S": {
+          "except": [
+            "ordinary_certificate_id",
+            "ordinary_rebase_operation_id"
+          ]
+        }
+      },
+      "ledger_rebase_operation": {
+        "S": {
+          "except": [
+            "receipt_id",
+            "receipt_sha256",
+            "input_sha256"
+          ]
+        }
+      },
+      "user": {
+        "S": {
+          "except": [
+            "email",
+            "email_canonical",
+            "name"
+          ]
+        }
+      },
+      "deletion_job": {
+        "S": {
+          "except": [
+            "last_failed_at"
+          ]
+        },
+        "U": [
+          "purge_after"
+        ]
+      },
+      "backend_key": {
+        "S": [
+          "id",
+          "environment_id",
+          "suspended_at",
+          "revoked_at"
+        ],
+        "U": [
+          "suspended_at",
+          "revoked_at",
+          "revoke_reason"
+        ]
+      },
+      "public_identifier": {
+        "S": [
+          "id",
+          "environment_id",
+          "suspended_at",
+          "revoked_at"
+        ],
+        "U": [
+          "suspended_at",
+          "revoked_at",
+          "revoke_reason"
+        ]
+      },
+      "auth_session": {
+        "S": {
+          "except": [
+            "id_hash"
+          ]
+        },
+        "U": [
+          "revoked_at",
+          "revoke_reason"
+        ]
+      },
+      "one_time_token": {
+        "S": [
+          "id",
+          "kind",
+          "user_id",
+          "expires_at",
+          "consumed_at"
+        ],
+        "U": [
+          "expires_at",
+          "new_email",
+          "new_email_canonical"
+        ]
+      },
+      "invitation": {
+        "S": [
+          "id",
+          "state",
+          "closed_at"
+        ],
+        "U": [
+          "email",
+          "email_canonical"
+        ]
+      },
+      "provider_outbox": {
+        "S": {
+          "except": [
+            "provider_ref"
+          ]
+        },
+        "U": [
+          "state"
+        ]
+      },
+      "notification_outbox": {
+        "S": {
+          "except": [
+            "recipient"
+          ]
+        },
+        "I": {
+          "except": [
+            "terminal_at"
+          ]
+        },
+        "U": [
+          "state",
+          "recipient"
+        ]
+      }
+    },
+    "cp_restore": {
+      "frozen_day_digest": {
+        "S": "*",
+        "I": "*",
+        "U": "*"
+      },
+      "data_gaps": {
+        "S": "*",
+        "I": "*"
+      },
+      "project": {
+        "S": [
+          "id",
+          "raw_floor_date",
+          "agg_floor_date"
+        ],
+        "U": [
+          "raw_floor_date",
+          "agg_floor_date"
+        ]
+      },
+      "ledger_cursor": {
+        "S": {
+          "except": [
+            "ordinary_certificate_id",
+            "ordinary_rebase_operation_id"
+          ]
+        }
+      },
+      "usage_ledger": {
+        "S": "*"
+      },
+      "usage_adjustment": {
+        "S": {
+          "except": [
+            "ref"
+          ]
+        }
+      },
+      "ledger_gap": {
+        "S": "*"
+      },
+      "deletion_registry": {
+        "S": [
+          "registry_seq"
+        ]
+      },
+      "lifecycle_event": {
+        "S": [
+          "lifecycle_seq"
+        ]
+      },
+      "environment": {
+        "S": [
+          "id",
+          "project_id"
+        ]
+      }
+    }
+  },
+  "execute": {
+    "cp_api": [
+      "export_open",
+      "account_delete_request",
+      "lifecycle_schedule",
+      "lifecycle_cancel",
+      "lifecycle_cancel_failed",
+      "property_keys_delete_request",
+      "organization_trial_version",
+      "project_materialize_timezone",
+      "lifecycle_subscription_resumed"
+    ],
+    "cp_operator_cli": [
+      "lifecycle_cancel_operator",
+      "lifecycle_fence_break_glass",
+      "usage_adjustment_insert"
+    ],
+    "cp_janitor": [
+      "registration_request_expire"
+    ],
+    "cp_ingest": [
+      "backend_key_touch",
+      "quota_seed",
+      "quota_state_upsert",
+      "quota_anomaly_report",
+      "diagnostic_token_lookup",
+      "diagnostic_token_reserve",
+      "diagnostic_token_outcome",
+      "sdk_seen_report",
+      "ingest_outcome_report"
+    ],
+    "salt_rotator": [
+      "salt_leader_try",
+      "salt_leader_release"
+    ],
+    "ledger_writer": [
+      "ledger_record_ordinary_seal",
+      "ledger_expire",
+      "ledger_recovery_seal"
+    ],
+    "cp_collector": [
+      "registry_flag_mail"
+    ],
+    "cp_deletion_runner": [
+      "lifecycle_fence",
+      "lifecycle_advance",
+      "lifecycle_cancel_from_copy",
+      "export_keys_left",
+      "backend_key_metadata_cleared",
+      "invitation_mail_purge"
+    ],
+    "cp_failover": [
+      "ledger_set_epoch",
+      "deletion_registry_restore",
+      "lifecycle_reconcile_apply",
+      "salt_restore_check",
+      "export_keys_shred",
+      "account_delete_reapply",
+      "restore_notify",
+      "registry_orphan_insert",
+      "deletion_registry_seq_floor"
+    ],
+    "cp_restore": [
+      "ledger_restore_gap",
+      "ledger_archive_load",
+      "salt_restore_check"
+    ]
+  },
+  "statistics_exemptions": {
+    "user": [
+      "state"
+    ],
+    "authenticator": [
+      "kind"
+    ],
+    "auth_session": [],
+    "registration_request": [],
+    "organization": [
+      "lifecycle_state"
+    ],
+    "membership": [
+      "role"
+    ],
+    "invitation": [
+      "role",
+      "state",
+      "delivery"
+    ],
+    "project": [
+      "timezone",
+      "timezone_next",
+      "lifecycle_state"
+    ],
+    "project_settings": [
+      "property_policy"
+    ],
+    "project_domain": [],
+    "environment": [
+      "kind"
+    ],
+    "public_identifier": [
+      "revoke_reason"
+    ],
+    "backend_key": [
+      "prefix",
+      "revoke_reason"
+    ],
+    "audit_event": [
+      "actor_kind",
+      "action"
+    ],
+    "account_event": [
+      "action"
+    ],
+    "operator_event": [
+      "actor_kind",
+      "action"
+    ],
+    "visitor_salt": [
+      "timezone"
+    ],
+    "deletion_registry": [
+      "kind"
+    ],
+    "registry_hold": [
+      "kind"
+    ],
+    "deletion_job": [
+      "kind",
+      "state"
+    ],
+    "lifecycle_event": [
+      "target_kind",
+      "event"
+    ],
+    "registry_copy_outbox": [],
+    "notification_outbox": [
+      "state"
+    ],
+    "one_time_token": [
+      "kind"
+    ],
+    "property_key_registry": [
+      "status"
+    ],
+    "event_name_registry": [
+      "source_class"
+    ],
+    "export": [
+      "state"
+    ],
+    "frozen_day_digest": [],
+    "data_gaps": [
+      "reason"
+    ],
+    "maintenance_pause": [
+      "job"
+    ],
+    "email_bounce_cursor": [
+      "provider",
+      "last_error"
+    ],
+    "email_suppression": [
+      "reason"
+    ],
+    "subscription": [
+      "organization_id",
+      "past_due_since",
+      "current_period_end",
+      "canceled_at",
+      "cancel_at_period_end",
+      "updated_at"
+    ],
+    "plan_window_credit": [
+      "organization_id",
+      "window_start",
+      "units",
+      "created_at"
+    ],
+    "quota_state": [
+      "organization_id",
+      "window_start",
+      "seeded_epoch",
+      "mirrored_at"
+    ],
+    "quota_state_project": [
+      "organization_id",
+      "window_start",
+      "project_id",
+      "prod_accepted",
+      "prod_billable",
+      "trusted_billable",
+      "bot",
+      "staging",
+      "diagnostic"
+    ],
+    "quota_notice": [
+      "organization_id",
+      "window_start",
+      "first_sent_at",
+      "repeat_after"
+    ],
+    "quota_anomaly": [
+      "project_id",
+      "hour_utc",
+      "value",
+      "created_at",
+      "notified_at"
+    ],
+    "quota_window_close": [
+      "organization_id",
+      "window_start",
+      "window_end",
+      "included_events",
+      "billable_units",
+      "over_100",
+      "closed_at"
+    ],
+    "quota_mirror_flush": [
+      "flushed_at"
+    ],
+    "ledger_cursor": [
+      "dataset_id",
+      "activation_id",
+      "epoch",
+      "txid",
+      "seq",
+      "sealed_until"
+    ],
+    "ledger_ordinary_seal": [
+      "epoch",
+      "cursor_txid",
+      "cursor_seq",
+      "anchor_t_k",
+      "anchor_x_k",
+      "observed_h",
+      "processed_until",
+      "ordinary_until",
+      "proof_version",
+      "created_at",
+      "journal_exposure_floor_p"
+    ],
+    "usage_open": [
+      "organization_id",
+      "environment_id",
+      "tariff_rules_version",
+      "hour_utc",
+      "units"
+    ],
+    "usage_ledger": [
+      "organization_id",
+      "environment_id",
+      "tariff_rules_version",
+      "hour_utc",
+      "units",
+      "sealed_at"
+    ],
+    "usage_adjustment": [
+      "id",
+      "organization_id",
+      "environment_id",
+      "tariff_rules_version",
+      "hour_utc",
+      "window_start",
+      "units",
+      "created_at"
+    ],
+    "ledger_ordinary_seal_violation": [
+      "at"
+    ],
+    "ledger_gap": [
+      "id",
+      "organization_id",
+      "from_hour",
+      "to_hour",
+      "epoch_before",
+      "epoch_after",
+      "created_at"
+    ],
+    "ledger_restore_gap_operation": [
+      "operation_id",
+      "organization_id",
+      "project_id",
+      "hour_utc",
+      "units",
+      "adjustment_id",
+      "created_at"
+    ],
+    "diagnostic_token": [
+      "source_class",
+      "last_outcome"
+    ],
+    "ingest_outcome_hourly": [
+      "source_class",
+      "outcome"
+    ],
+    "ingest_last": [
+      "source_class",
+      "last_reject_code"
+    ],
+    "ingest_outcome_flush": [],
+    "sdk_release": [
+      "sdk_name"
+    ],
+    "sdk_version_seen": [
+      "source_class",
+      "sdk_name"
+    ],
+    "sdk_seen_flush": [],
+    "goal": [
+      "definition"
+    ],
+    "funnel": [
+      "definition"
+    ],
+    "ledger_rebase_operation": [
+      "receipt_id",
+      "receipt_sha256",
+      "input_sha256"
+    ],
+    "webhook_inbox": [],
+    "checkout": [],
+    "provider_outbox": [],
+    "billing_rate": [],
+    "billing_idempotency": []
+  },
+  "additive_tables": {
+    "email_bounce_cursor": "202612190002_email_bounce_cursor",
+    "email_suppression": "202611130004_email_suppression",
+    "plan": "202611200001_ingest_plan",
+    "plan_version": "202611200001_ingest_plan",
+    "subscription": "202611300001_quota_billing",
+    "plan_window_credit": "202611300001_quota_billing",
+    "quota_state": "202611300001_quota_billing",
+    "quota_state_project": "202611300001_quota_billing",
+    "quota_notice": "202611300001_quota_billing",
+    "quota_anomaly": "202611300001_quota_billing",
+    "quota_window_close": "202611300001_quota_billing",
+    "quota_mirror_flush": "202611300001_quota_billing",
+    "ledger_cursor": "202611300002_quota_ledger",
+    "ledger_ordinary_seal": "202611300002_quota_ledger",
+    "usage_open": "202611300002_quota_ledger",
+    "usage_ledger": "202611300002_quota_ledger",
+    "usage_adjustment": "202611300002_quota_ledger",
+    "ledger_ordinary_seal_violation": "202611300002_quota_ledger",
+    "ledger_gap": "202611300002_quota_ledger",
+    "ledger_restore_gap_operation": "202611300002_quota_ledger",
+    "event_name_registry": "202612070002_event_name_registry",
+    "diagnostic_token": "202612080300_diagnostics_tables",
+    "ingest_outcome_hourly": "202612080300_diagnostics_tables",
+    "ingest_last": "202612080300_diagnostics_tables",
+    "ingest_outcome_flush": "202612080300_diagnostics_tables",
+    "sdk_release": "202612080300_diagnostics_tables",
+    "sdk_version_seen": "202612080300_diagnostics_tables",
+    "sdk_seen_flush": "202612080300_diagnostics_tables",
+    "goal": "202612080500_goals_funnels",
+    "funnel": "202612080500_goals_funnels",
+    "ledger_rebase_operation": "202612080107_ledger_set_epoch",
+    "webhook_inbox": "202612100001_billing_schema",
+    "checkout": "202612100001_billing_schema",
+    "provider_outbox": "202612100001_billing_schema",
+    "billing_rate": "202612100001_billing_schema",
+    "billing_idempotency": "202612100001_billing_schema"
+  },
+  "additive_columns": {
+    "202611130007_janitor_invitation_expiry": {
+      "cp_janitor": {
+        "invitation": {
+          "S": [
+            "expires_at"
+          ],
+          "U": [
+            "state",
+            "closed_at"
+          ]
+        }
+      }
+    },
+    "202611130008_environment_hostname_filter_grant": {
+      "cp_api": {
+        "environment": {
+          "U": [
+            "hostname_filter_enabled"
+          ]
+        }
+      }
+    },
+    "202611200001_ingest_plan": {
+      "cp_api": {
+        "project": {
+          "S": [
+            "timezone_floor_date",
+            "timezone_floor_day_start",
+            "timezone_effective_at"
+          ],
+          "I": [
+            "timezone_floor_date",
+            "timezone_floor_day_start",
+            "timezone_effective_at"
+          ],
+          "U": [
+            "timezone_floor_date",
+            "timezone_floor_day_start",
+            "timezone_effective_at"
+          ]
+        }
+      },
+      "cp_operator_cli": {
+        "project": {
+          "S": [
+            "timezone_floor_date",
+            "timezone_floor_day_start",
+            "timezone_effective_at"
+          ],
+          "I": [
+            "timezone_floor_date",
+            "timezone_floor_day_start",
+            "timezone_effective_at"
+          ]
+        },
+        "environment": {
+          "S": [
+            "ingest_paused_at",
+            "ingest_pause_reason",
+            "paused_by"
+          ],
+          "I": [
+            "ingest_paused_at",
+            "ingest_pause_reason",
+            "paused_by"
+          ],
+          "U": [
+            "ingest_paused_at",
+            "ingest_pause_reason",
+            "paused_by"
+          ]
+        }
+      },
+      "cp_readonly": {
+        "project": {
+          "S": [
+            "timezone_floor_date",
+            "timezone_floor_day_start",
+            "timezone_effective_at"
+          ]
+        },
+        "environment": {
+          "S": [
+            "ingest_paused_at",
+            "ingest_pause_reason",
+            "paused_by"
+          ]
+        }
+      }
+    },
+    "202612080401_operator_cli_maintenance_pause": {
+      "cp_operator_cli": {
+        "maintenance_pause": {
+          "S": [
+            "actor",
+            "job",
+            "paused_at",
+            "reason"
+          ]
+        }
+      }
+    },
+    "202612080500_goals_funnels": {
+      "cp_api": {
+        "project": {
+          "S": [
+            "primary_goal_id"
+          ],
+          "I": [
+            "primary_goal_id"
+          ],
+          "U": [
+            "primary_goal_id"
+          ]
+        }
+      },
+      "cp_operator_cli": {
+        "project": {
+          "S": [
+            "primary_goal_id"
+          ],
+          "I": [
+            "primary_goal_id"
+          ]
+        }
+      },
+      "cp_readonly": {
+        "project": {
+          "S": [
+            "primary_goal_id"
+          ]
+        }
+      }
+    },
+    "202612100001_billing_schema": {
+      "cp_api": {
+        "organization": {
+          "S": [
+            "autodelete_warned_at"
+          ],
+          "I": [
+            "autodelete_warned_at"
+          ],
+          "U": [
+            "autodelete_warned_at"
+          ]
+        }
+      },
+      "cp_operator_cli": {
+        "organization": {
+          "S": [
+            "autodelete_warned_at"
+          ],
+          "I": [
+            "autodelete_warned_at"
+          ]
+        }
+      },
+      "cp_readonly": {
+        "organization": {
+          "S": [
+            "autodelete_warned_at"
+          ]
+        }
+      }
+    },
+    "202612160001_export_open": {
+      "cp_api": {
+        "export": {
+          "U": [
+            "expires_at"
+          ]
+        }
+      },
+      "cp_janitor": {
+        "export": {
+          "S": [
+            "size_bytes"
+          ],
+          "U": [
+            "finished_at",
+            "object_key"
+          ]
+        }
+      }
+    },
+    "202612190001_probe_settings": {
+      "cp_operator_cli": {
+        "project_settings": {
+          "I": [
+            "project_id"
+          ]
+        }
+      }
+    },
+    "202612200003_deletion_job_last_failed_at": {
+      "cp_readonly": {
+        "deletion_job": {
+          "S": [
+            "last_failed_at"
+          ]
+        }
+      }
+    }
+  },
+  "view_grants": {
+    "cp_ingest": {
+      "ingest_environment": [
+        "id",
+        "project_id",
+        "kind",
+        "hostname_filter_enabled",
+        "ingest_paused_at"
+      ],
+      "ingest_project": [
+        "project_id",
+        "organization_id",
+        "generation",
+        "lifecycle_state",
+        "timezone",
+        "timezone_next",
+        "timezone_switch_at",
+        "config_version",
+        "path_templates",
+        "property_policy",
+        "property_denylist",
+        "property_allowlist",
+        "deleted_property_keys",
+        "blocked_event_names",
+        "domains",
+        "timezone_floor_date",
+        "timezone_floor_day_start",
+        "timezone_effective_at",
+        "environment_pauses"
+      ],
+      "organization_plan_view": [
+        "organization_id",
+        "plan_kind",
+        "trial_eligible",
+        "organization_hold",
+        "version",
+        "effective_from",
+        "limits_effective_at",
+        "included_events",
+        "stop_point_pct",
+        "trusted_stop_pct",
+        "tolerance",
+        "staging_limit",
+        "window_start",
+        "window_end",
+        "last_window_start",
+        "ingest_allowed_from",
+        "ingest_stops_at",
+        "domains",
+        "window_credit"
+      ]
+    },
+    "cp_api": {
+      "organization_plan_view": [
+        "organization_id",
+        "plan_kind",
+        "trial_eligible",
+        "organization_hold",
+        "version",
+        "effective_from",
+        "limits_effective_at",
+        "included_events",
+        "stop_point_pct",
+        "trusted_stop_pct",
+        "tolerance",
+        "staging_limit",
+        "window_start",
+        "window_end",
+        "last_window_start",
+        "ingest_allowed_from",
+        "ingest_stops_at",
+        "domains",
+        "window_credit"
+      ],
+      "organization_billing_state": [
+        "organization_id",
+        "billing_state",
+        "ingest_allowed_from",
+        "ingest_stops_at",
+        "trial_available",
+        "past_due_since",
+        "current_period_end",
+        "cancel_at_period_end",
+        "canceled_at",
+        "unpaid_since"
+      ]
+    },
+    "cp_collector": {
+      "organization_billing_state": [
+        "organization_id",
+        "billing_state",
+        "ingest_allowed_from",
+        "ingest_stops_at",
+        "trial_available",
+        "past_due_since",
+        "current_period_end",
+        "cancel_at_period_end",
+        "canceled_at",
+        "unpaid_since"
+      ]
+    }
+  }
+}

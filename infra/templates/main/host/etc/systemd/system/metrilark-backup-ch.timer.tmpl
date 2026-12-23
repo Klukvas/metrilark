@@ -1,0 +1,12 @@
+# ADR-0008 п. 6: the ClickHouse copy at 03:30 UTC, before PostgreSQL's.
+# Persistent: a copy missed while the node was down runs at boot.
+[Unit]
+Description=Metrilark ClickHouse copy at 03:30 UTC
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 UTC
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

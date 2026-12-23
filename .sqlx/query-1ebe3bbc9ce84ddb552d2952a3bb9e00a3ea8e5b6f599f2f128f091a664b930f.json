@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_email_seq_increment*/ UPDATE public.user SET email_change_seq=email_change_seq+1 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1ebe3bbc9ce84ddb552d2952a3bb9e00a3ea8e5b6f599f2f128f091a664b930f"
+}

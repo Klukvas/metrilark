@@ -1,0 +1,51 @@
+{
+  "run_id": 1794506778661617000,
+  "version": "180006",
+  "profile": "B",
+  "event_seed_rows": 13824000,
+  "business_seed_rows": 4838400,
+  "offered_events_per_second": 1000,
+  "profiles": [
+    {
+      "batch": 1,
+      "warmup_seconds": 60,
+      "measurement_seconds": 60
+    },
+    {
+      "batch": 10,
+      "warmup_seconds": 60,
+      "measurement_seconds": 60
+    },
+    {
+      "batch": 100,
+      "warmup_seconds": 60,
+      "measurement_seconds": 300
+    }
+  ],
+  "lookup_p95_limit_ms": 20,
+  "scheduled_arrival_to_result_p95_limit_ms": 200,
+  "required": [
+    "zero errors",
+    "all scheduled arrivals completed",
+    "stable backlog",
+    "no lock exhaustion"
+  ],
+  "borderline_repeat": "16<=lookup_p95<=20ms OR160<=total_p95<=200ms; instability as specified;3x300s affected profile only if no hard failure",
+  "hourly_lookup_failure": "preserve failure; comparable 4-hour same-data/profile experiment; ADR_REVIEW_REQUIRED",
+  "worst_lock_case": "48 overlapping transactions,100event+100business keys x2kid each; separate from10%traffic",
+  "scope": "local prototype PostgreSQL path; not production SLO or run-to-run reproducibility proof",
+  "amendment_before_timed_runs": {
+    "at_ns": 1794505635524168000,
+    "authority": "orchestrator council clarification before first timed run",
+    "borderline": "80%-100% of either target or material variation/queue growth; repeat affected profile 3x300s",
+    "hard_failure": "clear exceedance of target or error: preserve failure, diagnose, run comparable4h after confirmed hourly lookup failure; no unchanged3x failed repetitions"
+  },
+  "mixed_lookup": {
+    "preexisting_candidates_fraction": 0.1,
+    "distribution": "uniform seeded ordinal over full96h, environment preserved; older-than-W candidates treated as fresh per actual query",
+    "business_fraction_total": 0.1,
+    "lookup_results": "fp_tag fetched, actual existing IDs excluded from INSERT; separate new/duplicate counts",
+    "all_duplicate_batches": "real LSN barrier after commit",
+    "error_cleanup": "SQLx Transaction rollback-on-drop, failed events excluded successfulEPS"
+  }
+}

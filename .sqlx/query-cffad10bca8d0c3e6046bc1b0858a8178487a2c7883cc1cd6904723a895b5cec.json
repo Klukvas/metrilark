@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_session_lock*/ SELECT reauth_at,now() AS server_now FROM public.auth_session WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now() FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "reauth_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth_session",
+            "name": "reauth_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "cffad10bca8d0c3e6046bc1b0858a8178487a2c7883cc1cd6904723a895b5cec"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_webhook_checkout_failed*/ UPDATE public.checkout SET state='failed',url=NULL,error_code=$2,terminal_at=now() WHERE id=$1 AND state='pending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "385f7c87a92b4b22be20e547eebaa67d8d9e1175922d7e70fb178352da83c003"
+}

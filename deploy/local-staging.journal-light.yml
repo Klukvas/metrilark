@@ -1,0 +1,73 @@
+# The light journal of the local staging stand (ticket 4-14, decision D-8),
+# loaded by scripts/dev/staging-up.sh after deploy/local-staging.yml when
+# the stand is `up --journal light` (the default; live-e2e and daily work).
+# A primary and a synchronous physical standby as the E3/E5 fixtures, about
+# 2.6 GiB less than the dev-compose journal: no journal-guard, and
+# staging-up.sh migrates and bootstraps it with the product CLI. Paths are
+# relative to deploy/, the directory of the first compose file.
+
+services:
+  # Trust for service logins as in E3/E5, with a separate operator rule. Passwords are
+  # given (files) but not checked; the full journal checks pg_hba by role. The
+  # init script sets the server settings, which the standby copies with
+  # pg_basebackup.
+  journal-pg:
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+    restart: "no"
+    image: &journal-image postgres:18.6-bookworm@sha256:f1ea2a1a4fb7b68d4836be1fdcb8a6466a89b072158bf9d97663600538c294c5
+    mem_limit: 1g
+    shm_size: 64mb
+    cpus: 1
+    entrypoint: ["/bin/bash", "/stand/journal-operator-hba.sh", "light-primary"]
+    environment:
+      STAND_JOURNAL_OPERATOR_IPV4: ${STAND_JOURNAL_OPERATOR_IPV4:-}
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: metrilark_journal
+    volumes:
+      - ./local-staging/journal-operator-hba.sh:/stand/journal-operator-hba.sh:ro
+      - journal-pg-data:/var/lib/postgresql
+      - ./local-staging/journal-primary-init.sh:/docker-entrypoint-initdb.d/10-standby.sh:ro
+    ports:
+      - "127.0.0.1::5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d metrilark_journal"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+      start_period: 10s
+
+  journal-pg-standby:
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+    restart: "no"
+    image: *journal-image
+    mem_limit: 512m
+    shm_size: 64mb
+    cpus: 1
+    user: postgres
+    depends_on:
+      journal-pg:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "/stand/journal-operator-hba.sh", "command"]
+    environment:
+      STAND_JOURNAL_OPERATOR_IPV4: ${STAND_JOURNAL_OPERATOR_IPV4:-}
+    command:
+      - |
+        if [ ! -s "$$PGDATA/PG_VERSION" ]; then
+          pg_basebackup -h journal-pg -U postgres -D "$$PGDATA" -X stream -S journal_standby -R -c fast
+          chmod 700 "$$PGDATA"
+          echo "primary_conninfo = 'host=journal-pg port=5432 user=postgres application_name=journal_standby'" >> "$$PGDATA/postgresql.auto.conf"
+        fi
+        exec postgres -D "$$PGDATA" -c hot_standby=on -c "hba_file=$$STAND_JOURNAL_HBA"
+    volumes:
+      - ./local-staging/journal-operator-hba.sh:/stand/journal-operator-hba.sh:ro
+      - journal-pg-standby-data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1::5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+      start_period: 10s

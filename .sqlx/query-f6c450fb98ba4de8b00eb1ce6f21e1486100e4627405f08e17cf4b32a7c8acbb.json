@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:reconcile_summary*/ INSERT INTO public.operator_event (actor_kind,target_type,action,details) VALUES ('operator','system','registry.reconcile',$1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f6c450fb98ba4de8b00eb1ce6f21e1486100e4627405f08e17cf4b32a7c8acbb"
+}

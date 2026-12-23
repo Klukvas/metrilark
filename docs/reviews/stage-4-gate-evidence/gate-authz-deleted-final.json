@@ -1,0 +1,5961 @@
+{
+  "kind": "stage-4-gate-authz",
+  "inventory_role_drift": [],
+  "counts": {
+    "pass": 537,
+    "fail": 0,
+    "inconclusive": 0,
+    "skipped": 63
+  },
+  "results": [
+    {
+      "operation": "getSession",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/session",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getSession",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/session",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getSession",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/session",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getSession",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/session",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getMe",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/me",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getMe",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/me",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getMe",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/me",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getMe",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/me",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateMe",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/me",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateMe",
+      "role": "admin",
+      "method": "PATCH",
+      "path": "/api/me",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateMe",
+      "role": "viewer",
+      "method": "PATCH",
+      "path": "/api/me",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMySecurityEvents",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/me/security-events",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMySecurityEvents",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/me/security-events",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMySecurityEvents",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/me/security-events",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMySecurityEvents",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/me/security-events",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestEmailChange",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/me/email",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestEmailChange",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/me/email",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestEmailChange",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/me/email",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMySessions",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/me/sessions",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMySessions",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/me/sessions",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMySessions",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/me/sessions",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMySessions",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/me/sessions",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeMySession",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/me/sessions/ses_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeMySession",
+      "role": "admin",
+      "method": "DELETE",
+      "path": "/api/me/sessions/ses_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeMySession",
+      "role": "viewer",
+      "method": "DELETE",
+      "path": "/api/me/sessions/ses_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listOrganizations",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listOrganizations",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listOrganizations",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listOrganizations",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createOrganization",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createOrganization",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createOrganization",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganization",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganization",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganization",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganization",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganization",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateOrganization",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateOrganization",
+      "role": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateOrganization",
+      "role": "viewer",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateOrganization",
+      "role": "outsider",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestOrganizationDeletion",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestOrganizationDeletion",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestOrganizationDeletion",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganizationDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganizationDeletion",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganizationDeletion",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganizationDeletion",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganizationDeletion",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "cancelOrganizationDeletion",
+      "role": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "cancelOrganizationDeletion",
+      "role": "viewer",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "cancelOrganizationDeletion",
+      "role": "outsider",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "keepOrganizationData",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/keep-data",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "keepOrganizationData",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/keep-data",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "keepOrganizationData",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/keep-data",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "transferOwnership",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/transfer-ownership",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "transferOwnership",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/transfer-ownership",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "transferOwnership",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/transfer-ownership",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "transferOwnership",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/transfer-ownership",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMembers",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMembers",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMembers",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMembers",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listMembers",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateMemberRole",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members/usr_00000000000000000000000000",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateMemberRole",
+      "role": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members/usr_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateMemberRole",
+      "role": "viewer",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members/usr_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateMemberRole",
+      "role": "outsider",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members/usr_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "removeMember",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members/usr_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "removeMember",
+      "role": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members/usr_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "removeMember",
+      "role": "viewer",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members/usr_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "removeMember",
+      "role": "outsider",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/members/usr_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listInvitations",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listInvitations",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listInvitations",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listInvitations",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listInvitations",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createInvitation",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createInvitation",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createInvitation",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createInvitation",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeInvitation",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations/inv_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeInvitation",
+      "role": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations/inv_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeInvitation",
+      "role": "viewer",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations/inv_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeInvitation",
+      "role": "outsider",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations/inv_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "resendInvitation",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations/inv_00000000000000000000000000/resend",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "resendInvitation",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations/inv_00000000000000000000000000/resend",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "resendInvitation",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations/inv_00000000000000000000000000/resend",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "resendInvitation",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/invitations/inv_00000000000000000000000000/resend",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listProjects",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listProjects",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listProjects",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listProjects",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listProjects",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createProject",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createProject",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createProject",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createProject",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProject",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProject",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProject",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProject",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProject",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateProject",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateProject",
+      "role": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateProject",
+      "role": "viewer",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateProject",
+      "role": "outsider",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestProjectDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/deletion",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestProjectDeletion",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/deletion",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestProjectDeletion",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/deletion",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestProjectDeletion",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProjectDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/deletion",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProjectDeletion",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/deletion",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProjectDeletion",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/deletion",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProjectDeletion",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProjectDeletion",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/deletion",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "cancelProjectDeletion",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/deletion",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "cancelProjectDeletion",
+      "role": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/deletion",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "cancelProjectDeletion",
+      "role": "viewer",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/deletion",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "cancelProjectDeletion",
+      "role": "outsider",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listEnvironments",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listEnvironments",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listEnvironments",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listEnvironments",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listEnvironments",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getEnvironment",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments/staging",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getEnvironment",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments/staging",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getEnvironment",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments/staging",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getEnvironment",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments/staging",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getEnvironment",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments/staging",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateEnvironment",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/environments/staging",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateEnvironment",
+      "role": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/environments/staging",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateEnvironment",
+      "role": "viewer",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/environments/staging",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateEnvironment",
+      "role": "outsider",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/environments/staging",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "rotatePublicId",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/environments/staging/rotate-public-id",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "rotatePublicId",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/environments/staging/rotate-public-id",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "rotatePublicId",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/environments/staging/rotate-public-id",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "rotatePublicId",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/environments/staging/rotate-public-id",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listBackendKeys",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/keys",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listBackendKeys",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/keys",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listBackendKeys",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/keys",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listBackendKeys",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/keys",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listBackendKeys",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/keys",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createBackendKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/keys",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createBackendKey",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/keys",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createBackendKey",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/keys",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createBackendKey",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/keys",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeBackendKey",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/keys/key_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeBackendKey",
+      "role": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/keys/key_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeBackendKey",
+      "role": "viewer",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/keys/key_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "revokeBackendKey",
+      "role": "outsider",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/keys/key_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProjectSettings",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/settings",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProjectSettings",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/settings",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProjectSettings",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/settings",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProjectSettings",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/settings",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getProjectSettings",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/settings",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateProjectSettings",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/settings",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateProjectSettings",
+      "role": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/settings",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateProjectSettings",
+      "role": "viewer",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/settings",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateProjectSettings",
+      "role": "outsider",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/settings",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listPropertyKeys",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/properties",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listPropertyKeys",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/properties",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listPropertyKeys",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/properties",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listPropertyKeys",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/properties",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listPropertyKeys",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/properties",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "approvePropertyKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/approve",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "approvePropertyKey",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/approve",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "approvePropertyKey",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/approve",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "approvePropertyKey",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/approve",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "denyPropertyKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/deny",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "denyPropertyKey",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/deny",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "denyPropertyKey",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/deny",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "denyPropertyKey",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/deny",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestPropertyDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/property-deletions",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestPropertyDeletion",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/property-deletions",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestPropertyDeletion",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/property-deletions",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "requestPropertyDeletion",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/property-deletions",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getPropertyDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/property-deletions/pdl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getPropertyDeletion",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/property-deletions/pdl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getPropertyDeletion",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/property-deletions/pdl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getPropertyDeletion",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/property-deletions/pdl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getPropertyDeletion",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/property-deletions/pdl_00000000000000000000000000",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listDimensions",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/dimensions",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listDimensions",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/dimensions",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listDimensions",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/dimensions",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listDimensions",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/dimensions",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listDimensions",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/dimensions",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listGoals",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/goals",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listGoals",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/goals",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listGoals",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/goals",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listGoals",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listGoals",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/goals",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createGoal",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createGoal",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createGoal",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createGoal",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateGoal",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateGoal",
+      "role": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateGoal",
+      "role": "viewer",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateGoal",
+      "role": "outsider",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "deleteGoal",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "deleteGoal",
+      "role": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "deleteGoal",
+      "role": "viewer",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "deleteGoal",
+      "role": "outsider",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listFunnels",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listFunnels",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listFunnels",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listFunnels",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listFunnels",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createFunnel",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createFunnel",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createFunnel",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createFunnel",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getFunnel",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels/fnl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getFunnel",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels/fnl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getFunnel",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels/fnl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getFunnel",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getFunnel",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateFunnel",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateFunnel",
+      "role": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateFunnel",
+      "role": "viewer",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "updateFunnel",
+      "role": "outsider",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "deleteFunnel",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "deleteFunnel",
+      "role": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "deleteFunnel",
+      "role": "viewer",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "deleteFunnel",
+      "role": "outsider",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listEventNames",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/event-names",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listEventNames",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/event-names",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listEventNames",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/event-names",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listEventNames",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/event-names",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listEventNames",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/event-names",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOverviewReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/overview",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOverviewReport",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/overview",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOverviewReport",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/overview",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOverviewReport",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/overview",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOverviewReport",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/overview",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getTimeseriesReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/timeseries",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getTimeseriesReport",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/timeseries",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getTimeseriesReport",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/timeseries",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getTimeseriesReport",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/timeseries",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getTimeseriesReport",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/timeseries",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getBreakdownReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/breakdown/path",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getBreakdownReport",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/breakdown/path",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getBreakdownReport",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/breakdown/path",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getBreakdownReport",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/breakdown/path",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getBreakdownReport",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/breakdown/path",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getGoalsReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getGoalsReport",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getGoalsReport",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getGoalsReport",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getGoalsReport",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getFunnelReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/funnels/fnl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getFunnelReport",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/funnels/fnl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getFunnelReport",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/funnels/fnl_00000000000000000000000000",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getFunnelReport",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getFunnelReport",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getRealtimeReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/realtime",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getRealtimeReport",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/realtime",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getRealtimeReport",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/realtime",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getRealtimeReport",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/realtime",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getRealtimeReport",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/realtime",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getRangeEstimate",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/range-estimate",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getRangeEstimate",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/range-estimate",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getRangeEstimate",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/range-estimate",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getRangeEstimate",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/range-estimate",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getRangeEstimate",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/range-estimate",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getPortfolioReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/reports/portfolio",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getPortfolioReport",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/reports/portfolio",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getPortfolioReport",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/reports/portfolio",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getPortfolioReport",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/reports/portfolio",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getPortfolioReport",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/reports/portfolio",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getDiagnostics",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/diagnostics",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getDiagnostics",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/diagnostics",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getDiagnostics",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/diagnostics",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getDiagnostics",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/diagnostics",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getDiagnostics",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/diagnostics",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createDiagnosticToken",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/diagnostics/token",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createDiagnosticToken",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/diagnostics/token",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createDiagnosticToken",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/diagnostics/token",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createDiagnosticToken",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/diagnostics/token",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createExport",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/exports",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createExport",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/exports",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createExport",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/exports",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createExport",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_00000000000000000000000000/exports",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listExports",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listExports",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listExports",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listExports",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listExports",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getExport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports/exp_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getExport",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports/exp_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getExport",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports/exp_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getExport",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports/exp_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getExport",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports/exp_00000000000000000000000000",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "downloadExport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports/exp_00000000000000000000000000/file",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "downloadExport",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports/exp_00000000000000000000000000/file",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "downloadExport",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports/exp_00000000000000000000000000/file",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "downloadExport",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports/exp_00000000000000000000000000/file",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "downloadExport",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/exports/exp_00000000000000000000000000/file",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getUsage",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/usage",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getUsage",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/usage",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getUsage",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/usage",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getUsage",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/usage",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getUsage",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/usage",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listPlans",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/plans",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listPlans",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/plans",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listPlans",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/plans",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listPlans",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/plans",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getSubscription",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "getSubscription",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getSubscription",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getSubscription",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getSubscription",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createCheckout",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/checkout",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createCheckout",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/checkout",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createCheckout",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/checkout",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "createCheckout",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/checkout",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getCheckout",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/checkouts/chk_00000000000000000000000000",
+      "expected": "allow",
+      "status": 404,
+      "code": "not_found",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getCheckout",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/checkouts/chk_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getCheckout",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/checkouts/chk_00000000000000000000000000",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getCheckout",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/checkouts/chk_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getCheckout",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/checkouts/chk_00000000000000000000000000",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "previewPlanChange",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/change-preview",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "previewPlanChange",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/change-preview",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "previewPlanChange",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/change-preview",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "previewPlanChange",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/change-preview",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "previewPlanChange",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/change-preview",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "changePlan",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/change",
+      "expected": "allow",
+      "status": 422,
+      "code": "validation_failed",
+      "verdict": "pass"
+    },
+    {
+      "operation": "changePlan",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/change",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "changePlan",
+      "role": "viewer",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/change",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "changePlan",
+      "role": "outsider",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/subscription/change",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listAuditEvents",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/audit",
+      "expected": "allow",
+      "status": 200,
+      "code": null,
+      "verdict": "pass"
+    },
+    {
+      "operation": "listAuditEvents",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/audit",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listAuditEvents",
+      "role": "viewer",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/audit",
+      "expected": "deny:403:insufficient_role",
+      "status": 403,
+      "code": "insufficient_role",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listAuditEvents",
+      "role": "outsider",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/audit",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass"
+    },
+    {
+      "operation": "listAuditEvents",
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/audit",
+      "expected": "deny:401:",
+      "status": 401,
+      "code": "unauthorized",
+      "verdict": "pass"
+    },
+    {
+      "operation": "getOrganization",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateOrganization",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "requestOrganizationDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getOrganizationDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "cancelOrganizationDeletion",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "keepOrganizationData",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/keep-data",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "transferOwnership",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/transfer-ownership",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listMembers",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/members",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateMemberRole",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/members/usr_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "removeMember",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/members/usr_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listInvitations",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/invitations",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createInvitation",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/invitations",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "revokeInvitation",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/invitations/inv_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "resendInvitation",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/invitations/inv_00000000000000000000000000/resend",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listProjects",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createProject",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getProject",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateProject",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "requestProjectDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getProjectDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "cancelProjectDeletion",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listEnvironments",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getEnvironment",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments/staging",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateEnvironment",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/environments/staging",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "rotatePublicId",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/environments/staging/rotate-public-id",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listBackendKeys",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/keys",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createBackendKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/keys",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "revokeBackendKey",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/keys/key_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getProjectSettings",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/settings",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateProjectSettings",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/settings",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listPropertyKeys",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/properties",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "approvePropertyKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/approve",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "denyPropertyKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/deny",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "requestPropertyDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/property-deletions",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getPropertyDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/property-deletions/pdl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listDimensions",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/dimensions",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listGoals",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createGoal",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateGoal",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "deleteGoal",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listFunnels",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createFunnel",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/funnels",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getFunnel",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateFunnel",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "deleteFunnel",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listEventNames",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/event-names",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getOverviewReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/overview",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getTimeseriesReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/timeseries",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getBreakdownReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/breakdown/path",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getGoalsReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getFunnelReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getRealtimeReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/realtime",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getRangeEstimate",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/range-estimate",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getPortfolioReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/reports/portfolio",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getDiagnostics",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/diagnostics",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createDiagnosticToken",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/diagnostics/token",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createExport",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/projects/prj_00000000000000000000000000/exports",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listExports",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/exports",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getExport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/exports/exp_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "downloadExport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/exports/exp_00000000000000000000000000/file",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getUsage",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/usage",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getSubscription",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/subscription",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createCheckout",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/subscription/checkout",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getCheckout",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/subscription/checkouts/chk_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "previewPlanChange",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/subscription/change-preview",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "changePlan",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/subscription/change",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listAuditEvents",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8jy02fe2ptqf4zm9dqw99e/audit",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getOrganization",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateOrganization",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "requestOrganizationDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getOrganizationDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "cancelOrganizationDeletion",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "keepOrganizationData",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/keep-data",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "transferOwnership",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/transfer-ownership",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listMembers",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/members",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateMemberRole",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/members/usr_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "removeMember",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/members/usr_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listInvitations",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/invitations",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createInvitation",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/invitations",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "revokeInvitation",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/invitations/inv_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "resendInvitation",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/invitations/inv_00000000000000000000000000/resend",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listProjects",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createProject",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getProject",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateProject",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "requestProjectDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getProjectDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "cancelProjectDeletion",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listEnvironments",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getEnvironment",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments/staging",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateEnvironment",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/environments/staging",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "rotatePublicId",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/environments/staging/rotate-public-id",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listBackendKeys",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/keys",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createBackendKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/keys",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "revokeBackendKey",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/keys/key_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getProjectSettings",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/settings",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateProjectSettings",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/settings",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listPropertyKeys",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/properties",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "approvePropertyKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/approve",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "denyPropertyKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/deny",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "requestPropertyDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/property-deletions",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getPropertyDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/property-deletions/pdl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listDimensions",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/dimensions",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listGoals",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createGoal",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateGoal",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "deleteGoal",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listFunnels",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createFunnel",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/funnels",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getFunnel",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateFunnel",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "deleteFunnel",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listEventNames",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/event-names",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getOverviewReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/overview",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getTimeseriesReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/timeseries",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getBreakdownReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/breakdown/path",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getGoalsReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getFunnelReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getRealtimeReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/realtime",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getRangeEstimate",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/range-estimate",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getPortfolioReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/reports/portfolio",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getDiagnostics",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/diagnostics",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createDiagnosticToken",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/diagnostics/token",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createExport",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/projects/prj_00000000000000000000000000/exports",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listExports",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/exports",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getExport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/exports/exp_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "downloadExport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/exports/exp_00000000000000000000000000/file",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getUsage",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/usage",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getSubscription",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/subscription",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createCheckout",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/subscription/checkout",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getCheckout",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/subscription/checkouts/chk_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "previewPlanChange",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/subscription/change-preview",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "changePlan",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/subscription/change",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listAuditEvents",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_00000000000000000000000000/audit",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getOrganization",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateOrganization",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "requestOrganizationDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getOrganizationDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "cancelOrganizationDeletion",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "keepOrganizationData",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/keep-data",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "transferOwnership",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/transfer-ownership",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listMembers",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/members",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateMemberRole",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/members/usr_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "removeMember",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/members/usr_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listInvitations",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/invitations",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createInvitation",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/invitations",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "revokeInvitation",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/invitations/inv_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "resendInvitation",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/invitations/inv_00000000000000000000000000/resend",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listProjects",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createProject",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getProject",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateProject",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "requestProjectDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getProjectDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "cancelProjectDeletion",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/deletion",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listEnvironments",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getEnvironment",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/environments/staging",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateEnvironment",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/environments/staging",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "rotatePublicId",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/environments/staging/rotate-public-id",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listBackendKeys",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/keys",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createBackendKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/keys",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "revokeBackendKey",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/keys/key_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getProjectSettings",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/settings",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateProjectSettings",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/settings",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listPropertyKeys",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/properties",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "approvePropertyKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/approve",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "denyPropertyKey",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/properties/gate_authz_absent_key/deny",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "requestPropertyDeletion",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/property-deletions",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getPropertyDeletion",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/property-deletions/pdl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listDimensions",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/dimensions",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listGoals",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createGoal",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateGoal",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "deleteGoal",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/goals/goal_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listFunnels",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createFunnel",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/funnels",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getFunnel",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "updateFunnel",
+      "role": "owner",
+      "method": "PATCH",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "deleteFunnel",
+      "role": "owner",
+      "method": "DELETE",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listEventNames",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/event-names",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getOverviewReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/overview",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getTimeseriesReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/timeseries",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getBreakdownReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/breakdown/path",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getGoalsReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getFunnelReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/funnels/fnl_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getRealtimeReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/realtime",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getRangeEstimate",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/range-estimate",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getPortfolioReport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/reports/portfolio",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getDiagnostics",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/diagnostics",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createDiagnosticToken",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/diagnostics/token",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createExport",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/projects/prj_00000000000000000000000000/exports",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listExports",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/exports",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getExport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/exports/exp_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "downloadExport",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/exports/exp_00000000000000000000000000/file",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getUsage",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/usage",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getSubscription",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/subscription",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "createCheckout",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/subscription/checkout",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "getCheckout",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/subscription/checkouts/chk_00000000000000000000000000",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "previewPlanChange",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/subscription/change-preview",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "changePlan",
+      "role": "owner",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/subscription/change",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "listAuditEvents",
+      "role": "owner",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma8b056zfp58v29t045g8cc5/audit",
+      "expected": "deny:403:not_member",
+      "status": 403,
+      "code": "not_member",
+      "verdict": "pass",
+      "sweep": "not_member"
+    },
+    {
+      "operation": "logout",
+      "role": "owner",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "logout",
+      "role": "admin",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "logout",
+      "role": "viewer",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "logout",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "reauthenticate",
+      "role": "owner",
+      "verdict": "skipped",
+      "reason": "allowed role: the call may spend the login budget"
+    },
+    {
+      "operation": "reauthenticate",
+      "role": "admin",
+      "verdict": "skipped",
+      "reason": "allowed role: the call may spend the login budget"
+    },
+    {
+      "operation": "reauthenticate",
+      "role": "viewer",
+      "verdict": "skipped",
+      "reason": "allowed role: the call may spend the login budget"
+    },
+    {
+      "operation": "reauthenticate",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "deleteMe",
+      "role": "owner",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "deleteMe",
+      "role": "admin",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "deleteMe",
+      "role": "viewer",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "deleteMe",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "updateMe",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "changePassword",
+      "role": "owner",
+      "verdict": "skipped",
+      "reason": "allowed role: the call may spend the login budget"
+    },
+    {
+      "operation": "changePassword",
+      "role": "admin",
+      "verdict": "skipped",
+      "reason": "allowed role: the call may spend the login budget"
+    },
+    {
+      "operation": "changePassword",
+      "role": "viewer",
+      "verdict": "skipped",
+      "reason": "allowed role: the call may spend the login budget"
+    },
+    {
+      "operation": "changePassword",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "requestEmailChange",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "cancelEmailChange",
+      "role": "owner",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "cancelEmailChange",
+      "role": "admin",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "cancelEmailChange",
+      "role": "viewer",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "cancelEmailChange",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "revokeMySession",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "revokeOtherSessions",
+      "role": "owner",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "revokeOtherSessions",
+      "role": "admin",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "revokeOtherSessions",
+      "role": "viewer",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "revokeOtherSessions",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "createOrganization",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "updateOrganization",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "requestOrganizationDeletion",
+      "role": "owner",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "requestOrganizationDeletion",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "cancelOrganizationDeletion",
+      "role": "owner",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "cancelOrganizationDeletion",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "keepOrganizationData",
+      "role": "owner",
+      "verdict": "skipped",
+      "reason": "allowed role: the call would change a real target"
+    },
+    {
+      "operation": "keepOrganizationData",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "transferOwnership",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "updateMemberRole",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "removeMember",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "createInvitation",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "revokeInvitation",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "resendInvitation",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "createProject",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "updateProject",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "requestProjectDeletion",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "cancelProjectDeletion",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "updateEnvironment",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "rotatePublicId",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "createBackendKey",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "revokeBackendKey",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "updateProjectSettings",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "approvePropertyKey",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "denyPropertyKey",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "requestPropertyDeletion",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "createGoal",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "updateGoal",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "deleteGoal",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "createFunnel",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "updateFunnel",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "deleteFunnel",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "createDiagnosticToken",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "createExport",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "createCheckout",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    },
+    {
+      "operation": "changePlan",
+      "role": "anonymous",
+      "verdict": "skipped",
+      "reason": "anonymous callers get safe reads only (CSRF answers first)"
+    }
+  ]
+}

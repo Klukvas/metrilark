@@ -1,0 +1,693 @@
+# Compose file of the secondary node of staging and production (4-09, ADR-0009
+# «Развёртывание»). One file for both environments: every value that differs
+# comes from infra/envs/<env>/values.toml through infra/render.py, and
+# infra-parity allows only the differences in infra/parity-allowlist.yml.
+# Services arrive with S8 (data), S10 (applications), S11 (Caddy), S12
+# (observability). Not for the local stand: that is deploy/local-staging.yml.
+name: metrilark
+
+# Every container: read-only root, no capabilities, no privilege escalation,
+# no core dumps (ADR-0009). Services merge it with <<: *hardening.
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  ulimits:
+    core: 0
+
+# METRILARK__ENV of every Metrilark process equals the environment (2-30).
+x-environment: &environment
+  METRILARK__ENV: ${METRILARK_ENVIRONMENT_NAME:?values.toml names the environment}
+
+# Data services of the secondary node (S8): the control-pg replica and the
+# journal standby. Both need the replication logins of S9* (owner approval
+# R-14) before they can be cloned; COMPOSE_PROFILES names the active slot.
+services:
+  # The physical replica of control-pg (ADR-0009); it waits for the replication login of S9*.
+  control-pg:
+    <<: *hardening
+    profiles: [awaits-s9]
+    image: ${METRILARK_IMAGES_CONTROL_PG:?values}
+    user: "999:999"
+    mem_limit: ${METRILARK_MEMORY_SECONDARY_CONTROL_PG:?values}
+    shm_size: 128mb
+    stop_grace_period: 60s
+    restart: unless-stopped
+    entrypoint: [postgres, -D, /var/lib/postgresql/data, -c, config_file=/etc/postgresql/postgresql.conf]
+    volumes:
+      - ${METRILARK_DATA_CONTROL_PG_DIR:?values}:/var/lib/postgresql/data
+      - ./postgresql/control.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgresql/control-hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgresql/logging.conf:/etc/postgresql/logging.conf:ro
+      - ./postgresql/control-memory.conf:/etc/postgresql/memory.conf:ro
+      # pgBackRest (S15b): the options host/apply.sh installs from the render
+      # (the directory, outside the release directory, as on main), the keys
+      # and cipher passwords of the bundle, the async queue on the node's disk.
+      - /etc/metrilark/pgbackrest:/etc/pgbackrest:ro
+      - /etc/metrilark/secrets/pgbackrest-secrets.conf:/etc/pgbackrest/conf.d/secrets.conf:ro
+      - ${METRILARK_DATA_PGBACKREST_SPOOL_DIR:?values}:/var/spool/pgbackrest
+    tmpfs: [/tmp, /var/run/postgresql, /var/log/pgbackrest]
+    ports:
+      - "${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}:${METRILARK_DATA_CONTROL_PG_PORT:?values}:5432"
+    networks: [data]
+    healthcheck:
+      test: [CMD, pg_isready, -h, /var/run/postgresql, -d, metrilark]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  journal-pg-a:
+    <<: *hardening
+    profiles: [journal-a]
+    image: ${METRILARK_IMAGES_POSTGRES:?values}
+    user: "${METRILARK_JOURNAL_SLOT_A_UID:?values}:${METRILARK_JOURNAL_SLOT_A_UID:?values}"
+    mem_limit: ${METRILARK_MEMORY_SECONDARY_JOURNAL_PG:?values}
+    shm_size: 64mb
+    stop_grace_period: 60s
+    restart: unless-stopped
+    entrypoint: [postgres, -D, "${METRILARK_JOURNAL_ROOT:?values}/slot_a/pgdata",
+                 -c, config_file=/etc/postgresql/postgresql.conf]
+    volumes:
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_a:${METRILARK_JOURNAL_ROOT:?values}/slot_a
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_a/run:/var/run/postgresql
+      - ./postgresql/journal.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgresql/journal-hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgresql/logging.conf:/etc/postgresql/logging.conf:ro
+      - ./postgresql/journal-memory.conf:/etc/postgresql/memory.conf:ro
+    tmpfs: [/tmp]
+    ports:
+      - "${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}:${METRILARK_JOURNAL_PORT:?values}:5432"
+    networks:
+      data:
+        # Applications reach the active slot by one name.
+        aliases: [journal-pg]
+    healthcheck:
+      test: [CMD, pg_isready, -h, /var/run/postgresql, -d, "${METRILARK_JOURNAL_DATABASE:?values}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  journal-guard-a:
+    <<: *hardening
+    profiles: [journal-a]
+    image: ${METRILARK_IMAGES_JOURNAL:?values}
+    user: "${METRILARK_JOURNAL_SLOT_A_UID:?values}:${METRILARK_JOURNAL_SLOT_A_UID:?values}"
+    mem_limit: ${METRILARK_MEMORY_SECONDARY_JOURNAL_GUARD:?values}
+    restart: unless-stopped
+    depends_on:
+      journal-pg-a:
+        condition: service_healthy
+    environment:
+      <<: *environment
+      METRILARK__JOURNAL_GUARD_DB__HOST: /var/run/postgresql
+      METRILARK__JOURNAL_GUARD_DB__PORT: "5432"
+      METRILARK__JOURNAL_GUARD_DB__DATABASE: ${METRILARK_JOURNAL_DATABASE:?values}
+      METRILARK__JOURNAL_GUARD_DB__MAX_CONNECTIONS: "1"
+      METRILARK__JOURNAL_GUARD_DB__ACQUIRE_TIMEOUT_MS: "5000"
+      METRILARK__JOURNAL_GUARD_DB__PASSWORD_FILE: /tmp/journal-guard.password
+      METRILARK__JOURNAL_GUARD__PGDATA_PATH: ${METRILARK_JOURNAL_ROOT:?values}/slot_a/pgdata
+      # No network here: the gauges go to a file node_exporter reads (4-08 S5b).
+      METRILARK__JOURNAL_GUARD__METRICS_TEXTFILE: /run/textfile/journal_guard_a.prom
+      METRILARK__JOURNAL_GUARD__METRICS_SLOT: a
+    # As in docker-compose.dev.yml: the socket login is `trust`, the pool
+    # still wants a password file, and PostgreSQL never checks this string.
+    entrypoint: [/bin/bash, -euo, pipefail, -c]
+    command:
+      - |
+        umask 077
+        printf '%s' 'trust-unused' > /tmp/journal-guard.password
+        exec /usr/local/bin/metrilark journal-guard
+    volumes:
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_a/pgdata:${METRILARK_JOURNAL_ROOT:?values}/slot_a/pgdata:ro
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_a/run:/var/run/postgresql
+      # The one writable directory beyond the socket: this guard's metrics file.
+      - ${METRILARK_DATA_TEXTFILE_DIR:?values}/journal_guard_a:/run/textfile
+    tmpfs: [/tmp]
+    network_mode: none
+
+  journal-pg-b:
+    <<: *hardening
+    profiles: [journal-b]
+    image: ${METRILARK_IMAGES_POSTGRES:?values}
+    user: "${METRILARK_JOURNAL_SLOT_B_UID:?values}:${METRILARK_JOURNAL_SLOT_B_UID:?values}"
+    mem_limit: ${METRILARK_MEMORY_SECONDARY_JOURNAL_PG:?values}
+    shm_size: 64mb
+    stop_grace_period: 60s
+    restart: unless-stopped
+    entrypoint: [postgres, -D, "${METRILARK_JOURNAL_ROOT:?values}/slot_b/pgdata",
+                 -c, config_file=/etc/postgresql/postgresql.conf]
+    volumes:
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_b:${METRILARK_JOURNAL_ROOT:?values}/slot_b
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_b/run:/var/run/postgresql
+      - ./postgresql/journal.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgresql/journal-hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgresql/logging.conf:/etc/postgresql/logging.conf:ro
+      - ./postgresql/journal-memory.conf:/etc/postgresql/memory.conf:ro
+    tmpfs: [/tmp]
+    ports:
+      - "${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}:${METRILARK_JOURNAL_PORT:?values}:5432"
+    networks:
+      data:
+        # Applications reach the active slot by one name.
+        aliases: [journal-pg]
+    healthcheck:
+      test: [CMD, pg_isready, -h, /var/run/postgresql, -d, "${METRILARK_JOURNAL_DATABASE:?values}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  journal-guard-b:
+    <<: *hardening
+    profiles: [journal-b]
+    image: ${METRILARK_IMAGES_JOURNAL:?values}
+    user: "${METRILARK_JOURNAL_SLOT_B_UID:?values}:${METRILARK_JOURNAL_SLOT_B_UID:?values}"
+    mem_limit: ${METRILARK_MEMORY_SECONDARY_JOURNAL_GUARD:?values}
+    restart: unless-stopped
+    depends_on:
+      journal-pg-b:
+        condition: service_healthy
+    environment:
+      <<: *environment
+      METRILARK__JOURNAL_GUARD_DB__HOST: /var/run/postgresql
+      METRILARK__JOURNAL_GUARD_DB__PORT: "5432"
+      METRILARK__JOURNAL_GUARD_DB__DATABASE: ${METRILARK_JOURNAL_DATABASE:?values}
+      METRILARK__JOURNAL_GUARD_DB__MAX_CONNECTIONS: "1"
+      METRILARK__JOURNAL_GUARD_DB__ACQUIRE_TIMEOUT_MS: "5000"
+      METRILARK__JOURNAL_GUARD_DB__PASSWORD_FILE: /tmp/journal-guard.password
+      METRILARK__JOURNAL_GUARD__PGDATA_PATH: ${METRILARK_JOURNAL_ROOT:?values}/slot_b/pgdata
+      # No network here: the gauges go to a file node_exporter reads (4-08 S5b).
+      METRILARK__JOURNAL_GUARD__METRICS_TEXTFILE: /run/textfile/journal_guard_b.prom
+      METRILARK__JOURNAL_GUARD__METRICS_SLOT: b
+    # As in docker-compose.dev.yml: the socket login is `trust`, the pool
+    # still wants a password file, and PostgreSQL never checks this string.
+    entrypoint: [/bin/bash, -euo, pipefail, -c]
+    command:
+      - |
+        umask 077
+        printf '%s' 'trust-unused' > /tmp/journal-guard.password
+        exec /usr/local/bin/metrilark journal-guard
+    volumes:
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_b/pgdata:${METRILARK_JOURNAL_ROOT:?values}/slot_b/pgdata:ro
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_b/run:/var/run/postgresql
+      # The one writable directory beyond the socket: this guard's metrics file.
+      - ${METRILARK_DATA_TEXTFILE_DIR:?values}/journal_guard_b:/run/textfile
+    tmpfs: [/tmp]
+    network_mode: none
+
+  # Ingestion №2 (ADR-0009): control-pg and the journal primary over WireGuard.
+  ingest:
+    <<: *hardening
+    image: ${METRILARK_IMAGES_APP:?values}
+    user: "65532:65532"
+    mem_limit: ${METRILARK_MEMORY_SECONDARY_INGEST:?values}
+    restart: unless-stopped
+    command: [/usr/local/bin/ingest]
+    environment:
+      <<: *environment
+      METRILARK__LOG__FORMAT: 'json'
+      METRILARK__INGEST__LISTEN_ADDR: '0.0.0.0:8081'
+      METRILARK__INGEST__OPS_LISTEN_ADDR: '0.0.0.0:9102'
+      METRILARK__INGEST__JOURNAL_EPOCH: '${METRILARK_APP_JOURNAL_EPOCH:?values}'
+      METRILARK__INGEST__FINGERPRINT_CURRENT_KID: '1'
+      METRILARK__INGEST__FINGERPRINT_KEY_FILE: '/run/secrets/ingest-fingerprint'
+      # This node's Caddy, and the other node's, which reaches it over WireGuard.
+      METRILARK__INGEST__TRUSTED_PROXIES: '["${METRILARK_APP_CADDY_ADDRESS:?values}","${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}"]'
+      METRILARK__INGEST__SDK_RELEASES: '${METRILARK_APP_SDK_RELEASES:?values}'
+      METRILARK__JOURNAL_SAMPLER__VOLUME_BYTES: '${METRILARK_APP_SAMPLER_VOLUME_BYTES:?values}'
+      METRILARK__JOURNAL_SAMPLER__INSTANCE_ID: '${METRILARK_ENVIRONMENT_NAME:?values}-secondary-ingest'
+      METRILARK__CONTROL_DB__HOST: '${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}'
+      METRILARK__CONTROL_DB__PORT: '${METRILARK_DATA_CONTROL_PG_PORT:?values}'
+      METRILARK__CONTROL_DB__USER: 'cp_ingest'
+      METRILARK__CONTROL_DB__DATABASE: 'metrilark'
+      METRILARK__CONTROL_DB__PASSWORD_FILE: '/run/secrets/control-pg-cp-ingest'
+      METRILARK__CONTROL_DB__MAX_CONNECTIONS: '4'
+      METRILARK__JOURNAL_DB__HOST: '${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}'
+      METRILARK__JOURNAL_DB__PORT: '${METRILARK_JOURNAL_PORT:?values}'
+      METRILARK__JOURNAL_DB__USER: 'ingest_writer'
+      METRILARK__JOURNAL_DB__DATABASE: '${METRILARK_JOURNAL_DATABASE:?values}'
+      METRILARK__JOURNAL_DB__PASSWORD_FILE: '/run/secrets/journal-ingest-writer'
+      METRILARK__JOURNAL_SAMPLER_DB__HOST: '${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}'
+      METRILARK__JOURNAL_SAMPLER_DB__PORT: '${METRILARK_JOURNAL_PORT:?values}'
+      METRILARK__JOURNAL_SAMPLER_DB__USER: 'budget_sampler'
+      METRILARK__JOURNAL_SAMPLER_DB__DATABASE: '${METRILARK_JOURNAL_DATABASE:?values}'
+      METRILARK__JOURNAL_SAMPLER_DB__PASSWORD_FILE: '/run/secrets/journal-budget-sampler'
+    secrets:
+      - control-pg-cp-ingest
+      - ingest-fingerprint
+      - journal-budget-sampler
+      - journal-ingest-writer
+    # The other node's Caddy balances onto this ingest: requests and the
+    # /readyz of its active health check, on WireGuard only.
+    ports:
+      - "${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}:8081:8081"
+      - "${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}:9102:9102"
+    # The same node's Prometheus scrapes /metrics (S12).
+    networks: [data, observability]
+
+  # The standby worker (4-07 S19, option B in decisions.md): it runs the
+  # Standby phase of the journal lifecycle round against the local standby
+  # slot and writes the result to the primary over WireGuard as journal_maint.
+  # Same settings and logins as the main node's worker; leadership is shared
+  # through the advisory keys, so the two never run the same round twice.
+  # Like the main worker it runs the phases of the slot this node carries
+  # (JOURNAL_MAINT__LOCAL_SLOTS from host/compose.sh, 4-08 S19a).
+  worker:
+    <<: *hardening
+    image: ${METRILARK_IMAGES_APP:?values}
+    user: "65532:65532"
+    mem_limit: ${METRILARK_MEMORY_SECONDARY_WORKER:?values}
+    restart: unless-stopped
+    command: [/usr/local/bin/worker]
+    environment:
+      <<: *environment
+      METRILARK__LOG__FORMAT: 'json'
+      METRILARK__WORKER__OPS_LISTEN_ADDR: '0.0.0.0:9103'
+      METRILARK__SALT_ROTATOR__OPS_LISTEN_ADDR: '0.0.0.0:9104'
+      METRILARK__JOURNAL_MAINT__ROUNDS: 'enabled'
+      METRILARK__JOURNAL_MAINT__LOCAL_SLOTS: '$${METRILARK_LOCAL_SLOTS:?host/compose.sh sets it from /etc/metrilark/compose-profiles}'
+      METRILARK__CONTROL_DB__HOST: '${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}'
+      METRILARK__CONTROL_DB__PORT: '${METRILARK_DATA_CONTROL_PG_PORT:?values}'
+      METRILARK__CONTROL_DB__USER: 'cp_janitor'
+      METRILARK__CONTROL_DB__DATABASE: 'metrilark'
+      METRILARK__CONTROL_DB__PASSWORD_FILE: '/run/secrets/control-pg-cp-janitor'
+      METRILARK__COLLECTOR_DB__HOST: '${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}'
+      METRILARK__COLLECTOR_DB__PORT: '${METRILARK_DATA_CONTROL_PG_PORT:?values}'
+      METRILARK__COLLECTOR_DB__USER: 'cp_collector'
+      METRILARK__COLLECTOR_DB__DATABASE: 'metrilark'
+      METRILARK__COLLECTOR_DB__PASSWORD_FILE: '/run/secrets/control-pg-cp-collector'
+      METRILARK__LEDGER_DB__HOST: '${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}'
+      METRILARK__LEDGER_DB__PORT: '${METRILARK_DATA_CONTROL_PG_PORT:?values}'
+      METRILARK__LEDGER_DB__USER: 'ledger_writer'
+      METRILARK__LEDGER_DB__DATABASE: 'metrilark'
+      METRILARK__LEDGER_DB__PASSWORD_FILE: '/run/secrets/control-pg-ledger-writer'
+      METRILARK__DELETION_RUNNER_DB__HOST: '${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}'
+      METRILARK__DELETION_RUNNER_DB__PORT: '${METRILARK_DATA_CONTROL_PG_PORT:?values}'
+      METRILARK__DELETION_RUNNER_DB__USER: 'cp_deletion_runner'
+      METRILARK__DELETION_RUNNER_DB__DATABASE: 'metrilark'
+      METRILARK__DELETION_RUNNER_DB__PASSWORD_FILE: '/run/secrets/control-pg-cp-deletion-runner'
+      METRILARK__JOURNAL_MAINT_DB__HOST: '${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}'
+      METRILARK__JOURNAL_MAINT_DB__PORT: '${METRILARK_JOURNAL_PORT:?values}'
+      METRILARK__JOURNAL_MAINT_DB__USER: 'journal_maint'
+      METRILARK__JOURNAL_MAINT_DB__DATABASE: '${METRILARK_JOURNAL_DATABASE:?values}'
+      METRILARK__JOURNAL_MAINT_DB__PASSWORD_FILE: '/run/secrets/journal-maint'
+      METRILARK__JOURNAL_MAINT_STANDBY_DB__HOST: 'journal-pg'
+      METRILARK__JOURNAL_MAINT_STANDBY_DB__PORT: '5432'
+      METRILARK__JOURNAL_MAINT_STANDBY_DB__USER: 'journal_maint'
+      METRILARK__JOURNAL_MAINT_STANDBY_DB__DATABASE: '${METRILARK_JOURNAL_DATABASE:?values}'
+      METRILARK__JOURNAL_MAINT_STANDBY_DB__PASSWORD_FILE: '/run/secrets/journal-maint'
+      METRILARK__JOURNAL_WORKER_DB__HOST: '${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}'
+      METRILARK__JOURNAL_WORKER_DB__PORT: '${METRILARK_JOURNAL_PORT:?values}'
+      METRILARK__JOURNAL_WORKER_DB__USER: 'worker_reader'
+      METRILARK__JOURNAL_WORKER_DB__DATABASE: '${METRILARK_JOURNAL_DATABASE:?values}'
+      METRILARK__JOURNAL_WORKER_DB__PASSWORD_FILE: '/run/secrets/journal-worker-reader'
+      METRILARK__JOURNAL_LEDGER_DB__HOST: '${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}'
+      METRILARK__JOURNAL_LEDGER_DB__PORT: '${METRILARK_JOURNAL_PORT:?values}'
+      METRILARK__JOURNAL_LEDGER_DB__USER: 'ledger_journal'
+      METRILARK__JOURNAL_LEDGER_DB__DATABASE: '${METRILARK_JOURNAL_DATABASE:?values}'
+      METRILARK__JOURNAL_LEDGER_DB__PASSWORD_FILE: '/run/secrets/journal-ledger'
+      METRILARK__CLICKHOUSE__URL: 'http://${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:${METRILARK_DATA_CLICKHOUSE_PORT:?values}'
+      METRILARK__CLICKHOUSE__USER: 'worker'
+      METRILARK__CLICKHOUSE__DATABASE: 'metrilark'
+      METRILARK__CLICKHOUSE__PASSWORD_FILE: '/run/secrets/clickhouse-worker'
+      METRILARK__CLICKHOUSE_BUILDER__URL: 'http://${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:${METRILARK_DATA_CLICKHOUSE_PORT:?values}'
+      METRILARK__CLICKHOUSE_BUILDER__USER: 'builder'
+      METRILARK__CLICKHOUSE_BUILDER__DATABASE: 'metrilark'
+      METRILARK__CLICKHOUSE_BUILDER__PASSWORD_FILE: '/run/secrets/clickhouse-builder'
+      METRILARK__CLICKHOUSE_MAINT__URL: 'http://${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:${METRILARK_DATA_CLICKHOUSE_PORT:?values}'
+      METRILARK__CLICKHOUSE_MAINT__USER: 'maint'
+      METRILARK__CLICKHOUSE_MAINT__DATABASE: 'metrilark'
+      METRILARK__CLICKHOUSE_MAINT__PASSWORD_FILE: '/run/secrets/clickhouse-maint'
+      METRILARK__EXPORTS__ENDPOINT: '${METRILARK_S3_EXPORTS_ENDPOINT:?values}'
+      METRILARK__EXPORTS__BUCKET: '${METRILARK_BUCKETS_EXPORTS:?values}'
+      METRILARK__EXPORTS__REGION: '${METRILARK_S3_EXPORTS_REGION:?values}'
+      METRILARK__EXPORTS__PATH_STYLE: 'true'
+      METRILARK__EXPORTS__ACCESS_KEY_ID__FILE: '/run/secrets/s3-exports-access-key-id'
+      METRILARK__EXPORTS__SECRET_ACCESS_KEY__FILE: '/run/secrets/s3-exports-secret-key'
+      METRILARK__LIFECYCLE_COPY__ENDPOINT: '${METRILARK_S3_EVIDENCE_ENDPOINT:?values}'
+      METRILARK__LIFECYCLE_COPY__BUCKET: '${METRILARK_BUCKETS_EVIDENCE:?values}'
+      METRILARK__LIFECYCLE_COPY__REGION: '${METRILARK_S3_EVIDENCE_REGION:?values}'
+      METRILARK__LIFECYCLE_COPY__PATH_STYLE: 'true'
+      METRILARK__LIFECYCLE_COPY__ACCESS_KEY_ID__FILE: '/run/secrets/s3-evidence-access-key-id'
+      METRILARK__LIFECYCLE_COPY__SECRET_ACCESS_KEY__FILE: '/run/secrets/s3-evidence-secret-key'
+      METRILARK__LEDGER_ARCHIVE__ENABLED: 'true'
+      METRILARK__LEDGER_ARCHIVE__ENDPOINT: '${METRILARK_S3_EVIDENCE_ENDPOINT:?values}'
+      METRILARK__LEDGER_ARCHIVE__BUCKET: '${METRILARK_BUCKETS_EVIDENCE:?values}'
+      METRILARK__LEDGER_ARCHIVE__REGION: '${METRILARK_S3_EVIDENCE_REGION:?values}'
+      METRILARK__LEDGER_ARCHIVE__PATH_STYLE: 'true'
+      METRILARK__LEDGER_ARCHIVE__ACCESS_KEY_ID__FILE: '/run/secrets/s3-evidence-access-key-id'
+      METRILARK__LEDGER_ARCHIVE__SECRET_ACCESS_KEY__FILE: '/run/secrets/s3-evidence-secret-key'
+      METRILARK__LEDGER_ARCHIVE__LOCK_MODE: 'compliance'
+    secrets:
+      - clickhouse-builder
+      - clickhouse-maint
+      - clickhouse-worker
+      - control-pg-cp-collector
+      - control-pg-cp-deletion-runner
+      - control-pg-cp-janitor
+      - control-pg-ledger-writer
+      - journal-ledger
+      - journal-maint
+      - journal-worker-reader
+      - s3-evidence-access-key-id
+      - s3-evidence-secret-key
+      - s3-exports-access-key-id
+      - s3-exports-secret-key
+    # The same node's Prometheus scrapes /metrics (S12).
+    # The slot actors' sockets (4-07 S19b, S13): readback and seed sink run
+    # under the slot's account on the host, one process per connection. The
+    # worker never runs as that account and never mounts the slot's
+    # directory (worker-isolation rule).
+    volumes:
+      - /run/metrilark/actors:/run/metrilark/actors:ro
+    networks: [data, observability]
+
+  # The edge of the secondary (ADR-0009, S11): ingest. only, balanced over
+  # both nodes' ingest like the main node's Caddy.
+  caddy:
+    <<: *hardening
+    image: ${METRILARK_IMAGES_CADDY:?values}
+    user: "2200:2200"
+    mem_limit: ${METRILARK_MEMORY_SECONDARY_CADDY:?values}
+    restart: unless-stopped
+    command: [caddy, run, --adapter, caddyfile, --config, /etc/caddy/Caddyfile]
+    depends_on: [ingest]
+    # 80 and 443 without a capability: no-new-privileges ignores file
+    # capabilities, and the port floor is per network namespace.
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 80
+    environment:
+      METRILARK_ENV: ${METRILARK_ENVIRONMENT_NAME:?values}
+      METRILARK_INGEST_HOST: ${METRILARK_DOMAINS_INGEST:?values}
+      METRILARK_INGEST_UPSTREAMS: "ingest:8081 ${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:8081"
+      METRILARK_INGEST_OPS_PORT: "9102"
+      # ingest. only: the dashboard host points at the main node (S5).
+      METRILARK_DASHBOARD: "off"
+      # /metrics on :2020 inside this node only: Prometheus is on the
+      # observability network (S12).
+      METRILARK_CADDY_METRICS_BIND: 0.0.0.0
+    secrets:
+      - dns-acme-token
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/Caddyfile.common:/etc/caddy/Caddyfile.common:ro
+      # Certificates and ACME accounts survive a restart: without them every
+      # deploy would order new certificates and meet the CA's rate limits.
+      - ${METRILARK_DATA_CADDY_DIR:?values}:/data
+      # The tracker script (ADR-0010 §3): every published /js/vX.Y.Z/script.js
+      # and the /js/script.js alias, written by scripts/release.sh (S14).
+      - ${METRILARK_DATA_TRACKER_DIR:?values}:/srv/tracker:ro
+    # Caddy's autosave; the admin API is off, so nothing else is written.
+    tmpfs: [/config, /tmp]
+    # The stand's probe (deploy/local-staging.yml): plain HTTP on ingest. answers
+    # 400 https_required, so Caddy runs with its configuration loaded. The step
+    # caddy of scripts/release.sh then proves the path to an ingest over HTTPS.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -S -O /dev/null --header 'Host: ${METRILARK_DOMAINS_INGEST:?values}' http://127.0.0.1/ 2>&1 | grep -q '400 Bad Request'"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    networks:
+      data:
+        # The address ingest and the API trust for X-Forwarded-For (S10).
+        ipv4_address: ${METRILARK_APP_CADDY_ADDRESS:?values}
+      # The same node's Prometheus scrapes /metrics (S12).
+      observability: {}
+
+  # This node's container logs to Loki (ADR-0009 «Логи», 4-08 S2), after the
+  # privacy filter of ops/observability/alloy/config.alloy. Reads the Docker
+  # API through its socket: the docker group, not root (docker-socket rule).
+  alloy:
+    <<: *hardening
+    image: grafana/alloy:v1.21.3@sha256:8ab871206bd2d8f89277f53abffee5f452a293980788d52f85fa183a87a505a4
+    user: "473:473"
+    group_add: ["${METRILARK_HOST_DOCKER_GID:?values}"]
+    mem_limit: 160m
+    restart: unless-stopped
+    command: [run, --disable-reporting, --server.http.listen-addr=127.0.0.1:12345,
+              --storage.path=/var/lib/alloy/data, /etc/alloy/config.alloy]
+    environment:
+      # Every service of this Compose project, and nothing else on the host.
+      METRILARK_LOG_LABEL: com.docker.compose.project=metrilark
+      METRILARK_LOKI_PUSH_URL: http://loki:3100/loki/api/v1/push
+    volumes:
+      - ./observability/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Read positions survive a restart, so no line is shipped twice.
+      - ${METRILARK_DATA_ALLOY_DIR:?values}:/var/lib/alloy/data
+    tmpfs: [/tmp]
+    networks: [observability]
+
+  # Host metrics; *.prom files of the backup scripts (S15) through the
+  # textfile collector. /proc/net is this container's network namespace, so
+  # host interface counters come from S13's nftables counters, not here.
+  node-exporter:
+    <<: *hardening
+    image: prom/node-exporter:v1.12.1@sha256:1b4e4438faca4dd7e001dd445d161a4a2091b0fededa84093b3a8dfeae1f1be0
+    user: "65534:65534"
+    mem_limit: 32m
+    restart: unless-stopped
+    command: [--path.procfs=/host/proc, --path.sysfs=/host/sys, --path.rootfs=/host/root,
+              --collector.textfile.directory=/var/lib/node_exporter/textfile,
+              --collector.textfile.directory=/var/lib/node_exporter/textfile/journal_guard_a,
+              --collector.textfile.directory=/var/lib/node_exporter/textfile/journal_guard_b]
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro
+      - ${METRILARK_DATA_TEXTFILE_DIR:?values}:/var/lib/node_exporter/textfile:ro
+    networks: [observability]
+
+  # Container memory for the «80 % of mem_limit» alert (4-08 S2); only this
+  # Compose project's label is kept, Prometheus keeps its containers by it.
+  cadvisor:
+    <<: *hardening
+    image: ghcr.io/google/cadvisor:v0.60.6@sha256:b8e7d1093144fd088f425ff003d75a4aa405de075db78dae3bc563730b1bd07a
+    user: "65534:65534"
+    group_add: ["${METRILARK_HOST_DOCKER_GID:?values}"]
+    mem_limit: 128m
+    restart: unless-stopped
+    command: [--docker_only=true, --housekeeping_interval=15s, --store_container_labels=false,
+              --whitelisted_container_labels=com.docker.compose.project,
+              --disable_metrics=advtcp,cpu_topology,disk,diskIO,hugetlb,memory_numa,percpu,process,referenced_memory,resctrl,sched,tcp,udp]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /sys:/sys:ro
+    networks: [observability]
+
+  # PostgreSQL metrics of this node (4-08 R3), as on main: one exporter per
+  # cluster, the monitor logins, the collectors the PG alert rules read. They
+  # publish nothing: this node's Prometheus scrapes them on the observability
+  # network. The control exporter follows its server's profile (awaits-s9).
+  postgres-exporter-control:
+    <<: *hardening
+    profiles: [awaits-s9]
+    image: prometheuscommunity/postgres-exporter:v0.20.1@sha256:ac5ec343104fae0e2d84a27bb8d69b38430a11910c5382cad85d478d2bab713e
+    user: "65534:65534"
+    mem_limit: 32m
+    restart: unless-stopped
+    command: [--web.listen-address=:9187, --disable-default-metrics,
+              --extend.query-path=/etc/postgres_exporter/queries.yml,
+              --no-collector.database, --no-collector.locks, --no-collector.replication_slots,
+              --no-collector.roles, --no-collector.settings, --no-collector.stat_activity,
+              --no-collector.stat_bgwriter, --no-collector.stat_database,
+              --no-collector.stat_progress_vacuum, --no-collector.stat_replication,
+              --no-collector.stat_user_tables, --no-collector.statio_user_tables]
+    environment:
+      DATA_SOURCE_URI: control-pg:5432/metrilark?sslmode=disable
+      DATA_SOURCE_USER: cp_monitor
+      DATA_SOURCE_PASS_FILE: /run/secrets/control-pg-monitor
+    secrets:
+      - control-pg-monitor
+    volumes:
+      - ./observability/postgres-exporter/queries.yml:/etc/postgres_exporter/queries.yml:ro
+    networks: [data, observability]
+
+  postgres-exporter-journal:
+    <<: *hardening
+    image: prometheuscommunity/postgres-exporter:v0.20.1@sha256:ac5ec343104fae0e2d84a27bb8d69b38430a11910c5382cad85d478d2bab713e
+    user: "65534:65534"
+    mem_limit: 32m
+    restart: unless-stopped
+    command: [--web.listen-address=:9188, --disable-default-metrics,
+              --extend.query-path=/etc/postgres_exporter/queries.yml,
+              --no-collector.database, --no-collector.locks, --no-collector.replication_slots,
+              --no-collector.roles, --no-collector.settings, --no-collector.stat_activity,
+              --no-collector.stat_bgwriter, --no-collector.stat_database,
+              --no-collector.stat_progress_vacuum, --no-collector.stat_replication,
+              --no-collector.stat_user_tables, --no-collector.statio_user_tables]
+    environment:
+      DATA_SOURCE_URI: journal-pg:5432/${METRILARK_JOURNAL_DATABASE:?values}?sslmode=disable
+      DATA_SOURCE_USER: monitor
+      DATA_SOURCE_PASS_FILE: /run/secrets/journal-monitor
+    secrets:
+      - journal-monitor
+    volumes:
+      - ./observability/postgres-exporter/queries.yml:/etc/postgres_exporter/queries.yml:ro
+    networks: [data, observability]
+
+  # Monitoring of both nodes lives on the secondary (ADR-0009): Prometheus,
+  # Loki, Grafana and the blackbox probe. Limits, retention and ports are
+  # those of ops/observability/prod/observability.override.yml (4-08 D-10);
+  # the rule observability-prod holds them equal.
+  prometheus:
+    <<: *hardening
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    user: "65534:65534"
+    mem_limit: 1g
+    restart: unless-stopped
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus,
+              --storage.tsdb.retention.time=396d, --storage.tsdb.retention.size=15GB]
+    volumes:
+      - ${METRILARK_DATA_PROMETHEUS_DIR:?values}:/prometheus
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/rules/recording:/etc/prometheus/rules/recording:ro
+      # ingest-probe.json: the probe project's URLs, written once it exists.
+      - ${METRILARK_DATA_PROMETHEUS_TARGETS_DIR:?values}:/etc/prometheus/targets:ro
+    ports:
+      - "${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}:9090:9090"
+    networks: [observability]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  loki:
+    <<: *hardening
+    image: grafana/loki:3.7.9@sha256:0db216b630ae1f348a1584c67f3cead8b4c1fc839169a39501db664744158e28
+    user: "10001:10001"
+    mem_limit: 1g
+    restart: unless-stopped
+    command: [-config.file=/etc/loki/loki.yml]
+    volumes:
+      - ${METRILARK_DATA_LOKI_DIR:?values}:/loki
+      - ./observability/loki.yml:/etc/loki/loki.yml:ro
+    # The main node's Alloy pushes here over WireGuard.
+    ports:
+      - "${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}:3100:3100"
+    networks: [observability]
+
+  # No anonymous access; the admin password and the SMTP login are files
+  # (R-12). Alerts go out by mail without Alertmanager (ADR-0009).
+  grafana:
+    <<: *hardening
+    image: grafana/grafana:13.3.1@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
+    user: "472:472"
+    mem_limit: 256m
+    restart: unless-stopped
+    depends_on: [prometheus, loki]
+    environment:
+      # 13.3.1 settles near 400 MiB unbounded; the stand measured 173 MiB with this cap.
+      GOMEMLIMIT: 110MiB
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana-admin
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: ${METRILARK_APP_SMTP_HOST:?values}:${METRILARK_APP_SMTP_PORT:?values}
+      GF_SMTP_USER__FILE: /run/secrets/alert-smtp-username
+      GF_SMTP_PASSWORD__FILE: /run/secrets/alert-smtp-password
+      GF_SMTP_FROM_ADDRESS: ${METRILARK_ALERTS_FROM:?values}
+      GF_SMTP_STARTTLS_POLICY: MandatoryStartTLS
+      METRILARK_PROMETHEUS_URL: http://prometheus:9090
+      METRILARK_LOKI_URL: http://loki:3100
+      METRILARK_ALERT_EMAIL: ${METRILARK_ALERTS_EMAIL:?values}
+      METRILARK_PAGER_EMAIL: ${METRILARK_ALERTS_PAGER:?values}
+    secrets:
+      - grafana-admin
+      - alert-smtp-username
+      - alert-smtp-password
+    volumes:
+      - ${METRILARK_DATA_GRAFANA_DIR:?values}:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/etc/grafana/dashboards:ro
+    tmpfs: [/tmp]
+    ports:
+      - "${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}:3000:3000"
+    networks: [observability]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  # The temporary ingest probe and the peer check until O-12 (Q-26).
+  blackbox-exporter:
+    <<: *hardening
+    image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
+    user: "65534:65534"
+    mem_limit: 32m
+    restart: unless-stopped
+    command: [--config.file=/etc/blackbox/blackbox.yml]
+    volumes:
+      - ./observability/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    networks: [observability]
+
+networks:
+  # The data services and, from S10, the applications that use them.
+  data:
+    ipam:
+      config:
+        - subnet: ${METRILARK_DATA_COMPOSE_CIDR:?values}
+  # Monitoring and the targets it scrapes on this node (S12), apart from the
+  # databases of `data`.
+  observability: {}
+
+secrets:
+  clickhouse-builder:
+    file: /etc/metrilark/secrets/clickhouse-builder
+  clickhouse-maint:
+    file: /etc/metrilark/secrets/clickhouse-maint
+  clickhouse-worker:
+    file: /etc/metrilark/secrets/clickhouse-worker
+  control-pg-cp-collector:
+    file: /etc/metrilark/secrets/control-pg-cp-collector
+  control-pg-cp-deletion-runner:
+    file: /etc/metrilark/secrets/control-pg-cp-deletion-runner
+  control-pg-cp-ingest:
+    file: /etc/metrilark/secrets/control-pg-cp-ingest
+  control-pg-cp-janitor:
+    file: /etc/metrilark/secrets/control-pg-cp-janitor
+  control-pg-ledger-writer:
+    file: /etc/metrilark/secrets/control-pg-ledger-writer
+  control-pg-monitor:
+    file: /etc/metrilark/secrets/control-pg-monitor
+  ingest-fingerprint:
+    file: /etc/metrilark/secrets/ingest-fingerprint
+  journal-budget-sampler:
+    file: /etc/metrilark/secrets/journal-budget-sampler
+  journal-ingest-writer:
+    file: /etc/metrilark/secrets/journal-ingest-writer
+  journal-ledger:
+    file: /etc/metrilark/secrets/journal-ledger
+  journal-maint:
+    file: /etc/metrilark/secrets/journal-maint
+  journal-monitor:
+    file: /etc/metrilark/secrets/journal-monitor
+  journal-worker-reader:
+    file: /etc/metrilark/secrets/journal-worker-reader
+  s3-evidence-access-key-id:
+    file: /etc/metrilark/secrets/s3-evidence-access-key-id
+  s3-evidence-secret-key:
+    file: /etc/metrilark/secrets/s3-evidence-secret-key
+  s3-exports-access-key-id:
+    file: /etc/metrilark/secrets/s3-exports-access-key-id
+  s3-exports-secret-key:
+    file: /etc/metrilark/secrets/s3-exports-secret-key
+  dns-acme-token:
+    file: /etc/metrilark/secrets/dns-acme-token
+  grafana-admin:
+    file: /etc/metrilark/secrets/grafana-admin
+  alert-smtp-username:
+    file: /etc/metrilark/secrets/alert-smtp-username
+  alert-smtp-password:
+    file: /etc/metrilark/secrets/alert-smtp-password

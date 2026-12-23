@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_email_seq_read*/ SELECT email_change_seq FROM public.user WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email_change_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "email_change_seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8ac9a7e5b5d7578abd3143e1002e97d7f956b3c4627160daea4f305dbac3e103"
+}

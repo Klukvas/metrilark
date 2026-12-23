@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_authz_bump*/ UPDATE public.user SET authz_version=authz_version+1 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fb813a53a92c87c3fff17676624c5274fbc94de058aee42ee97a65aa6ae21b07"
+}

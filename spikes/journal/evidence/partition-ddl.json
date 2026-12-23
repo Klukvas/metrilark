@@ -1,0 +1,211 @@
+{
+  "run_id": 1794504929512900000,
+  "version": "180006",
+  "cases": [
+    {
+      "operation": "create_partition",
+      "precondition_writer_pid": 240,
+      "writer_locks": [
+        [
+          "16464",
+          "ddl_keys",
+          "p",
+          "RowExclusiveLock",
+          "true"
+        ],
+        [
+          "16470",
+          "ddl_keys_1",
+          "r",
+          "RowExclusiveLock",
+          "true"
+        ]
+      ],
+      "seconds": 1.002210999999079,
+      "first": {
+        "rows": [],
+        "commands": [],
+        "notices": [],
+        "errors": [
+          {
+            "S": "ERROR",
+            "V": "ERROR",
+            "C": "55P03",
+            "M": "canceling statement due to lock timeout",
+            "F": "postgres.c",
+            "L": "3437",
+            "R": "ProcessInterrupts"
+          }
+        ]
+      },
+      "pending": [],
+      "retry": {
+        "rows": [],
+        "commands": [
+          "CREATE TABLE"
+        ],
+        "notices": [],
+        "errors": []
+      }
+    },
+    {
+      "operation": "standalone_create",
+      "precondition_writer_pid": 243,
+      "writer_locks": [
+        [
+          "16464",
+          "ddl_keys",
+          "p",
+          "RowExclusiveLock",
+          "true"
+        ],
+        [
+          "16470",
+          "ddl_keys_1",
+          "r",
+          "RowExclusiveLock",
+          "true"
+        ]
+      ],
+      "seconds": 0.0025184580008499324,
+      "first": {
+        "rows": [],
+        "commands": [
+          "CREATE TABLE"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "pending": [],
+      "retry": null
+    },
+    {
+      "operation": "attach",
+      "precondition_writer_pid": 246,
+      "writer_locks": [
+        [
+          "16464",
+          "ddl_keys",
+          "p",
+          "RowExclusiveLock",
+          "true"
+        ],
+        [
+          "16470",
+          "ddl_keys_1",
+          "r",
+          "RowExclusiveLock",
+          "true"
+        ]
+      ],
+      "seconds": 0.0015386250015581027,
+      "first": {
+        "rows": [],
+        "commands": [
+          "ALTER TABLE"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "pending": [],
+      "retry": null
+    },
+    {
+      "operation": "detach",
+      "precondition_writer_pid": 249,
+      "writer_locks": [
+        [
+          "16464",
+          "ddl_keys",
+          "p",
+          "RowExclusiveLock",
+          "true"
+        ],
+        [
+          "16470",
+          "ddl_keys_1",
+          "r",
+          "RowExclusiveLock",
+          "true"
+        ]
+      ],
+      "seconds": 1.0026074170018546,
+      "first": {
+        "rows": [],
+        "commands": [],
+        "notices": [],
+        "errors": [
+          {
+            "S": "ERROR",
+            "V": "ERROR",
+            "C": "55P03",
+            "M": "canceling statement due to lock timeout",
+            "F": "postgres.c",
+            "L": "3437",
+            "R": "ProcessInterrupts"
+          }
+        ]
+      },
+      "pending": [],
+      "retry": {
+        "rows": [],
+        "commands": [
+          "ALTER TABLE"
+        ],
+        "notices": [],
+        "errors": []
+      }
+    },
+    {
+      "operation": "detach_concurrent",
+      "precondition_writer_pid": 252,
+      "writer_locks": [
+        [
+          "16464",
+          "ddl_keys",
+          "p",
+          "RowExclusiveLock",
+          "true"
+        ],
+        [
+          "16470",
+          "ddl_keys_1",
+          "r",
+          "RowExclusiveLock",
+          "true"
+        ]
+      ],
+      "seconds": 1.0041819999969448,
+      "first": {
+        "rows": [],
+        "commands": [],
+        "notices": [],
+        "errors": [
+          {
+            "S": "ERROR",
+            "V": "ERROR",
+            "C": "55P03",
+            "M": "canceling statement due to lock timeout",
+            "F": "postgres.c",
+            "L": "3437",
+            "R": "ProcessInterrupts"
+          }
+        ]
+      },
+      "pending": [
+        [
+          "t"
+        ]
+      ],
+      "retry": {
+        "rows": [],
+        "commands": [
+          "ALTER TABLE"
+        ],
+        "notices": [],
+        "errors": []
+      }
+    }
+  ],
+  "outcome": "PASS"
+}

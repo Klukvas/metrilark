@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_provider_hold*/ UPDATE public.provider_outbox SET state='held' WHERE state='pending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "4af392f8b71c18545168a6aee219df9074f1075384627c0f65e2316ddf33fea5"
+}

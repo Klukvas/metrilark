@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_deletion_target_clear*/ UPDATE public.deletion_job SET target_name=NULL WHERE id=ANY($1) AND state='deleted'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a8448f9b8f460bbd9a42ae0c046a548bb9211bf671f8b5a70d7fa498d90df37c"
+}

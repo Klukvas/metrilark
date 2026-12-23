@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_address_budget*/ SELECT kind,created_at FROM public.notification_outbox WHERE recipient_limit_hmac=$1 AND state NOT IN ('cancelled','failed') AND created_at>now()-interval '1 day'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "4d87b16260446fa18b192406bcfea004d11ace1a864726e7cd31de2ce0d3fff3"
+}

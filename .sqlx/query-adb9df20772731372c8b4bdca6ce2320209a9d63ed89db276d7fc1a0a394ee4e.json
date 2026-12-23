@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_verify_cursor*/ SELECT dataset_id,activation_id,epoch,txid,seq FROM public.ledger_cursor WHERE epoch>=0",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "dataset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "activation_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "activation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "epoch",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "epoch"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "txid",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "txid"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_cursor",
+            "name": "seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "adb9df20772731372c8b4bdca6ce2320209a9d63ed89db276d7fc1a0a394ee4e"
+}

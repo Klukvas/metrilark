@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_provider_decide*/ UPDATE public.provider_outbox SET state=$1 WHERE id=$2 AND state='held'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cf624c7b966e0c15e625424ca95a6962555a2891119ed356dd7eb9ff85446686"
+}

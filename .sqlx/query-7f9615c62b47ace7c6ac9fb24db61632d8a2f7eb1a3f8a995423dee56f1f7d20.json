@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_primary_goal_set*/ UPDATE public.project SET primary_goal_id=$2 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7f9615c62b47ace7c6ac9fb24db61632d8a2f7eb1a3f8a995423dee56f1f7d20"
+}

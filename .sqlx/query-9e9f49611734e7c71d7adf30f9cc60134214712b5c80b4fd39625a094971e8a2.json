@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_quota_anomalies_delete*/ DELETE FROM public.quota_anomaly WHERE project_id=ANY($1) AND hour_utc<=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9e9f49611734e7c71d7adf30f9cc60134214712b5c80b4fd39625a094971e8a2"
+}

@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:builder_clock*/ SELECT now() AS server_now",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ff7e6220298af55018eb358e57e27e90b917c657067cf7ffd7aa114f1ca2036c"
+}

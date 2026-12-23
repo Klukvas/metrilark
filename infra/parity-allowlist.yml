@@ -1,0 +1,55 @@
+# infra-parity (4-09 S6): the only values in which staging and production may
+# differ. A key is a dotted key of infra/envs/<env>/values.toml, `*` matches
+# one level. category is one of the closed list of the 4-09 card (domains,
+# addresses, sizes, hsts, age-recipients, bucket-names) or environment, the
+# environment's own name (METRILARK__ENV). Everything else must be equal, and
+# both environments render from the same templates.
+allow:
+  - key: environment.name
+    category: environment
+    reason: METRILARK__ENV of every process equals its environment (2-30).
+  - key: domains.*
+    category: domains
+    reason: each environment has its own zone (O-2, S5).
+  - key: nodes.*.public_ipv4
+    category: addresses
+    reason: the nodes' own public addresses.
+  - key: nodes.*.public_ipv6
+    category: addresses
+    reason: the nodes' own public addresses.
+  - key: nodes.*.wireguard_address
+    category: addresses
+    reason: separate WireGuard networks, so a staging peer never reaches production.
+  - key: nodes.*.disks
+    category: sizes
+    reason: production's main node is the AX42 with two NVMe drives in RAID1, staging's a Cloud server with one disk (D-2).
+  - key: nodes.*.initramfs_ip
+    category: addresses
+    reason: the AX42's static address for the initramfs; Cloud nodes take theirs by DHCP.
+  - key: nodes.*.tang_thumbprint
+    category: addresses
+    reason: each environment's Tang server has its own signing key.
+  - key: network.*
+    category: addresses
+    reason: separate WireGuard networks and operator addresses.
+  - key: hsts.max_age
+    category: hsts
+    reason: 300 s on staging, 63072000 s on production (ADR-0010 п. 6).
+  - key: age.recipients
+    category: age-recipients
+    reason: separate SOPS recipients per environment (K-1).
+  - key: buckets.*
+    category: bucket-names
+    reason: bucket names are unique per provider.
+  - key: memory.*.*
+    category: sizes
+    reason: staging runs on Cloud nodes, production on the AX42 and a CX43 (D-2); equal for now.
+  - key: app.mail_from
+    category: domains
+    reason: the sender address lives in the environment's zone.
+  - key: alerts.*
+    category: domains
+    reason: alert mail goes from and to addresses in the environment's zone.
+  - key: nodes.*.wireguard_public_key
+    category: addresses
+    reason: each node's WireGuard key is generated on the node.

@@ -1,0 +1,158 @@
+# Monthly SLO report (4-08 S17): the PromQL of ops/observability/slo_report.py
+# (QUERIES, the degradation and guard queries of prometheus_api.py), each
+# rendered with the range of its case, on the reference series of the S8
+# cases in slo_test.yml and journal_test.yml. The counts equal the S8
+# windows: the report reads the same windows the alerts do.
+# scripts/ci/tests/slo_report_test.py checks that every expression here is a
+# query of the report and that every query of the report is here.
+rule_files:
+  - ../recording/slo.yml
+evaluation_interval: 1m
+tests:
+  # S8 «fast burn pages»: ratio1h = 2/60 at 364m.
+  - name: report counts the bad minutes of the fast burn case
+    interval: 15s
+    input_series:
+      - series: 'probe_ingest_success{instance="https://203.0.113.1/v1/events"}'
+        values: '1x1439 0x11 1x40'
+    promql_expr_test:
+      - expr: count_over_time(slo:ingest_minute:bad[60m])
+        eval_time: 364m
+        exp_samples: [{labels: '{}', value: 60}]
+      - expr: sum_over_time(slo:ingest_minute:bad[60m])
+        eval_time: 364m
+        exp_samples: [{labels: '{}', value: 2}]
+
+  # S8 «neither probe nor server data is a bad minute».
+  - name: report counts minutes without any data as bad
+    interval: 15s
+    input_series: []
+    promql_expr_test:
+      - expr: sum_over_time(slo:ingest_minute:bad[5m])
+        eval_time: 5m
+        exp_samples: [{labels: '{}', value: 5}]
+
+  # S8 «9 bad latency windows in 24 h raise the alert».
+  - name: report counts 9 bad latency windows of 12 counted
+    interval: 1m
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+6000x60'
+      - series: 'ingest_ack_duration_seconds_count{instance="ingest-1"}'
+        values: '0+20x60'
+      - series: 'ingest_ack_duration_seconds_bucket{instance="ingest-1",le="0.2"}'
+        values: '0+18.8x45 865+19x15'
+    promql_expr_test:
+      - expr: count_over_time(slo:ingest_ack_window:bad[60m:5m])
+        eval_time: 60m
+        exp_samples: [{labels: '{}', value: 12}]
+      - expr: sum_over_time(slo:ingest_ack_window:bad[60m:5m])
+        eval_time: 60m
+        exp_samples: [{labels: '{}', value: 9}]
+
+  # S8 «8 bad latency windows in 24 h stay quiet».
+  - name: report counts 8 bad latency windows
+    interval: 1m
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+6000x60'
+      - series: 'ingest_ack_duration_seconds_count{instance="ingest-1"}'
+        values: '0+20x60'
+      - series: 'ingest_ack_duration_seconds_bucket{instance="ingest-1",le="0.2"}'
+        values: '0+18.8x40 771+19x20'
+    promql_expr_test:
+      - expr: sum_over_time(slo:ingest_ack_window:bad[60m:5m])
+        eval_time: 60m
+        exp_samples: [{labels: '{}', value: 8}]
+
+  # S8 «99 good responses are not counted and go to the pooled sample»: four
+  # windows of 99 good responses, 90 of them within 200 ms.
+  - name: report pools the small windows and counts none
+    interval: 1m
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+6000x30'
+      - series: 'ingest_ack_duration_seconds_count{instance="ingest-1"}'
+        values: '0+19.8x30'
+      - series: 'ingest_ack_duration_seconds_bucket{instance="ingest-1",le="0.2"}'
+        values: '0+18x30'
+    promql_expr_test:
+      - expr: count_over_time(slo:ingest_ack_window:bad[20m:5m])
+        eval_time: 20m
+        exp_samples: []
+      - expr: sum_over_time(slo:ingest_ack_pooled:good5m[20m:5m])
+        eval_time: 20m
+        exp_samples: [{labels: '{}', value: 396.0000000000001}]  # the report rounds counts
+      - expr: sum_over_time(slo:ingest_ack_pooled:fast5m[20m:5m])
+        eval_time: 20m
+        exp_samples: [{labels: '{}', value: 360}]
+
+  # S8 «18 bad freshness windows»: the window ending at 0 plus 5m..85m; the
+  # report's 120m period ending at 115m holds the 24 windows ending 0..115m.
+  - name: report counts 18 bad freshness windows of 24
+    interval: 15s
+    input_series:
+      - series: 'processing_processed_until_timestamp_seconds{instance="worker-1"}'
+        values: '-90+15x340 5070+15x140'
+    promql_expr_test:
+      - expr: count_over_time(slo:processing_freshness_window:bad[120m:5m])
+        eval_time: 115m
+        exp_samples: [{labels: '{}', value: 24}]
+      - expr: sum_over_time(slo:processing_freshness_window:bad[120m:5m])
+        eval_time: 115m
+        exp_samples: [{labels: '{}', value: 18}]
+
+  # S8 «17 bad freshness windows in 24 h stay quiet».
+  - name: report counts 17 bad freshness windows
+    interval: 15s
+    input_series:
+      - series: 'processing_processed_until_timestamp_seconds{instance="worker-1"}'
+        values: '-90+15x320 4770+15x160'
+    promql_expr_test:
+      - expr: sum_over_time(slo:processing_freshness_window:bad[120m:5m])
+        eval_time: 115m
+        exp_samples: [{labels: '{}', value: 17}]
+
+  # S8 «p95 of a class above its target» and «queue 429 over 1 percent».
+  - name: report sums the hourly report requests by class and the queue refusals
+    interval: 1m
+    input_series:
+      - series: 'report_request_duration_seconds_count{report_class="aggregates_short"}'
+        values: '0+1x70'
+      - series: 'report_request_duration_seconds_bucket{report_class="aggregates_short",le="1.0"}'
+        values: '0+0.9x70'
+      - series: 'report_queue_rejected_total'
+        values: '0+0.02x70'
+    promql_expr_test:
+      - expr: sum_over_time(slo:report_requests:increase1h[60m:1h])
+        eval_time: 60m
+        exp_samples: [{labels: '{report_class="aggregates_short"}', value: 60}]
+      - expr: sum_over_time(slo:report_requests_within_target:increase1h[60m:1h])
+        eval_time: 60m
+        exp_samples: [{labels: '{report_class="aggregates_short"}', value: 53.99999999999994}]
+      - expr: sum_over_time((sum(increase(report_queue_rejected_total[1h])))[60m:1h])
+        eval_time: 60m
+        exp_samples: [{labels: '{}', value: 1.2000000000000006}]
+
+  # journal_test.yml: guard-1 degraded from 10m, the standby guard-2 at 0.
+  - name: degradation start comes from the degraded guard only
+    interval: 1m
+    input_series:
+      - series: 'journal_guard_degraded{job="journal-guard",instance="guard-1"}'
+        values: '0x10 1x30'
+      - series: 'journal_guard_degraded_since_timestamp_seconds{job="journal-guard",instance="guard-1"}'
+        values: '0x10 600x30'
+      - series: 'journal_guard_degraded{job="journal-guard",instance="guard-2"}'
+        values: '0x40'
+      - series: 'journal_guard_degraded_since_timestamp_seconds{job="journal-guard",instance="guard-2"}'
+        values: '0x40'
+    promql_expr_test:
+      - expr: max(journal_guard_degraded_since_timestamp_seconds and on (job, instance) (journal_guard_degraded > 0))
+        eval_time: 9m
+        exp_samples: []
+      - expr: max(journal_guard_degraded_since_timestamp_seconds and on (job, instance) (journal_guard_degraded > 0))
+        eval_time: 15m
+        exp_samples: [{labels: '{}', value: 600}]
+      - expr: count(count_over_time(journal_guard_degraded[15m]))
+        eval_time: 15m
+        exp_samples: [{labels: '{}', value: 2}]

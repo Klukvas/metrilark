@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_pause_seen*/ SELECT job FROM public.maintenance_pause WHERE job=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "job",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "maintenance_pause",
+            "name": "job"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "01887c3a23b43c157488e55ca3c3c9343a073f7021338c9591eef7d326670cc7"
+}

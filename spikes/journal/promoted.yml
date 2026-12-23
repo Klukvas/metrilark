@@ -1,0 +1,6 @@
+services:
+  standby:
+    mem_limit: 3g
+    command:
+      - |
+        exec gosu postgres postgres -D /var/lib/postgresql/18/docker -c max_connections=60 -c max_locks_per_transaction=1024 -c shared_buffers=1GB -c synchronous_standby_names= -c hot_standby_feedback=off

@@ -1,0 +1,269 @@
+rule_files:
+  - ../alerting/ingest_budget.yml
+evaluation_interval: 30s
+tests:
+  # Budget constants for the figures below: journal 1000, keys 1000.
+  - name: unprocessed journal at 25 % fires after 5 minutes
+    interval: 30s
+    input_series:
+      - series: 'journal_unprocessed_bytes{job="ingest",instance="ingest-1"}'
+        values: '250x40'
+      - series: 'journal_unprocessed_budget_bytes{job="ingest",instance="ingest-1"}'
+        values: '1000x40'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '100000x100'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: journal_unprocessed_budget_high
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: journal_unprocessed_budget_high
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The unprocessed journal holds at least 25 % of its budget"
+  - name: unprocessed journal just below 25 % stays quiet
+    interval: 30s
+    input_series:
+      - series: 'journal_unprocessed_bytes{job="ingest",instance="ingest-1"}'
+        values: '249x40'
+      - series: 'journal_unprocessed_budget_bytes{job="ingest",instance="ingest-1"}'
+        values: '1000x40'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '100000x100'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: journal_unprocessed_budget_high
+        exp_alerts: []
+  - name: unprocessed journal rule uses the fullest instance and a short peak does not fire
+    interval: 30s
+    input_series:
+      - series: 'journal_unprocessed_bytes{job="ingest",instance="ingest-1"}'
+        values: '0x40'
+      - series: 'journal_unprocessed_bytes{job="ingest",instance="ingest-2"}'
+        values: '900x6 0x34'
+      - series: 'journal_unprocessed_budget_bytes{job="ingest",instance="ingest-1"}'
+        values: '1000x40'
+      - series: 'journal_unprocessed_budget_bytes{job="ingest",instance="ingest-2"}'
+        values: '1000x40'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '100000x100'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-2"}'
+        values: '100000x100'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: journal_unprocessed_budget_high
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: journal_unprocessed_budget_high
+        exp_alerts: []
+  - name: budget gauges at zero or absent stay quiet
+    interval: 30s
+    input_series:
+      - series: 'journal_unprocessed_bytes{job="ingest",instance="ingest-1"}'
+        values: '0x40'
+      - series: 'journal_unprocessed_budget_bytes{job="ingest",instance="ingest-1"}'
+        values: '1000x40'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '100000x100'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: journal_unprocessed_budget_high
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: dedup_key_budget_high
+        exp_alerts: []
+  - name: dedup keys at 80 % fire at once, below it stay quiet
+    interval: 30s
+    input_series:
+      - series: 'journal_dedup_key_bytes{job="ingest",instance="ingest-1"}'
+        values: '799x4 800x10'
+      - series: 'journal_dedup_key_budget_bytes{job="ingest",instance="ingest-1"}'
+        values: '1000x14'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '100000x100'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: dedup_key_budget_high
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: dedup_key_budget_high
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The dedup keys hold at least 80 % of their budget"
+  - name: timezone counter born non-zero fires, then old
+    interval: 1m
+    input_series:
+      - series: 'ingest_project_timezone_unsupported_total{job="ingest",instance="ingest-1"}'
+        values: '_x10 1x150'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: tz_allow_list_dropped
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: tz_allow_list_dropped
+        exp_alerts:
+          - exp_labels: {severity: alert, job: ingest, instance: ingest-1}
+            exp_annotations:
+              summary: "A project record loaded with a timezone off the allow-list (a signal per load, not a count of projects)"
+      - eval_time: 150m
+        alertname: tz_allow_list_dropped
+        exp_alerts: []
+  - name: timezone counter that grows fires, a flat one at zero or absent does not
+    interval: 1m
+    input_series:
+      - series: 'ingest_project_timezone_unsupported_total{job="ingest",instance="ingest-1"}'
+        values: '0x100 1 1 1 1 1'
+      - series: 'ingest_project_timezone_unsupported_total{job="ingest",instance="ingest-2"}'
+        values: '0x200'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: tz_allow_list_dropped
+        exp_alerts: []
+      - eval_time: 102m
+        alertname: tz_allow_list_dropped
+        exp_alerts:
+          - exp_labels: {severity: alert, job: ingest, instance: ingest-1}
+            exp_annotations:
+              summary: "A project record loaded with a timezone off the allow-list (a signal per load, not a count of projects)"
+  - name: stale high instance with a fresh low one stays quiet
+    interval: 30s
+    input_series:
+      # ingest-2 stopped re-reading at 2 m (valid until 120 s) with a high fill.
+      - series: 'journal_unprocessed_bytes{job="ingest",instance="ingest-1"}'
+        values: '10x40'
+      - series: 'journal_unprocessed_budget_bytes{job="ingest",instance="ingest-1"}'
+        values: '1000x40'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '100000x100'
+      - series: 'journal_unprocessed_bytes{job="ingest",instance="ingest-2"}'
+        values: '900x40'
+      - series: 'journal_unprocessed_budget_bytes{job="ingest",instance="ingest-2"}'
+        values: '1000x40'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-2"}'
+        values: '120x100'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: journal_unprocessed_budget_high
+        exp_alerts: []
+  - name: fresh high instance fires beside a stale low one
+    interval: 30s
+    input_series:
+      - series: 'journal_dedup_key_bytes{job="ingest",instance="ingest-1"}'
+        values: '900x40'
+      - series: 'journal_dedup_key_budget_bytes{job="ingest",instance="ingest-1"}'
+        values: '1000x40'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '100000x100'
+      - series: 'journal_dedup_key_bytes{job="ingest",instance="ingest-2"}'
+        values: '10x40'
+      - series: 'journal_dedup_key_budget_bytes{job="ingest",instance="ingest-2"}'
+        values: '1000x40'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-2"}'
+        values: '120x100'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: dedup_key_budget_high
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The dedup keys hold at least 80 % of their budget"
+  - name: every instance stale stays quiet whatever the last value
+    interval: 30s
+    input_series:
+      - series: 'journal_unprocessed_bytes{job="ingest",instance="ingest-1"}'
+        values: '990x40'
+      - series: 'journal_unprocessed_budget_bytes{job="ingest",instance="ingest-1"}'
+        values: '1000x40'
+      - series: 'journal_dedup_key_bytes{job="ingest",instance="ingest-1"}'
+        values: '990x40'
+      - series: 'journal_dedup_key_budget_bytes{job="ingest",instance="ingest-1"}'
+        values: '1000x40'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '120x100'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: journal_unprocessed_budget_high
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: dedup_key_budget_high
+        exp_alerts: []
+  - name: trusted share fires on the leader, a follower with nothing published is quiet
+    interval: 30s
+    input_series:
+      - series: 'ingest_organizations_trusted_server_share_high{job="ingest",instance="ingest-1"}'
+        values: '0 0 2x20'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: ingest_trusted_server_share_high
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ingest_trusted_server_share_high
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "An organization has more than 50 % of its quota from trusted_server"
+  - name: trusted share at zero on every instance stays quiet
+    interval: 30s
+    input_series:
+      - series: 'ingest_organizations_trusted_server_share_high{job="ingest",instance="ingest-1"}'
+        values: '0x40'
+      - series: 'ingest_organizations_trusted_server_share_high{job="ingest",instance="ingest-2"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ingest_trusted_server_share_high
+        exp_alerts: []
+  - name: trusted share after leadership moved clears, the old leader is zeroed
+    interval: 30s
+    input_series:
+      - series: 'ingest_organizations_trusted_server_share_high{job="ingest",instance="ingest-1"}'
+        values: '3x10 0x30'
+      - series: 'ingest_organizations_trusted_server_share_high{job="ingest",instance="ingest-2"}'
+        values: '0x10 0x30'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ingest_trusted_server_share_high
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "An organization has more than 50 % of its quota from trusted_server"
+      - eval_time: 12m
+        alertname: ingest_trusted_server_share_high
+        exp_alerts: []
+  - name: trusted share keeps firing through a one-pass reset to zero
+    interval: 30s
+    input_series:
+      - series: 'ingest_organizations_trusted_server_share_high{job="ingest",instance="ingest-1"}'
+        values: '1x10 0 0 1x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ingest_trusted_server_share_high
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "An organization has more than 50 % of its quota from trusted_server"
+  - name: no series at all stays quiet
+    interval: 1m
+    input_series:
+      - series: 'up{job="ingest",instance="ingest-1"}'
+        values: '1x60'
+    alert_rule_test:
+      - {eval_time: 30m, alertname: journal_unprocessed_budget_high, exp_alerts: []}
+      - {eval_time: 30m, alertname: dedup_key_budget_high, exp_alerts: []}
+      - {eval_time: 30m, alertname: tz_allow_list_dropped, exp_alerts: []}
+      - {eval_time: 30m, alertname: ingest_trusted_server_share_high, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'tz_allow_list_dropped: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'ingest_project_timezone_unsupported_total{job="ingest",instance="ingest-1"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: tz_allow_list_dropped, exp_alerts: []}
+      - {eval_time: 170m, alertname: tz_allow_list_dropped, exp_alerts: []}

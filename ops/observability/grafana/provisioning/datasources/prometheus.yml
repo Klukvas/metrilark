@@ -1,0 +1,10 @@
+# The rules in alerting/rules.json query this datasource by its fixed uid.
+apiVersion: 1
+datasources:
+  - name: prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: ${METRILARK_PROMETHEUS_URL}
+    isDefault: true
+    editable: false

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_failed_reset*/ UPDATE public.user SET failed_streak=0 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ca23665085ff9dc88d5ace62bab7754e586d762eb87d66509d5ae11af12892be"
+}

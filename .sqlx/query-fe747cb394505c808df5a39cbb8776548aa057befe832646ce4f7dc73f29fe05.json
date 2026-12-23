@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_registration_token_invalidate*/ UPDATE public.one_time_token SET consumed_at=now() WHERE registration_request_id=$1 AND kind='registration' AND consumed_at IS NULL AND (outbox_id<>$2 OR outbox_id IS NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fe747cb394505c808df5a39cbb8776548aa057befe832646ce4f7dc73f29fe05"
+}

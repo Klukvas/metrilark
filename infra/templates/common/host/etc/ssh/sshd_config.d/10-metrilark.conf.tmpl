@@ -1,0 +1,9 @@
+# SSH by key only (4-09 S13b). cloud-init set this on a Cloud node's first
+# boot, but install.sh reinstalls every node with LUKS; host/apply.sh keeps it.
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+# The operator's node key lives only in this root-managed file (4-09 H1): a
+# forced command, restricted by `from=`. It is listed first, so a key that is
+# in both files gets its restrictions; the admin key stays in root's own file.
+AuthorizedKeysFile /etc/ssh/metrilark/authorized_keys.%u .ssh/authorized_keys

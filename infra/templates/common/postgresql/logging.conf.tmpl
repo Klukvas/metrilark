@@ -1,0 +1,10 @@
+# Logging of both PostgreSQL clusters (ADR-0001 §12, data model «роли
+# control plane», 0-17): no event data, no parameters, no statements.
+# Included by every postgresql.conf; infra-policy checks these lines.
+log_parameter_max_length = 0
+log_parameter_max_length_on_error = 0
+log_error_verbosity = terse
+log_statement = 'none'
+log_min_duration_statement = -1
+logging_collector = off
+log_destination = 'stderr'

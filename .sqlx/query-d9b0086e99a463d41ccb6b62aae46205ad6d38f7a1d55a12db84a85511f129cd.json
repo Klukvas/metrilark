@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_export_objects*/ SELECT id,object_key FROM public.export WHERE state IN ('expired','failed') AND object_key IS NOT NULL AND id>$1 ORDER BY id LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "export",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "object_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "export",
+            "name": "object_key"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "d9b0086e99a463d41ccb6b62aae46205ad6d38f7a1d55a12db84a85511f129cd"
+}

@@ -1,0 +1,129 @@
+{
+  "run_id": 1794506520215616000,
+  "version": "180006",
+  "topology": "hourly",
+  "before": {
+    "docker_stats": {
+      "owned": [
+        {
+          "Name": "metrilark-spike-journal-200-standby-1",
+          "CPUPerc": "0.00%",
+          "MemUsage": "366.7MiB / 1GiB",
+          "MemPerc": "35.82%",
+          "PIDs": "8"
+        },
+        {
+          "Name": "metrilark-spike-journal-200-primary-1",
+          "CPUPerc": "0.13%",
+          "MemUsage": "1.681GiB / 3GiB",
+          "MemPerc": "56.03%",
+          "PIDs": "10"
+        },
+        {
+          "Name": "metrilark-spike-journal-200-control-1",
+          "CPUPerc": "0.01%",
+          "MemUsage": "16.65MiB / 256MiB",
+          "MemPerc": "6.50%",
+          "PIDs": "9"
+        }
+      ],
+      "competing_container_count": 6,
+      "competing_cpu_percent_sum": 7.09,
+      "note": "other project names, IDs, paths and data deliberately excluded"
+    },
+    "docker_info": {
+      "NCPU": 5,
+      "MemTotal": 10697711616,
+      "ServerVersion": "24.0.6",
+      "KernelVersion": "6.3.13-linuxkit",
+      "OperatingSystem": "Docker Desktop",
+      "Architecture": "aarch64"
+    },
+    "host_load": "19:50  up 16:42, 3 users, load averages: 8.33 5.20 3.77"
+  },
+  "after": {
+    "docker_stats": {
+      "owned": [
+        {
+          "Name": "metrilark-spike-journal-200-standby-1",
+          "CPUPerc": "0.00%",
+          "MemUsage": "573.9MiB / 1GiB",
+          "MemPerc": "56.05%",
+          "PIDs": "8"
+        },
+        {
+          "Name": "metrilark-spike-journal-200-primary-1",
+          "CPUPerc": "0.18%",
+          "MemUsage": "2.48GiB / 3GiB",
+          "MemPerc": "82.68%",
+          "PIDs": "10"
+        },
+        {
+          "Name": "metrilark-spike-journal-200-control-1",
+          "CPUPerc": "0.00%",
+          "MemUsage": "16.64MiB / 256MiB",
+          "MemPerc": "6.50%",
+          "PIDs": "9"
+        }
+      ],
+      "competing_container_count": 9,
+      "competing_cpu_percent_sum": 0.56,
+      "note": "other project names, IDs, paths and data deliberately excluded"
+    },
+    "host_load": "20:02  up 16:53, 3 users, load averages: 5.14 5.51 5.16"
+  },
+  "profiles": [
+    {
+      "batch": 1,
+      "measured": {
+        "lookup_p95_ms": 168.399584,
+        "total_p95_ms": 30076.263874999997,
+        "queue_growth_events": 30665,
+        "material_window_variation": true,
+        "outcome": "CONTRADICTED",
+        "hard_failure": true,
+        "repeat_affected": false,
+        "lost_arrivals": false,
+        "offered_eps": 1000,
+        "achieved_eps_measurement_window": 1000.0,
+        "achieved_eps_including_drain": 454.5831150519623
+      },
+      "repeats": []
+    },
+    {
+      "batch": 10,
+      "measured": {
+        "lookup_p95_ms": 44.045,
+        "total_p95_ms": 50.086666,
+        "queue_growth_events": 20,
+        "material_window_variation": true,
+        "outcome": "CONTRADICTED",
+        "hard_failure": true,
+        "repeat_affected": false,
+        "lost_arrivals": false,
+        "offered_eps": 1000,
+        "achieved_eps_measurement_window": 1000.0,
+        "achieved_eps_including_drain": 999.810227687033
+      },
+      "repeats": []
+    },
+    {
+      "batch": 100,
+      "measured": {
+        "lookup_p95_ms": 33.876583000000004,
+        "total_p95_ms": 43.0595,
+        "queue_growth_events": 0,
+        "material_window_variation": false,
+        "outcome": "CONTRADICTED",
+        "hard_failure": true,
+        "repeat_affected": false,
+        "lost_arrivals": false,
+        "offered_eps": 1000,
+        "achieved_eps_measurement_window": 1000.0,
+        "achieved_eps_including_drain": 1000.2222411868374
+      },
+      "repeats": []
+    }
+  ],
+  "outcome": "CONTRADICTED"
+}

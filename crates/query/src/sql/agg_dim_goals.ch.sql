@@ -1,0 +1,15 @@
+SELECT
+  analytic_date,
+  source_class,
+  value,
+  events,
+  pageviews,
+  visitor_days,
+  pageview_visitor_days
+FROM agg_dim_daily
+WHERE project_id = {project:UUID}
+  AND environment_id = {environment:UUID}
+  AND generation = {generation:UInt64}
+  AND analytic_date >= {from:Date}
+  AND analytic_date <= {to:Date}
+  AND dimension = {dimension:String}

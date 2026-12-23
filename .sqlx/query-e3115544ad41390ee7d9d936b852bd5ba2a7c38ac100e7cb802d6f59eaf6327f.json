@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_invitation_tokens_consume*/ UPDATE public.one_time_token SET consumed_at=now() WHERE invitation_id=ANY($1) AND consumed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e3115544ad41390ee7d9d936b852bd5ba2a7c38ac100e7cb802d6f59eaf6327f"
+}

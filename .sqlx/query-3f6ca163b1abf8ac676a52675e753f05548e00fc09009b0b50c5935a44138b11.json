@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:registry_key_upsert*/ INSERT INTO public.property_key_registry (project_id,key,status,value_types,events_7d,max_daily_cardinality,probable_identifier,high_cardinality,redacted_values_7d,first_seen_on,last_seen_on) VALUES ($1,$2,$3,'{}',$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (project_id,key) DO UPDATE SET status=$3,events_7d=$4,max_daily_cardinality=$5,probable_identifier=$6,high_cardinality=$7,redacted_values_7d=$8,first_seen_on=CASE WHEN property_key_registry.first_seen_on<$9 THEN property_key_registry.first_seen_on ELSE $9 END,last_seen_on=CASE WHEN property_key_registry.last_seen_on>$10 THEN property_key_registry.last_seen_on ELSE $10 END WHERE property_key_registry.status IS DISTINCT FROM 'deleted'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8",
+        "Bool",
+        "Bool",
+        "Int8",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3f6ca163b1abf8ac676a52675e753f05548e00fc09009b0b50c5935a44138b11"
+}

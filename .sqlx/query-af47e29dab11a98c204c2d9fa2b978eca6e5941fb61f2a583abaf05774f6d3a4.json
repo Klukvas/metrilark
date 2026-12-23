@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_invitation_outbox_lock*/ SELECT attempts,created_at,state,recipient_limit_hmac,now() AS server_now FROM public.notification_outbox WHERE id=$1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "attempts",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "recipient_limit_hmac",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "recipient_limit_hmac"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "af47e29dab11a98c204c2d9fa2b978eca6e5941fb61f2a583abaf05774f6d3a4"
+}

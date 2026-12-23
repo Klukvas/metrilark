@@ -1,0 +1,60 @@
+#!/usr/sbin/nft -f
+# Host firewall of a node (4-09 S13, ADR-0009 «Сеть между узлами»): deny by
+# default, behind the Hetzner Firewall of S3. Installed by host/apply.sh, which
+# checks it with `nft -c` first. Only table inet metrilark is ours; Docker's
+# own tables stay Docker's.
+#
+# Published container ports never reach the input chain: Docker rewrites
+# them in prerouting and they pass through forward. So forward decides who
+# reaches which published port (by the original destination, before DNAT),
+# while input guards the host's own listeners.
+# Replaces only our table: `flush ruleset` would also drop Docker's NAT and
+# filter tables, and every published port with them, until Docker restarts.
+table inet metrilark
+delete table inet metrilark
+
+table inet metrilark {
+	# WireGuard-published ports the other node may reach (values
+	# nodes.<node>.peer_ports; infra-policy holds them equal to the ports this
+	# node publishes on WireGuard).
+	set peer_ports {
+		type inet_service
+		elements = { ${METRILARK_SELF_PEER_PORTS} }
+	}
+
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } limit rate 10/second accept
+		# SSH by key; the Hetzner Firewall admits only the operator's address (S3).
+		tcp dport 22 accept
+		# WireGuard: the Hetzner Firewall admits only the other node (S3); an
+		# unknown key gets no answer anyway. The operator comes over SSH.
+		udp dport ${METRILARK_HOST_WIREGUARD_PORT} accept
+		# A node's own listeners (Tang on the secondary, S13b); the glob
+		# matches nothing on a node without them.
+		include "/etc/nftables.d/metrilark-*.nft"
+	}
+
+	# Before Docker's filter chains; a drop here is final, an accept is not,
+	# so Docker's own rules still apply to what passes.
+	chain forward {
+		type filter hook forward priority filter - 10; policy accept;
+		ct state established,related accept
+		# Over WireGuard: only the other node, to its ports. The node's
+		# local_ports (Grafana) are reached from this host alone, through the
+		# operator's SSH tunnel, which never passes forward.
+		iifname "wg0" ct status dnat ip saddr ${METRILARK_PEER_WIREGUARD_ADDRESS} meta l4proto tcp ct original proto-dst @peer_ports accept
+		iifname "wg0" drop
+		# Containers among themselves and to the outside.
+		iifname "docker0" accept
+		iifname "br-*" accept
+		# The public side: Caddy's 80, 443 and 443/udp only, never an address of WireGuard.
+		ct status dnat ct original ip daddr ${METRILARK_SELF_WIREGUARD_ADDRESS} drop
+		ct status dnat meta l4proto tcp ct original proto-dst { 80, 443 } accept
+		ct status dnat meta l4proto udp ct original proto-dst 443 accept
+		ct status dnat drop
+	}
+}

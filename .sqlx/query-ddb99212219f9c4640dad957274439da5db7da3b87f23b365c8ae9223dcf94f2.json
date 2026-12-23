@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_fail*/ UPDATE public.notification_outbox SET state='failed' WHERE id=$1 AND state IN ('pending','deferred','sending')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ddb99212219f9c4640dad957274439da5db7da3b87f23b365c8ae9223dcf94f2"
+}

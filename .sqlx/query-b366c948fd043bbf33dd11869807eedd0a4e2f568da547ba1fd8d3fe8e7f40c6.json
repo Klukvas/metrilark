@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_ingest_pause_clear*/ UPDATE public.environment SET ingest_paused_at=NULL,ingest_pause_reason=NULL,paused_by=NULL WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b366c948fd043bbf33dd11869807eedd0a4e2f568da547ba1fd8d3fe8e7f40c6"
+}

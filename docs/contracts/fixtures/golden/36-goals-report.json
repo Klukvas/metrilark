@@ -1,0 +1,754 @@
+{
+  "case": 36,
+  "id": "goals-report",
+  "title": "goals-report",
+  "checks": "3-09 part 2: independent inputs → reports",
+  "why": "Ручной расчёт до модели: browser visitor-дни A и B =2. A: /start, signup×2, /Done; B: /done. Без IP: signup и /Done. Server: signup. Цель /Done: goal_events2, conversion1/2; event signup(browser):goal_events3,conversion1/2; server signup:goal_events1,conversion null/no_visitor_identity. Сравнение с пустым 10.11: goal_events previous0/change no_baseline, browser conversion previous null/no_denominator с0/0. Отчёт1 чужая зона: browser conversion null/timezone_differs, server no_visitor_identity; отчёт2 12.11 в разрыве: все goal_events и conversion null/data_unavailable, включая server. Отчёты3/4: тот же goal_id в timeseries; server conversion null/no_visitor_identity без числителя, page conversion1/2→0.5.",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-000000000024",
+    "timezone": "UTC",
+    "first_analytic_date": "2026-01-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000010048",
+      "staging": "0190f5c2-0000-7000-8000-000000010049"
+    },
+    "goals": [
+      {
+        "id": "goal_01j3tw4000e0080000000000v1",
+        "name": "Done",
+        "match": {
+          "type": "pageview",
+          "path": "/Done"
+        }
+      },
+      {
+        "id": "goal_01j3tw4000e0080000000000v2",
+        "name": "Signup",
+        "match": {
+          "type": "event",
+          "name": "signup"
+        }
+      },
+      {
+        "id": "goal_01j3tw4000e0080000000000v3",
+        "name": "Server signup",
+        "match": {
+          "type": "event",
+          "name": "signup",
+          "source_class": "trusted_server"
+        }
+      }
+    ],
+    "data_gaps": [
+      {
+        "environment": "production",
+        "from": "2026-11-12T00:00:00Z",
+        "to": "2026-11-13T00:00:00Z",
+        "reason": "journal_new_epoch"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_36_0000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:00:00Z",
+        "url": "https://example.com/start"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "v1"
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-11T10:01:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_36_0000000002",
+        "name": "signup",
+        "occurred_at": "2026-11-11T10:01:00Z",
+        "url": "https://example.com/other"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "v1"
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-11T10:02:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_36_0000000003",
+        "name": "signup",
+        "occurred_at": "2026-11-11T10:02:00Z",
+        "url": "https://example.com/other"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "v1"
+    },
+    {
+      "seq": 4,
+      "received_at": "2026-11-11T10:03:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_36_0000000004",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:03:00Z",
+        "url": "https://example.com/Done"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "v1"
+    },
+    {
+      "seq": 5,
+      "received_at": "2026-11-11T11:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_36_0000000005",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T11:00:00Z",
+        "url": "https://example.com/done"
+      },
+      "client": {
+        "ip": "203.0.113.2",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "v2"
+    },
+    {
+      "seq": 6,
+      "received_at": "2026-11-11T12:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_36_0000000006",
+        "name": "signup",
+        "occurred_at": "2026-11-11T12:00:00Z",
+        "url": "https://example.com/other"
+      },
+      "client": {
+        "ip": null,
+        "user_agent": "Golden/1.0"
+      }
+    },
+    {
+      "seq": 7,
+      "received_at": "2026-11-11T12:01:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_36_0000000007",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T12:01:00Z",
+        "url": "https://example.com/Done"
+      },
+      "client": {
+        "ip": null,
+        "user_agent": "Golden/1.0"
+      }
+    },
+    {
+      "seq": 8,
+      "received_at": "2026-11-11T13:00:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_36_0000000008",
+        "name": "signup",
+        "occurred_at": "2026-11-11T13:00:00Z"
+      }
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_36_0000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_36_0000000002",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_36_0000000003",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_36_0000000004",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 5,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_36_0000000005",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 6,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_36_0000000006",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 7,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_36_0000000007",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 8,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_36_0000000008",
+            "status": "accepted",
+            "accepted_at": "2026-11-11T13:00:00Z"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 8,
+        "billable": 8
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getGoalsReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "compare": "previous_period"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000014",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "goals": {
+              "rows": [
+                {
+                  "goal_id": "goal_01j3tw4000e0080000000000v1",
+                  "name": "Done",
+                  "source_class": "public_browser",
+                  "metrics": [
+                    {
+                      "key": "goal_events",
+                      "unit": "count",
+                      "value": 2,
+                      "estimate": false,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "conversion_rate",
+                      "unit": "fraction",
+                      "value": 0.5,
+                      "estimate": true,
+                      "suppressed": false,
+                      "numerator": 1,
+                      "denominator": 2,
+                      "low_sample": true,
+                      "previous": null,
+                      "previous_reason": "no_denominator",
+                      "previous_numerator": 0,
+                      "previous_denominator": 0,
+                      "change_kind": "absolute",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    }
+                  ]
+                },
+                {
+                  "goal_id": "goal_01j3tw4000e0080000000000v2",
+                  "name": "Signup",
+                  "source_class": "public_browser",
+                  "metrics": [
+                    {
+                      "key": "goal_events",
+                      "unit": "count",
+                      "value": 3,
+                      "estimate": false,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "conversion_rate",
+                      "unit": "fraction",
+                      "value": 0.5,
+                      "estimate": true,
+                      "suppressed": false,
+                      "numerator": 1,
+                      "denominator": 2,
+                      "low_sample": true,
+                      "previous": null,
+                      "previous_reason": "no_denominator",
+                      "previous_numerator": 0,
+                      "previous_denominator": 0,
+                      "change_kind": "absolute",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    }
+                  ]
+                },
+                {
+                  "goal_id": "goal_01j3tw4000e0080000000000v3",
+                  "name": "Server signup",
+                  "source_class": "trusted_server",
+                  "metrics": [
+                    {
+                      "key": "goal_events",
+                      "unit": "count",
+                      "value": 1,
+                      "estimate": false,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "conversion_rate",
+                      "unit": "fraction",
+                      "value": null,
+                      "estimate": true,
+                      "suppressed": false,
+                      "reason": "no_visitor_identity",
+                      "previous": null,
+                      "previous_reason": "no_visitor_identity",
+                      "change_kind": "absolute",
+                      "change": null,
+                      "change_reason": "no_value"
+                    }
+                  ]
+                }
+              ]
+            },
+            "comparison": {
+              "from": "2026-11-10",
+              "to": "2026-11-10"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getGoalsReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000014",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "goals": {
+              "rows": [
+                {
+                  "goal_id": "goal_01j3tw4000e0080000000000v1",
+                  "name": "Done",
+                  "source_class": "public_browser",
+                  "metrics": [
+                    {
+                      "key": "goal_events",
+                      "unit": "count",
+                      "value": 2,
+                      "estimate": false,
+                      "suppressed": false
+                    },
+                    {
+                      "key": "conversion_rate",
+                      "unit": "fraction",
+                      "value": null,
+                      "estimate": true,
+                      "suppressed": false,
+                      "reason": "timezone_differs_from_project"
+                    }
+                  ]
+                },
+                {
+                  "goal_id": "goal_01j3tw4000e0080000000000v2",
+                  "name": "Signup",
+                  "source_class": "public_browser",
+                  "metrics": [
+                    {
+                      "key": "goal_events",
+                      "unit": "count",
+                      "value": 3,
+                      "estimate": false,
+                      "suppressed": false
+                    },
+                    {
+                      "key": "conversion_rate",
+                      "unit": "fraction",
+                      "value": null,
+                      "estimate": true,
+                      "suppressed": false,
+                      "reason": "timezone_differs_from_project"
+                    }
+                  ]
+                },
+                {
+                  "goal_id": "goal_01j3tw4000e0080000000000v3",
+                  "name": "Server signup",
+                  "source_class": "trusted_server",
+                  "metrics": [
+                    {
+                      "key": "goal_events",
+                      "unit": "count",
+                      "value": 1,
+                      "estimate": false,
+                      "suppressed": false
+                    },
+                    {
+                      "key": "conversion_rate",
+                      "unit": "fraction",
+                      "value": null,
+                      "estimate": true,
+                      "suppressed": false,
+                      "reason": "no_visitor_identity"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getGoalsReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000014",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [
+            {
+              "from": "2026-11-12T00:00:00Z",
+              "to": "2026-11-13T00:00:00Z",
+              "reason": "journal_new_epoch"
+            }
+          ],
+          "data": {
+            "goals": {
+              "rows": [
+                {
+                  "goal_id": "goal_01j3tw4000e0080000000000v1",
+                  "name": "Done",
+                  "source_class": "public_browser",
+                  "metrics": [
+                    {
+                      "key": "goal_events",
+                      "unit": "count",
+                      "value": null,
+                      "estimate": false,
+                      "suppressed": false,
+                      "reason": "data_unavailable"
+                    },
+                    {
+                      "key": "conversion_rate",
+                      "unit": "fraction",
+                      "value": null,
+                      "estimate": true,
+                      "suppressed": false,
+                      "reason": "data_unavailable"
+                    }
+                  ]
+                },
+                {
+                  "goal_id": "goal_01j3tw4000e0080000000000v2",
+                  "name": "Signup",
+                  "source_class": "public_browser",
+                  "metrics": [
+                    {
+                      "key": "goal_events",
+                      "unit": "count",
+                      "value": null,
+                      "estimate": false,
+                      "suppressed": false,
+                      "reason": "data_unavailable"
+                    },
+                    {
+                      "key": "conversion_rate",
+                      "unit": "fraction",
+                      "value": null,
+                      "estimate": true,
+                      "suppressed": false,
+                      "reason": "data_unavailable"
+                    }
+                  ]
+                },
+                {
+                  "goal_id": "goal_01j3tw4000e0080000000000v3",
+                  "name": "Server signup",
+                  "source_class": "trusted_server",
+                  "metrics": [
+                    {
+                      "key": "goal_events",
+                      "unit": "count",
+                      "value": null,
+                      "estimate": false,
+                      "suppressed": false,
+                      "reason": "data_unavailable"
+                    },
+                    {
+                      "key": "conversion_rate",
+                      "unit": "fraction",
+                      "value": null,
+                      "estimate": true,
+                      "suppressed": false,
+                      "reason": "data_unavailable"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "conversion_rate",
+            "goal_id": "goal_01j3tw4000e0080000000000v3"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000014",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "conversion_rate",
+              "interval": "day",
+              "unit": "fraction",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": null,
+                  "reason": "no_visitor_identity",
+                  "incomplete": false
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "conversion_rate",
+            "goal_id": "goal_01j3tw4000e0080000000000v1"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000014",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "conversion_rate",
+              "interval": "day",
+              "unit": "fraction",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": 0.5,
+                  "numerator": 1,
+                  "denominator": 2,
+                  "low_sample": true,
+                  "incomplete": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

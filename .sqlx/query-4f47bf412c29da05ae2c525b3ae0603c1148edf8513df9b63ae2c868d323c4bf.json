@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_usage_production*/ SELECT id FROM public.environment WHERE project_id=ANY($1) AND kind='production' ORDER BY created_at,id LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "environment",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4f47bf412c29da05ae2c525b3ae0603c1148edf8513df9b63ae2c868d323c4bf"
+}

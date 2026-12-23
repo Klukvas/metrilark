@@ -1,0 +1,48 @@
+name: metrilark-spike-clickhouse-300
+services:
+  ch:
+    image: clickhouse/clickhouse-server:26.8@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7
+    mem_limit: ${SPIKE_MEMORY:-2g}
+    cpus: ${SPIKE_CPUS:-2}
+    ports: ["127.0.0.1:18300:8123"]
+    volumes:
+      - data:/var/lib/clickhouse
+      - ${SPIKE_SERVER_CONFIG:-./config/server.xml}:/etc/clickhouse-server/config.d/spike.xml:ro
+      - ./config/users.xml:/etc/clickhouse-server/users.d/spike.xml:ro
+    ulimits:
+      nofile: {soft: 262144, hard: 262144}
+  restore:
+    profiles: [backup]
+    image: clickhouse/clickhouse-server:26.8@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7
+    mem_limit: 2g
+    cpus: 2
+    ports: ["127.0.0.1:18301:8123"]
+    volumes:
+      - restored:/var/lib/clickhouse
+      - restored-config:/etc/clickhouse-server
+  backup-src:
+    profiles: [backup]
+    image: altinity/clickhouse-backup:2.8.3@sha256:252ffbe19b5059c5080d087c0c822d406d4878318f9a71b56862c4060209bb9b
+    entrypoint: ["sleep", "infinity"]
+    volumes:
+      - data:/var/lib/clickhouse
+      - ./runtime/source-config:/etc/clickhouse-server:ro
+      - ./config/backup.yaml:/etc/clickhouse-backup/config.yml:ro
+    environment:
+      CLICKHOUSE_HOST: ch
+      CLICKHOUSE_USERNAME: spike_admin
+  backup-restore:
+    profiles: [backup]
+    image: altinity/clickhouse-backup:2.8.3@sha256:252ffbe19b5059c5080d087c0c822d406d4878318f9a71b56862c4060209bb9b
+    entrypoint: ["sleep", "infinity"]
+    volumes:
+      - restored:/var/lib/clickhouse
+      - restored-config:/etc/clickhouse-server
+      - ./config/backup.yaml:/etc/clickhouse-backup/config.yml:ro
+    environment:
+      CLICKHOUSE_HOST: restore
+      CLICKHOUSE_USERNAME: spike_admin
+volumes:
+  data:
+  restored:
+  restored-config:

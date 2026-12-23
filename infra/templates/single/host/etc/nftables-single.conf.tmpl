@@ -1,0 +1,39 @@
+#!/usr/sbin/nft -f
+# Host firewall of the single host (stage 6, docs/plans/stage-6/single-host.md
+# п. 8), behind the provider's Cloud Firewall: SSH, HTTP and HTTPS (443 over
+# UDP too, for HTTP/3), nothing else. host/apply.sh checks it with
+# single_firewall_check, then `nft -c`, and installs it as /etc/nftables.conf.
+# Only table inet metrilark is ours; Docker's own tables stay Docker's, and
+# `flush ruleset` would drop them with every published port.
+#
+# Input: the host's own listeners. Docker's userland proxy answers Caddy's
+# ports over IPv6 on the host itself, so 80 and 443 are admitted here too.
+# Forward: published container ports are DNATed and pass here, never through
+# input; only Caddy's 80, 443 and 443/udp may arrive that way. Policy drop:
+# containers reach the outside through their bridges, and the replies return
+# as established traffic.
+table inet metrilark
+delete table inet metrilark
+
+table inet metrilark {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } limit rate 10/second accept
+		tcp dport 22 accept
+		tcp dport { 80, 443 } accept
+		udp dport 443 accept
+	}
+
+	chain forward {
+		type filter hook forward priority filter - 10; policy drop;
+		ct state established,related accept
+		iifname "docker0" accept
+		iifname "br-*" accept
+		ct status dnat meta l4proto tcp ct original proto-dst { 80, 443 } accept
+		ct status dnat meta l4proto udp ct original proto-dst 443 accept
+		ct status dnat drop
+	}
+}

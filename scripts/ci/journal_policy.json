@@ -1,0 +1,2659 @@
+{
+  "version": "4-08-S16-journal-operator-v1",
+  "init_queries": [
+    [
+      "crates/ingestion/src/journal_init/mod.rs",
+      "SELECT dataset_id::text, activation_id::text, incarnation::text, receipt_id::text, encode(receipt_sha256, 'hex'), receipt_body::text FROM journal.bootstrap_dataset()"
+    ],
+    [
+      "crates/ingestion/src/journal_init/mod.rs",
+      "SELECT dataset_id::text, receipt_id::text, encode(receipt_sha256, 'hex'), receipt_body::text FROM journal.dataset_bootstrap_receipt"
+    ],
+    [
+      "crates/ingestion/src/journal_init/mod.rs",
+      "SELECT m.dataset_id::text, m.activation_id::text, m.incarnation::text, m.active_slot, m.generation, m.phase, (SELECT count(*) FROM journal.generation_lineage) FROM journal.journal_meta m"
+    ],
+    [
+      "crates/ingestion/src/journal_init/mod.rs",
+      "SELECT pg_catalog.pg_is_in_recovery()"
+    ]
+  ],
+  "catalog_function_acl": [
+    [
+      "pg_reload_conf()",
+      "{postgres=X/postgres,journal_guard=X/postgres}"
+    ],
+    [
+      "pg_stat_file(text,boolean)",
+      "{postgres=X/postgres,journal_owner=X/postgres}"
+    ],
+    [
+      "pg_ls_waldir()",
+      "{postgres=X/postgres,pg_monitor=X/postgres,monitor=X/postgres}"
+    ]
+  ],
+  "catalog_function_closed": [
+    [
+      "pg_advisory_lock(bigint)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_advisory_lock(integer,integer)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_advisory_lock_shared(bigint)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_advisory_lock_shared(integer,integer)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_advisory_unlock(bigint)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_advisory_unlock(integer,integer)",
+      "{postgres=X/postgres,journal_owner=X/postgres}"
+    ],
+    [
+      "pg_advisory_unlock_all()",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_advisory_unlock_shared(bigint)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_advisory_unlock_shared(integer,integer)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_advisory_xact_lock(bigint)",
+      "{postgres=X/postgres,ingest_writer=X/postgres}"
+    ],
+    [
+      "pg_advisory_xact_lock(integer,integer)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_advisory_xact_lock_shared(bigint)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_advisory_xact_lock_shared(integer,integer)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_try_advisory_lock(bigint)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_try_advisory_lock(integer,integer)",
+      "{postgres=X/postgres,journal_owner=X/postgres}"
+    ],
+    [
+      "pg_try_advisory_lock_shared(bigint)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_try_advisory_lock_shared(integer,integer)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_try_advisory_xact_lock(bigint)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_try_advisory_xact_lock(integer,integer)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_try_advisory_xact_lock_shared(bigint)",
+      "{postgres=X/postgres}"
+    ],
+    [
+      "pg_try_advisory_xact_lock_shared(integer,integer)",
+      "{postgres=X/postgres}"
+    ]
+  ],
+  "catalog_function_execute": [
+    [
+      "journal_guard",
+      "pg_current_logfile()"
+    ],
+    [
+      "journal_guard",
+      "pg_current_logfile(text)"
+    ],
+    [
+      "journal_guard",
+      "pg_get_aios()"
+    ],
+    [
+      "journal_guard",
+      "pg_get_backend_memory_contexts()"
+    ],
+    [
+      "journal_guard",
+      "pg_get_shmem_allocations()"
+    ],
+    [
+      "journal_guard",
+      "pg_get_shmem_allocations_numa()"
+    ],
+    [
+      "journal_guard",
+      "pg_ls_archive_statusdir()"
+    ],
+    [
+      "journal_guard",
+      "pg_ls_logdir()"
+    ],
+    [
+      "journal_guard",
+      "pg_ls_logicalmapdir()"
+    ],
+    [
+      "journal_guard",
+      "pg_ls_logicalsnapdir()"
+    ],
+    [
+      "journal_guard",
+      "pg_ls_replslotdir(text)"
+    ],
+    [
+      "journal_guard",
+      "pg_ls_summariesdir()"
+    ],
+    [
+      "journal_guard",
+      "pg_ls_tmpdir()"
+    ],
+    [
+      "journal_guard",
+      "pg_ls_tmpdir(oid)"
+    ],
+    [
+      "journal_guard",
+      "pg_ls_waldir()"
+    ],
+    [
+      "journal_guard",
+      "pg_reload_conf()"
+    ],
+    [
+      "journal_owner",
+      "pg_current_logfile()"
+    ],
+    [
+      "journal_owner",
+      "pg_current_logfile(text)"
+    ],
+    [
+      "journal_owner",
+      "pg_get_aios()"
+    ],
+    [
+      "journal_owner",
+      "pg_get_backend_memory_contexts()"
+    ],
+    [
+      "journal_owner",
+      "pg_get_shmem_allocations()"
+    ],
+    [
+      "journal_owner",
+      "pg_get_shmem_allocations_numa()"
+    ],
+    [
+      "journal_owner",
+      "pg_ls_archive_statusdir()"
+    ],
+    [
+      "journal_owner",
+      "pg_ls_logdir()"
+    ],
+    [
+      "journal_owner",
+      "pg_ls_logicalmapdir()"
+    ],
+    [
+      "journal_owner",
+      "pg_ls_logicalsnapdir()"
+    ],
+    [
+      "journal_owner",
+      "pg_ls_replslotdir(text)"
+    ],
+    [
+      "journal_owner",
+      "pg_ls_summariesdir()"
+    ],
+    [
+      "journal_owner",
+      "pg_ls_tmpdir()"
+    ],
+    [
+      "journal_owner",
+      "pg_ls_tmpdir(oid)"
+    ],
+    [
+      "journal_owner",
+      "pg_ls_waldir()"
+    ],
+    [
+      "journal_owner",
+      "pg_stat_file(text,boolean)"
+    ],
+    [
+      "monitor",
+      "pg_get_aios()"
+    ],
+    [
+      "monitor",
+      "pg_get_backend_memory_contexts()"
+    ],
+    [
+      "monitor",
+      "pg_get_shmem_allocations()"
+    ],
+    [
+      "monitor",
+      "pg_get_shmem_allocations_numa()"
+    ],
+    [
+      "monitor",
+      "pg_ls_waldir()"
+    ]
+  ],
+  "catalog_parameter_acl": [
+    [
+      "synchronous_standby_names",
+      "{postgres=sA/postgres,journal_guard=A/postgres}"
+    ]
+  ],
+  "catalog_parameter_privileges": [
+    [
+      "journal_guard",
+      "synchronous_standby_names",
+      "ALTER SYSTEM"
+    ]
+  ],
+  "default_acl": [
+    [
+      "journal_maint",
+      "0",
+      "f"
+    ],
+    [
+      "journal_owner",
+      "0",
+      "f"
+    ]
+  ],
+  "default_acl_grants": [
+    [
+      "journal_maint",
+      "0",
+      "f",
+      "journal_maint",
+      "journal_maint",
+      "EXECUTE",
+      "f"
+    ],
+    [
+      "journal_owner",
+      "0",
+      "f",
+      "journal_owner",
+      "journal_owner",
+      "EXECUTE",
+      "f"
+    ]
+  ],
+  "roles": [
+    "ingest_writer",
+    "worker_reader",
+    "ledger_journal",
+    "budget_sampler",
+    "journal_maint",
+    "journal_owner",
+    "journal_installer",
+    "journal_guard",
+    "monitor",
+    "replicator",
+    "failover",
+    "journal_operator"
+  ],
+  "future_roles": [],
+  "login": [
+    "ingest_writer",
+    "journal_guard",
+    "journal_maint",
+    "budget_sampler",
+    "worker_reader",
+    "ledger_journal",
+    "failover",
+    "journal_operator",
+    "monitor",
+    "replicator"
+  ],
+  "connection_limits": {
+    "monitor": 3,
+    "replicator": 2
+  },
+  "memberships": [
+    [
+      "pg_monitor",
+      "journal_owner",
+      "postgres",
+      true,
+      false,
+      false
+    ],
+    [
+      "pg_monitor",
+      "journal_guard",
+      "postgres",
+      true,
+      false,
+      false
+    ],
+    [
+      "pg_signal_backend",
+      "journal_guard",
+      "postgres",
+      true,
+      false,
+      false
+    ],
+    [
+      "pg_read_all_stats",
+      "monitor",
+      "postgres",
+      true,
+      false,
+      false
+    ],
+    [
+      "journal_maint",
+      "journal_installer",
+      "postgres",
+      true,
+      false,
+      false
+    ]
+  ],
+  "inherited_roles": {
+    "journal_owner": [
+      "pg_monitor",
+      "pg_read_all_settings",
+      "pg_read_all_stats",
+      "pg_stat_scan_tables"
+    ],
+    "journal_guard": [
+      "pg_monitor",
+      "pg_read_all_settings",
+      "pg_read_all_stats",
+      "pg_signal_backend",
+      "pg_stat_scan_tables"
+    ],
+    "journal_installer": [
+      "journal_maint"
+    ],
+    "monitor": [
+      "pg_read_all_stats"
+    ]
+  },
+  "system_select": [
+    [
+      "journal_guard",
+      "pg_catalog",
+      "pg_aios"
+    ],
+    [
+      "journal_guard",
+      "pg_catalog",
+      "pg_backend_memory_contexts"
+    ],
+    [
+      "journal_guard",
+      "pg_catalog",
+      "pg_shmem_allocations"
+    ],
+    [
+      "journal_guard",
+      "pg_catalog",
+      "pg_shmem_allocations_numa"
+    ],
+    [
+      "journal_owner",
+      "pg_catalog",
+      "pg_aios"
+    ],
+    [
+      "journal_owner",
+      "pg_catalog",
+      "pg_backend_memory_contexts"
+    ],
+    [
+      "journal_owner",
+      "pg_catalog",
+      "pg_shmem_allocations"
+    ],
+    [
+      "journal_owner",
+      "pg_catalog",
+      "pg_shmem_allocations_numa"
+    ],
+    [
+      "monitor",
+      "pg_catalog",
+      "pg_aios"
+    ],
+    [
+      "monitor",
+      "pg_catalog",
+      "pg_backend_memory_contexts"
+    ],
+    [
+      "monitor",
+      "pg_catalog",
+      "pg_shmem_allocations"
+    ],
+    [
+      "monitor",
+      "pg_catalog",
+      "pg_shmem_allocations_numa"
+    ]
+  ],
+  "schema_owner": "journal_owner",
+  "schema_usage": [
+    "journal_owner",
+    "journal_maint",
+    "ingest_writer",
+    "journal_guard",
+    "budget_sampler",
+    "worker_reader",
+    "ledger_journal",
+    "failover",
+    "journal_operator"
+  ],
+  "partition_schema": {
+    "name": "journal_part",
+    "owner": "journal_owner",
+    "usage": [
+      "journal_maint"
+    ],
+    "create": [
+      "journal_maint"
+    ]
+  },
+  "language_acl": {
+    "plpgsql": "{postgres=U/postgres,journal_owner=U/postgres}",
+    "sql": "{postgres=U/postgres,journal_owner=U/postgres}"
+  },
+  "connect": [
+    "ingest_writer",
+    "journal_guard",
+    "journal_maint",
+    "budget_sampler",
+    "worker_reader",
+    "ledger_journal",
+    "failover",
+    "journal_operator",
+    "monitor"
+  ],
+  "database_settings": {
+    "idle_in_transaction_session_timeout": "10s",
+    "journal.allow_degraded": "on"
+  },
+  "functions": [
+    {
+      "name": "bootstrap_dataset",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "TABLE(dataset_id uuid, activation_id uuid, incarnation uuid, receipt_id uuid, receipt_sha256 bytea, receipt_body jsonb)",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{}",
+      "first_consumer": "trusted migration/init actor only (never a journal role)",
+      "extra_config": [],
+      "body_sha256": "b43c21737cd6a77a51e531dc891ba31d47d39f93e3e9c6cf7ada9f32ff51103b"
+    },
+    {
+      "name": "budget_snapshot_legacy_window",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "trigger",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,budget_sampler=X/journal_owner}",
+      "first_consumer": "2-06 budget_sampler (N-1 quota row without window_start)",
+      "extra_config": [],
+      "body_sha256": "fbd69db4c5c9729b5d7b3b91db9e180b646ef55ba790ab61e8346c42264346ca"
+    },
+    {
+      "name": "cleanup_accounted_bytes",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "bigint",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S7 journal_maint",
+      "extra_config": [],
+      "body_sha256": "db4e520147331f16d69f2a106d649b93e2a0cdb3dc31030d6784c4dca6e6a157"
+    },
+    {
+      "name": "cleanup_ancestry",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "text",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "s",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S7 journal_maint",
+      "extra_config": [],
+      "body_sha256": "d29f94907c5a570499660b543cd14aaa9babc47accd360f706d414cabbdf7025"
+    },
+    {
+      "name": "cleanup_bound",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "TABLE(verdict text, bound_txid xid8, bound_seq bigint)",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S7 journal_maint",
+      "extra_config": [],
+      "body_sha256": "9c82bb0e13cd254564cae12bc4162889a4c8eaf182b7fb4a62aa0261b5b09d68"
+    },
+    {
+      "name": "cleanup_candidate",
+      "arguments": "retention_seconds bigint, byte_limit bigint",
+      "call_arguments": "retention_seconds bigint, byte_limit bigint",
+      "result": "TABLE(verdict text, hour timestamp with time zone, replay boolean)",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S7 journal_maint",
+      "extra_config": [],
+      "body_sha256": "f7003b95df31d37e4f96e0327db0e9009d4ba2896a4363825e19eb523b0ef0e3"
+    },
+    {
+      "name": "cleanup_count",
+      "arguments": "hour timestamp with time zone",
+      "call_arguments": "hour timestamp with time zone",
+      "result": "bigint",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S7 journal_maint",
+      "extra_config": [],
+      "body_sha256": "934f659630fa8cafc81889b3242cfa55ef8f309945fdb8762c890d881ee60f7f"
+    },
+    {
+      "name": "cleanup_delete",
+      "arguments": "hour timestamp with time zone, organization_id uuid, break_glass boolean",
+      "call_arguments": "hour timestamp with time zone, organization_id uuid, break_glass boolean",
+      "result": "TABLE(verdict text, deleted bigint)",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S7 journal_maint",
+      "extra_config": [],
+      "body_sha256": "04bb9b4579c2d3aa89808ff593691992ad24194b8943eb4e083ca99756c8b530"
+    },
+    {
+      "name": "cleanup_drop_staged",
+      "arguments": "retention_seconds bigint, byte_limit bigint",
+      "call_arguments": "retention_seconds bigint, byte_limit bigint",
+      "result": "text",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S7 journal_maint",
+      "extra_config": [],
+      "body_sha256": "75ece91aa6483eeff9ff449b339a8b4a29898b6e6805058ea2f38a1f2caccc70"
+    },
+    {
+      "name": "cleanup_leader_release",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "boolean",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-31 journal_maint (cleanup leader 10601,4)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "9d71aa7aa37ad3c581976bf8e057e32770f522bee70dbfa75d06c6ee13749db0"
+    },
+    {
+      "name": "cleanup_leader_try",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "boolean",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-31 journal_maint (cleanup leader 10601,4)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "e4fcbbf96287e8560abe3654501372323d94f4f90933de98fc0d658d38b1f6ef"
+    },
+    {
+      "name": "cleanup_session",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "void",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "s",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S7 journal_maint",
+      "extra_config": [],
+      "body_sha256": "883b510f71cf02b93a1492f0f1a9635a2fb5a306ea5027f6deb9677aab204a64"
+    },
+    {
+      "name": "cleanup_stage_event",
+      "arguments": "hour timestamp with time zone, retention_seconds bigint, byte_limit bigint",
+      "call_arguments": "hour timestamp with time zone, retention_seconds bigint, byte_limit bigint",
+      "result": "text",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S7 journal_maint",
+      "extra_config": [],
+      "body_sha256": "695b33c5954c3c4b4e908f94035e9678ad0dae601848dc4192e8d7f0ec874eb2"
+    },
+    {
+      "name": "cleanup_staged_status",
+      "arguments": "retention_seconds bigint, byte_limit bigint",
+      "call_arguments": "retention_seconds bigint, byte_limit bigint",
+      "result": "text",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S7 journal_maint",
+      "extra_config": [],
+      "body_sha256": "309a3661ec8bb9b93738ea0426a140243e1151f198d93b67dd64e1bcb5d64d9e"
+    },
+    {
+      "name": "commit_processing",
+      "arguments": "expected_dataset uuid, expected_activation uuid, expected_epoch integer, expected_txid xid8, expected_seq bigint, next_txid xid8, next_seq bigint, next_accepted_at timestamp with time zone, next_processed_until timestamp with time zone, next_registry_seq bigint, closed_h xid8, cycle_id uuid, exposure jsonb",
+      "call_arguments": "expected_dataset uuid, expected_activation uuid, expected_epoch integer, expected_txid xid8, expected_seq bigint, next_txid xid8, next_seq bigint, next_accepted_at timestamp with time zone, next_processed_until timestamp with time zone, next_registry_seq bigint, closed_h xid8, cycle_id uuid, exposure jsonb",
+      "result": "boolean",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,worker_reader=X/journal_owner}",
+      "first_consumer": "3-02 worker_reader",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "7bbb943c5363d2be9230ced147cc990e12e36bee6dcb5f8a339691bb4b3bbda0"
+    },
+    {
+      "name": "db_size",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "TABLE(database_bytes bigint, wal_bytes bigint)",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "sql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,budget_sampler=X/journal_owner}",
+      "first_consumer": "2-01 S6 budget_sampler",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "d749519f5251817fce57836611733d125ffe7a129bc370c2f1ffcac3b476cccd"
+    },
+    {
+      "name": "install_generation_bounds",
+      "arguments": "epoch integer",
+      "call_arguments": "epoch integer",
+      "result": "void",
+      "owner": "journal_installer",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_installer=X/journal_installer,journal_owner=X/journal_installer}",
+      "first_consumer": "internal: reserve_generation via journal_owner (owner journal_installer, 4-07 S4)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "871c1ed3f43af08fb8ba32debf2d81d7f55746da7495a9f5f4cc58af56f2e710"
+    },
+    {
+      "name": "key_stats",
+      "arguments": "from_hour timestamp with time zone, to_hour timestamp with time zone",
+      "call_arguments": "from_hour timestamp with time zone DEFAULT NULL::timestamp with time zone, to_hour timestamp with time zone DEFAULT NULL::timestamp with time zone",
+      "result": "TABLE(kind smallint, hour_utc timestamp with time zone, organization_id uuid, keys bigint, total_bytes bigint)",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,budget_sampler=X/journal_owner}",
+      "first_consumer": "2-01 S6 budget_sampler",
+      "extra_config": [
+        "TimeZone=UTC",
+        "DateStyle=iso, mdy",
+        "row_security=off"
+      ],
+      "body_sha256": "1c65209294a06869f1d17d1eb879e85f72ba34342d977d781da236d7c52d7fc6"
+    },
+    {
+      "name": "lifecycle_create_leaf",
+      "arguments": "parent text, hour timestamp with time zone",
+      "call_arguments": "parent text, hour timestamp with time zone",
+      "result": "oid",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S5 journal_maint (SECURITY INVOKER partition DDL)",
+      "extra_config": [],
+      "body_sha256": "a9bfd7c0ca8693785fede9753b9237e3562fe01a3405d9d5876d79c6a2cdd358"
+    },
+    {
+      "name": "lifecycle_leader_try",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "boolean",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-31 journal_maint (lifecycle leader 10601,3)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "7d264cfe2e15265d935a4300df11b07b248d9b95b5813b443a62157e399d2594"
+    },
+    {
+      "name": "lifecycle_stage_leaf",
+      "arguments": "leaf oid",
+      "call_arguments": "leaf oid",
+      "result": "text",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S5 journal_maint (SECURITY INVOKER partition DDL)",
+      "extra_config": [],
+      "body_sha256": "b59f6df55e6f46087cc95d7e9c7db67f7909cf97a91e32cc4fa9b57b7e3176dd"
+    },
+    {
+      "name": "lock_keys",
+      "arguments": "key_hashes bigint[]",
+      "call_arguments": "key_hashes bigint[]",
+      "result": "timestamp with time zone",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,ingest_writer=X/journal_owner}",
+      "first_consumer": "2-01 S3 ingest_writer",
+      "extra_config": [],
+      "body_sha256": "45942ed1c53fabb46bb6d580af63a661a03f0d737ba0349ca1500f3bfd264447"
+    },
+    {
+      "name": "privacy_close",
+      "arguments": "reason text",
+      "call_arguments": "reason text",
+      "result": "void",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S5 journal_maint (Q1 sticky close)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "e0fc6a2038a68eebccd440b7961bee279a69acc85bd04214ce1e2e117fe1b99d"
+    },
+    {
+      "name": "privacy_reopen",
+      "arguments": "reason text",
+      "call_arguments": "reason text",
+      "result": "void",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner}",
+      "first_consumer": "migration identity until 4-08",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "491114a325fa754cee8cb68f60fc0bf594fc8a9128d815287ba749010f5bee2d"
+    },
+    {
+      "name": "processing_leader_try",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "boolean",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,worker_reader=X/journal_owner}",
+      "first_consumer": "3-02 worker_reader (processing leader 10601,1)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "dcd29832e3bd0b20e637606add738877546ec8f5a0177ef255243ebf01b9394d"
+    },
+    {
+      "name": "processing_leader_try_failover",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "boolean",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,failover=X/journal_owner}",
+      "first_consumer": "4-07 failover (processing leader 10601,1, promote step 7)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "0b8fb5dd6b7e49e2c307d46e55515bb5f2efbf08c4de0d9bb9823c42e52f1eeb"
+    },
+    {
+      "name": "publish_generation",
+      "arguments": "epoch integer, operation_id uuid",
+      "call_arguments": "epoch integer, operation_id uuid",
+      "result": "void",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,failover=X/journal_owner}",
+      "first_consumer": "4-07 failover",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "c5827f0a1402f2d3a6a34bb6ab17d07bf0f357494d16463a13260fc1bbc6d3e7"
+    },
+    {
+      "name": "purge_batch",
+      "arguments": "relation text, hour timestamp with time zone, organization_id uuid, project_id uuid, environment_ids uuid[], batch_limit integer",
+      "call_arguments": "relation text, hour timestamp with time zone, organization_id uuid, project_id uuid, environment_ids uuid[], batch_limit integer",
+      "result": "TABLE(verdict text, deleted bigint)",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "4-06 S7 journal_maint (journal_purge)",
+      "extra_config": [],
+      "body_sha256": "6ce17471350ccd8b6363958311dd4efd7d88c2b77021a57abf4e523f4c7de179"
+    },
+    {
+      "name": "purge_count",
+      "arguments": "relation text, hour timestamp with time zone, organization_id uuid, project_id uuid, environment_ids uuid[]",
+      "call_arguments": "relation text, hour timestamp with time zone, organization_id uuid, project_id uuid, environment_ids uuid[]",
+      "result": "bigint",
+      "owner": "journal_owner",
+      "security_definer": false,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "4-06 S7 journal_maint (journal_purge)",
+      "extra_config": [],
+      "body_sha256": "98b894b2fa022b6e7ff8cf838c29b2f49bd5809edd4229fc6008fdcdeb0b7851"
+    },
+    {
+      "name": "quota_usage_hourly",
+      "arguments": "from_hour timestamp with time zone, to_hour timestamp with time zone, organization_id uuid",
+      "call_arguments": "from_hour timestamp with time zone, to_hour timestamp with time zone, organization_id uuid DEFAULT NULL::uuid",
+      "result": "TABLE(evidence_kind text, unavailable_reason text, organization_scope_kind text, organization_scope_id uuid, source_dataset_id uuid, source_activation_id uuid, source_epoch integer, cut_txid xid8, cut_seq bigint, source_snapshot_id text, scope_from timestamp with time zone, scope_to timestamp with time zone, organization_id uuid, project_id uuid, env_kind text, source_class text, hour_utc timestamp with time zone, billable bigint, diagnostic bigint)",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "s",
+      "language": "sql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,ledger_journal=X/journal_owner,failover=X/journal_owner}",
+      "first_consumer": "3-03 ledger_journal, 4-07 failover",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "2c533cc98ae61a46bbc0a82b63a0f360ceb1e8294c03eea80ae73ad253ffa08b"
+    },
+    {
+      "name": "readback_append",
+      "arguments": "operation_id uuid, manifest_sha256 bytea, phase text, node_slot text, node_incarnation uuid, result text, receipt_id uuid, receipt_sha256 bytea, fence_lsn pg_lsn, replay_lsn pg_lsn",
+      "call_arguments": "operation_id uuid, manifest_sha256 bytea, phase text, node_slot text, node_incarnation uuid, result text, receipt_id uuid, receipt_sha256 bytea, fence_lsn pg_lsn, replay_lsn pg_lsn",
+      "result": "uuid",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S5 journal_maint",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "956e89b00d24622479967dcbb80a8e95128a3dce59db6bcab07aa5953ab2ee07"
+    },
+    {
+      "name": "readback_capture",
+      "arguments": "operation_id uuid, event_key_leaf oid, business_key_leaf oid",
+      "call_arguments": "operation_id uuid, event_key_leaf oid, business_key_leaf oid",
+      "result": "TABLE(manifest_sha256 bytea, inventory_count bigint, captured_at timestamp with time zone, event_key_deadline timestamp with time zone, business_key_deadline timestamp with time zone, exact_retry boolean)",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S5 journal_maint",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "286e81338a5f50223bd13664758f50eb10fb395dc0ba25107b81bad611f9e7e9"
+    },
+    {
+      "name": "readback_export",
+      "arguments": "operation_id uuid, phase text",
+      "call_arguments": "operation_id uuid, phase text",
+      "result": "TABLE(row_kind text, item_no bigint, leaf_oid oid, relation_oid oid, relation_kind text, tablespace_oid oid, relfilenode oid, fork text, segment bigint, size_bytes bigint, allocated_bytes bigint, header text)",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "s",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S5 journal_maint (native actor)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "53bb40591beeed6f95f808b777665f24b1f753d55b54e16d8ef8e72e8813ad25"
+    },
+    {
+      "name": "readback_open_operations",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "TABLE(operation_id uuid, captured_at timestamp with time zone)",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "s",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-33 journal_maint (open rounds after a restart)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "cc92121d9683905dabd8f2a32f5de16d0710b27459203977d08690fa9e253141"
+    },
+    {
+      "name": "readback_reader_state",
+      "arguments": "threshold timestamp with time zone, privilege text",
+      "call_arguments": "threshold timestamp with time zone, privilege text",
+      "result": "text",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "s",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner}",
+      "first_consumer": "internal: readback_capture, readback_writer_horizon",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "d0387428fa3fdd12d61333d5e225384a3b8febbbefd412b6d285447f8186a421"
+    },
+    {
+      "name": "readback_sql_witness",
+      "arguments": "operation_id uuid",
+      "call_arguments": "operation_id uuid",
+      "result": "TABLE(item_no bigint, present boolean, size_bytes bigint)",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "s",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S5 journal_maint",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "5219764c3ea8662a28e29ec2a4db99a089f6a028b4da9168c820f5f98faa1fa3"
+    },
+    {
+      "name": "readback_writer_horizon",
+      "arguments": "writers_confirmed_at timestamp with time zone",
+      "call_arguments": "writers_confirmed_at timestamp with time zone",
+      "result": "boolean",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "s",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,journal_maint=X/journal_owner}",
+      "first_consumer": "2-01 S5 journal_maint (retired-kid cut)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "cd14df458b6d8db40fa294edaf566b67b1d94a98bd17ad0f5a2535b4cab54deb"
+    },
+    {
+      "name": "register_candidate",
+      "arguments": "expected_epoch integer, expected_activation uuid, expected_assignment uuid, target_slot text, target_incarnation uuid, assignment_id uuid",
+      "call_arguments": "expected_epoch integer, expected_activation uuid, expected_assignment uuid, target_slot text, target_incarnation uuid, assignment_id uuid",
+      "result": "void",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,failover=X/journal_owner}",
+      "first_consumer": "4-07 failover",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "c3d22051c9d849baea982a50cfca704927ccc8b618bba4f87ddd25e8472005a8"
+    },
+    {
+      "name": "reserve_generation",
+      "arguments": "expected_epoch integer, expected_activation uuid, assignment_id uuid, operation_id uuid, evidence jsonb",
+      "call_arguments": "expected_epoch integer, expected_activation uuid, assignment_id uuid, operation_id uuid, evidence jsonb",
+      "result": "integer",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,failover=X/journal_owner}",
+      "first_consumer": "4-07 failover",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "c8f983a0b5734c5ae1b2a565df4f660d4d3526a3150833d30d8255eaa045150c"
+    },
+    {
+      "name": "sampler_leader_try",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "boolean",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "plpgsql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,budget_sampler=X/journal_owner}",
+      "first_consumer": "2-31 budget_sampler (sampler leader 10601,5)",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "4a21a0a774fb08c7abc07559c010d065349cdf3b75ed57a2837753168346f645"
+    },
+    {
+      "name": "standby_flush_lsn",
+      "arguments": "",
+      "call_arguments": "",
+      "result": "pg_lsn",
+      "owner": "journal_owner",
+      "security_definer": true,
+      "volatility": "v",
+      "language": "sql",
+      "search_path": "pg_catalog, journal, pg_temp",
+      "acl": "{journal_owner=X/journal_owner,ingest_writer=X/journal_owner,worker_reader=X/journal_owner}",
+      "first_consumer": "2-01 S3 ingest_writer; worker_reader (К-2) only from 3-02",
+      "extra_config": [
+        "row_security=off"
+      ],
+      "body_sha256": "505f2380e9824ff2dc068ecb46900356e3b3dd9dbe045ff7acffbb892f333abc"
+    }
+  ],
+  "maint_select": [
+    "journal_meta",
+    "journal_cursor",
+    "processing_highwater",
+    "generation_lineage",
+    "ledger_position",
+    "ledger_position_history",
+    "sampler_cursor"
+  ],
+  "table_grants": {
+    "ingest_writer": {
+      "budget_snapshot": [
+        "SELECT"
+      ],
+      "dedup_business_key": [
+        "INSERT",
+        "SELECT"
+      ],
+      "dedup_event_key": [
+        "INSERT",
+        "SELECT"
+      ],
+      "journal_meta": [
+        "SELECT"
+      ]
+    },
+    "journal_guard": {
+      "durability_log": [
+        "DELETE",
+        "INSERT",
+        "SELECT"
+      ],
+      "guard_disk": [
+        "INSERT",
+        "UPDATE"
+      ]
+    },
+    "budget_sampler": {
+      "budget_snapshot": [
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ],
+      "durability_log": [
+        "SELECT"
+      ],
+      "guard_disk": [
+        "SELECT"
+      ],
+      "ingest_heartbeat": [
+        "DELETE",
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ],
+      "journal_meta": [
+        "SELECT"
+      ],
+      "key_usage": [
+        "DELETE",
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ],
+      "ledger_position": [
+        "SELECT"
+      ],
+      "org_accepted_bytes": [
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ],
+      "org_processed_bytes": [
+        "SELECT"
+      ],
+      "quota_usage": [
+        "DELETE",
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ],
+      "sampler_cursor": [
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ]
+    },
+    "worker_reader": {
+      "budget_snapshot": [
+        "SELECT"
+      ],
+      "event": [
+        "SELECT"
+      ],
+      "generation_lineage": [
+        "SELECT"
+      ],
+      "journal_cursor": [
+        "SELECT"
+      ],
+      "journal_meta": [
+        "SELECT"
+      ],
+      "org_processed_bytes": [
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ],
+      "processing_highwater": [
+        "SELECT"
+      ],
+      "worker_restart": [
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ]
+    },
+    "ledger_journal": {
+      "generation_lineage": [
+        "SELECT"
+      ],
+      "journal_cursor": [
+        "SELECT"
+      ],
+      "journal_meta": [
+        "SELECT"
+      ],
+      "ledger_position": [
+        "SELECT",
+        "UPDATE"
+      ],
+      "ledger_position_history": [
+        "DELETE",
+        "INSERT",
+        "SELECT"
+      ],
+      "processing_highwater": [
+        "SELECT"
+      ]
+    },
+    "failover": {
+      "generation_lineage": [
+        "SELECT"
+      ],
+      "journal_cursor": [
+        "SELECT"
+      ],
+      "journal_meta": [
+        "SELECT"
+      ],
+      "ledger_position": [
+        "SELECT",
+        "UPDATE"
+      ],
+      "ledger_position_history": [
+        "DELETE",
+        "INSERT",
+        "SELECT"
+      ],
+      "processing_highwater": [
+        "SELECT"
+      ]
+    }
+  },
+  "column_grants": {
+    "ingest_writer": {
+      "event": {
+        "INSERT": [
+          "accepted_at",
+          "organization_id",
+          "project_id",
+          "environment_id",
+          "env_kind",
+          "source_class",
+          "bill_class",
+          "event_id",
+          "generation",
+          "analytic_date",
+          "tariff_rules_version",
+          "schema_version",
+          "cleaner_version",
+          "payload_format",
+          "batch_index",
+          "record_bytes",
+          "late",
+          "clock_skew",
+          "has_business_key",
+          "payload"
+        ]
+      }
+    },
+    "budget_sampler": {
+      "event": {
+        "SELECT": [
+          "txid",
+          "seq",
+          "accepted_at",
+          "organization_id",
+          "project_id",
+          "env_kind",
+          "source_class",
+          "bill_class",
+          "record_bytes"
+        ]
+      },
+      "journal_cursor": {
+        "SELECT": [
+          "dataset_id",
+          "activation_id",
+          "epoch",
+          "txid",
+          "seq"
+        ]
+      }
+    },
+    "journal_owner": {
+      "dedup_event_key": {
+        "SELECT": [
+          "accepted_at",
+          "organization_id"
+        ]
+      },
+      "dedup_business_key": {
+        "SELECT": [
+          "accepted_at",
+          "organization_id"
+        ]
+      }
+    },
+    "ledger_journal": {
+      "event": {
+        "SELECT": [
+          "txid",
+          "seq",
+          "accepted_at",
+          "organization_id",
+          "project_id",
+          "environment_id",
+          "env_kind",
+          "source_class",
+          "bill_class",
+          "tariff_rules_version"
+        ]
+      }
+    },
+    "failover": {
+      "event": {
+        "SELECT": [
+          "txid",
+          "seq",
+          "accepted_at"
+        ]
+      },
+      "journal_meta": {
+        "UPDATE": [
+          "maint_paused_at",
+          "maint_pause_reason"
+        ]
+      },
+      "journal_cursor": {
+        "UPDATE": [
+          "dataset_id",
+          "activation_id",
+          "epoch",
+          "txid",
+          "seq",
+          "accepted_at",
+          "processed_until",
+          "registry_seq",
+          "certificate_kind",
+          "prefix_receipt_id",
+          "timestamp_state",
+          "closed_h"
+        ]
+      }
+    },
+    "journal_operator": {
+      "journal_meta": {
+        "SELECT": [
+          "dataset_id",
+          "generation",
+          "epoch",
+          "activation_id",
+          "phase",
+          "maint_paused_at"
+        ]
+      },
+      "journal_cursor": {
+        "SELECT": [
+          "dataset_id",
+          "activation_id",
+          "epoch",
+          "txid",
+          "seq",
+          "accepted_at",
+          "processed_until"
+        ]
+      },
+      "ledger_position": {
+        "SELECT": [
+          "dataset_id",
+          "activation_id",
+          "epoch",
+          "txid",
+          "seq",
+          "at"
+        ]
+      },
+      "sampler_cursor": {
+        "SELECT": [
+          "dataset_id",
+          "activation_id",
+          "epoch",
+          "txid",
+          "seq"
+        ]
+      },
+      "durability_log": {
+        "SELECT": [
+          "mode",
+          "at",
+          "from_lsn",
+          "to_lsn",
+          "caught_up_lsn"
+        ]
+      },
+      "guard_disk": {
+        "SELECT": [
+          "free_bytes",
+          "at"
+        ]
+      }
+    }
+  },
+  "tables": {
+    "event": [
+      "p",
+      "journal_maint"
+    ],
+    "dedup_event_key": [
+      "p",
+      "journal_maint"
+    ],
+    "dedup_business_key": [
+      "p",
+      "journal_maint"
+    ],
+    "journal_meta": [
+      "r",
+      "journal_owner"
+    ],
+    "generation_lineage": [
+      "r",
+      "journal_owner"
+    ],
+    "journal_cursor": [
+      "r",
+      "journal_owner"
+    ],
+    "processing_highwater": [
+      "r",
+      "journal_owner"
+    ],
+    "worker_restart": [
+      "r",
+      "journal_owner"
+    ],
+    "org_processed_bytes": [
+      "r",
+      "journal_owner"
+    ],
+    "ledger_position": [
+      "r",
+      "journal_owner"
+    ],
+    "ledger_position_history": [
+      "r",
+      "journal_owner"
+    ],
+    "durability_log": [
+      "r",
+      "journal_owner"
+    ],
+    "guard_disk": [
+      "r",
+      "journal_owner"
+    ],
+    "budget_snapshot": [
+      "r",
+      "journal_owner"
+    ],
+    "sampler_cursor": [
+      "r",
+      "journal_owner"
+    ],
+    "org_accepted_bytes": [
+      "r",
+      "journal_owner"
+    ],
+    "key_usage": [
+      "r",
+      "journal_owner"
+    ],
+    "quota_usage": [
+      "r",
+      "journal_owner"
+    ],
+    "ingest_heartbeat": [
+      "r",
+      "journal_owner"
+    ],
+    "readback_manifest": [
+      "r",
+      "journal_owner"
+    ],
+    "readback_inventory": [
+      "r",
+      "journal_owner"
+    ],
+    "readback_phase": [
+      "r",
+      "journal_owner"
+    ],
+    "dataset_bootstrap_receipt": [
+      "r",
+      "journal_owner"
+    ],
+    "privacy_incident": [
+      "r",
+      "journal_owner"
+    ]
+  },
+  "operator_select": {
+    "journal_meta": [
+      "dataset_id",
+      "generation",
+      "epoch",
+      "activation_id",
+      "phase",
+      "maint_paused_at"
+    ],
+    "journal_cursor": [
+      "dataset_id",
+      "activation_id",
+      "epoch",
+      "txid",
+      "seq",
+      "accepted_at",
+      "processed_until"
+    ],
+    "ledger_position": [
+      "dataset_id",
+      "activation_id",
+      "epoch",
+      "txid",
+      "seq",
+      "at"
+    ],
+    "sampler_cursor": [
+      "dataset_id",
+      "activation_id",
+      "epoch",
+      "txid",
+      "seq"
+    ],
+    "durability_log": [
+      "mode",
+      "at",
+      "from_lsn",
+      "to_lsn",
+      "caught_up_lsn"
+    ],
+    "guard_disk": [
+      "free_bytes",
+      "at"
+    ]
+  },
+  "sensitive_columns": {
+    "event": [
+      "payload",
+      "event_id"
+    ],
+    "dedup_event_key": [
+      "event_id",
+      "fp_tag",
+      "kid"
+    ],
+    "dedup_business_key": [
+      "name",
+      "bk_tag",
+      "kid",
+      "original_event_id"
+    ],
+    "journal_meta": [
+      "maint_pause_reason",
+      "privacy_close_reason"
+    ],
+    "privacy_incident": [
+      "action",
+      "reason",
+      "session_user_name"
+    ]
+  },
+  "writer_queries": [
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "BEGIN ISOLATION LEVEL READ COMMITTED, READ WRITE"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "COMMIT"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "INSERT INTO journal.dedup_business_key (environment_id, name, bk_tag, kid, accepted_at, organization_id, original_event_id) SELECT k.environment_id, k.name, k.bk_tag, k.kid, $1::timestamptz, k.organization_id, k.original_event_id FROM unnest($2::uuid[], $3::text[], $4::bytea[], $5::smallint[], $6::uuid[], $7::text[]) AS k(environment_id, name, bk_tag, kid, organization_id, original_event_id)"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "INSERT INTO journal.dedup_event_key (environment_id, source_class, event_id, accepted_at, organization_id, fp_tag, kid, fp_v, cleaner_version) SELECT k.environment_id, k.source_class, k.event_id, $1::timestamptz, k.organization_id, k.fp_tag, k.kid, k.fp_v, k.cleaner_version FROM unnest($2::uuid[], $3::smallint[], $4::text[], $5::uuid[], $6::bytea[], $7::smallint[], $8::smallint[], $9::smallint[]) AS k(environment_id, source_class, event_id, organization_id, fp_tag, kid, fp_v, cleaner_version)"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "INSERT INTO journal.event (accepted_at, organization_id, project_id, environment_id, env_kind, source_class, bill_class, event_id, generation, analytic_date, tariff_rules_version, schema_version, cleaner_version, payload_format, batch_index, record_bytes, late, clock_skew, has_business_key, payload) SELECT $1::timestamptz, r.organization_id, r.project_id, r.environment_id, r.env_kind, r.source_class, r.bill_class, r.event_id, r.generation, r.analytic_date, r.tariff_rules_version, r.schema_version, r.cleaner_version, r.payload_format, r.batch_index, r.record_bytes, r.late, r.clock_skew, r.has_business_key, r.payload FROM unnest($2::uuid[], $3::uuid[], $4::uuid[], $5::smallint[], $6::smallint[], $7::smallint[], $8::text[], $9::bigint[], $10::date[], $11::integer[], $12::smallint[], $13::smallint[], $14::smallint[], $15::smallint[], $16::integer[], $17::boolean[], $18::boolean[], $19::boolean[], $20::bytea[]) WITH ORDINALITY AS r(organization_id, project_id, environment_id, env_kind, source_class, bill_class, event_id, generation, analytic_date, tariff_rules_version, schema_version, cleaner_version, payload_format, batch_index, record_bytes, late, clock_skew, has_business_key, payload, ordinal) ORDER BY r.ordinal"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "ROLLBACK"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT b.scope, b.organization_id, b.unprocessed_bytes, b.organization_unprocessed_bytes, b.side_pool_bytes, b.organization_side_bytes, b.key_bytes, b.organization_key_bytes, b.free_bytes, b.mode, b.n_live, b.horizon_lag_ms, (EXTRACT(EPOCH FROM pg_catalog.clock_timestamp() - b.written_at) * 1000)::bigint, b.env_kind, b.source_class, b.bill_class, b.window_count, b.window_start, b.written_at = (SELECT g.written_at FROM journal.budget_snapshot g WHERE g.scope = 'global'), CASE WHEN b.counted_epoch = m.epoch THEN b.counted_epoch END, CASE WHEN b.counted_epoch = m.epoch THEN b.counted_txid::text END, COALESCE(m.phase = 'active' AND ((m.operation_id IS NULL AND m.generation = 1 AND b.seeded_epoch IS NULL AND b.seed_op_id IS NULL AND b.seed_phase IS NULL AND b.seed_target_dataset_id IS NULL AND b.seed_target_activation_id IS NULL AND b.seed_target_epoch IS NULL AND b.seed_old_source_sha256 IS NULL AND b.seed_input_sha256 IS NULL AND b.seed_cut_dataset_id IS NULL AND b.seed_cut_activation_id IS NULL AND b.seed_cut_epoch IS NULL AND b.seed_cut_txid IS NULL AND b.seed_cut_seq IS NULL AND b.ledger_final_receipt_id IS NULL) OR (b.seed_phase = 'verified' AND b.seeded_epoch = m.epoch AND b.seed_target_epoch = m.epoch AND b.seed_target_dataset_id = m.dataset_id AND b.seed_target_activation_id = m.activation_id AND b.seed_cut_epoch = m.epoch AND b.seed_cut_dataset_id = m.dataset_id AND b.seed_cut_activation_id = m.activation_id)), false), b.written_at FROM journal.budget_snapshot b LEFT JOIN journal.journal_meta m ON true WHERE b.scope IN ('global', 'organization', 'quota') AND (b.scope <> 'quota' OR b.written_at = (SELECT g.written_at FROM journal.budget_snapshot g WHERE g.scope = 'global'))"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT dataset_id, activation_id, epoch FROM journal.journal_meta WHERE phase = 'active'"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT journal.lock_keys($1::bigint[])"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT journal.standby_flush_lsn()::text"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT k.environment_id, k.name, k.bk_tag, k.kid, k.accepted_at, k.organization_id, k.original_event_id FROM journal.dedup_business_key k WHERE k.environment_id = $1 AND k.name = $2 AND k.bk_tag = ANY($3::bytea[]) AND k.accepted_at >= $4::timestamptz AND k.accepted_at < $5::timestamptz"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT k.environment_id, k.source_class, k.event_id, k.accepted_at, k.organization_id, k.fp_tag, k.kid, k.fp_v, k.cleaner_version FROM journal.dedup_event_key k WHERE k.environment_id = $1 AND k.source_class = $2 AND k.event_id = ANY($3::text[]) AND k.accepted_at >= $4::timestamptz AND k.accepted_at < $5::timestamptz"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT m.dataset_id, m.activation_id, m.epoch, m.phase, pg_catalog.pg_backend_pid(), session_user::text, pg_catalog.current_setting('transaction_isolation'), pg_catalog.current_setting('synchronous_commit'), pg_catalog.current_setting('statement_timeout'), (SELECT s.reset_val FROM pg_catalog.pg_settings s WHERE s.name = 'statement_timeout'), pg_catalog.current_setting('lock_timeout'), pg_catalog.current_setting('transaction_timeout'), pg_catalog.current_setting('idle_in_transaction_session_timeout'), pg_catalog.current_setting('plan_cache_mode'), pg_catalog.current_setting('TimeZone'), pg_catalog.current_setting('jit'), pg_catalog.current_setting('row_security'), COALESCE((SELECT b.mode = 'degraded' AND b.written_at <= pg_catalog.clock_timestamp() AND pg_catalog.clock_timestamp() - b.written_at <= interval '30 seconds' FROM journal.budget_snapshot b WHERE b.scope = 'global'), false), m.privacy_closed_at IS NOT NULL FROM journal.journal_meta m"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT pg_catalog.pg_current_wal_flush_lsn()::text"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT pg_catalog.set_config('statement_timeout', '0', true)"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT pg_catalog.set_config('statement_timeout', '5s', true)"
+    ],
+    [
+      "crates/ingestion/src/journal_pg/sql.rs",
+      "SELECT pg_catalog.pg_current_xact_id()::text"
+    ]
+  ],
+  "guard_queries": [
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "ALTER SYSTEM SET synchronous_standby_names = ''"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "ALTER SYSTEM SET synchronous_standby_names = 'journal_standby'"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "DELETE FROM journal.durability_log AS d WHERE d.at < pg_catalog.clock_timestamp() - interval '13 months' AND d.at < (SELECT pg_catalog.max(l.at) FROM journal.durability_log AS l)"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "INSERT INTO journal.durability_log (mode, at, from_lsn, to_lsn, caught_up_lsn) SELECT 'degraded', GREATEST(pg_catalog.clock_timestamp(), pg_catalog.max(d.at) + interval '1 microsecond'), $1::pg_lsn, NULL, NULL FROM journal.durability_log d"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "INSERT INTO journal.durability_log (mode, at, from_lsn, to_lsn, caught_up_lsn) SELECT 'synchronous', GREATEST(pg_catalog.clock_timestamp(), pg_catalog.max(d.at) + interval '1 microsecond'), NULL, $1::pg_lsn, $2::pg_lsn FROM journal.durability_log d"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "INSERT INTO journal.guard_disk (free_bytes, at) VALUES ($1, pg_catalog.clock_timestamp())"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "SELECT cs.system_identifier, ck.timeline_id::bigint, d.oid::bigint, pg_catalog.pg_postmaster_start_time(), pg_catalog.pg_is_in_recovery(), CASE WHEN pg_catalog.pg_is_in_recovery() THEN pg_catalog.pg_last_wal_replay_lsn() ELSE pg_catalog.pg_current_wal_flush_lsn() END::text, (SELECT pg_catalog.count(*) FROM pg_catalog.pg_stat_activity a WHERE a.datname=d.datname AND a.pid<>pg_catalog.pg_backend_pid() AND a.usename IN ('ingest_writer','worker_reader','ledger_journal','budget_sampler','journal_guard','journal_maint')) FROM pg_catalog.pg_control_system() cs CROSS JOIN pg_catalog.pg_control_checkpoint() ck CROSS JOIN pg_catalog.pg_database d WHERE d.datname=pg_catalog.current_database() AND d.datname='metrilark_journal' AND session_user='journal_guard' AND current_user='journal_guard' AND pg_catalog.current_setting('synchronous_commit')='local' AND pg_catalog.inet_server_addr() IS NULL AND EXISTS (SELECT FROM pg_catalog.pg_stat_activity a WHERE a.pid=pg_catalog.pg_backend_pid() AND a.usename='journal_guard' AND a.datname=d.datname)"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "SELECT pg_catalog.current_setting('synchronous_standby_names'), EXISTS (SELECT FROM pg_catalog.pg_stat_replication r WHERE r.state = 'streaming' AND r.sync_state = 'sync'), (SELECT pg_catalog.max(r.flush_lsn)::text FROM pg_catalog.pg_stat_replication r WHERE r.state = 'streaming' AND r.sync_state = 'sync'), EXISTS (SELECT FROM pg_catalog.pg_stat_replication r WHERE r.application_name = 'journal_standby' AND r.state = 'streaming' AND r.flush_lsn IS NOT NULL AND pg_catalog.pg_wal_lsn_diff(pg_catalog.pg_current_wal_lsn(), r.flush_lsn) < $1::bigint), EXISTS (SELECT FROM pg_catalog.pg_stat_activity a WHERE a.usename = 'ingest_writer' AND a.wait_event = 'SyncRep' AND pg_catalog.clock_timestamp() - a.query_start > $2::bigint * interval '1 millisecond')"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "SELECT pg_catalog.current_setting('synchronous_standby_names'), l.mode, (EXTRACT(EPOCH FROM pg_catalog.clock_timestamp() - l.at) * 1000)::bigint FROM (SELECT 1) AS one LEFT JOIN LATERAL (SELECT d.mode, d.at FROM journal.durability_log d ORDER BY d.at DESC LIMIT 1) AS l ON true"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "SELECT pg_catalog.pg_current_wal_lsn()::text"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "SELECT pg_catalog.pg_is_in_recovery()"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "SELECT pg_catalog.pg_is_in_recovery(), pg_catalog.count(*) FILTER (WHERE a.pid <> pg_catalog.pg_backend_pid() AND a.usename IN ('ingest_writer','worker_reader','ledger_journal','budget_sampler','journal_guard','journal_maint')) FROM pg_catalog.pg_stat_activity a WHERE a.datname = pg_catalog.current_database() HAVING session_user = 'journal_guard' AND current_user = 'journal_guard' AND pg_catalog.current_database() = 'metrilark_journal' AND pg_catalog.current_setting('synchronous_commit') = 'local' AND pg_catalog.inet_server_addr() IS NULL AND pg_catalog.bool_or(a.pid = pg_catalog.pg_backend_pid() AND a.usename = 'journal_guard')"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "SELECT pg_catalog.pg_reload_conf()"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "SELECT session_user::text, pg_catalog.current_setting('synchronous_commit'), pg_catalog.current_setting('journal.allow_degraded', true)"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "UPDATE journal.guard_disk SET free_bytes = $1, at = pg_catalog.clock_timestamp()"
+    ],
+    [
+      "crates/ingestion/src/journal_guard/sql.rs",
+      "WITH targets AS MATERIALIZED (SELECT a.pid, a.usename::text AS role FROM pg_catalog.pg_stat_activity a WHERE a.pid <> pg_catalog.pg_backend_pid() AND ((a.usename = 'ingest_writer' AND a.wait_event = 'SyncRep' AND pg_catalog.clock_timestamp() - a.xact_start > $1::bigint * interval '1 millisecond') OR (a.usename IN ('journal_maint', 'ledger_journal', 'budget_sampler', 'failover') AND a.backend_xid IS NOT NULL AND pg_catalog.clock_timestamp() - a.xact_start > $1::bigint * interval '1 millisecond') OR (a.usename = 'budget_sampler' AND pg_catalog.clock_timestamp() - a.xact_start > $2::bigint * interval '1 millisecond'))) SELECT t.pid, t.role, pg_catalog.pg_terminate_backend(t.pid) FROM targets AS t"
+    ]
+  ],
+  "lifecycle_queries": [
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "ALTER TABLE journal.dedup_business_key DETACH PARTITION journal_part.dedup_business_key_detaching CONCURRENTLY"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "ALTER TABLE journal.dedup_business_key DETACH PARTITION journal_part.dedup_business_key_detaching FINALIZE"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "ALTER TABLE journal.dedup_event_key DETACH PARTITION journal_part.dedup_event_key_detaching CONCURRENTLY"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "ALTER TABLE journal.dedup_event_key DETACH PARTITION journal_part.dedup_event_key_detaching FINALIZE"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "DROP TABLE journal_part.dedup_event_key_detaching, journal_part.dedup_business_key_detaching"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "LOCK TABLE journal_part.dedup_event_key_detaching, journal_part.dedup_business_key_detaching IN ACCESS EXCLUSIVE MODE"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "RESET ALL"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT journal.lifecycle_leader_try()"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT EXISTS (SELECT FROM pg_catalog.pg_locks AS l WHERE l.locktype = 'advisory' AND l.pid = pg_catalog.pg_backend_pid() AND l.classid = 10601::oid AND l.objid = 3::oid AND l.objsubid = 2::int2 AND l.mode = 'ExclusiveLock' AND l.granted)"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT c.manifest_sha256, c.inventory_count, c.captured_at, c.exact_retry FROM journal.readback_capture($1, $2::bigint::oid, $3::bigint::oid) AS c"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT c.manifest_sha256, c.inventory_count, c.captured_at, c.exact_retry FROM journal.readback_capture($1, $2::bigint::oid, $3::bigint::oid) AS c"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT c.num_done, EXTRACT(EPOCH FROM pg_catalog.current_setting('checkpoint_timeout')::interval)::bigint FROM pg_catalog.pg_stat_checkpointer AS c"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT c.oid::bigint, h.inhrelid IS NOT NULL, COALESCE(h.inhdetachpending, false) FROM pg_catalog.pg_class AS c LEFT JOIN pg_catalog.pg_inherits AS h ON h.inhrelid = c.oid WHERE c.oid = ANY ($1::bigint[]::oid[])"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT c.oid::bigint, p.relname::text, n.nspname::text, h.inhdetachpending, b.lower, COALESCE(b.lower IS NOT NULL AND pg_catalog.pg_get_expr(c.relpartbound, c.oid) = pg_catalog.format('FOR VALUES FROM (%L) TO (%L)', b.lower, b.lower + interval '1 hour') AND pg_catalog.date_trunc('hour', pg_catalog.timezone('UTC', b.lower)) = pg_catalog.timezone('UTC', b.lower), false) FROM pg_catalog.pg_inherits AS h JOIN pg_catalog.pg_class AS c ON c.oid = h.inhrelid JOIN pg_catalog.pg_class AS p ON p.oid = h.inhparent JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace CROSS JOIN LATERAL (SELECT pg_catalog.substring(pg_catalog.pg_get_expr(c.relpartbound, c.oid), '^FOR VALUES FROM [(]''([^'']+)''[)] TO [(]''[^'']+''[)]$')::timestamptz AS lower) AS b WHERE h.inhparent IN ('journal.event'::regclass, 'journal.dedup_event_key'::regclass, 'journal.dedup_business_key'::regclass) ORDER BY 2, 5"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT e.row_kind, e.item_no, e.fork, e.segment, e.size_bytes, e.header FROM journal.readback_export($1, $2) AS e"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT journal.lifecycle_create_leaf($1, $2)::bigint"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT journal.lifecycle_stage_leaf($1::bigint::oid)"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT journal.readback_append($1, $2, $3, $4, $5, $6, $7, $8, $9::pg_lsn, $10::pg_lsn)"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT journal.readback_writer_horizon($1)"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT o.operation_id, o.captured_at FROM journal.readback_open_operations() AS o"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT pg_catalog.to_regclass('journal_part.dedup_event_key_detaching') IS NOT NULL OR pg_catalog.to_regclass('journal_part.dedup_business_key_detaching') IS NOT NULL"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT pg_catalog.clock_timestamp()"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT pg_catalog.clock_timestamp(), m.dataset_id, m.phase = 'active', m.maint_paused_at IS NOT NULL FROM journal.journal_meta AS m"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT m.active_slot FROM journal.journal_meta AS m"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT pg_catalog.max(k.accepted_at) FROM journal.dedup_business_key AS k WHERE k.kid = $1 AND k.accepted_at >= $2 AND k.accepted_at < $3"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT pg_catalog.max(k.accepted_at) FROM journal.dedup_event_key AS k WHERE k.kid = $1 AND k.accepted_at >= $2 AND k.accepted_at < $3"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT pg_catalog.pg_current_wal_flush_lsn()::text"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT pg_catalog.pg_last_wal_replay_lsn()::text"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT pg_catalog.set_config('statement_timeout', $1, false), pg_catalog.set_config('transaction_timeout', $1, false), pg_catalog.set_config('lock_timeout', $1, false)"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT w.item_no, w.present, w.size_bytes FROM journal.readback_sql_witness($1) AS w"
+    ],
+    [
+      "crates/ingestion/src/journal_lifecycle/sql.rs",
+      "SELECT journal.privacy_close($1)"
+    ]
+  ],
+  "readback_queries": [
+    [
+      "crates/ingestion/src/journal_readback/sql.rs",
+      "SELECT c.num_timed, c.num_requested, pg_catalog.current_setting('checkpoint_timeout') FROM pg_catalog.pg_stat_checkpointer AS c"
+    ],
+    [
+      "crates/ingestion/src/journal_readback/sql.rs",
+      "SELECT e.row_kind, e.item_no, e.leaf_oid::bigint, e.relation_oid::bigint, e.relation_kind, e.tablespace_oid::bigint, e.relfilenode::bigint, e.fork, e.segment, e.size_bytes, e.allocated_bytes, e.header FROM journal.readback_export($1, $2) AS e"
+    ],
+    [
+      "crates/ingestion/src/journal_readback/sql.rs",
+      "SELECT pg_catalog.pg_is_in_recovery(), pg_catalog.floor(EXTRACT(EPOCH FROM pg_catalog.pg_postmaster_start_time()))::bigint, (SELECT s.system_identifier::text FROM pg_catalog.pg_control_system() AS s), session_user::text, (SELECT d.oid::bigint FROM pg_catalog.pg_database AS d WHERE d.datname = pg_catalog.current_database())"
+    ],
+    [
+      "crates/ingestion/src/journal_readback/sql.rs",
+      "SELECT pg_catalog.pg_last_wal_replay_lsn()::text"
+    ],
+    [
+      "crates/ingestion/src/journal_readback/sql.rs",
+      "SELECT r.relation, r.kind, pg_catalog.pg_relation_filenode(r.relation::oid)::bigint FROM (SELECT c.oid::bigint AS relation, 'heap'::text AS kind FROM pg_catalog.pg_class AS c WHERE c.oid = ANY ($1::bigint[]::oid[]) UNION ALL SELECT i.indexrelid::bigint, 'index'::text FROM pg_catalog.pg_index AS i WHERE i.indrelid = ANY ($1::bigint[]::oid[]) UNION ALL SELECT c.reltoastrelid::bigint, 'toast'::text FROM pg_catalog.pg_class AS c WHERE c.oid = ANY ($1::bigint[]::oid[]) AND c.reltoastrelid <> 0::oid UNION ALL SELECT i.indexrelid::bigint, 'toast_index'::text FROM pg_catalog.pg_class AS c JOIN pg_catalog.pg_index AS i ON i.indrelid = c.reltoastrelid WHERE c.oid = ANY ($1::bigint[]::oid[])) AS r"
+    ]
+  ],
+  "sampler_queries": [
+    [
+      "crates/ingestion/src/budget_sampler/anomaly.rs",
+      "SELECT organization_id FROM journal.quota_usage ORDER BY organization_id LIMIT 1"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/anomaly.rs",
+      "SELECT organization_id FROM journal.quota_usage WHERE organization_id > $1 ORDER BY organization_id LIMIT 1"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/anomaly.rs",
+      "SELECT public.quota_anomaly_report($1,$2,$3,trim_scale($4::bigint::numeric / $5::bigint::numeric))"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/anomaly.rs",
+      "WITH genuine AS MATERIALIZED (SELECT q.organization_id,q.project_id,q.hour_utc FROM journal.quota_usage q WHERE q.organization_id=ANY($1::uuid[]) AND q.hour_utc=ANY($2::timestamptz[]) GROUP BY q.organization_id,q.project_id,q.hour_utc HAVING bool_or(q.env_kind=1) AND NOT bool_or(q.seeded)), hours AS MATERIALIZED (SELECT q.organization_id,q.project_id,q.hour_utc,coalesce(sum(q.count) FILTER (WHERE q.env_kind=1 AND q.bill_class=1),0)::text AS billable,coalesce(sum(q.count) FILTER (WHERE q.env_kind=1 AND q.bill_class IN (1,2)),0)::text AS accepted,coalesce(sum(q.count) FILTER (WHERE q.env_kind=1 AND q.bill_class=2),0)::text AS bot FROM genuine JOIN journal.quota_usage q USING(organization_id,project_id,hour_utc) GROUP BY q.organization_id,q.project_id,q.hour_utc), raw_projects AS MATERIALIZED (SELECT p.organization_id,p.project_id,g.seeded_epoch IS NULL OR EXISTS (SELECT 1 FROM journal.quota_usage earlier WHERE earlier.organization_id=p.organization_id AND earlier.project_id=p.project_id AND NOT earlier.seeded AND earlier.hour_utc<$3::timestamptz LIMIT 1) AS established FROM (SELECT DISTINCT organization_id,project_id FROM hours) p CROSS JOIN journal.budget_snapshot g WHERE g.scope='global') SELECT h.project_id,h.hour_utc,h.billable,h.accepted,h.bot,NOT p.established FROM hours h JOIN raw_projects p USING(organization_id,project_id) ORDER BY h.project_id,h.hour_utc"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/mirror.rs",
+      "SELECT public.quota_state_upsert($1,$2::public.quota_state_input[],$3::public.quota_state_project_input[])"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/mirror.rs",
+      "SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/mirror.rs",
+      "WITH versions AS MATERIALIZED (SELECT organization_id,window_start,window_end,window_credit,plan_kind,included_events,stop_point_pct,trusted_stop_pct,tolerance,staging_limit,limits_effective_at,version FROM public.organization_plan_view WHERE organization_id=ANY($1)), windows AS (SELECT DISTINCT organization_id,window_start,window_credit FROM versions WHERE window_start<=now() AND now()<window_end) SELECT DISTINCT ON (v.organization_id) v.organization_id,w.window_start,v.plan_kind,v.included_events,v.stop_point_pct,v.trusted_stop_pct,v.tolerance,v.staging_limit,w.window_credit FROM versions v LEFT JOIN windows w USING(organization_id) WHERE v.limits_effective_at<=now() ORDER BY v.organization_id,v.limits_effective_at DESC,v.version DESC"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/mirror_rows.rs",
+      "SELECT EXISTS(SELECT FROM journal.budget_snapshot WHERE scope='global')"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/mirror_rows.rs",
+      "WITH windows AS MATERIALIZED (SELECT w.organization_id,w.start_at,w.end_at,g.written_at,coalesce(g.seeded_epoch,g.counted_epoch) AS epoch FROM unnest($1::uuid[],$2::timestamptz[],$3::timestamptz[]) w(organization_id,start_at,end_at) CROSS JOIN journal.budget_snapshot g WHERE g.scope='global' AND w.start_at<=g.written_at), grids AS MATERIALIZED (SELECT w.organization_id,w.start_at,w.end_at,w.written_at,w.epoch,array_agg(q.window_count ORDER BY q.env_kind,q.source_class,q.bill_class) AS grid FROM windows w JOIN journal.budget_snapshot q ON q.scope='quota' AND q.organization_id=w.organization_id AND q.written_at=w.written_at AND q.window_start=w.start_at GROUP BY 1,2,3,4,5 HAVING count(*)=12), projects AS (SELECT w.organization_id,q.project_id,coalesce(sum(q.count) FILTER (WHERE q.env_kind=1 AND q.bill_class IN (1,2)),0)::text AS accepted,coalesce(sum(q.count) FILTER (WHERE q.env_kind=1 AND q.bill_class=1),0)::text AS billable,coalesce(sum(q.count) FILTER (WHERE q.env_kind=1 AND q.bill_class=1 AND q.source_class=2),0)::text AS trusted,coalesce(sum(q.count) FILTER (WHERE q.env_kind=1 AND q.bill_class=2),0)::text AS bot,coalesce(sum(q.count) FILTER (WHERE q.env_kind=2),0)::text AS staging,coalesce(sum(q.count) FILTER (WHERE q.env_kind=1 AND q.bill_class=3),0)::text AS diagnostic FROM grids w JOIN journal.quota_usage q ON q.organization_id=w.organization_id AND q.hour_utc>=w.start_at AND q.hour_utc<=w.written_at AND q.hour_utc<w.end_at GROUP BY 1,2) SELECT w.organization_id,w.start_at,w.epoch,w.grid,p.project_id,p.accepted,p.billable,p.trusted,p.bot,p.staging,p.diagnostic FROM grids w LEFT JOIN projects p USING(organization_id) ORDER BY w.organization_id,p.project_id"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/quota.rs",
+      "DELETE FROM journal.quota_usage q WHERE q.ctid IN (SELECT old.ctid FROM journal.quota_usage old JOIN unnest($1::uuid[], $2::timestamptz[], $3::timestamptz[]) w(organization_id, before_at, end_at) ON old.organization_id = w.organization_id CROSS JOIN journal.budget_snapshot g CROSS JOIN journal.journal_meta m WHERE g.scope = 'global' AND g.written_at < w.end_at AND old.hour_utc < w.before_at AND old.hour_utc < g.written_at - interval '62 days' AND (g.seed_phase IS NULL OR g.seed_phase = 'verified') AND m.phase = 'active' AND (m.operation_id IS NULL OR (g.seed_phase = 'verified' AND g.seed_target_dataset_id = m.dataset_id AND g.seed_target_activation_id = m.activation_id AND g.seed_target_epoch = m.epoch)) ORDER BY old.hour_utc, old.organization_id, old.project_id, old.env_kind, old.source_class, old.bill_class LIMIT 1000)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/quota.rs",
+      "SELECT DISTINCT e.organization_id FROM journal.event e LEFT JOIN unnest($3::uuid[]) AS k(organization_id) ON k.organization_id = e.organization_id WHERE (e.txid, e.seq) <= ($1::xid8, $2::bigint) AND k.organization_id IS NULL ORDER BY e.organization_id LIMIT 64"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/quota.rs",
+      "SELECT DISTINCT e.organization_id FROM journal.event e LEFT JOIN unnest($5::uuid[]) AS k(organization_id) ON k.organization_id = e.organization_id WHERE (e.txid, e.seq) > ($1::xid8, $2::bigint) AND (e.txid, e.seq) <= ($3::xid8, $4::bigint) AND k.organization_id IS NULL ORDER BY e.organization_id LIMIT 64"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/quota.rs",
+      "WITH RECURSIVE orgs(organization_id) AS ((SELECT u.organization_id FROM journal.quota_usage u ORDER BY u.organization_id LIMIT 1) UNION ALL SELECT (SELECT u.organization_id FROM journal.quota_usage u WHERE u.organization_id > o.organization_id ORDER BY u.organization_id LIMIT 1) FROM orgs o WHERE o.organization_id IS NOT NULL) DELETE FROM journal.quota_usage q WHERE q.ctid IN (SELECT old.ctid FROM orgs o LEFT JOIN unnest($1::uuid[]) AS k(organization_id) ON k.organization_id = o.organization_id JOIN journal.quota_usage old ON old.organization_id = o.organization_id CROSS JOIN journal.budget_snapshot g CROSS JOIN journal.journal_meta m WHERE k.organization_id IS NULL AND g.scope = 'global' AND old.hour_utc < g.written_at - interval '62 days' AND (g.seed_phase IS NULL OR g.seed_phase = 'verified') AND m.phase = 'active' AND (m.operation_id IS NULL OR (g.seed_phase = 'verified' AND g.seed_target_dataset_id = m.dataset_id AND g.seed_target_activation_id = m.activation_id AND g.seed_target_epoch = m.epoch)) ORDER BY old.organization_id, old.hour_utc, old.project_id, old.env_kind, old.source_class, old.bill_class LIMIT 1000)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/quota.rs",
+      "WITH windows AS MATERIALIZED (SELECT w.organization_id, w.start_at, w.end_at FROM unnest($1::uuid[], $2::timestamptz[], $3::timestamptz[]) w(organization_id, start_at, end_at) CROSS JOIN journal.budget_snapshot g WHERE g.scope = 'global' AND w.start_at <= g.written_at), counts AS MATERIALIZED (SELECT q.organization_id, q.env_kind, q.source_class, q.bill_class, pg_catalog.sum(q.count)::bigint AS count FROM journal.quota_usage q JOIN windows w ON q.organization_id = w.organization_id CROSS JOIN journal.budget_snapshot g WHERE g.scope = 'global' AND q.hour_utc >= w.start_at AND q.hour_utc <= g.written_at AND q.hour_utc < w.end_at GROUP BY 1,2,3,4) INSERT INTO journal.budget_snapshot AS s (scope, organization_id, env_kind, source_class, bill_class, window_count, window_start, unprocessed_bytes, organization_unprocessed_bytes, side_pool_bytes, organization_side_bytes, key_bytes, organization_key_bytes, free_bytes, mode, n_live, horizon_lag_ms, written_at) SELECT 'quota', w.organization_id, e.env_kind, c.source_class, b.bill_class, COALESCE(q.count, 0), w.start_at, g.unprocessed_bytes, 0, g.side_pool_bytes, 0, g.key_bytes, 0, g.free_bytes, g.mode, g.n_live, g.horizon_lag_ms, g.written_at FROM windows w CROSS JOIN journal.budget_snapshot g CROSS JOIN (VALUES (1::smallint),(2::smallint)) e(env_kind) CROSS JOIN (VALUES (1::smallint),(2::smallint)) c(source_class) CROSS JOIN (VALUES (1::smallint),(2::smallint),(3::smallint)) b(bill_class) LEFT JOIN counts q ON q.organization_id = w.organization_id AND q.env_kind = e.env_kind AND q.source_class = c.source_class AND q.bill_class = b.bill_class WHERE g.scope = 'global' ON CONFLICT (scope, organization_id, env_kind, source_class, bill_class) DO UPDATE SET window_count = EXCLUDED.window_count, window_start = EXCLUDED.window_start, unprocessed_bytes = EXCLUDED.unprocessed_bytes, organization_unprocessed_bytes = EXCLUDED.organization_unprocessed_bytes, side_pool_bytes = EXCLUDED.side_pool_bytes, organization_side_bytes = EXCLUDED.organization_side_bytes, key_bytes = EXCLUDED.key_bytes, organization_key_bytes = EXCLUDED.organization_key_bytes, free_bytes = EXCLUDED.free_bytes, mode = EXCLUDED.mode, n_live = EXCLUDED.n_live, horizon_lag_ms = EXCLUDED.horizon_lag_ms, written_at = EXCLUDED.written_at"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/quota_windows.rs",
+      "SELECT DISTINCT organization_id,window_start,window_end,last_window_start FROM public.organization_plan_view WHERE window_start IS NOT NULL AND window_end IS NOT NULL"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/capture.rs",
+      "SELECT count FROM journal.quota_usage WHERE organization_id=$1 AND project_id=$2 AND env_kind=$3 AND source_class=$4 AND bill_class=$5 AND hour_utc=$6"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/control.rs",
+      "BEGIN ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/control.rs",
+      "COMMIT"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/control.rs",
+      "DECLARE metrilark_quota_seed NO SCROLL CURSOR FOR SELECT dataset_id,activation_id,epoch,txid,seq,sealed_until,organization_id,window_start,project_id,environment_id,env_kind,source_class,bill_class,units FROM public.quota_seed()"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/control.rs",
+      "FETCH FORWARD 512 FROM metrilark_quota_seed"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/control.rs",
+      "SELECT session_user::text"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/control.rs",
+      "SELECT session_user::text,current_setting('statement_timeout'),current_setting('transaction_read_only')"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/control.rs",
+      "SET LOCAL statement_timeout = '30s'"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "BEGIN ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "DELETE FROM journal.quota_usage"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "INSERT INTO journal.quota_usage AS q (organization_id,project_id,env_kind,source_class,bill_class,hour_utc,count,seeded) SELECT (r->'key'->>'organization_id')::uuid,(r->'key'->>'project_id')::uuid,(r->'key'->>'env_kind')::smallint,(r->'key'->>'source_class')::smallint,(r->'key'->>'bill_class')::smallint,(r->'key'->>'hour')::timestamptz,sum((r->>'count')::bigint)::bigint,true FROM jsonb_array_elements($1::jsonb) r GROUP BY 1,2,3,4,5,6 ON CONFLICT (organization_id,project_id,env_kind,source_class,bill_class,hour_utc) DO UPDATE SET count=q.count+EXCLUDED.count"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "INSERT INTO journal.sampler_cursor (singleton,dataset_id,activation_id,epoch,txid,seq) VALUES (true,$1,$2,$3,$4::text::xid8,$5) ON CONFLICT (singleton) DO UPDATE SET dataset_id=EXCLUDED.dataset_id,activation_id=EXCLUDED.activation_id,epoch=EXCLUDED.epoch,txid=EXCLUDED.txid,seq=EXCLUDED.seq"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "SELECT c.dataset_id,c.activation_id,c.epoch,c.txid::text,c.seq,m.dataset_id,m.activation_id,m.epoch,m.phase,m.operation_id,b.seeded_epoch,b.seed_op_id,b.seed_phase,b.seed_target_dataset_id,b.seed_target_activation_id,b.seed_target_epoch,b.seed_old_source_sha256,b.seed_input_sha256,b.seed_cut_dataset_id,b.seed_cut_activation_id,b.seed_cut_epoch,b.seed_cut_txid::text,b.seed_cut_seq,b.ledger_final_receipt_id FROM journal.sampler_cursor c CROSS JOIN journal.journal_meta m CROSS JOIN journal.budget_snapshot b WHERE b.scope='global'"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "SELECT e.txid::text,e.seq,e.organization_id,e.project_id,e.env_kind,e.source_class,e.bill_class,date_trunc('hour',e.accepted_at,'UTC') FROM journal.event e WHERE (e.txid,e.seq)<=($1::text::xid8,$2) ORDER BY e.txid,e.seq LIMIT 512"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "SELECT e.txid::text,e.seq,e.organization_id,e.project_id,e.env_kind,e.source_class,e.bill_class,date_trunc('hour',e.accepted_at,'UTC') FROM journal.event e WHERE (e.txid,e.seq)>($1::text::xid8,$2) AND (e.txid,e.seq)<=($3::text::xid8,$4) ORDER BY e.txid,e.seq LIMIT 512"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "SELECT e.txid::text,e.seq,e.organization_id,e.project_id,e.env_kind,e.source_class,e.bill_class,date_trunc('hour',e.accepted_at,'UTC') FROM journal.event e WHERE (e.txid,e.seq)>($1::text::xid8,$2) AND e.txid<$3::text::xid8 ORDER BY e.txid,e.seq LIMIT 512"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "SELECT e.txid::text,e.seq,e.organization_id,e.project_id,e.env_kind,e.source_class,e.bill_class,date_trunc('hour',e.accepted_at,'UTC') FROM journal.event e WHERE e.txid<$1::text::xid8 ORDER BY e.txid,e.seq LIMIT 512"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "SELECT organization_id,project_id,env_kind,source_class,bill_class,hour_utc,count FROM journal.quota_usage WHERE hour_utc >= $1 AND hour_utc < $2 AND ($3::uuid IS NULL OR organization_id=$3) AND ($4::uuid IS NULL OR (organization_id,project_id,env_kind,source_class,bill_class,hour_utc)>($4,$5,$6,$7,$8,$9)) ORDER BY organization_id,project_id,env_kind,source_class,bill_class,hour_utc LIMIT 512"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "SELECT organization_id,project_id,env_kind,source_class,bill_class,hour_utc,count,seeded FROM journal.quota_usage WHERE ($1::uuid IS NULL OR (organization_id,project_id,env_kind,source_class,bill_class,hour_utc)>($1,$2,$3,$4,$5,$6)) ORDER BY organization_id,project_id,env_kind,source_class,bill_class,hour_utc LIMIT 512"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "SELECT pg_catalog.pg_current_snapshot()::text,pg_catalog.pg_snapshot_xmin(pg_catalog.pg_current_snapshot())::text,pg_catalog.clock_timestamp() WHERE NOT pg_catalog.pg_is_in_recovery()"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "UPDATE journal.budget_snapshot SET seed_op_id=$1,seed_phase='held_old_source',seed_target_dataset_id=$2,seed_target_activation_id=$3,seed_target_epoch=$4,seed_old_source_sha256=$5,seed_input_sha256=NULL,seed_cut_dataset_id=NULL,seed_cut_activation_id=NULL,seed_cut_epoch=NULL,seed_cut_txid=NULL,seed_cut_seq=NULL,ledger_final_receipt_id=NULL WHERE scope='global' AND seeded_epoch IS DISTINCT FROM $4 AND (seed_op_id IS NULL OR seed_phase='verified' OR (seed_op_id=$1 AND seed_phase='held_old_source' AND seed_old_source_sha256=$5 AND seed_target_dataset_id=$2 AND seed_target_activation_id=$3 AND seed_target_epoch=$4))"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "UPDATE journal.budget_snapshot SET seed_op_id=$2,seed_phase=$3,seed_target_dataset_id=$4,seed_target_activation_id=$5,seed_target_epoch=$6,seed_old_source_sha256=$7,seed_input_sha256=$8,seed_cut_dataset_id=$9,seed_cut_activation_id=$10,seed_cut_epoch=$11,seed_cut_txid=$12::text::xid8,seed_cut_seq=$13,ledger_final_receipt_id=$14 WHERE scope='global' AND seed_op_id=$1 AND seed_phase='held_old_source' AND seed_old_source_sha256=$15 AND seeded_epoch IS NOT DISTINCT FROM $6 AND (SELECT m.operation_id IS DISTINCT FROM $1 AND m.dataset_id=$16 AND m.activation_id=$17 AND m.epoch=$18 FROM journal.journal_meta m)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "UPDATE journal.budget_snapshot SET seed_phase='final_staged',seed_input_sha256=$2,seed_cut_dataset_id=$3,seed_cut_activation_id=$4,seed_cut_epoch=$5,seed_cut_txid=$6::text::xid8,seed_cut_seq=$7,ledger_final_receipt_id=$8 WHERE scope='global' AND seed_op_id=$1 AND seed_old_source_sha256=$9 AND seed_target_dataset_id=$3 AND seed_target_activation_id=$4 AND seed_target_epoch=$5 AND seed_phase='held_old_source'"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed/sql.rs",
+      "UPDATE journal.budget_snapshot SET seed_phase='verified',seeded_epoch=$2 WHERE scope='global' AND seed_op_id=$1 AND seed_phase='final_staged' AND seed_input_sha256=$3 AND seed_cut_txid IS NOT DISTINCT FROM $4::text::xid8 AND seed_cut_seq IS NOT DISTINCT FROM $5 AND seed_target_dataset_id=$6 AND seed_target_activation_id=$7 AND seed_target_epoch=$2 AND seed_old_source_sha256=$8 AND ledger_final_receipt_id=$9"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/seed_state.rs",
+      "SELECT b.scope, b.seeded_epoch, b.seed_op_id, b.seed_phase, b.seed_target_dataset_id, b.seed_target_activation_id, b.seed_target_epoch, b.seed_old_source_sha256, b.seed_input_sha256, b.seed_cut_dataset_id, b.seed_cut_activation_id, b.seed_cut_epoch, b.seed_cut_txid::text, b.seed_cut_seq, b.ledger_final_receipt_id FROM journal.budget_snapshot b WHERE b.seeded_epoch IS NOT NULL OR b.seed_op_id IS NOT NULL OR b.seed_phase IS NOT NULL OR b.seed_target_dataset_id IS NOT NULL OR b.seed_target_activation_id IS NOT NULL OR b.seed_target_epoch IS NOT NULL OR b.seed_old_source_sha256 IS NOT NULL OR b.seed_input_sha256 IS NOT NULL OR b.seed_cut_dataset_id IS NOT NULL OR b.seed_cut_activation_id IS NOT NULL OR b.seed_cut_epoch IS NOT NULL OR b.seed_cut_txid IS NOT NULL OR b.seed_cut_seq IS NOT NULL OR b.ledger_final_receipt_id IS NOT NULL"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "BEGIN ISOLATION LEVEL READ COMMITTED, READ WRITE"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "BEGIN ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "COMMIT"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "DELETE FROM journal.ingest_heartbeat AS h WHERE h.seen_at < pg_catalog.clock_timestamp() - interval '24 hours'"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "INSERT INTO journal.ingest_heartbeat AS h (instance_id, seen_at) VALUES ($1, pg_catalog.clock_timestamp()) ON CONFLICT (instance_id) DO UPDATE SET seen_at = EXCLUDED.seen_at"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "ROLLBACK"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "SELECT EXISTS (SELECT FROM pg_catalog.pg_locks l WHERE l.locktype = 'advisory' AND l.classid = 10601 AND l.objid = 5 AND l.objsubid = 2 AND l.mode = 'ExclusiveLock' AND l.granted AND l.pid = pg_catalog.pg_backend_pid() AND l.database = (SELECT d.oid FROM pg_catalog.pg_database d WHERE d.datname = pg_catalog.current_database())), m.dataset_id, m.activation_id, m.epoch, m.generation, m.phase = 'active', m.operation_id IS NOT NULL, EXISTS (SELECT FROM journal.budget_snapshot b WHERE b.seed_op_id IS NOT NULL) FROM (SELECT 1) AS one LEFT JOIN journal.journal_meta m ON true"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "SELECT journal.sampler_leader_try()"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "SELECT pg_catalog.clock_timestamp()"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "SELECT pg_catalog.pg_snapshot_xmin(pg_catalog.pg_current_snapshot())::text, pg_catalog.pg_snapshot_xmax(pg_catalog.pg_current_snapshot())::text, m.dataset_id, m.activation_id, m.epoch, m.generation, m.phase = 'active', m.operation_id IS NOT NULL, c.dataset_id, c.activation_id, c.epoch, c.txid::text, c.seq, EXISTS (SELECT FROM journal.budget_snapshot b WHERE b.seed_op_id IS NOT NULL), g.free_bytes, (EXTRACT(EPOCH FROM pg_catalog.clock_timestamp() - g.at) * 1000)::bigint, l.mode FROM (SELECT 1) AS one LEFT JOIN journal.journal_meta m ON true LEFT JOIN journal.sampler_cursor c ON true LEFT JOIN journal.guard_disk g ON true LEFT JOIN LATERAL (SELECT d.mode FROM journal.durability_log d ORDER BY d.at DESC LIMIT 1) AS l ON true"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "SELECT pg_catalog.set_config('TimeZone', 'UTC', false), pg_catalog.set_config('DateStyle', 'ISO, MDY', false)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "SELECT session_user::text, pg_catalog.current_setting('synchronous_commit'), pg_catalog.current_setting('statement_timeout'), pg_catalog.current_setting('transaction_timeout'), pg_catalog.current_setting('idle_in_transaction_session_timeout'), pg_catalog.current_setting('lock_timeout'), pg_catalog.current_setting('log_parameter_max_length'), pg_catalog.current_setting('log_parameter_max_length_on_error'), pg_catalog.current_setting('log_error_verbosity'), pg_catalog.current_setting('log_statement'), pg_catalog.current_setting('log_min_duration_statement'), pg_catalog.current_setting('TimeZone'), pg_catalog.current_setting('DateStyle'), pg_catalog.current_setting('row_security')"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "UPDATE journal.sampler_cursor AS c SET txid = $6::xid8, seq = $7::bigint WHERE c.dataset_id IS NOT DISTINCT FROM $1::uuid AND c.activation_id IS NOT DISTINCT FROM $2::uuid AND c.epoch IS NOT DISTINCT FROM $3::integer AND c.txid IS NOT DISTINCT FROM $4::xid8 AND c.seq IS NOT DISTINCT FROM $5::bigint"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "WITH batch AS MATERIALIZED (SELECT e.organization_id, e.project_id, e.env_kind, e.source_class, e.bill_class, e.accepted_at, e.record_bytes FROM journal.event e WHERE e.txid < $1::xid8 AND (e.txid, e.seq) <= ($2::xid8, $3::bigint) AND (e.txid, e.seq) > ($4::xid8, $5::bigint)), accepted AS (INSERT INTO journal.org_accepted_bytes AS a (organization_id, lane, bytes) SELECT l.organization_id, l.lane, pg_catalog.sum(l.record_bytes)::bigint FROM (SELECT organization_id, record_bytes, CASE WHEN env_kind = 1 AND bill_class <> 3 THEN 1::smallint ELSE 2::smallint END AS lane FROM batch) AS l GROUP BY l.organization_id, l.lane ON CONFLICT (organization_id, lane) DO UPDATE SET bytes = a.bytes + EXCLUDED.bytes RETURNING 1), quota AS (INSERT INTO journal.quota_usage AS q (organization_id, project_id, env_kind, source_class, bill_class, hour_utc, count) SELECT b.organization_id, b.project_id, b.env_kind, b.source_class, b.bill_class, pg_catalog.date_trunc('hour', b.accepted_at AT TIME ZONE 'UTC') AT TIME ZONE 'UTC', pg_catalog.count(*) FROM batch b GROUP BY 1, 2, 3, 4, 5, 6 ON CONFLICT (organization_id, project_id, env_kind, source_class, bill_class, hour_utc) DO UPDATE SET count = q.count + EXCLUDED.count RETURNING 1) SELECT (SELECT pg_catalog.count(*) FROM batch), (SELECT COALESCE(pg_catalog.sum(b.record_bytes), 0)::bigint FROM batch b), (SELECT pg_catalog.count(*) FROM accepted), (SELECT pg_catalog.count(*) FROM quota)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "WITH batch AS MATERIALIZED (SELECT e.organization_id, e.project_id, e.env_kind, e.source_class, e.bill_class, e.accepted_at, e.record_bytes FROM journal.event e WHERE e.txid < $1::xid8 AND (e.txid, e.seq) <= ($2::xid8, $3::bigint)), accepted AS (INSERT INTO journal.org_accepted_bytes AS a (organization_id, lane, bytes) SELECT l.organization_id, l.lane, pg_catalog.sum(l.record_bytes)::bigint FROM (SELECT organization_id, record_bytes, CASE WHEN env_kind = 1 AND bill_class <> 3 THEN 1::smallint ELSE 2::smallint END AS lane FROM batch) AS l GROUP BY l.organization_id, l.lane ON CONFLICT (organization_id, lane) DO UPDATE SET bytes = a.bytes + EXCLUDED.bytes RETURNING 1), quota AS (INSERT INTO journal.quota_usage AS q (organization_id, project_id, env_kind, source_class, bill_class, hour_utc, count) SELECT b.organization_id, b.project_id, b.env_kind, b.source_class, b.bill_class, pg_catalog.date_trunc('hour', b.accepted_at AT TIME ZONE 'UTC') AT TIME ZONE 'UTC', pg_catalog.count(*) FROM batch b GROUP BY 1, 2, 3, 4, 5, 6 ON CONFLICT (organization_id, project_id, env_kind, source_class, bill_class, hour_utc) DO UPDATE SET count = q.count + EXCLUDED.count RETURNING 1) SELECT (SELECT pg_catalog.count(*) FROM batch), (SELECT COALESCE(pg_catalog.sum(b.record_bytes), 0)::bigint FROM batch b), (SELECT pg_catalog.count(*) FROM accepted), (SELECT pg_catalog.count(*) FROM quota)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "WITH clock AS MATERIALIZED (SELECT pg_catalog.clock_timestamp() AS at), live AS MATERIALIZED (SELECT GREATEST(pg_catalog.count(*), 1)::bigint AS n FROM journal.ingest_heartbeat h, clock WHERE h.seen_at >= clock.at - interval '10 seconds'), lanes AS MATERIALIZED (SELECT a.organization_id, a.lane, GREATEST(a.bytes - COALESCE(p.bytes, 0), 0) AS unprocessed FROM journal.org_accepted_bytes a LEFT JOIN journal.org_processed_bytes p ON p.organization_id = a.organization_id AND p.lane = a.lane), keyed AS MATERIALIZED (SELECT k.organization_id, 225 * pg_catalog.sum(k.keys) AS key_bytes FROM journal.key_usage k GROUP BY k.organization_id), orgs AS MATERIALIZED (SELECT o.organization_id, COALESCE((SELECT pg_catalog.sum(x.unprocessed) FROM lanes x WHERE x.organization_id = o.organization_id), 0)::bigint AS unprocessed, COALESCE((SELECT pg_catalog.sum(x.unprocessed) FROM lanes x WHERE x.organization_id = o.organization_id AND x.lane = 2), 0)::bigint AS side, COALESCE((SELECT y.key_bytes FROM keyed y WHERE y.organization_id = o.organization_id), 0)::bigint AS key_bytes FROM (SELECT x.organization_id FROM lanes x UNION SELECT y.organization_id FROM keyed y UNION SELECT s.organization_id FROM journal.budget_snapshot s WHERE s.scope = 'organization') AS o), total AS MATERIALIZED (SELECT COALESCE(pg_catalog.sum(x.unprocessed), 0)::bigint AS unprocessed, COALESCE(pg_catalog.sum(x.unprocessed) FILTER (WHERE x.lane = 2), 0)::bigint AS side FROM lanes x), organization_rows AS (INSERT INTO journal.budget_snapshot AS s (scope, organization_id, unprocessed_bytes, organization_unprocessed_bytes, side_pool_bytes, organization_side_bytes, key_bytes, organization_key_bytes, free_bytes, mode, n_live, horizon_lag_ms, written_at) SELECT 'organization', o.organization_id, t.unprocessed, o.unprocessed, t.side, o.side, $1::bigint, o.key_bytes, $2::bigint, $3::text, l.n, $4::bigint, c.at FROM orgs o, total t, live l, clock c ON CONFLICT (scope, organization_id, env_kind, source_class, bill_class) DO UPDATE SET unprocessed_bytes = EXCLUDED.unprocessed_bytes, organization_unprocessed_bytes = EXCLUDED.organization_unprocessed_bytes, side_pool_bytes = EXCLUDED.side_pool_bytes, organization_side_bytes = EXCLUDED.organization_side_bytes, key_bytes = EXCLUDED.key_bytes, organization_key_bytes = EXCLUDED.organization_key_bytes, free_bytes = EXCLUDED.free_bytes, mode = EXCLUDED.mode, n_live = EXCLUDED.n_live, horizon_lag_ms = EXCLUDED.horizon_lag_ms, written_at = EXCLUDED.written_at RETURNING 1), global_row AS (INSERT INTO journal.budget_snapshot AS s (counted_epoch, counted_txid, scope, organization_id, unprocessed_bytes, organization_unprocessed_bytes, side_pool_bytes, organization_side_bytes, key_bytes, organization_key_bytes, free_bytes, mode, n_live, horizon_lag_ms, written_at) SELECT $5::integer, $6::text::xid8, 'global', NULL, t.unprocessed, t.unprocessed, t.side, t.side, $1::bigint, $1::bigint, $2::bigint, $3::text, l.n, $4::bigint, c.at FROM total t, live l, clock c ON CONFLICT (scope, organization_id, env_kind, source_class, bill_class) DO UPDATE SET counted_epoch = EXCLUDED.counted_epoch, counted_txid = EXCLUDED.counted_txid, unprocessed_bytes = EXCLUDED.unprocessed_bytes, organization_unprocessed_bytes = EXCLUDED.organization_unprocessed_bytes, side_pool_bytes = EXCLUDED.side_pool_bytes, organization_side_bytes = EXCLUDED.organization_side_bytes, key_bytes = EXCLUDED.key_bytes, organization_key_bytes = EXCLUDED.organization_key_bytes, free_bytes = EXCLUDED.free_bytes, mode = EXCLUDED.mode, n_live = EXCLUDED.n_live, horizon_lag_ms = EXCLUDED.horizon_lag_ms, written_at = EXCLUDED.written_at RETURNING s.written_at) SELECT (SELECT pg_catalog.count(*) FROM organization_rows), (SELECT g.written_at FROM global_row g)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "WITH ordered AS MATERIALIZED (SELECT e.txid, e.seq, e.accepted_at, e.record_bytes, e.txid < $1::xid8 AS below, pg_catalog.row_number() OVER w AS n, pg_catalog.sum(e.record_bytes) OVER w - e.record_bytes AS before FROM (SELECT o.txid, o.seq, o.accepted_at, o.record_bytes FROM journal.event o ORDER BY o.txid, o.seq LIMIT $2::bigint + $3::bigint) AS e WINDOW w AS (ORDER BY e.txid, e.seq ROWS UNBOUNDED PRECEDING)), batch AS MATERIALIZED (SELECT r.txid, r.seq, r.n, r.record_bytes FROM ordered r WHERE r.below AND r.n <= $2::bigint AND r.before < $4::bigint) SELECT (SELECT pg_catalog.count(*) FROM batch), (SELECT COALESCE(pg_catalog.sum(b.record_bytes), 0)::bigint FROM batch b), (SELECT b.txid::text FROM batch b ORDER BY b.n DESC LIMIT 1), (SELECT b.seq FROM batch b ORDER BY b.n DESC LIMIT 1), (SELECT pg_catalog.min(r.accepted_at) FROM ordered r WHERE NOT (r.below AND r.n <= $2::bigint AND r.before < $4::bigint)), EXISTS (SELECT FROM ordered r WHERE r.below AND NOT (r.n <= $2::bigint AND r.before < $4::bigint))"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql.rs",
+      "WITH ordered AS MATERIALIZED (SELECT e.txid, e.seq, e.accepted_at, e.record_bytes, e.txid < $1::xid8 AS below, pg_catalog.row_number() OVER w AS n, pg_catalog.sum(e.record_bytes) OVER w - e.record_bytes AS before FROM (SELECT o.txid, o.seq, o.accepted_at, o.record_bytes FROM journal.event o WHERE (o.txid, o.seq) > ($5::xid8, $6::bigint) ORDER BY o.txid, o.seq LIMIT $2::bigint + $3::bigint) AS e WINDOW w AS (ORDER BY e.txid, e.seq ROWS UNBOUNDED PRECEDING)), batch AS MATERIALIZED (SELECT r.txid, r.seq, r.n, r.record_bytes FROM ordered r WHERE r.below AND r.n <= $2::bigint AND r.before < $4::bigint) SELECT (SELECT pg_catalog.count(*) FROM batch), (SELECT COALESCE(pg_catalog.sum(b.record_bytes), 0)::bigint FROM batch b), (SELECT b.txid::text FROM batch b ORDER BY b.n DESC LIMIT 1), (SELECT b.seq FROM batch b ORDER BY b.n DESC LIMIT 1), (SELECT pg_catalog.min(r.accepted_at) FROM ordered r WHERE NOT (r.below AND r.n <= $2::bigint AND r.before < $4::bigint)), EXISTS (SELECT FROM ordered r WHERE r.below AND NOT (r.n <= $2::bigint AND r.before < $4::bigint))"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "INSERT INTO journal.org_accepted_bytes AS a (organization_id, lane, bytes) SELECT r.organization_id, r.lane, r.bytes FROM unnest($1::uuid[], $2::smallint[], $3::bigint[]) AS r(organization_id, lane, bytes) ON CONFLICT (organization_id, lane) DO UPDATE SET bytes = EXCLUDED.bytes"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "INSERT INTO journal.sampler_cursor (dataset_id, activation_id, epoch, txid, seq) SELECT m.dataset_id, m.activation_id, m.epoch, NULL, NULL FROM journal.journal_meta m WHERE m.generation = 1 AND m.phase = 'active' AND m.operation_id IS NULL AND NOT EXISTS (SELECT FROM journal.sampler_cursor c) ON CONFLICT DO NOTHING"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT COALESCE(pg_catalog.sum(e.record_bytes), 0)::bigint FROM journal.event AS e WHERE e.accepted_at >= $1::timestamptz AND e.accepted_at < $2::timestamptz"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT COALESCE(pg_catalog.sum(k.keys), 0)::bigint FROM journal.key_usage AS k"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT EXISTS (SELECT FROM (SELECT pg_catalog.pg_get_expr(c.relpartbound, c.oid) AS bound FROM pg_catalog.pg_partition_tree('journal.event'::regclass) AS t JOIN pg_catalog.pg_class AS c ON c.oid = t.relid WHERE t.isleaf) AS l WHERE pg_catalog.split_part(l.bound, '''', 2)::timestamptz = $1::timestamptz AND pg_catalog.split_part(l.bound, '''', 4)::timestamptz = $2::timestamptz)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT d.database_bytes, d.wal_bytes FROM journal.db_size() AS d"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT j.dataset_id, j.activation_id, j.epoch, j.txid::text, j.seq, c.dataset_id, c.activation_id, c.epoch, c.txid::text, c.seq FROM (SELECT 1) AS one LEFT JOIN journal.journal_cursor j ON true LEFT JOIN journal.sampler_cursor c ON true"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT l.organization_id, l.lane, pg_catalog.sum(l.record_bytes)::bigint FROM (SELECT organization_id, record_bytes, CASE WHEN env_kind = 1 AND bill_class <> 3 THEN 1::smallint ELSE 2::smallint END AS lane FROM journal.event WHERE (txid, seq) <= ($1::xid8, $2::bigint)) AS l GROUP BY l.organization_id, l.lane"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT l.organization_id, l.lane, pg_catalog.sum(l.record_bytes)::bigint FROM (SELECT organization_id, record_bytes, CASE WHEN env_kind = 1 AND bill_class <> 3 THEN 1::smallint ELSE 2::smallint END AS lane FROM journal.event WHERE (txid, seq) > ($1::xid8, $2::bigint) AND (txid, seq) <= ($3::xid8, $4::bigint)) AS l GROUP BY l.organization_id, l.lane"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT p.organization_id, p.lane, p.bytes FROM journal.org_processed_bytes p"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT pg_catalog.current_setting('statement_timeout'), (SELECT s.source FROM pg_catalog.pg_settings AS s WHERE s.name = 'statement_timeout'), pg_catalog.current_setting('transaction_timeout'), (SELECT t.source FROM pg_catalog.pg_settings AS t WHERE t.name = 'transaction_timeout')"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT pg_catalog.set_config('statement_timeout', '10min', false), pg_catalog.set_config('transaction_timeout', '10min', false)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT pg_catalog.split_part(l.bound, '''', 2)::timestamptz, pg_catalog.split_part(l.bound, '''', 4)::timestamptz, pg_catalog.pg_total_relation_size(l.relid) FROM (SELECT t.relid, pg_catalog.pg_get_expr(c.relpartbound, c.oid) AS bound FROM pg_catalog.pg_partition_tree('journal.event'::regclass) AS t JOIN pg_catalog.pg_class AS c ON c.oid = t.relid WHERE t.isleaf) AS l WHERE l.bound LIKE 'FOR VALUES FROM (''%'') TO (''%'')' ORDER BY 1"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "SELECT s.kind, s.hour_utc, s.total_bytes FROM journal.key_stats() AS s"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "UPDATE journal.org_accepted_bytes AS a SET bytes = 0 WHERE a.bytes <> 0 AND NOT EXISTS (SELECT FROM unnest($1::uuid[], $2::smallint[]) AS r(organization_id, lane) WHERE r.organization_id = a.organization_id AND r.lane = a.lane)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "UPDATE journal.sampler_cursor AS c SET seq = c.seq WHERE c.dataset_id IS NOT DISTINCT FROM $1::uuid AND c.activation_id IS NOT DISTINCT FROM $2::uuid AND c.epoch IS NOT DISTINCT FROM $3::integer AND c.txid IS NOT DISTINCT FROM $4::xid8 AND c.seq IS NOT DISTINCT FROM $5::bigint AND EXISTS (SELECT FROM journal.journal_cursor j WHERE j.dataset_id IS NOT DISTINCT FROM $6::uuid AND j.activation_id IS NOT DISTINCT FROM $7::uuid AND j.epoch IS NOT DISTINCT FROM $8::integer AND j.txid IS NOT DISTINCT FROM $9::xid8 AND j.seq IS NOT DISTINCT FROM $10::bigint)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "WITH counted AS MATERIALIZED (SELECT s.kind, s.hour_utc, s.organization_id, s.keys FROM journal.key_stats($1::timestamptz, $2::timestamptz) AS s WHERE s.keys IS NOT NULL), upserted AS (INSERT INTO journal.key_usage AS k (organization_id, hour, kind, keys) SELECT c.organization_id, c.hour_utc, c.kind, c.keys FROM counted c ON CONFLICT (organization_id, hour, kind) DO UPDATE SET keys = EXCLUDED.keys RETURNING 1), removed AS (DELETE FROM journal.key_usage AS k WHERE k.hour >= $1::timestamptz AND k.hour < $2::timestamptz AND NOT EXISTS (SELECT FROM counted c WHERE c.organization_id = k.organization_id AND c.hour_utc = k.hour AND c.kind = k.kind) RETURNING 1) SELECT (SELECT pg_catalog.count(*) FROM upserted), (SELECT pg_catalog.count(*) FROM removed)"
+    ],
+    [
+      "crates/ingestion/src/budget_sampler/sql/upkeep.rs",
+      "WITH leaves AS MATERIALIZED (SELECT s.kind, s.hour_utc FROM journal.key_stats() AS s) DELETE FROM journal.key_usage AS k WHERE k.hour < pg_catalog.clock_timestamp() - interval '7 days' OR NOT EXISTS (SELECT FROM leaves l WHERE l.kind = k.kind AND l.hour_utc = k.hour)"
+    ]
+  ],
+  "cleanup_queries": [
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "ALTER TABLE journal.event DETACH PARTITION journal_part.event_detaching CONCURRENTLY"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "ALTER TABLE journal.event DETACH PARTITION journal_part.event_detaching FINALIZE"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "BEGIN ISOLATION LEVEL REPEATABLE READ"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "COMMIT"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "ROLLBACK"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT CASE WHEN pg_catalog.obj_description(c.oid, 'pg_class') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$' THEN pg_catalog.obj_description(c.oid, 'pg_class')::timestamp AT TIME ZONE 'UTC' END FROM pg_catalog.pg_class AS c WHERE c.oid = to_regclass('journal_part.event_detaching')"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT c.verdict, c.hour, c.replay FROM journal.cleanup_candidate($1, $2) AS c"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT d.verdict, d.deleted FROM journal.cleanup_delete($1, $2, $3) AS d"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT h.inhrelid IS NOT NULL, COALESCE(h.inhdetachpending, false) FROM pg_catalog.pg_class AS c LEFT JOIN pg_catalog.pg_inherits AS h ON h.inhrelid = c.oid WHERE c.oid = to_regclass('journal_part.event_detaching')"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT journal.cleanup_count($1)"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT journal.cleanup_drop_staged($1, $2)"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT journal.cleanup_leader_release()"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT journal.cleanup_leader_try()"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT journal.cleanup_stage_event($1, $2, $3)"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT journal.lifecycle_create_leaf($1, $2)::bigint"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT m.maint_paused_at, pg_catalog.clock_timestamp() FROM journal.journal_meta AS m"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT pg_catalog.set_config('statement_timeout', '11min', false), pg_catalog.set_config('transaction_timeout', '11min', false), pg_catalog.set_config('lock_timeout', '11min', false)"
+    ],
+    [
+      "crates/ingestion/src/journal_cleanup/sql.rs",
+      "SELECT pg_catalog.set_config('statement_timeout', '5s', false), pg_catalog.set_config('transaction_timeout', '5s', false), pg_catalog.set_config('lock_timeout', '1s', false)"
+    ]
+  ],
+  "processing_queries": [
+    [
+      "crates/processing/src/journal/barrier.rs",
+      "SELECT journal.standby_flush_lsn()::text"
+    ],
+    [
+      "crates/processing/src/journal/cas.rs",
+      "BEGIN"
+    ],
+    [
+      "crates/processing/src/journal/cas.rs",
+      "COMMIT"
+    ],
+    [
+      "crates/processing/src/journal/cas.rs",
+      "INSERT INTO journal.org_processed_bytes AS o (organization_id, lane, bytes) VALUES ($1, $2, $3) ON CONFLICT (organization_id, lane) DO UPDATE SET bytes = o.bytes + EXCLUDED.bytes"
+    ],
+    [
+      "crates/processing/src/journal/cas.rs",
+      "INSERT INTO journal.worker_restart AS w (dataset_id, activation_id, epoch, txid, seq, restarts, updated_at) VALUES ($1, $2, $3, $4::text::xid8, $5, 0, clock_timestamp()) ON CONFLICT (epoch) DO UPDATE SET dataset_id = EXCLUDED.dataset_id, activation_id = EXCLUDED.activation_id, txid = EXCLUDED.txid, seq = EXCLUDED.seq, restarts = 0, updated_at = EXCLUDED.updated_at"
+    ],
+    [
+      "crates/processing/src/journal/cas.rs",
+      "ROLLBACK"
+    ],
+    [
+      "crates/processing/src/journal/cas.rs",
+      "SELECT journal.commit_processing($1::uuid, $2::uuid, $3::integer, $4::text::xid8, $5::bigint, $6::text::xid8, $7::bigint, $8::timestamptz, $9::timestamptz, $10::bigint, $11::text::xid8, $12::uuid, $13::jsonb)"
+    ],
+    [
+      "crates/processing/src/journal/cas.rs",
+      "SET LOCAL synchronous_commit = local"
+    ],
+    [
+      "crates/processing/src/journal/durability.rs",
+      "SELECT COALESCE((SELECT b.mode = 'degraded' AND b.written_at <= pg_catalog.clock_timestamp() AND pg_catalog.clock_timestamp() - b.written_at <= interval '30 seconds' FROM journal.budget_snapshot b WHERE b.scope = 'global'), false)"
+    ],
+    [
+      "crates/processing/src/journal/leader.rs",
+      "SELECT c.registry_seq FROM journal.journal_cursor c"
+    ],
+    [
+      "crates/processing/src/journal/leader.rs",
+      "SELECT journal.processing_leader_try()"
+    ],
+    [
+      "crates/processing/src/journal/read.rs",
+      "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"
+    ],
+    [
+      "crates/processing/src/journal/read.rs",
+      "COMMIT"
+    ],
+    [
+      "crates/processing/src/journal/read.rs",
+      "ROLLBACK"
+    ],
+    [
+      "crates/processing/src/journal/read.rs",
+      "SELECT e.txid::text, e.seq, e.accepted_at, e.organization_id, e.project_id, e.environment_id, e.generation, e.source_class, e.event_id, e.analytic_date, e.batch_index, e.schema_version, e.cleaner_version, e.payload_format, e.late, e.clock_skew, e.has_business_key, e.env_kind, e.bill_class, e.record_bytes, e.payload FROM journal.event e WHERE (e.txid, e.seq) > ($3::xid8, $4::bigint) AND e.txid < $1::xid8 AND e.accepted_at >= ($5::timestamptz - interval '5 minutes') ORDER BY e.txid, e.seq LIMIT $2"
+    ],
+    [
+      "crates/processing/src/journal/read.rs",
+      "SELECT e.txid::text, e.seq, e.accepted_at, e.organization_id, e.project_id, e.environment_id, e.generation, e.source_class, e.event_id, e.analytic_date, e.batch_index, e.schema_version, e.cleaner_version, e.payload_format, e.late, e.clock_skew, e.has_business_key, e.env_kind, e.bill_class, e.record_bytes, e.payload FROM journal.event e WHERE (e.txid, e.seq) > ($3::xid8, $4::bigint) AND e.txid < $1::xid8 ORDER BY e.txid, e.seq LIMIT $2"
+    ],
+    [
+      "crates/processing/src/journal/read.rs",
+      "SELECT e.txid::text, e.seq, e.accepted_at, e.organization_id, e.project_id, e.environment_id, e.generation, e.source_class, e.event_id, e.analytic_date, e.batch_index, e.schema_version, e.cleaner_version, e.payload_format, e.late, e.clock_skew, e.has_business_key, e.env_kind, e.bill_class, e.record_bytes, e.payload FROM journal.event e WHERE e.txid < $1::xid8 ORDER BY e.txid, e.seq LIMIT $2"
+    ],
+    [
+      "crates/processing/src/journal/read.rs",
+      "SELECT pg_catalog.clock_timestamp()"
+    ],
+    [
+      "crates/processing/src/journal/read.rs",
+      "SELECT pg_catalog.pg_snapshot_xmin(pg_catalog.pg_current_snapshot())::text, pg_catalog.pg_snapshot_xmax(pg_catalog.pg_current_snapshot())::text, pg_catalog.pg_current_wal_flush_lsn()::text, m.dataset_id, m.activation_id, m.generation, c.dataset_id, c.activation_id, c.epoch, c.timestamp_state, c.txid::text, c.seq, c.accepted_at, c.processed_until, c.registry_seq, h.dataset_id, h.origin_activation_id, h.epoch, h.txid::text, h.seq, h.exposure_txid::text, h.exposure_seq, h.qualified_floor_p, h.exposure_state FROM journal.journal_meta m CROSS JOIN journal.journal_cursor c CROSS JOIN journal.processing_highwater h"
+    ],
+    [
+      "crates/processing/src/journal/restart.rs",
+      "INSERT INTO journal.worker_restart AS w (dataset_id, activation_id, epoch, txid, seq, restarts, updated_at) VALUES ($1, $2, $3, $4::text::xid8, $5, 1, clock_timestamp()) ON CONFLICT (epoch) DO UPDATE SET dataset_id = EXCLUDED.dataset_id, activation_id = EXCLUDED.activation_id, txid = CASE WHEN w.txid IS NOT DISTINCT FROM EXCLUDED.txid AND w.seq IS NOT DISTINCT FROM EXCLUDED.seq THEN w.txid ELSE EXCLUDED.txid END, seq = CASE WHEN w.txid IS NOT DISTINCT FROM EXCLUDED.txid AND w.seq IS NOT DISTINCT FROM EXCLUDED.seq THEN w.seq ELSE EXCLUDED.seq END, restarts = CASE WHEN w.txid IS NOT DISTINCT FROM EXCLUDED.txid AND w.seq IS NOT DISTINCT FROM EXCLUDED.seq THEN w.restarts + 1 ELSE 1 END, updated_at = EXCLUDED.updated_at RETURNING restarts"
+    ],
+    [
+      "crates/processing/src/journal/restart.rs",
+      "SELECT txid::text, seq, restarts FROM journal.worker_restart WHERE epoch = $1 AND dataset_id = $2 AND activation_id = $3"
+    ]
+  ],
+  "ledger_queries": [
+    [
+      "crates/metering/src/journal/read.rs",
+      "SELECT m.dataset_id, m.activation_id, m.generation, c.dataset_id, c.activation_id, c.epoch, c.timestamp_state, c.txid::text, c.seq, c.accepted_at, c.processed_until FROM journal.journal_meta m CROSS JOIN journal.journal_cursor c"
+    ],
+    [
+      "crates/metering/src/journal/read.rs",
+      "SELECT e.accepted_at FROM journal.event e WHERE e.txid = $1::xid8 AND e.seq = $2::bigint"
+    ],
+    [
+      "crates/metering/src/journal/read.rs",
+      "SELECT e.txid::text, e.seq, e.accepted_at, e.organization_id, e.environment_id, e.env_kind, e.source_class, e.bill_class, e.tariff_rules_version FROM journal.event e WHERE (e.txid, e.seq) <= ($1::xid8, $2::bigint) ORDER BY e.txid, e.seq LIMIT $3"
+    ],
+    [
+      "crates/metering/src/journal/read.rs",
+      "SELECT e.txid::text, e.seq, e.accepted_at, e.organization_id, e.environment_id, e.env_kind, e.source_class, e.bill_class, e.tariff_rules_version FROM journal.event e WHERE (e.txid, e.seq) > ($1::xid8, $2::bigint) AND (e.txid, e.seq) <= ($3::xid8, $4::bigint) ORDER BY e.txid, e.seq LIMIT $5"
+    ],
+    [
+      "crates/metering/src/journal/read.rs",
+      "SELECT e.txid::text, e.seq, e.accepted_at, e.organization_id, e.environment_id, e.env_kind, e.source_class, e.bill_class, e.tariff_rules_version FROM journal.event e WHERE (e.txid, e.seq) > ($1::xid8, $2::bigint) AND (e.txid, e.seq) <= ($3::xid8, $4::bigint) AND e.accepted_at >= ($5::timestamptz - interval '5 minutes') ORDER BY e.txid, e.seq LIMIT $6"
+    ],
+    [
+      "crates/metering/src/journal/mirror.rs",
+      "UPDATE journal.ledger_position SET dataset_id=$1, activation_id=$2, epoch=$3, txid=$4::xid8, seq=$5, at=$6 WHERE singleton"
+    ],
+    [
+      "crates/metering/src/journal/mirror.rs",
+      "INSERT INTO journal.ledger_position_history(dataset_id, activation_id, epoch, txid, seq, at) VALUES($1,$2,$3,$4::xid8,$5,$6)"
+    ],
+    [
+      "crates/metering/src/journal/mirror.rs",
+      "DELETE FROM journal.ledger_position_history WHERE at < now() - ($1::bigint * interval '1 second')"
+    ],
+    [
+      "crates/metering/src/journal/hourly.rs",
+      "SELECT evidence_kind, unavailable_reason, organization_scope_kind, organization_scope_id, source_dataset_id, source_activation_id, source_epoch, cut_txid::text, cut_seq, source_snapshot_id, scope_from, scope_to, organization_id, project_id, env_kind, source_class, hour_utc, billable, diagnostic FROM journal.quota_usage_hourly($1, $2, $3)"
+    ]
+  ],
+  "purge_queries": [
+    [
+      "crates/processing/src/deletion/journal/sql.rs",
+      "BEGIN ISOLATION LEVEL REPEATABLE READ"
+    ],
+    [
+      "crates/processing/src/deletion/journal/sql.rs",
+      "COMMIT"
+    ],
+    [
+      "crates/processing/src/deletion/journal/sql.rs",
+      "ROLLBACK"
+    ],
+    [
+      "crates/processing/src/deletion/journal/sql.rs",
+      "SELECT b.verdict, b.deleted FROM journal.purge_batch($1, $2, $3, $4, $5, $6) AS b"
+    ],
+    [
+      "crates/processing/src/deletion/journal/sql.rs",
+      "SELECT journal.cleanup_leader_release()"
+    ],
+    [
+      "crates/processing/src/deletion/journal/sql.rs",
+      "SELECT journal.cleanup_leader_try()"
+    ],
+    [
+      "crates/processing/src/deletion/journal/sql.rs",
+      "SELECT journal.purge_count($1, $2, $3, $4, $5)"
+    ],
+    [
+      "crates/processing/src/deletion/journal/sql.rs",
+      "SELECT p.relname::text, pg_catalog.substring(pg_catalog.pg_get_expr(c.relpartbound, c.oid), '^FOR VALUES FROM [(]''([^'']+)''[)] TO [(]''[^'']+''[)]$')::timestamptz FROM pg_catalog.pg_inherits AS h JOIN pg_catalog.pg_class AS c ON c.oid = h.inhrelid JOIN pg_catalog.pg_class AS p ON p.oid = h.inhparent WHERE h.inhparent IN ('journal.event'::regclass, 'journal.dedup_event_key'::regclass, 'journal.dedup_business_key'::regclass) AND NOT h.inhdetachpending ORDER BY 2, 1"
+    ],
+    [
+      "crates/processing/src/deletion/journal/sql.rs",
+      "SELECT pg_catalog.set_config('statement_timeout', '5s', false), pg_catalog.set_config('transaction_timeout', '5s', false), pg_catalog.set_config('lock_timeout', '1s', false)"
+    ]
+  ],
+  "restore_queries": [
+    [
+      "crates/ops/src/restore/journal/allocator.rs",
+      "SELECT dataset_id, generation, activation_id, phase, active_slot, incarnation, designated_target, target_incarnation, assignment_id, operation_id FROM journal.journal_meta"
+    ],
+    [
+      "crates/ops/src/restore/journal/allocator.rs",
+      "SELECT journal.publish_generation($1, $2)"
+    ],
+    [
+      "crates/ops/src/restore/journal/allocator.rs",
+      "SELECT journal.register_candidate($1, $2, $3, $4, $5, $6)"
+    ],
+    [
+      "crates/ops/src/restore/journal/allocator.rs",
+      "SELECT journal.reserve_generation($1, $2, $3, $4, $5)"
+    ],
+    [
+      "crates/ops/src/restore/journal/allocator.rs",
+      "SELECT pg_catalog.pg_current_wal_flush_lsn()::text"
+    ],
+    [
+      "crates/ops/src/restore/journal/allocator.rs",
+      "SELECT pg_catalog.pg_last_wal_replay_lsn()::text"
+    ],
+    [
+      "crates/ops/src/restore/journal/coverage.rs",
+      "SELECT cs.system_identifier, ck.timeline_id::bigint, pg_catalog.pg_current_wal_flush_lsn()::text, pg_catalog.pg_current_wal_insert_lsn()::text, pg_catalog.pg_walfile_name(pg_catalog.pg_current_wal_flush_lsn()), pg_catalog.pg_postmaster_start_time(), d.oid::bigint FROM pg_catalog.pg_control_system() cs CROSS JOIN pg_catalog.pg_control_checkpoint() ck CROSS JOIN pg_catalog.pg_database d WHERE d.datname=pg_catalog.current_database() AND session_user='failover' AND current_user='failover' AND pg_catalog.current_setting('row_security')='off' AND pg_catalog.current_setting('transaction_isolation')='repeatable read' AND pg_catalog.current_setting('transaction_read_only')=$1 AND NOT pg_catalog.pg_is_in_recovery() AND NOT EXISTS (SELECT FROM pg_catalog.pg_stat_activity a WHERE a.datname=d.datname AND a.usename IN ('ingest_writer','worker_reader','ledger_journal','budget_sampler','journal_guard','journal_maint'))"
+    ],
+    [
+      "crates/ops/src/restore/journal/cursors.rs",
+      "SELECT dataset_id, activation_id, epoch, generation FROM journal.journal_meta WHERE singleton"
+    ],
+    [
+      "crates/ops/src/restore/journal/cursors.rs",
+      "SELECT dataset_id, activation_id, epoch, txid::text, seq, at FROM journal.ledger_position WHERE singleton"
+    ],
+    [
+      "crates/ops/src/restore/journal/cursors.rs",
+      "SELECT dataset_id, activation_id, epoch, txid::text, seq, registry_seq, certificate_kind, processed_until FROM journal.journal_cursor WHERE singleton"
+    ],
+    [
+      "crates/ops/src/restore/journal/cursors.rs",
+      "SELECT txid::text, seq FROM journal.event ORDER BY txid, seq LIMIT 1"
+    ],
+    [
+      "crates/ops/src/restore/journal/cursors.rs",
+      "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+    ],
+    [
+      "crates/ops/src/restore/journal/exposure.rs",
+      "SELECT count(*), min(accepted_at), max(txid::text) FILTER (WHERE prev_txid IS NULL), max(seq) FILTER (WHERE prev_txid IS NULL), coalesce(bool_and(isfinite(accepted_at) AND txid>'0'::xid8 AND txid<='9223372036854775807'::xid8 AND seq BETWEEN 1 AND $3 AND (prev_txid IS NULL OR (txid,seq)<(prev_txid,prev_seq))),true) FROM (SELECT txid, seq, accepted_at, lag(txid) OVER w AS prev_txid, lag(seq) OVER w AS prev_seq FROM journal.event WHERE $1::text IS NULL OR (txid,seq)>($1::text::xid8,$2::bigint) WINDOW w AS (ORDER BY txid DESC, seq DESC)) AS suffix"
+    ],
+    [
+      "crates/ops/src/restore/journal/exposure.rs",
+      "SELECT e.txid::text,e.seq FROM journal.event e WHERE e.accepted_at>=$1 AND e.accepted_at<$2 AND ($3::text IS NULL OR (e.txid,e.seq)>($3::text::xid8,$4::bigint)) ORDER BY e.txid,e.seq LIMIT 4097"
+    ],
+    [
+      "crates/ops/src/restore/journal/exposure.rs",
+      "SELECT m.dataset_id, m.activation_id, m.epoch, h.txid::text, h.seq, h.closed_h::text, h.exposure_state, h.qualified_floor_p, h.exposure_continuity_id, h.exposure_continuity_sha256 FROM journal.journal_meta m CROSS JOIN journal.processing_highwater h WHERE m.singleton AND h.singleton AND session_user='failover' AND current_user='failover' AND pg_catalog.current_setting('row_security')='off' AND NOT pg_catalog.pg_is_in_recovery() AND m.phase='active' AND m.maint_paused_at IS NOT NULL AND m.generation=m.epoch AND (h.dataset_id,h.origin_activation_id,h.epoch)=(m.dataset_id,m.activation_id,m.epoch) AND h.ancestry_receipt_id IS NULL AND (h.exposure_dataset_id,h.exposure_activation_id,h.exposure_epoch)=(h.dataset_id,h.origin_activation_id,h.epoch) AND (h.exposure_txid,h.exposure_seq) IS NOT DISTINCT FROM (h.txid,h.seq) AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_inherits WHERE inhparent='journal.event'::regclass AND inhdetachpending)"
+    ],
+    [
+      "crates/ops/src/restore/journal/exposure.rs",
+      "SELECT txid::text, seq, pg_catalog.date_trunc('hour', accepted_at, 'UTC') FROM journal.event ORDER BY journal.event.txid, seq LIMIT 2"
+    ],
+    [
+      "crates/ops/src/restore/journal/exposure.rs",
+      "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+    ],
+    [
+      "crates/ops/src/restore/journal/hourly.rs",
+      "SELECT evidence_kind, unavailable_reason, organization_scope_kind, organization_scope_id, source_dataset_id, source_activation_id, source_epoch, cut_txid::text, cut_seq, source_snapshot_id, scope_from, scope_to, organization_id, project_id, env_kind, source_class, hour_utc, billable, diagnostic FROM journal.quota_usage_hourly($1, $2, $3)"
+    ],
+    [
+      "crates/ops/src/restore/journal/live.rs",
+      "SELECT c.oid::bigint, b.lo, NOT h.inhdetachpending AND n.nspname='journal' AND c.relkind='r' AND c.relpersistence='p' AND c.relispartition AND pg_catalog.pg_get_expr(c.relpartbound,c.oid)=pg_catalog.format('FOR VALUES FROM (%L) TO (%L)',b.lo,b.lo + interval '1 hour') FROM pg_catalog.pg_inherits h JOIN pg_catalog.pg_class c ON c.oid=h.inhrelid JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace CROSS JOIN LATERAL (SELECT pg_catalog.substring(pg_catalog.pg_get_expr(c.relpartbound,c.oid), '^FOR VALUES FROM [(]''([^'']+)''[)] TO [(]''[^'']+''[)]$')::timestamptz AS lo) b WHERE h.inhparent='journal.event'::regclass ORDER BY b.lo, c.oid LIMIT 4097"
+    ],
+    [
+      "crates/ops/src/restore/journal/live.rs",
+      "SELECT e.txid::text, e.seq, e.accepted_at FROM journal.event e WHERE (e.txid,e.seq)>($1::text::xid8,$2::bigint) ORDER BY e.txid,e.seq LIMIT 2048"
+    ],
+    [
+      "crates/ops/src/restore/journal/live.rs",
+      "SELECT m.incarnation, m.maint_paused_at, m.designated_target, m.target_incarnation, m.assignment_id, l.at, h.closed_h::text, h.exposure_continuity_sha256 FROM journal.journal_meta m CROSS JOIN journal.ledger_position l CROSS JOIN journal.processing_highwater h WHERE m.singleton AND l.singleton AND h.singleton AND session_user='failover' AND current_user='failover' AND pg_catalog.current_setting('row_security')='off' AND NOT pg_catalog.pg_is_in_recovery() AND m.phase='active' AND m.active_slot='slot_a' AND m.generation=1 AND m.epoch=1 AND m.operation_id IS NULL AND m.maint_paused_at IS NOT NULL AND m.dataset_id=$1 AND m.activation_id=$2 AND (l.dataset_id,l.activation_id,l.epoch)=(m.dataset_id,m.activation_id,m.epoch) AND l.txid::text=$3 AND l.seq=$4 AND NOT EXISTS (SELECT 1 FROM journal.ledger_position_history) AND NOT EXISTS (SELECT 1 FROM journal.generation_lineage) FOR SHARE OF m,l NOWAIT"
+    ],
+    [
+      "crates/ops/src/restore/journal/live.rs",
+      "SELECT m.incarnation, m.maint_paused_at, m.designated_target, m.target_incarnation, m.assignment_id, l.at, h.closed_h::text, h.exposure_continuity_sha256, ARRAY(SELECT CASE WHEN (p.dataset_id,p.activation_id,p.epoch,p.txid,p.seq)=(l.dataset_id,l.activation_id,l.epoch,l.txid,l.seq) THEN p.at END FROM journal.ledger_position_history p ORDER BY p.at LIMIT 4097) FROM journal.journal_meta m CROSS JOIN journal.ledger_position l CROSS JOIN journal.processing_highwater h WHERE m.singleton AND l.singleton AND h.singleton AND session_user='failover' AND current_user='failover' AND pg_catalog.current_setting('row_security')='off' AND NOT pg_catalog.pg_is_in_recovery() AND m.phase='active' AND m.active_slot='slot_a' AND m.generation=1 AND m.epoch=1 AND m.operation_id IS NULL AND m.maint_paused_at IS NOT NULL AND m.dataset_id=$1 AND m.activation_id=$2 AND (l.dataset_id,l.activation_id,l.epoch)=(m.dataset_id,m.activation_id,m.epoch) AND l.txid::text=$3 AND l.seq=$4 AND NOT EXISTS (SELECT 1 FROM journal.generation_lineage) FOR SHARE OF m,l NOWAIT"
+    ],
+    [
+      "crates/ops/src/restore/journal/live.rs",
+      "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"
+    ],
+    [
+      "crates/ops/src/restore/journal/mirror.rs",
+      "DELETE FROM journal.ledger_position_history"
+    ],
+    [
+      "crates/ops/src/restore/journal/mirror.rs",
+      "SELECT EXISTS (SELECT 1 FROM journal.journal_meta m JOIN journal.generation_lineage g ON g.dataset_id=m.dataset_id AND g.child_generation=m.generation AND g.child_activation_id=m.activation_id AND g.operation_id=m.operation_id AND g.target_slot=m.active_slot AND g.target_incarnation=m.incarnation WHERE m.singleton AND m.phase='pending' AND m.dataset_id=$1 AND m.activation_id=$2 AND m.generation=$3 AND m.operation_id=$4 AND g.parent_activation_id=$5 AND g.receipt_id=$6 AND g.receipt_sha256=$7 AND g.coverage_id=$8 AND g.coverage_sha256=$9 AND g.coverage_bytes=$10 AND g.coverage_rows=$11 AND g.certificate_kind='monotone_processed' AND g.closed_h::text=$12 AND g.surviving_txid::text=$13 AND g.surviving_seq=$14)"
+    ],
+    [
+      "crates/ops/src/restore/journal/mirror.rs",
+      "SELECT EXISTS (SELECT 1 FROM journal.ledger_position WHERE singleton AND dataset_id=$1 AND activation_id=$2 AND epoch=$3 AND txid::text IS NOT DISTINCT FROM $4 AND seq IS NOT DISTINCT FROM $5) AND NOT EXISTS (SELECT 1 FROM journal.ledger_position_history)"
+    ],
+    [
+      "crates/ops/src/restore/journal/mirror.rs",
+      "SELECT maint_paused_at IS NOT NULL AS paused FROM journal.journal_meta WHERE singleton FOR SHARE"
+    ],
+    [
+      "crates/ops/src/restore/journal/mirror.rs",
+      "UPDATE journal.journal_meta SET maint_paused_at = NULL, maint_pause_reason = NULL WHERE singleton AND maint_paused_at IS NOT NULL"
+    ],
+    [
+      "crates/ops/src/restore/journal/mirror.rs",
+      "UPDATE journal.journal_meta SET maint_paused_at = now(), maint_pause_reason = $1 WHERE singleton AND maint_paused_at IS NULL"
+    ],
+    [
+      "crates/ops/src/restore/journal/mirror.rs",
+      "UPDATE journal.ledger_position SET dataset_id=$1, activation_id=$2, epoch=$3, txid=$4::xid8, seq=$5, at=$6 WHERE singleton"
+    ],
+    [
+      "crates/ops/src/restore/journal/rollback.rs",
+      "SELECT EXISTS (SELECT FROM pg_catalog.pg_class AS c JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace WHERE n.nspname = 'journal_part' AND c.relname = 'event_detaching')"
+    ],
+    [
+      "crates/ops/src/restore/journal/rollback.rs",
+      "SELECT dataset_id, activation_id, epoch FROM journal.journal_meta WHERE singleton"
+    ],
+    [
+      "crates/ops/src/restore/journal/rollback.rs",
+      "SELECT dataset_id, activation_id, epoch, txid::text, seq, closed_h::text, processed_until FROM journal.journal_cursor WHERE singleton FOR UPDATE"
+    ],
+    [
+      "crates/ops/src/restore/journal/rollback.rs",
+      "SELECT journal.processing_leader_try_failover()"
+    ],
+    [
+      "crates/ops/src/restore/journal/rollback.rs",
+      "SELECT maint_paused_at IS NOT NULL AS paused FROM journal.journal_meta WHERE singleton FOR SHARE"
+    ],
+    [
+      "crates/ops/src/restore/journal/rollback.rs",
+      "SELECT txid::text, seq, closed_h::text FROM journal.processing_highwater WHERE singleton"
+    ],
+    [
+      "crates/ops/src/restore/journal/rollback.rs",
+      "UPDATE journal.journal_cursor SET dataset_id=$1, activation_id=$2, epoch=$3, txid=$4::text::xid8, seq=$5, accepted_at=$6, processed_until=$7, certificate_kind=$8, closed_h=$9::text::xid8, prefix_receipt_id=NULL, timestamp_state=$10 WHERE singleton"
+    ]
+  ]
+}

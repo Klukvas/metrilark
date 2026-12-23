@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_diag_server_now*/ SELECT now() AS server_now",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2f71d2284c242b35037e730166f9b5276cc2761d57d4b0baf40859a9f4358261"
+}

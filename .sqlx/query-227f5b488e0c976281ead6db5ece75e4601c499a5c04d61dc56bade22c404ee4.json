@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_usage_organization*/ SELECT trial_started_at FROM public.organization WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "trial_started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "trial_started_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "227f5b488e0c976281ead6db5ece75e4601c499a5c04d61dc56bade22c404ee4"
+}

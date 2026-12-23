@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_verification*/ UPDATE public.deletion_job SET verification=$2 WHERE id=$1 AND state='deleting.verifying'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9848861c2a25a0c339cdc0800ecf5193338b0be9bd81885c335ce4d0c77c192b"
+}

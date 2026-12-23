@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_sessions_delete*/ DELETE FROM public.auth_session WHERE revoked_at<=$1 OR idle_expires_at<=$1 OR absolute_expires_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0c5ad5ef66e3bf1b50a431884c3a36a17a3fffb2a8881d3bc13d22cecc5508c0"
+}

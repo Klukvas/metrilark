@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_webhook_paid*/ UPDATE public.organization SET unpaid_since=NULL WHERE id=$1 AND unpaid_since IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "955431ae0a2b6f11582bc4fd5bd9e8b29b28bdfa7bce0b3f524777c759762dd6"
+}

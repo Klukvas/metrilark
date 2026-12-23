@@ -1,0 +1,809 @@
+rule_files:
+  - ../alerting/backup_deletion_auth.yml
+evaluation_interval: 30s
+tests:
+  - name: healthy archiving and repositories stay quiet
+    interval: 1m
+    input_series:
+      - series: 'pg_stat_archiver_failed_count{job="postgres",instance="cp-1"}'
+        values: '0x30'
+      - series: 'pg_stat_archiver_last_archive_age{job="postgres",instance="cp-1"}'
+        values: '40x30'
+      - series: 'pgbackrest_repo_archive_gap{job="node",instance="node-1",repo="1"}'
+        values: '0x30'
+      - series: 'pgbackrest_repo_archive_gap{job="node",instance="node-1",repo="2"}'
+        values: '0x30'
+      - series: 'pgbackrest_repo_archive_gap_unknown{job="node",instance="node-1",repo="1"}'
+        values: '0x30'
+      - series: 'pgbackrest_repo_archive_gap_unknown{job="node",instance="node-1",repo="2"}'
+        values: '0x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: wal_archive_failing_alert
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: pitr_gap_repo1
+        exp_alerts: []
+  - name: growing failed_count fires
+    interval: 1m
+    input_series:
+      - series: 'pg_stat_archiver_failed_count{job="postgres",instance="cp-1"}'
+        values: '0x10 1+1x20'
+      - series: 'pg_stat_archiver_last_archive_age{job="postgres",instance="cp-1"}'
+        values: '40x30'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: wal_archive_failing_alert
+        exp_alerts:
+          - exp_labels: {severity: alert, job: postgres, instance: cp-1}
+            exp_annotations:
+              summary: "WAL archiving fails or a pgBackRest repository falls behind"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md
+  - name: last archived segment older than 5 min fires
+    interval: 1m
+    input_series:
+      - series: 'pg_stat_archiver_failed_count{job="postgres",instance="cp-1"}'
+        values: '0x30'
+      - series: 'pg_stat_archiver_last_archive_age{job="postgres",instance="cp-1"}'
+        values: '0+60x30'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: wal_archive_failing_alert
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: wal_archive_failing_alert
+        exp_alerts:
+          - exp_labels: {severity: alert, job: postgres, instance: cp-1}
+            exp_annotations:
+              summary: "WAL archiving fails or a pgBackRest repository falls behind"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md
+  - name: unreadable repo2 and a repo2 gap fire per repository
+    interval: 1m
+    input_series:
+      - series: 'pgbackrest_repo_archive_gap{job="node",instance="node-1",repo="1"}'
+        values: '0x30'
+      - series: 'pgbackrest_repo_archive_gap{job="node",instance="node-2",repo="2"}'
+        values: '5x30'
+      - series: 'pgbackrest_repo_archive_gap_unknown{job="node",instance="node-1",repo="2"}'
+        values: '1x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: wal_archive_failing_alert
+        exp_alerts:
+          - exp_labels: {severity: alert, job: node, instance: node-1, repo: "2"}
+            exp_annotations:
+              summary: "WAL archiving fails or a pgBackRest repository falls behind"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md
+          - exp_labels: {severity: alert, job: node, instance: node-2, repo: "2"}
+            exp_annotations:
+              summary: "WAL archiving fails or a pgBackRest repository falls behind"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md
+      - eval_time: 10m
+        alertname: pitr_gap_repo1
+        exp_alerts: []
+  - name: repo1 gap pages
+    interval: 1m
+    input_series:
+      - series: 'pgbackrest_repo_archive_gap{job="node",instance="node-1",repo="1"}'
+        values: '3x30'
+      - series: 'pgbackrest_repo_archive_gap_unknown{job="node",instance="node-1",repo="1"}'
+        values: '0x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: pitr_gap_repo1
+        exp_alerts:
+          - exp_labels: {severity: page, job: node, instance: node-1, repo: "1"}
+            exp_annotations:
+              summary: "WAL segments are missing from pgBackRest repo1: PITR has a gap"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#разрыв-pitr-в-repo1
+      - eval_time: 10m
+        alertname: wal_archive_failing_alert
+        exp_alerts: []
+  - name: an unreadable tail lag alerts, a readable one stays quiet
+    interval: 1m
+    input_series:
+      - series: 'pgbackrest_repo_archive_lag_unknown{job="node",instance="node-1",repo="1"}'
+        values: '1x30'
+      - series: 'pgbackrest_repo_archive_lag_unknown{job="node",instance="node-1",repo="2"}'
+        values: '0x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: wal_archive_failing_alert
+        exp_alerts:
+          - exp_labels: {severity: alert, job: node, instance: node-1, repo: "1"}
+            exp_annotations:
+              summary: "WAL archiving fails or a pgBackRest repository falls behind"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md
+
+  # wal_archive_stalled_page. Samples every minute; the last archived segment
+  # is counted between minute 19 and 20 (archived_count 19 -> 20), failures
+  # start at minute 21 and are counted every minute. 28 min is 8 min after
+  # the last success, 32 min is 12 min after it; 29-31 min are left out because
+  # which sample a 10 min window includes at its edge differs between
+  # Prometheus versions.
+  - name: archiving that fails for 12 min without one success pages, 8 min stays quiet
+    interval: 1m
+    input_series:
+      - series: 'pg_stat_archiver_failed_count{job="postgres",instance="cp-1"}'
+        values: '0x20 1+1x40'
+      - series: 'pg_stat_archiver_archived_count{job="postgres",instance="cp-1"}'
+        values: '0+1x20 20x40'
+    alert_rule_test:
+      - {eval_time: 20m, alertname: wal_archive_stalled_page, exp_alerts: []}
+      - {eval_time: 28m, alertname: wal_archive_stalled_page, exp_alerts: []}
+      - eval_time: 32m
+        alertname: wal_archive_stalled_page
+        exp_alerts:
+          - exp_labels: {severity: page, job: postgres, instance: cp-1}
+            exp_annotations:
+              summary: "PostgreSQL has archived no WAL for 10 min and archiving keeps failing: PITR is falling behind"
+              description: "The archiver stops for both repositories while either one fails, WAL waits in pg_wal (about 3-8 h until the 8 GiB queue overflows and drops it)"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+  - name: failures that stop and archiving that resumes clear the page
+    interval: 1m
+    input_series:
+      # Failing from minute 21 to 36, the archiver succeeds again between minutes 38 and 39.
+      - series: 'pg_stat_archiver_failed_count{job="postgres",instance="cp-1"}'
+        values: '0x20 1+1x15 16x30'
+      - series: 'pg_stat_archiver_archived_count{job="postgres",instance="cp-1"}'
+        values: '0+1x20 20x17 21+1x30'
+    alert_rule_test:
+      - eval_time: 36m
+        alertname: wal_archive_stalled_page
+        exp_alerts:
+          - exp_labels: {severity: page, job: postgres, instance: cp-1}
+            exp_annotations:
+              summary: "PostgreSQL has archived no WAL for 10 min and archiving keeps failing: PITR is falling behind"
+              description: "The archiver stops for both repositories while either one fails, WAL waits in pg_wal (about 3-8 h until the 8 GiB queue overflows and drops it)"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+      - {eval_time: 42m, alertname: wal_archive_stalled_page, exp_alerts: []}
+      - {eval_time: 60m, alertname: wal_archive_stalled_page, exp_alerts: []}
+  - name: an idle database with an old last archive stays quiet
+    interval: 1m
+    input_series:
+      # Nothing to archive: counters flat, last_archive_age grows for hours.
+      - series: 'pg_stat_archiver_failed_count{job="postgres",instance="cp-1"}'
+        values: '0x120'
+      - series: 'pg_stat_archiver_archived_count{job="postgres",instance="cp-1"}'
+        values: '100x120'
+      - series: 'pg_stat_archiver_last_archive_age{job="postgres",instance="cp-1"}'
+        values: '4000+60x120'
+    alert_rule_test:
+      - {eval_time: 30m, alertname: wal_archive_stalled_page, exp_alerts: []}
+      - {eval_time: 100m, alertname: wal_archive_stalled_page, exp_alerts: []}
+  - name: one failure on an idle database that succeeds on retry stays quiet
+    interval: 1m
+    input_series:
+      # The failure at minute 31, the retry succeeds at minute 32.
+      - series: 'pg_stat_archiver_failed_count{job="postgres",instance="cp-1"}'
+        values: '0x30 1x40'
+      - series: 'pg_stat_archiver_archived_count{job="postgres",instance="cp-1"}'
+        values: '100x31 101x40'
+      - series: 'pg_stat_archiver_last_archive_age{job="postgres",instance="cp-1"}'
+        values: '4000x31 0+60x40'
+    alert_rule_test:
+      - {eval_time: 33m, alertname: wal_archive_stalled_page, exp_alerts: []}
+      - {eval_time: 45m, alertname: wal_archive_stalled_page, exp_alerts: []}
+  - name: a series younger than 10 min cannot page, an older one can
+    interval: 1m
+    input_series:
+      # An exporter restart: the series starts at minute 0 and the archiver fails from the start.
+      - series: 'pg_stat_archiver_failed_count{job="postgres",instance="cp-1"}'
+        values: '0+1x40'
+      - series: 'pg_stat_archiver_archived_count{job="postgres",instance="cp-1"}'
+        values: '5x40'
+    alert_rule_test:
+      - {eval_time: 8m, alertname: wal_archive_stalled_page, exp_alerts: []}
+      - eval_time: 20m
+        alertname: wal_archive_stalled_page
+        exp_alerts:
+          - exp_labels: {severity: page, job: postgres, instance: cp-1}
+            exp_annotations:
+              summary: "PostgreSQL has archived no WAL for 10 min and archiving keeps failing: PITR is falling behind"
+              description: "The archiver stops for both repositories while either one fails, WAL waits in pg_wal (about 3-8 h until the 8 GiB queue overflows and drops it)"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+  - name: a scrape gap on a healthy busy database stays quiet
+    interval: 1m
+    input_series:
+      # Samples 21-23 are missing (3 min, inside the 5 min lookback); archiving keeps succeeding.
+      - series: 'pg_stat_archiver_failed_count{job="postgres",instance="cp-1"}'
+        values: '0x20 _ _ _ 0x40'
+      - series: 'pg_stat_archiver_archived_count{job="postgres",instance="cp-1"}'
+        values: '0+1x20 _ _ _ 24+1x40'
+    alert_rule_test:
+      - {eval_time: 22m, alertname: wal_archive_stalled_page, exp_alerts: []}
+      - {eval_time: 40m, alertname: wal_archive_stalled_page, exp_alerts: []}
+  - name: no postgres exporter series stays quiet
+    interval: 1m
+    input_series:
+      - series: 'up{job="postgres",instance="cp-1"}'
+        values: '0x60'
+    alert_rule_test:
+      - {eval_time: 40m, alertname: wal_archive_stalled_page, exp_alerts: []}
+
+  - name: shadow non-empty for more than 6 h pages
+    interval: 1m
+    input_series:
+      - series: 'clickhouse_backup_shadow_bytes{job="node",instance="node-1"}'
+        values: '4096x400'
+    alert_rule_test:
+      - eval_time: 5h
+        alertname: clickhouse_backup_shadow_nonempty
+        exp_alerts: []
+      - eval_time: 6h10m
+        alertname: clickhouse_backup_shadow_nonempty
+        exp_alerts:
+          - exp_labels: {severity: page, job: node, instance: node-1}
+            exp_annotations:
+              summary: "ClickHouse shadow/ has not been empty for more than 6 h"
+              runbook_url: docs/operations/runbooks/backup-rotation-failure.md#остатки-freeze
+  - name: shadow cleared by the next run stays quiet
+    interval: 1m
+    input_series:
+      - series: 'clickhouse_backup_shadow_bytes{job="node",instance="node-1"}'
+        values: '4096x120 0x300'
+    alert_rule_test:
+      - eval_time: 6h10m
+        alertname: clickhouse_backup_shadow_nonempty
+        exp_alerts: []
+
+  - name: ledger lock shorter than 30 days fires
+    interval: 1m
+    input_series:
+      - series: 'ledger_archive_min_lock_seconds{job="worker",instance="worker-1"}'
+        values: '864000x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ledger_archive_lock_short
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1}
+            exp_annotations:
+              summary: "A ledger/ archive object is locked for less than 30 days"
+  - name: ledger lock of 60 days stays quiet
+    interval: 1m
+    input_series:
+      - series: 'ledger_archive_min_lock_seconds{job="worker",instance="worker-1"}'
+        values: '5184000x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ledger_archive_lock_short
+        exp_alerts: []
+  # Samples every 2 min, inside the 5-min lookback, so `for` sees an
+  # unbroken series: success at 2 min, then the monthly run on day 30 fails
+  # and the timestamp stays put; worker-2 never finished a run.
+  - name: ledger lock run older than 35 days fires
+    interval: 2m
+    input_series:
+      - series: 'ledger_archive_lock_last_success_timestamp_seconds{job="worker",instance="worker-1"}'
+        values: '0 120x27000'
+      - series: 'ledger_archive_lock_last_success_timestamp_seconds{job="worker",instance="worker-2"}'
+        values: '0x27000'
+    alert_rule_test:
+      - eval_time: 35d
+        alertname: ledger_archive_lock_run_stale
+        exp_alerts: []
+      - eval_time: 37d
+        alertname: ledger_archive_lock_run_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The ledger/ archive lock run has not finished for more than 35 days, or not since start"
+  # Run at 2 min, then the monthly run at 30 days.
+  - name: monthly ledger lock runs stay quiet
+    interval: 2m
+    input_series:
+      - series: 'ledger_archive_lock_last_success_timestamp_seconds{job="worker",instance="worker-1"}'
+        values: '0 120x21600 2592000x21600'
+    alert_rule_test:
+      - eval_time: 30d
+        alertname: ledger_archive_lock_run_stale
+        exp_alerts: []
+      - eval_time: 59d
+        alertname: ledger_archive_lock_run_stale
+        exp_alerts: []
+  - name: ledger lock run that never finished since start fires after three hours
+    interval: 2m
+    input_series:
+      - series: 'ledger_archive_lock_last_success_timestamp_seconds{job="worker",instance="worker-1"}'
+        values: '0x150'
+    alert_rule_test:
+      - eval_time: 2h
+        alertname: ledger_archive_lock_run_stale
+        exp_alerts: []
+      - eval_time: 4h
+        alertname: ledger_archive_lock_run_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The ledger/ archive lock run has not finished for more than 35 days, or not since start"
+  - name: disabled ledger archive publishes nothing and stays quiet
+    interval: 1h
+    input_series:
+      - series: 'ledger_archive_min_lock_seconds{job="worker",instance="worker-1"}'
+        values: '_x10'
+    alert_rule_test:
+      - eval_time: 5h
+        alertname: ledger_archive_lock_run_stale
+        exp_alerts: []
+
+  - name: exports over 15 GB and an overdue keyless object fire
+    interval: 1m
+    input_series:
+      - series: 'exports_stored_bytes{job="worker",instance="worker-1"}'
+        values: '16e9x20'
+      - series: 'exports_stored_bytes{job="worker",instance="worker-2"}'
+        values: '16e9x20'
+      - series: 'exports_keyless_object_oldest_seconds{job="worker",instance="worker-1"}'
+        values: '172500+60x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: exports_bucket_over_15gb
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: exports_bucket_over_15gb
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Exports bucket holds more than 15 GB"
+      - eval_time: 10m
+        alertname: export_keyless_object_overdue
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "An export object without a key is older than 48 h"
+  - name: exports within budget stay quiet
+    interval: 1m
+    input_series:
+      - series: 'exports_stored_bytes{job="worker",instance="worker-1"}'
+        values: '14e9x20'
+      - series: 'exports_keyless_object_oldest_seconds{job="worker",instance="worker-1"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: exports_bucket_over_15gb
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: export_keyless_object_overdue
+        exp_alerts: []
+
+  - name: first verify finding on a fresh counter pages
+    interval: 1m
+    input_series:
+      - series: 'deletion_runner_alerts_total{job="worker",instance="worker-1",code="deletion_verify_found_rows"}'
+        values: '_x10 1x30'
+      - series: 'deletion_runner_alerts_total{job="worker",instance="worker-1",code="fence_copy_missing"}'
+        values: '_x10 1+1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: deletion_verify_rows_found
+        exp_alerts:
+          - exp_labels: {severity: page, job: worker, instance: worker-1, code: deletion_verify_found_rows}
+            exp_annotations:
+              summary: "Deletion verification found rows of a deleted scope"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md#проверка-нашла-строки
+  - name: repeated finding on an old counter pages
+    interval: 1m
+    input_series:
+      - series: 'deletion_runner_alerts_total{job="worker",instance="worker-1",code="deletion_verify_found_rows_again"}'
+        values: '1x80 2x20'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: deletion_verify_rows_found
+        exp_alerts:
+          - exp_labels: {severity: page, job: worker, instance: worker-1, code: deletion_verify_found_rows_again}
+            exp_annotations:
+              summary: "Deletion verification found rows of a deleted scope"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md#проверка-нашла-строки
+  - name: other runner codes and an old finding stay quiet
+    interval: 1m
+    input_series:
+      - series: 'deletion_runner_alerts_total{job="worker",instance="worker-1",code="deletion_verify_found_rows"}'
+        values: '1x100'
+      - series: 'deletion_runner_alerts_total{job="worker",instance="worker-1",code="fence_copy_missing"}'
+        values: '1+1x100'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: deletion_verify_rows_found
+        exp_alerts: []
+
+  - name: autodelete deferred three passes in a row fires
+    interval: 1m
+    input_series:
+      - series: 'metrilark_autodelete_deferred{job="api",instance="api-1"}'
+        values: '0x5 4x14 0x20'
+    alert_rule_test:
+      - eval_time: 19m
+        alertname: autodelete_deferred
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-1}
+            exp_annotations:
+              summary: "Auto-deletion deferred three timer passes in a row"
+              runbook_url: docs/operations/runbooks/autodelete-deferred.md
+  - name: autodelete deferred one pass stays quiet
+    interval: 1m
+    input_series:
+      - series: 'metrilark_autodelete_deferred{job="api",instance="api-1"}'
+        values: '0x5 4x4 0x30'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: autodelete_deferred
+        exp_alerts: []
+      - eval_time: 19m
+        alertname: autodelete_deferred
+        exp_alerts: []
+  - name: autodelete deferred two passes stays quiet
+    interval: 1m
+    input_series:
+      - series: 'metrilark_autodelete_deferred{job="api",instance="api-1"}'
+        values: '0x5 4x9 0x30'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: autodelete_deferred
+        exp_alerts: []
+      - eval_time: 19m
+        alertname: autodelete_deferred
+        exp_alerts: []
+
+  - name: suppression fuse trips on a fresh counter
+    interval: 1m
+    input_series:
+      - series: 'email_suppression_fuse_tripped_total{job="api",instance="api-1"}'
+        values: '_x10 1x30'
+      - series: 'email_suppression_sync_writes_total{job="api",instance="api-1"}'
+        values: '100x40'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: email_suppression_sync_cap
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-1}
+            exp_annotations:
+              summary: "Synchronous suppression writes hit 100 per hour on an instance"
+              runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+  - name: writes counter alone does not trip the fuse alert
+    interval: 1m
+    input_series:
+      - series: 'email_suppression_sync_writes_total{job="api",instance="api-1"}'
+        values: '0+5x40'
+      - series: 'email_suppression_fuse_tripped_total{job="api",instance="api-1"}'
+        values: '2x100'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: email_suppression_sync_cap
+        exp_alerts: []
+
+  - name: sender failure on an old counter fires
+    interval: 1m
+    input_series:
+      - series: 'email_smtp_failures_total{job="api",instance="api-1",kind="sender"}'
+        values: '3x80 4x20'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: smtp_5xx_misrouted
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-1, kind: sender}
+            exp_annotations:
+              summary: "SMTP refused a letter for a reason other than the address"
+              runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+  - name: first refusal on a fresh counter fires
+    interval: 1m
+    input_series:
+      - series: 'email_smtp_failures_total{job="api",instance="api-1",kind="refused"}'
+        values: '_x10 1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: smtp_5xx_misrouted
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-1, kind: refused}
+            exp_annotations:
+              summary: "SMTP refused a letter for a reason other than the address"
+              runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+  - name: old SMTP failures stay quiet
+    interval: 1m
+    input_series:
+      - series: 'email_smtp_failures_total{job="api",instance="api-1",kind="sender"}'
+        values: '3x100'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: smtp_5xx_misrouted
+        exp_alerts: []
+
+  - name: container above 80 % of mem_limit fires
+    interval: 1m
+    input_series:
+      - series: 'container_memory_working_set_bytes{job="cadvisor",instance="cadvisor:8080",name="api",id="/docker/a"}'
+        values: '900x20'
+      - series: 'container_spec_memory_limit_bytes{job="cadvisor",instance="cadvisor:8080",name="api",id="/docker/a"}'
+        values: '1000x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: process_memory_80
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: process_memory_80
+        exp_alerts:
+          - exp_labels: {severity: alert, job: cadvisor, instance: "cadvisor:8080", name: api, id: /docker/a}
+            exp_annotations:
+              summary: "Container api uses more than 80 % of its mem_limit"
+  - name: container below its limit or without one stays quiet
+    interval: 1m
+    input_series:
+      - series: 'container_memory_working_set_bytes{job="cadvisor",instance="cadvisor:8080",name="api",id="/docker/a"}'
+        values: '500x20'
+      - series: 'container_spec_memory_limit_bytes{job="cadvisor",instance="cadvisor:8080",name="api",id="/docker/a"}'
+        values: '1000x20'
+      - series: 'container_memory_working_set_bytes{job="cadvisor",instance="cadvisor:8080",name="caddy",id="/docker/b"}'
+        values: '900x20'
+      - series: 'container_spec_memory_limit_bytes{job="cadvisor",instance="cadvisor:8080",name="caddy",id="/docker/b"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: process_memory_80
+        exp_alerts: []
+  - name: copy waiting for .done.json over 26 h fires per store, a fresh one stays quiet
+    interval: 1m
+    input_series:
+      # pg: the oldest record is 25 h old at the start and crosses 26 h at minute 60.
+      - series: 'metrilark_backup_done_pending_oldest_age_seconds{job="node",instance="main",store="pg"}'
+        values: '90000+60x120'
+      - series: 'metrilark_backup_done_pending_oldest_age_seconds{job="node",instance="main",store="ch"}'
+        values: '0x120'
+    alert_rule_test:
+      - {eval_time: 30m, alertname: backup_done_pending_stale, exp_alerts: []}
+      - eval_time: 90m
+        alertname: backup_done_pending_stale
+        exp_alerts:
+          - exp_labels: {severity: alert, store: pg}
+            exp_annotations:
+              summary: "A backup copy of store pg has waited for .done.json for more than 26 h"
+              runbook_url: docs/operations/runbooks/backup-done-pending.md
+  - name: a ClickHouse copy older than 25 h pages while the pg copy is fresh
+    interval: 1m
+    input_series:
+      - series: 'metrilark_backup_last_success_timestamp_seconds{job="node",instance="main",store="ch"}'
+        values: '0x1700'
+      - series: 'metrilark_backup_last_success_timestamp_seconds{job="node",instance="main",store="pg"}'
+        values: '0+60x1700'
+    alert_rule_test:
+      - {eval_time: 24h, alertname: clickhouse_backup_stale, exp_alerts: []}
+      - eval_time: 26h
+        alertname: clickhouse_backup_stale
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "No ClickHouse backup has finished in the last 25 h"
+              runbook_url: docs/operations/runbooks/backup-rotation-failure.md#копии-стареют
+  - name: a fresh ClickHouse copy stays quiet
+    interval: 1m
+    input_series:
+      - series: 'metrilark_backup_last_success_timestamp_seconds{job="node",instance="main",store="ch"}'
+        values: '0+60x1700'
+    alert_rule_test:
+      - {eval_time: 26h, alertname: clickhouse_backup_stale, exp_alerts: []}
+  - name: no ClickHouse stamp at all pages
+    interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="main"}'
+        values: '1x60'
+    alert_rule_test:
+      - {eval_time: 5m, alertname: clickhouse_backup_stale, exp_alerts: []}
+      - eval_time: 15m
+        alertname: clickhouse_backup_stale
+        exp_alerts:
+          - exp_labels: {severity: page, store: ch}
+            exp_annotations:
+              summary: "No ClickHouse backup has finished in the last 25 h"
+              runbook_url: docs/operations/runbooks/backup-rotation-failure.md#копии-стареют
+  - name: a PostgreSQL copy older than 30 h alerts while the ClickHouse copy is fresh
+    interval: 1m
+    input_series:
+      - series: 'metrilark_backup_last_success_timestamp_seconds{job="node",instance="main",store="pg"}'
+        values: '0x2000'
+      - series: 'metrilark_backup_last_success_timestamp_seconds{job="node",instance="main",store="ch"}'
+        values: '0+60x2000'
+    alert_rule_test:
+      - {eval_time: 29h, alertname: postgres_backup_stale, exp_alerts: []}
+      - {eval_time: 30h5m, alertname: postgres_backup_stale, exp_alerts: []}
+      - eval_time: 31h
+        alertname: postgres_backup_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "No PostgreSQL backup has finished in the last 30 h"
+              runbook_url: docs/operations/runbooks/backup-rotation-failure.md#копии-стареют
+      - {eval_time: 31h, alertname: clickhouse_backup_stale, exp_alerts: []}
+  - name: a fresh PostgreSQL copy stays quiet, a stale ClickHouse copy does not fire the pg rule
+    interval: 1m
+    input_series:
+      - series: 'metrilark_backup_last_success_timestamp_seconds{job="node",instance="main",store="pg"}'
+        values: '0+60x2000'
+      - series: 'metrilark_backup_last_success_timestamp_seconds{job="node",instance="main",store="ch"}'
+        values: '0x2000'
+    alert_rule_test:
+      - {eval_time: 31h, alertname: postgres_backup_stale, exp_alerts: []}
+  - name: no PostgreSQL stamp at all alerts after 10 min while the ClickHouse stamp exists
+    interval: 1m
+    input_series:
+      - series: 'metrilark_backup_last_success_timestamp_seconds{job="node",instance="main",store="ch"}'
+        values: '0+60x60'
+    alert_rule_test:
+      - {eval_time: 5m, alertname: postgres_backup_stale, exp_alerts: []}
+      - eval_time: 15m
+        alertname: postgres_backup_stale
+        exp_alerts:
+          - exp_labels: {severity: alert, store: pg}
+            exp_annotations:
+              summary: "No PostgreSQL backup has finished in the last 30 h"
+              runbook_url: docs/operations/runbooks/backup-rotation-failure.md#копии-стареют
+  - name: no backup stamp of any store alerts for PostgreSQL after 10 min
+    interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="main"}'
+        values: '1x60'
+    alert_rule_test:
+      - {eval_time: 5m, alertname: postgres_backup_stale, exp_alerts: []}
+      - eval_time: 15m
+        alertname: postgres_backup_stale
+        exp_alerts:
+          - exp_labels: {severity: alert, store: pg}
+            exp_annotations:
+              summary: "No PostgreSQL backup has finished in the last 30 h"
+              runbook_url: docs/operations/runbooks/backup-rotation-failure.md#копии-стареют
+  - name: a short scrape gap of the PostgreSQL stamp does not fire
+    interval: 1m
+    input_series:
+      # Samples 601-603 are missing (3 min, inside the 5 min lookback); the
+      # stamp itself is the same fresh value before and after.
+      - series: 'metrilark_backup_last_success_timestamp_seconds{job="node",instance="main",store="pg"}'
+        values: '0+60x600 _ _ _ 36240+60x500'
+    alert_rule_test:
+      - {eval_time: 602m, alertname: postgres_backup_stale, exp_alerts: []}
+      - {eval_time: 700m, alertname: postgres_backup_stale, exp_alerts: []}
+  - name: email_bounce_poll_stale fires and clears after recovery
+    interval: 1m
+    input_series:
+      - series: 'email_bounce_poll_stale{job="api",instance="api-1"}'
+        values: '0 1 0'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: email_bounce_poll_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Email bounce feed has no successful poll in the last two hours"
+              runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+      - eval_time: 2m
+        alertname: email_bounce_poll_stale
+        exp_alerts: []
+  - name: email_bounce_burst fires and clears after recovery
+    interval: 1m
+    input_series:
+      - series: 'email_bounce_burst{job="api",instance="api-1"}'
+        values: '0 1 0'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: email_bounce_burst
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-1}
+            exp_annotations:
+              summary: "Email bounce feed exceeded the 1000-record poll limit"
+              runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+      - eval_time: 2m
+        alertname: email_bounce_burst
+        exp_alerts: []
+  - name: stalled poller cannot keep reporting its last good state
+    interval: 1m
+    input_series:
+      - series: 'email_bounce_poll_stale{job="api",instance="api-2"}'
+        values: '0x122'
+      - series: 'email_bounce_poll_last_success_timestamp_seconds{job="api",instance="api-2"}'
+        values: '60x122'
+    alert_rule_test:
+      - eval_time: 120m
+        alertname: email_bounce_poll_stale
+        exp_alerts: []
+      - eval_time: 121m
+        alertname: email_bounce_poll_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Email bounce feed has no successful poll in the last two hours"
+              runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+  # Every instance polls and publishes a stamp: one instance's old stamp must
+  # not fire the alert while another keeps its stamp fresh (the freshest wins).
+  - name: email_bounce_poll_stale stays quiet when one instance is fresh and one is stale
+    interval: 1m
+    input_series:
+      - series: 'email_bounce_poll_stale{job="api",instance="api-1"}'
+        values: '0x200'
+      - series: 'email_bounce_poll_last_success_timestamp_seconds{job="api",instance="api-1"}'
+        values: '0+60x200'
+      - series: 'email_bounce_poll_stale{job="api",instance="api-2"}'
+        values: '0x200'
+      - series: 'email_bounce_poll_last_success_timestamp_seconds{job="api",instance="api-2"}'
+        values: '60x200'
+    alert_rule_test:
+      - {eval_time: 121m, alertname: email_bounce_poll_stale, exp_alerts: []}
+      - {eval_time: 180m, alertname: email_bounce_poll_stale, exp_alerts: []}
+  - name: email_bounce_poll_stale flag of one instance does not fire while another is healthy
+    interval: 1m
+    input_series:
+      - series: 'email_bounce_poll_stale{job="api",instance="api-1"}'
+        values: '1x10'
+      - series: 'email_bounce_poll_stale{job="api",instance="api-2"}'
+        values: '0x10'
+    alert_rule_test:
+      - {eval_time: 5m, alertname: email_bounce_poll_stale, exp_alerts: []}
+  - name: email_bounce_poll_stale flag fires when every instance reports stale
+    interval: 1m
+    input_series:
+      - series: 'email_bounce_poll_stale{job="api",instance="api-1"}'
+        values: '1x10'
+      - series: 'email_bounce_poll_stale{job="api",instance="api-2"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: email_bounce_poll_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Email bounce feed has no successful poll in the last two hours"
+              runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+  - name: email_bounce_poll_stale fires when every instance is stale
+    interval: 1m
+    input_series:
+      - series: 'email_bounce_poll_stale{job="api",instance="api-1"}'
+        values: '0x200'
+      - series: 'email_bounce_poll_last_success_timestamp_seconds{job="api",instance="api-1"}'
+        values: '60x200'
+      - series: 'email_bounce_poll_stale{job="api",instance="api-2"}'
+        values: '0x200'
+      - series: 'email_bounce_poll_last_success_timestamp_seconds{job="api",instance="api-2"}'
+        values: '120x200'
+    alert_rule_test:
+      - {eval_time: 120m, alertname: email_bounce_poll_stale, exp_alerts: []}
+      - eval_time: 130m
+        alertname: email_bounce_poll_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Email bounce feed has no successful poll in the last two hours"
+              runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'deletion_verify_rows_found: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'deletion_runner_alerts_total{job="worker",instance="worker-1",code="deletion_verify_found_rows"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: deletion_verify_rows_found, exp_alerts: []}
+      - {eval_time: 170m, alertname: deletion_verify_rows_found, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'email_suppression_sync_cap: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'email_suppression_fuse_tripped_total{job="api",instance="api-1"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: email_suppression_sync_cap, exp_alerts: []}
+      - {eval_time: 170m, alertname: email_suppression_sync_cap, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'smtp_5xx_misrouted: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'email_smtp_failures_total{job="api",instance="api-1",kind="sender"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: smtp_5xx_misrouted, exp_alerts: []}
+      - {eval_time: 170m, alertname: smtp_5xx_misrouted, exp_alerts: []}

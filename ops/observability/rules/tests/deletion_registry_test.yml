@@ -1,0 +1,582 @@
+rule_files:
+  - ../alerting/deletion_registry.yml
+evaluation_interval: 30s
+tests:
+  - name: deletion_fence_overdue fires above the threshold
+    interval: 1m
+    input_series:
+      - series: 'deletion_fence_overdue_seconds{job="worker",instance="worker-1"}'
+        values: '4000x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_fence_overdue
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A deletion job is still not fenced more than 1 h after purge_after"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_fence_overdue stays quiet at and below the threshold
+    interval: 1m
+    input_series:
+      - series: 'deletion_fence_overdue_seconds{job="worker",instance="worker-1"}'
+        values: '3600x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_fence_overdue
+        exp_alerts: []
+  - name: deletion_fence_overdue stays quiet when nothing is open (gauge 0)
+    interval: 1m
+    input_series:
+      - series: 'deletion_fence_overdue_seconds{job="worker",instance="worker-1"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_fence_overdue
+        exp_alerts: []
+  - name: deletion_fence_overdue waits its 5 minutes
+    interval: 1m
+    input_series:
+      - series: 'deletion_fence_overdue_seconds{job="worker",instance="worker-1"}'
+        values: '0x3 4000x120'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: deletion_fence_overdue
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: deletion_fence_overdue
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A deletion job is still not fenced more than 1 h after purge_after"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_fence_ack_missing fires above the threshold
+    interval: 1m
+    input_series:
+      - series: 'deletion_fence_ack_missing_seconds{job="worker",instance="worker-1"}'
+        values: '3700x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_fence_ack_missing
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A fenced deletion job has had no fence_ack for more than 1 h"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_fence_ack_missing stays quiet at and below the threshold
+    interval: 1m
+    input_series:
+      - series: 'deletion_fence_ack_missing_seconds{job="worker",instance="worker-1"}'
+        values: '3600x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_fence_ack_missing
+        exp_alerts: []
+  - name: deletion_fence_ack_missing stays quiet when nothing is open (gauge 0)
+    interval: 1m
+    input_series:
+      - series: 'deletion_fence_ack_missing_seconds{job="worker",instance="worker-1"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_fence_ack_missing
+        exp_alerts: []
+  - name: deletion_not_done_20h fires above the threshold
+    interval: 1m
+    input_series:
+      - series: 'deletion_acked_unfinished_seconds{job="worker",instance="worker-1"}'
+        values: '72001x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_not_done_20h
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A deletion job is not deleted 20 h after fence_ack"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_not_done_20h stays quiet at and below the threshold
+    interval: 1m
+    input_series:
+      - series: 'deletion_acked_unfinished_seconds{job="worker",instance="worker-1"}'
+        values: '72000x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_not_done_20h
+        exp_alerts: []
+  - name: deletion_not_done_20h stays quiet when nothing is open (gauge 0)
+    interval: 1m
+    input_series:
+      - series: 'deletion_acked_unfinished_seconds{job="worker",instance="worker-1"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_not_done_20h
+        exp_alerts: []
+  - name: deletion_not_done_24h fires above the threshold
+    interval: 1m
+    input_series:
+      - series: 'deletion_acked_unfinished_seconds{job="worker",instance="worker-1"}'
+        values: '86401x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_not_done_24h
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "A deletion job is not deleted 24 h after fence_ack"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_not_done_24h stays quiet at and below the threshold
+    interval: 1m
+    input_series:
+      - series: 'deletion_acked_unfinished_seconds{job="worker",instance="worker-1"}'
+        values: '86400x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_not_done_24h
+        exp_alerts: []
+  - name: deletion_not_done_24h stays quiet when nothing is open (gauge 0)
+    interval: 1m
+    input_series:
+      - series: 'deletion_acked_unfinished_seconds{job="worker",instance="worker-1"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_not_done_24h
+        exp_alerts: []
+  - name: deletion_not_done_20h fires alone between 20 h and 24 h
+    interval: 1m
+    input_series:
+      - series: 'deletion_acked_unfinished_seconds{job="worker",instance="worker-1"}'
+        values: '80000x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_not_done_20h
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A deletion job is not deleted 20 h after fence_ack"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+      - eval_time: 30m
+        alertname: deletion_not_done_24h
+        exp_alerts: []
+  - name: deletion_window_missed_twice fires above the threshold
+    interval: 1m
+    input_series:
+      - series: 'deletion_windows_missed_consecutive{job="worker",instance="worker-1"}'
+        values: '2x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_window_missed_twice
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Two maintenance windows in a row closed with deletion targets and no mutation sent"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_window_missed_twice stays quiet at and below the threshold
+    interval: 1m
+    input_series:
+      - series: 'deletion_windows_missed_consecutive{job="worker",instance="worker-1"}'
+        values: '1x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_window_missed_twice
+        exp_alerts: []
+  - name: deletion_window_missed_twice stays quiet when nothing is open (gauge 0)
+    interval: 1m
+    input_series:
+      - series: 'deletion_windows_missed_consecutive{job="worker",instance="worker-1"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_window_missed_twice
+        exp_alerts: []
+  - name: deletion_window_missed_twice takes the leading instance
+    interval: 1m
+    input_series:
+      - series: 'deletion_windows_missed_consecutive{job="worker",instance="worker-1"}'
+        values: '0x120'
+      - series: 'deletion_windows_missed_consecutive{job="worker",instance="worker-2"}'
+        values: '3x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_window_missed_twice
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Two maintenance windows in a row closed with deletion targets and no mutation sent"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: registry_copy_outbox_stale fires above the threshold
+    interval: 1m
+    input_series:
+      - series: 'registry_copy_outbox_oldest_seconds{job="worker",instance="worker-1"}'
+        values: '301x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_copy_outbox_stale
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The registry copy outbox has a row older than 5 min (also while a runner pause stands: the runner does not drain it then)"
+              runbook_url: docs/operations/runbooks/registry-hold.md
+  - name: registry_copy_outbox_stale stays quiet at and below the threshold
+    interval: 1m
+    input_series:
+      - series: 'registry_copy_outbox_oldest_seconds{job="worker",instance="worker-1"}'
+        values: '300x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_copy_outbox_stale
+        exp_alerts: []
+  - name: registry_copy_outbox_stale stays quiet when nothing is open (gauge 0)
+    interval: 1m
+    input_series:
+      - series: 'registry_copy_outbox_oldest_seconds{job="worker",instance="worker-1"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_copy_outbox_stale
+        exp_alerts: []
+  - name: registry_copy_outbox_stale waits its minute
+    interval: 1m
+    input_series:
+      - series: 'registry_copy_outbox_oldest_seconds{job="worker",instance="worker-1"}'
+        values: '0x3 400x120'
+    alert_rule_test:
+      - eval_time: 3m30s
+        alertname: registry_copy_outbox_stale
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: registry_copy_outbox_stale
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The registry copy outbox has a row older than 5 min (also while a runner pause stands: the runner does not drain it then)"
+              runbook_url: docs/operations/runbooks/registry-hold.md
+  - name: maintenance_pause_stuck fires above the threshold
+    interval: 1m
+    input_series:
+      - series: 'maintenance_pause_oldest_seconds{job="worker",instance="worker-1"}'
+        values: '21601x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: maintenance_pause_stuck
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A maintenance_pause row has stood for more than 6 h"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: maintenance_pause_stuck stays quiet at and below the threshold
+    interval: 1m
+    input_series:
+      - series: 'maintenance_pause_oldest_seconds{job="worker",instance="worker-1"}'
+        values: '21600x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: maintenance_pause_stuck
+        exp_alerts: []
+  - name: maintenance_pause_stuck stays quiet when nothing is open (gauge 0)
+    interval: 1m
+    input_series:
+      - series: 'maintenance_pause_oldest_seconds{job="worker",instance="worker-1"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: maintenance_pause_stuck
+        exp_alerts: []
+  - name: registry_hold_immediate fires above the threshold
+    interval: 1m
+    input_series:
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="project_org"}'
+        values: '1x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_hold_immediate
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "A registry hold of a project or organization is unconfirmed"
+              runbook_url: docs/operations/runbooks/registry-hold.md
+  - name: registry_hold_immediate stays quiet at and below the threshold
+    interval: 1m
+    input_series:
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="project_org"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_hold_immediate
+        exp_alerts: []
+  - name: registry_hold_immediate stays quiet when nothing is open (gauge 0)
+    interval: 1m
+    input_series:
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="project_org"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_hold_immediate
+        exp_alerts: []
+  - name: registry_hold_immediate ignores user and key holds
+    interval: 1m
+    input_series:
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="user_key"}'
+        values: '2x120'
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="project_org"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_hold_immediate
+        exp_alerts: []
+  - name: registry_hold_user_key_alert fires above the threshold
+    interval: 1m
+    input_series:
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="user_key"}'
+        values: '1x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_hold_user_key_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A registry hold of a user or property key is unconfirmed"
+              runbook_url: docs/operations/runbooks/registry-hold.md
+  - name: registry_hold_user_key_alert stays quiet at and below the threshold
+    interval: 1m
+    input_series:
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="user_key"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_hold_user_key_alert
+        exp_alerts: []
+  - name: registry_hold_user_key_alert stays quiet when nothing is open (gauge 0)
+    interval: 1m
+    input_series:
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="user_key"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_hold_user_key_alert
+        exp_alerts: []
+  - name: registry_hold_user_key_alert ignores project and organization holds
+    interval: 1m
+    input_series:
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="project_org"}'
+        values: '2x120'
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="user_key"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: registry_hold_user_key_alert
+        exp_alerts: []
+  - name: registry_hold_user_key_page fires inside working hours
+    interval: 1m
+    input_series:
+      - series: 'registry_hold_oldest_seconds{job="worker",instance="worker-1",scope="user_key"}'
+        values: '90000x1500'
+    alert_rule_test:
+      - eval_time: 11h
+        alertname: registry_hold_user_key_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "A registry hold of a user or property key has been unconfirmed for more than 24 h"
+              runbook_url: docs/operations/runbooks/registry-hold.md
+      - eval_time: 10h
+        alertname: registry_hold_user_key_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "A registry hold of a user or property key has been unconfirmed for more than 24 h"
+              runbook_url: docs/operations/runbooks/registry-hold.md
+      - eval_time: 19h30m
+        alertname: registry_hold_user_key_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "A registry hold of a user or property key has been unconfirmed for more than 24 h"
+              runbook_url: docs/operations/runbooks/registry-hold.md
+  - name: registry_hold_user_key_page stays quiet outside working hours
+    interval: 1m
+    input_series:
+      - series: 'registry_hold_oldest_seconds{job="worker",instance="worker-1",scope="user_key"}'
+        values: '90000x1500'
+      - series: 'registry_holds_unconfirmed{job="worker",instance="worker-1",scope="user_key"}'
+        values: '1x1500'
+    alert_rule_test:
+      - eval_time: 9h30m
+        alertname: registry_hold_user_key_page
+        exp_alerts: []
+      - eval_time: 20h
+        alertname: registry_hold_user_key_page
+        exp_alerts: []
+      - eval_time: 23h
+        alertname: registry_hold_user_key_page
+        exp_alerts: []
+      - eval_time: 9h30m
+        alertname: registry_hold_user_key_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A registry hold of a user or property key is unconfirmed"
+              runbook_url: docs/operations/runbooks/registry-hold.md
+  - name: registry_hold_user_key_page stays quiet for a hold of 24 h or less
+    interval: 1m
+    input_series:
+      - series: 'registry_hold_oldest_seconds{job="worker",instance="worker-1",scope="user_key"}'
+        values: '86400x1500'
+    alert_rule_test:
+      - eval_time: 12h
+        alertname: registry_hold_user_key_page
+        exp_alerts: []
+  - name: deletion_observe_failing fires on sustained failures
+    interval: 1m
+    input_series:
+      - series: 'deletion_observe_failures_total{job="worker",instance="worker-1"}'
+        values: '0x5 1+1x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: deletion_observe_failing
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1}
+            exp_annotations:
+              summary: "The worker cannot read the control plane for the deletion gauges: several cycles in a row failed"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_observe_failing stays quiet on one failure
+    interval: 1m
+    input_series:
+      - series: 'deletion_observe_failures_total{job="worker",instance="worker-1"}'
+        values: '0x10 1x40'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: deletion_observe_failing
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: deletion_observe_failing
+        exp_alerts: []
+  - name: deletion_observe_failing stays quiet at 0
+    interval: 1m
+    input_series:
+      - series: 'deletion_observe_failures_total{job="worker",instance="worker-1"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_observe_failing
+        exp_alerts: []
+  - name: deletion_observe_failing fires on a counter born non-zero
+    interval: 1m
+    input_series:
+      - series: 'deletion_observe_failures_total{job="worker",instance="worker-1"}'
+        values: '_x5 5+1x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: deletion_observe_failing
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1}
+            exp_annotations:
+              summary: "The worker cannot read the control plane for the deletion gauges: several cycles in a row failed"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_maintenance_window_long fires in the hour after a window
+    interval: 1m
+    input_series:
+      - series: 'deletion_mutations_unfinished{job="worker",instance="worker-1"}'
+        values: '2x1000'
+    alert_rule_test:
+      - eval_time: 3h30m
+        alertname: deletion_maintenance_window_long
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Deletion mutations are still running in the hour after the maintenance window closed"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+      - eval_time: 12h30m
+        alertname: deletion_maintenance_window_long
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Deletion mutations are still running in the hour after the maintenance window closed"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_maintenance_window_long stays quiet outside the gate
+    interval: 1m
+    input_series:
+      - series: 'deletion_mutations_unfinished{job="worker",instance="worker-1"}'
+        values: '2x1000'
+    alert_rule_test:
+      - eval_time: 2h30m
+        alertname: deletion_maintenance_window_long
+        exp_alerts: []
+      - eval_time: 4h30m
+        alertname: deletion_maintenance_window_long
+        exp_alerts: []
+      - eval_time: 11h30m
+        alertname: deletion_maintenance_window_long
+        exp_alerts: []
+      - eval_time: 13h30m
+        alertname: deletion_maintenance_window_long
+        exp_alerts: []
+  - name: deletion_maintenance_window_long stays quiet when nothing is unfinished
+    interval: 1m
+    input_series:
+      - series: 'deletion_mutations_unfinished{job="worker",instance="worker-1"}'
+        values: '0x1000'
+    alert_rule_test:
+      - eval_time: 3h30m
+        alertname: deletion_maintenance_window_long
+        exp_alerts: []
+      - eval_time: 12h30m
+        alertname: deletion_maintenance_window_long
+        exp_alerts: []
+  - name: deletion_mutation_stuck fires on a counter that grows
+    interval: 1m
+    input_series:
+      - series: 'deletion_mutations_killed_total{job="worker",instance="worker-1"}'
+        values: '0x10 1+1x40'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: deletion_mutation_stuck
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1}
+            exp_annotations:
+              summary: "A ClickHouse deletion mutation failed or hung for more than 2 h and was killed"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_mutation_stuck fires on a series born inside the hour
+    interval: 1m
+    input_series:
+      - series: 'deletion_mutations_killed_total{job="worker",instance="worker-1"}'
+        values: '_x30 1x60'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: deletion_mutation_stuck
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1}
+            exp_annotations:
+              summary: "A ClickHouse deletion mutation failed or hung for more than 2 h and was killed"
+              runbook_url: docs/operations/runbooks/deletion-overdue.md
+  - name: deletion_mutation_stuck stays quiet without growth
+    interval: 1m
+    input_series:
+      - series: 'deletion_mutations_killed_total{job="worker",instance="worker-1"}'
+        values: '2x120'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: deletion_mutation_stuck
+        exp_alerts: []
+  - name: deletion_mutation_stuck has no series at all
+    interval: 1m
+    input_series:
+      - series: 'deletion_mutations_unfinished{job="worker",instance="worker-1"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: deletion_mutation_stuck
+        exp_alerts: []
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'deletion_mutation_stuck: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'deletion_mutations_killed_total{job="worker",instance="worker-1"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: deletion_mutation_stuck, exp_alerts: []}
+      - {eval_time: 170m, alertname: deletion_mutation_stuck, exp_alerts: []}

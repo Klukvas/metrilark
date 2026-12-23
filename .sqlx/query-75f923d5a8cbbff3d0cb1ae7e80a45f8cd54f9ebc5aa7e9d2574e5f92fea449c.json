@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_cancel*/ UPDATE public.notification_outbox SET state='cancelled' WHERE id=$1 AND state IN ('pending','deferred','sending')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "75f923d5a8cbbff3d0cb1ae7e80a45f8cd54f9ebc5aa7e9d2574e5f92fea449c"
+}

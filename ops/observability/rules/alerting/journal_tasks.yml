@@ -1,0 +1,93 @@
+# Alerting rules of the journal maintenance tasks that had no series before
+# 4-08 package J: a leaf stuck in «detach pending», a sampler cursor that
+# lags the processing cursor, and the replay depth of the journal. Alert names
+# are the ids of docs/operations/README.md «Журнал и приём».
+#
+# Conventions of this file:
+# - Every series is published by one instance at a time (the cleanup leader of
+#   the worker, the sampler leader of ingest) and the other instances publish
+#   0 or nothing, so rules take max()/newest over instances. A former leader
+#   sets its age gauges to 0 when it loses the lock; it cannot undo a gauge
+#   frozen by a process that died, which the timestamp series below is built
+#   to survive.
+# - The ages are held in memory of the leader: a restart or a leadership move
+#   forgets them, so a rule fires later than the condition began, never
+#   falsely. journal_maint_rounds_stalled (no recent success of a task) is the
+#   backstop for a cleanup that stops altogether.
+# - A metric cannot see a process that crashes at once; these rules judge the
+#   values of a process that lives.
+groups:
+  - name: journal_tasks
+    interval: 30s
+    rules:
+      - alert: journal_detach_stuck
+        # journal_cleanup_detach_pending_seconds: seconds since a pass of the
+        # cleanup leader first saw the staged event leaf with inhdetachpending
+        # (an interrupted DETACH CONCURRENTLY). Reset to 0 when FINALIZE
+        # succeeds, while cleanup is paused (the pause has its own alerts) and
+        # on every instance that does not hold the lock.
+        expr: max(journal_cleanup_detach_pending_seconds) > 1800
+        labels:
+          severity: alert
+        annotations:
+          summary: "A journal partition has waited more than 30 min to be detached (DETACH not finished)"
+          runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+
+      - alert: sampler_cursor_lag
+        # budget_sampler_cursor_behind_seconds: seconds the sampler leader has
+        # found sampler_cursor behind journal_cursor after a committed cycle,
+        # counted continuously (a tick with Sc caught up resets it). Sc ahead
+        # of J is the worker lagging and does not count. The lagging cursor
+        # holds the journal cleanup bound back. 0 on followers and after the
+        # leadership ends; a pass that commits no cycle keeps the last value.
+        expr: max(budget_sampler_cursor_behind_seconds) > 300
+        labels:
+          severity: alert
+        annotations:
+          summary: "sampler_cursor has lagged journal_cursor for more than 5 min; journal cleanup is held back"
+          runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md#sampler-и-засев
+
+      - alert: journal_replay_depth_alert
+        # journal_replay_oldest_leaf_timestamp_seconds: lower bound of the
+        # oldest retained event leaf, from the sampler leader's hourly leaf
+        # listing (no extra statement). Depth = now - that bound; a healthy
+        # journal keeps 72-73 h. A fresh journal is as shallow as it is young
+        # and must not alert, so the depth counts only after the cleanup cut
+        # it short on purpose: journal_cleanup_byte_cap_drops_total (hours
+        # dropped by the 8 GiB cap, not by the 72 h age; 0 from worker start)
+        # rose within 7 days. 7 days outlast the recovery (a cut journal
+        # regrows 1 h per hour, so at most 72 h) and a worker restart, which
+        # resets the counter but not increase(). The bound moves only when a
+        # leaf is dropped and is read about hourly, so after a drop the depth
+        # may read up to that long too deep; a stale former leader only looks
+        # older, and the newest bound (max) is the leader's.
+        # Second clause: the reading itself is older than 2 h (the listing is
+        # hourly), which means the sampler leader's audit keeps failing, so the
+        # depth above cannot be trusted. The reading series is leader-only: a
+        # follower publishes 0 (a restarted follower cannot hide a stale
+        # leader), the leader its last listing and 0 once it loses the lock.
+        # No leader at all is not judged here: budget_snapshot_stale (503 at
+        # ingest) covers it.
+        expr: >-
+          (time() - max(journal_replay_oldest_leaf_timestamp_seconds) < 259200
+            and on() sum(increase(journal_cleanup_byte_cap_drops_total[7d])) > 0)
+          or (max(journal_replay_observed_timestamp_seconds) > 0
+            and time() - max(journal_replay_observed_timestamp_seconds) > 7200)
+        labels:
+          severity: alert
+        annotations:
+          summary: "Journal replay depth is below 72 h after a byte-cap cut, or its reading is stale"
+          runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+
+      - alert: journal_replay_depth_page
+        # Critical depth 30 h (ADR-0006 §10: 25 h copy age + 4 h restore +
+        # overlap and margin). Same series, guard and caveats as the alert
+        # above, without the stale-reading clause (that one is an alert).
+        expr: >-
+          time() - max(journal_replay_oldest_leaf_timestamp_seconds) < 108000
+          and on() sum(increase(journal_cleanup_byte_cap_drops_total[7d])) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "Journal replay depth is below 30 h after a byte-cap cut: a ClickHouse restore may not be replayable"
+          runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md

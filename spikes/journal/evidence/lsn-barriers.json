@@ -1,0 +1,143 @@
+{
+  "run_id": 1794505498055989000,
+  "version": "180006",
+  "precondition": [
+    [
+      "408",
+      "SyncRep",
+      "2343",
+      null,
+      "2026-11-12 17:44:58.270807+00"
+    ]
+  ],
+  "wire_local_release": {
+    "rows": [],
+    "commands": [
+      "COMMIT"
+    ],
+    "notices": [
+      {
+        "S": "WARNING",
+        "V": "WARNING",
+        "C": "01000",
+        "M": "canceling wait for synchronous replication due to user request",
+        "D": "The transaction has already committed locally, but might not have been replicated to the standby.",
+        "F": "syncrep.c",
+        "L": "320",
+        "R": "SyncRepWaitForLSN"
+      }
+    ],
+    "errors": []
+  },
+  "local_visible": "1",
+  "target_lsn": "1/FEED8D50",
+  "before_flush": {
+    "ingest": "1/FEED8420",
+    "worker": "1/FEED8420"
+  },
+  "direct_stats_limited": {
+    "rows": [
+      [
+        null
+      ]
+    ],
+    "commands": [
+      "SELECT 1"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "duplicate_timeout": {
+    "barrier": [
+      false,
+      269,
+      2.004427542000485
+    ],
+    "prototype_http_status": 503
+  },
+  "worker_before_release": {
+    "barrier": [
+      false,
+      9,
+      0.05639504099963233
+    ],
+    "sink_writes": 0
+  },
+  "after_release": {
+    "duplicate": [
+      true,
+      1,
+      0.0009941669995896518
+    ],
+    "worker": [
+      true,
+      1,
+      0.0004628329988918267
+    ],
+    "fake_sink": [
+      "lsn_barrier_1794505498271011000"
+    ]
+  },
+  "negative_function": {
+    "rows": [],
+    "commands": [],
+    "notices": [],
+    "errors": [
+      {
+        "S": "ERROR",
+        "V": "ERROR",
+        "C": "42501",
+        "M": "permission denied for schema journal",
+        "P": "8",
+        "F": "aclchk.c",
+        "L": "2793",
+        "R": "aclcheck_error"
+      }
+    ]
+  },
+  "function_definition": {
+    "rows": [
+      [
+        "t",
+        "journal_owner",
+        "f",
+        "{\"search_path=pg_catalog, journal, pg_temp\"}",
+        "{journal_owner=X/journal_owner,ingest_writer=X/journal_owner,worker_reader=X/journal_owner}"
+      ]
+    ],
+    "commands": [
+      "SELECT 1"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "temp_privilege": {
+    "rows": [
+      [
+        "f"
+      ]
+    ],
+    "commands": [
+      "SELECT 1"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "null_standby_barrier": [
+    false,
+    9,
+    0.05293774999881862
+  ],
+  "degraded_bypass_policy": {
+    "explicit_published_degraded": true,
+    "executed_result": {
+      "status": 200,
+      "barrier_skipped": true,
+      "polls": 0
+    },
+    "fake_sink": [
+      "lsn_barrier_1794505498271011000"
+    ]
+  },
+  "outcome": "PASS"
+}

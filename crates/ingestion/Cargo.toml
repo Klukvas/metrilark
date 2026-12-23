@@ -1,0 +1,136 @@
+[package]
+name = "metrilark-ingestion"
+description = "Metrilark ingestion module"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Hooks of ticket 2-02 go behind this feature (ticket 1-11); 2-01 S3 adds the
+# journal writer gates and trace used by the E3 integration tests.
+test-hooks = []
+
+[dependencies]
+metrilark-metering = { path = "../metering" }
+axum.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+hmac.workspace = true
+hkdf.workspace = true
+http-body-util.workspace = true
+jsonschema.workspace = true
+metrics.workspace = true
+governor.workspace = true
+moka.workspace = true
+rand.workspace = true
+regex.workspace = true
+# `process`: geteuid of the native readback actor (2-01 S5).
+rustix = { workspace = true, features = ["process"] }
+secrecy.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+serde_json_canonicalizer.workspace = true
+serde-saphyr.workspace = true
+sha2.workspace = true
+sqlx = { workspace = true, features = ["migrate", "macros", "uuid", "chrono", "json"] }
+thiserror.workspace = true
+# Journal task events (4-08 S6) go through the `tracing` catalogue.
+tracing.workspace = true
+# `rt`: the one-shot readback actor; `process`: its local command adapter (2-01 S5).
+tokio = { workspace = true, features = ["macros", "process", "rt", "sync", "time"] }
+# `load-shed`, `timeout`: overload protection of the ingest router (ADR-0009 «HTTP»).
+# No `limit`: it pulls tokio-util into tower and would change the lock.
+tower = { workspace = true, features = ["load-shed", "timeout", "util"] }
+ua-parser.workspace = true
+url.workspace = true
+uuid = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+http-body.workspace = true
+insta.workspace = true
+# The production JSON subscriber, to assert what a journal task event logs.
+metrilark-core.workspace = true
+tower = { workspace = true, features = ["util"] }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "process", "rt-multi-thread", "sync", "test-util", "time"] }
+
+# E3 (2-01 S3): needs the two-node journal fixture of scripts/ci/journal_e3.py.
+[[test]]
+name = "journal_e3"
+path = "tests/journal_e3/main.rs"
+required-features = ["test-hooks"]
+
+# E4 (2-01 S4): the real journal-guard process on the same two-node fixture,
+# run by scripts/ci/journal_e4.py.
+[[test]]
+name = "journal_e4"
+path = "tests/journal_e4/main.rs"
+required-features = ["test-hooks"]
+
+# E5 (2-01 S5): partition lifecycle and product readback with the native actor
+# inside both PostgreSQL containers, run by scripts/ci/journal_e5.py.
+[[test]]
+name = "journal_e5"
+path = "tests/journal_e5/main.rs"
+required-features = ["test-hooks"]
+
+# The fixed one-shot native readback command (2-01 S5, ADR-0001 §5 «Доверие
+# inventory и native readback»): argv `<operation_id> <phase>` only, or
+# `--config <slot path>` behind its socket unit (4-08 S19a).
+[[bin]]
+name = "metrilark-journal-readback"
+path = "src/bin/journal_readback.rs"
+
+# The one-shot seed artifact actor (4-07 S15; metering «One-shot trusted
+# sink»): argv `<operation_id> <dataset_id> <activation_id> <producer_pid>`,
+# or `--config <slot path>` behind its socket unit (4-08 S19a).
+[[bin]]
+name = "metrilark-seed-sink"
+path = "src/bin/seed_sink.rs"
+
+# One-shot dataset init for dev compose (2-01 S8). Not a metrilark subcommand.
+[[bin]]
+name = "metrilark-journal-init"
+path = "src/bin/journal_init.rs"
+
+# E8 (2-01 S8): dev compose acceptance, run by scripts/ci/journal_e8.py.
+[[test]]
+name = "journal_e8"
+path = "tests/journal_e8/main.rs"
+required-features = ["test-hooks"]
+
+# E6 (2-01 S6): the real budget_sampler loop on the same two-node fixture,
+# run by scripts/ci/journal_e6.py.
+[[test]]
+name = "journal_e6"
+path = "tests/journal_e6/main.rs"
+required-features = ["test-hooks"]
+
+# Runtime (2-28): sampler and serial maintenance on the E5 two-node fixture.
+[[test]]
+name = "journal_runtime"
+path = "tests/journal_runtime/main.rs"
+required-features = ["test-hooks"]
+
+# E7 (2-01 S7): journal cleanup and the H ancestry check on the same fixture,
+# run by scripts/ci/journal_e7.py.
+[[test]]
+name = "journal_e7"
+path = "tests/journal_e7/main.rs"
+required-features = ["test-hooks"]
+
+# 4-08 S19a: both actors as processes with the accepted connection on stdin,
+# as their socket units start them; no database (offline).
+[[test]]
+name = "actor_socket_process"
+path = "tests/actor_socket_process.rs"
+required-features = ["test-hooks"]
+
+# Run by scripts/ci/tzdata_offsets.py; its unit tests run with the workspace.
+[[example]]
+name = "tz_grid"
+test = true
+
+[lints]
+workspace = true

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_salt_check*/ SELECT public.salt_restore_check($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "salt_restore_check",
+        "type_info": "Void",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e5c694f311ad237b5013fd3c9de35cd3046ee9c4fe82cffb1f162466bffedeab"
+}

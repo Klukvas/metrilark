@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_redact_job*/ SELECT property_keys FROM public.deletion_job WHERE id=$1 AND project_id=$2 AND organization_id=$3 AND kind='property_keys' AND state='deleting.purging' FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "property_keys",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "property_keys"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "22e42b4eec0318db6eb54da78507136107bc3907a0b1c2e2639a348d052e57ec"
+}

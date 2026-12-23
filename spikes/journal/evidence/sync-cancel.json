@@ -1,0 +1,56 @@
+{
+  "case": "cancel",
+  "run_id": 1794505082746540000,
+  "version": "180006",
+  "pid": 307,
+  "precondition": [
+    [
+      "307",
+      "SyncRep",
+      "873",
+      null,
+      "2026-11-12 17:38:02.745792+00"
+    ]
+  ],
+  "during": {
+    "fresh_snapshot": [
+      [
+        "0",
+        "873",
+        "0/30A6E00",
+        "0/30A6D20"
+      ]
+    ]
+  },
+  "signal_result": "t",
+  "wire": {
+    "rows": [],
+    "commands": [
+      "COMMIT"
+    ],
+    "notices": [
+      {
+        "S": "WARNING",
+        "V": "WARNING",
+        "C": "01000",
+        "M": "canceling wait for synchronous replication due to user request",
+        "D": "The transaction has already committed locally, but might not have been replicated to the standby.",
+        "F": "syncrep.c",
+        "L": "320",
+        "R": "SyncRepWaitForLSN"
+      }
+    ],
+    "errors": []
+  },
+  "after_action": {
+    "fresh_snapshot": [
+      [
+        "1",
+        "874",
+        "0/30A6E00",
+        "0/30A6D20"
+      ]
+    ]
+  },
+  "outcome": "PASS"
+}

@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_deletion_summary*/ SELECT requested_at,purge_after,cancel_pending_at FROM public.deletion_job WHERE kind='project' AND project_id=$1 AND state NOT IN ('deleted','cancelled')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "requested_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "requested_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "purge_after",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "purge_after"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "cancel_pending_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "cancel_pending_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "9fbc7e5eea14c3d3faaf84710a2415e017bdd1195d9dc325877983bb43116366"
+}

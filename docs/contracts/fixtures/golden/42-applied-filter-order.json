@@ -1,0 +1,367 @@
+{
+  "case": 42,
+  "id": "applied-filter-order",
+  "title": "Консилиум 3-14: applied-filter-order",
+  "checks": [
+    "3-14/1"
+  ],
+  "why": "Ручной расчёт до сверки с моделью. Один pv с variant=A: visitors=visits=pv=1, bounce=1/1, duration=0/1. Две перестановки 10 выражений дают 4 группы: name:is, path:contains, prop:variant:is, prop:variant:is_not. %41=A и %2F=/ декодируются до удаления дублей. values=[A,a,é,é], различия регистра и composed/decomposed Unicode сохраняются. Обе популяции равны одному событию.",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "UTC",
+    "first_analytic_date": "2026-01-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    }
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_42_0000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:00:00Z",
+        "url": "https://example.com/",
+        "properties": {
+          "variant": "A"
+        }
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "a"
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_42_0000000001",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 1,
+        "billable": 1
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "filter": [
+              "prop:variant:is:%C3%A9",
+              "prop:variant:is:a",
+              "prop:variant:is:%41",
+              "path:contains:%2F",
+              "name:is:pageview",
+              "prop:variant:is:e%CC%81",
+              "prop:variant:is:A",
+              "prop:variant:is_not:z",
+              "path:contains:/",
+              "name:is:pageview"
+            ]
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false,
+                "basis": "daily_unique_sum"
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 1,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 1.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 1,
+                "denominator": 1,
+                "low_sample": true
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 1.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 1,
+                "denominator": 1,
+                "low_sample": true
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 0.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 0,
+                "denominator": 1,
+                "low_sample": true
+              }
+            ],
+            "filters": [
+              {
+                "dimension": "name",
+                "op": "is",
+                "values": [
+                  "pageview"
+                ],
+                "scope": "event"
+              },
+              {
+                "dimension": "path",
+                "op": "contains",
+                "values": [
+                  "/"
+                ],
+                "scope": "event"
+              },
+              {
+                "dimension": "prop:variant",
+                "op": "is",
+                "values": [
+                  "A",
+                  "a",
+                  "é",
+                  "é"
+                ],
+                "scope": "event"
+              },
+              {
+                "dimension": "prop:variant",
+                "op": "is_not",
+                "values": [
+                  "z"
+                ],
+                "scope": "event"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "filter": [
+              "name:is:pageview",
+              "path:contains:/",
+              "prop:variant:is_not:z",
+              "prop:variant:is:A",
+              "prop:variant:is:e%CC%81",
+              "name:is:pageview",
+              "path:contains:%2F",
+              "prop:variant:is:%41",
+              "prop:variant:is:a",
+              "prop:variant:is:%C3%A9"
+            ]
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false,
+                "basis": "daily_unique_sum"
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 1,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 1.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 1,
+                "denominator": 1,
+                "low_sample": true
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 1.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 1,
+                "denominator": 1,
+                "low_sample": true
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 0.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 0,
+                "denominator": 1,
+                "low_sample": true
+              }
+            ],
+            "filters": [
+              {
+                "dimension": "name",
+                "op": "is",
+                "values": [
+                  "pageview"
+                ],
+                "scope": "event"
+              },
+              {
+                "dimension": "path",
+                "op": "contains",
+                "values": [
+                  "/"
+                ],
+                "scope": "event"
+              },
+              {
+                "dimension": "prop:variant",
+                "op": "is",
+                "values": [
+                  "A",
+                  "a",
+                  "é",
+                  "é"
+                ],
+                "scope": "event"
+              },
+              {
+                "dimension": "prop:variant",
+                "op": "is_not",
+                "values": [
+                  "z"
+                ],
+                "scope": "event"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

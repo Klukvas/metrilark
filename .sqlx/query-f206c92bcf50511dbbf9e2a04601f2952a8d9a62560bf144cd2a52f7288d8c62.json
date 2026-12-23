@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_record_ordinary_seal*/ SELECT public.ledger_record_ordinary_seal($1) AS certificate_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "certificate_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f206c92bcf50511dbbf9e2a04601f2952a8d9a62560bf144cd2a52f7288d8c62"
+}

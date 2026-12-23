@@ -1,0 +1,5 @@
+# ClickHouse reprocess identity defaults (overridden by METRILARK__CLICKHOUSE_REPROCESS__*).
+# USER is always forced to `reprocess` in code (ADR-0006 §9 / 3-13).
+url = "http://127.0.0.1:8123"
+user = "reprocess"
+database = "metrilark"

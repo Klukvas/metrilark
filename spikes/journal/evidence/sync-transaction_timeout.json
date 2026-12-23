@@ -1,0 +1,60 @@
+{
+  "case": "transaction_timeout",
+  "run_id": 1794505083596939000,
+  "version": "180006",
+  "pid": 321,
+  "precondition": [
+    [
+      "321",
+      "SyncRep",
+      "875",
+      null,
+      "2026-11-12 17:38:03.596245+00"
+    ]
+  ],
+  "during": {
+    "fresh_snapshot": [
+      [
+        "0",
+        "875",
+        "0/30A6FD0",
+        "0/30A6EE0"
+      ]
+    ]
+  },
+  "after_timeout_backend": [
+    [
+      "SyncRep"
+    ]
+  ],
+  "wire_readable_after_deadline": false,
+  "after_timeout_before_release": {
+    "fresh_snapshot": [
+      [
+        "0",
+        "875",
+        "0/30A6FD0",
+        "0/30A6EE0"
+      ]
+    ]
+  },
+  "wire": {
+    "rows": [],
+    "commands": [
+      "COMMIT"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "after_action": {
+    "fresh_snapshot": [
+      [
+        "1",
+        "876",
+        "0/30A6FD0",
+        "0/30A6FD0"
+      ]
+    ]
+  },
+  "outcome": "PASS"
+}

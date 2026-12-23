@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_letter_trial_stopped*/ INSERT INTO public.notification_outbox (kind,user_id,organization_id,recipient_limit_hmac) VALUES ('quota.trial_stopped',$1,$2,$3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0cb29196c722c3157231a3c7d3bee52781e7aa05f6b43791089a46b24a203235"
+}

@@ -1,0 +1,124 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_deletion_current*/ SELECT id,state,requested_at,requested_by,purge_after,cancel_pending_at,fenced_at,purged_at,completed_at FROM public.deletion_job WHERE kind='project' AND project_id=$1 AND state NOT IN ('deleted','cancelled')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "requested_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "requested_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "requested_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "requested_by"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "purge_after",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "purge_after"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "cancel_pending_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "cancel_pending_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "fenced_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "fenced_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "purged_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "purged_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "completed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "completed_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "8e15e6eab44f0c3004bd104702cd87f545433473c12be36f58ef77b53235b013"
+}

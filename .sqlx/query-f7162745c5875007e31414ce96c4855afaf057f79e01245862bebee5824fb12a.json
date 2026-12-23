@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_notice_task_lock*/ SELECT pg_try_advisory_lock($1) AS acquired",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "acquired",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f7162745c5875007e31414ce96c4855afaf057f79e01245862bebee5824fb12a"
+}

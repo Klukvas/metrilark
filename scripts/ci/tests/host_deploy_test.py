@@ -1,0 +1,751 @@
+"""Tests of the single host's deploy (stage 6, docs/plans/stage-6/single-host.md п. 5-7):
+scripts/deploy/host-deploy.sh through --dry-run and its pure functions,
+scripts/deploy/host_secrets.py, release_secrets.py for the single node, the
+placeholder scan, the standby, backup and rollback decisions (the gate has
+deploy_gate_test.py). No Docker, network or root: a dry run reads host state
+only under METRILARK_DEPLOY_DRY_ROOT.
+"""
+from __future__ import annotations
+
+import base64
+import importlib.util
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import ModuleType
+
+ROOT = Path(__file__).resolve().parents[3]
+HOST_DEPLOY = ROOT / "scripts/deploy/host-deploy.sh"
+GATE = ROOT / "scripts/deploy/deploy-gate.sh"
+SHA = "0123456789abcdef0123456789abcdef01234567"
+CANARY = "canary-value-7f3a9c"
+ROLLOUT = ["migrate", "migrate-clickhouse", "worker", "api", "ingest", "web", "caddy", "tracker-alias"]
+RELEASE = ["preflight", "pull", "secrets", "install", "backup", "data", *ROLLOUT, "record"]
+ROLLBACK = ["preflight", "restore", "tracker-alias", "caddy", "web", "ingest", "api", "worker", "record"]
+GATE_FILES = ("etc/metrilark/node-environment", "etc/metrilark/recovery.json", "etc/metrilark/recovery-compare.json")
+STUBBED = ("ssh", "scp", "docker", "curl", "wget", "zstd", "psql", "pg_basebackup", "systemctl", "flock")
+LATER_STATE = ("var/lib/metrilark/releases.log", "srv/control-pg/PG_VERSION", "srv/journal/slot_a/host.record",
+               "srv/journal/slot_b/pgdata/PG_VERSION", "var/lib/metrilark/backups/pgbackrest-detached",
+               "etc/metrilark/store/generated.env")
+TEST_PATH = {"PATH": os.environ.get("PATH", "")}
+
+
+def load(name: str, path: str) -> ModuleType:
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location(name, ROOT / path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def run_ok(arguments: list[str]) -> str:
+    return subprocess.run(arguments, capture_output=True, text=True, timeout=30, check=True, env=TEST_PATH).stdout
+
+
+# Stand-ins for util-linux's flock and setsid (absent on some machines): the
+# same system calls, flock(2) on an inherited descriptor and setsid(2) before exec.
+HOST_SECRETS = load("host_secrets_under_test", "scripts/deploy/host_secrets.py")
+MANIFEST = HOST_SECRETS.load_manifest()
+ISSUED = HOST_SECRETS.issued_names(MANIFEST)
+
+
+class Scratch(unittest.TestCase):
+    def setUp(self) -> None:
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.stubs = self.root / "bin"
+        self.calls = self.root / "calls.log"
+        self.stubs.mkdir()
+        self.calls.touch()
+        for tool in STUBBED:
+            path = self.stubs / tool
+            path.write_text(f"#!/bin/sh\necho \"{tool} $*\" >> '{self.calls}'\nexit 97\n")
+            path.chmod(stat.S_IRWXU)
+        self.host = self.root / "host"
+        self.host.mkdir()
+
+    def put(self, relative: str, text: str = "x\n") -> Path:
+        path = self.host / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        return path
+
+    def deploy(self, *arguments: str) -> subprocess.CompletedProcess[str]:
+        env = {"PATH": f"{self.stubs}{os.pathsep}{TEST_PATH['PATH']}", "METRILARK_DEPLOY_DRY_ROOT": str(self.host)}
+        return subprocess.run(["bash", str(HOST_DEPLOY), *arguments], capture_output=True, text=True, env=env,
+                              timeout=60, check=False)
+
+    def plan(self, *arguments: str) -> tuple[list[str], dict[str, str]]:
+        result = self.deploy("--dry-run", *arguments)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertEqual(lines[-1], f"result: ok release={SHA}")
+        steps = [re.fullmatch(r"step ([a-z-]+): (.+)", line) for line in lines[:-1]]
+        self.assertTrue(all(steps), lines)
+        return [m.group(1) for m in steps if m], {m.group(1): m.group(2) for m in steps if m}
+
+    def no_tool_ran(self) -> None:
+        self.assertEqual(self.calls.read_text(), "")
+
+
+class PlanTests(Scratch):
+    def test_first_run_plan_order_and_wording(self) -> None:
+        names, text = self.plan(SHA)
+        self.assertEqual(names, RELEASE)
+        self.assertIn("sha256 of every file", text["preflight"])
+        self.assertIn("skipped", text["backup"])
+        self.assertIn("initdb of control-pg and journal-pg-a", text["data"])
+        self.assertIn("repo-detach 2", text["data"])
+        self.assertIn("journal-init of slot A", text["migrate"])
+        self.assertIn("pg_basebackup -S", text["migrate"])
+        self.assertIn("makes every generated secret", text["secrets"])
+        self.no_tool_ran()
+
+    def test_later_run_plan_has_the_same_order_and_its_own_wording(self) -> None:
+        for relative in LATER_STATE:
+            self.put(relative, "repo=2\n" if relative.endswith("detached") else "18\n")
+        names, text = self.plan(SHA)
+        self.assertEqual(names, RELEASE)
+        self.assertIn("host/backup.sh pg", text["backup"])
+        self.assertIn("PGDATA kept", text["data"])
+        self.assertIn("repo2 stays detached", text["data"])
+        self.assertIn("with journal-pg-b", text["data"])
+        self.assertIn("lost -> wiped", text["migrate"])
+        self.assertNotIn("initdb", text["data"])
+        self.assertIn("only missing values", text["secrets"])
+        self.no_tool_ran()
+
+    def test_restart_flag_changes_only_the_guard_wording(self) -> None:
+        names, text = self.plan("--restart-control-plane", SHA)
+        self.assertEqual(names, RELEASE)
+        self.assertIn("accepted by --restart-control-plane", text["pull"])
+
+    def test_rollback_never_runs_data_or_a_migration(self) -> None:
+        names, text = self.plan("--rollback", SHA)
+        self.assertEqual(names, ROLLBACK)
+        self.assertFalse({"data", "migrate", "migrate-clickhouse", "backup", "secrets"} & set(names))
+        self.assertIn("control-pg is not recreated", text["restore"])
+        self.no_tool_ran()
+
+    def test_the_rollback_functions_call_no_migration(self) -> None:
+        script = host_source()
+        body = re.search(r"^rollback_plan\(\) \{\n(?P<body>.*?)^\}\n", script, re.M | re.S)
+        assert body is not None
+        functions = re.findall(r'" (\w+)$', body.group("body"), re.M)
+        self.assertEqual(functions, ["rollback_preflight", "restore", "tracker_back", "caddy", "web", "ingest", "api",
+                                     "worker_back", "record"])
+        # backup.sh repo-idle (activate) waits for the pgBackRest lock; the backup step itself never runs.
+        forbidden = r"\b(migrate|schema_migrations|migrate_clickhouse|data_services|initdb_once|backup(?!\.sh)|secrets)\b"
+        for name in ("rollback_preflight", "restore", "activate", "tracker_back", "worker_back", "record"):
+            with self.subTest(function=name):
+                match = re.search(rf"^{name}\(\) \{{(?P<body>.*?)^\}}$|^{name}\(\) \{{ (?P<line>.*) \}}$", script,
+                                  re.M | re.S)
+                assert match is not None
+                self.assertIsNone(re.search(forbidden, match.group("body") or match.group("line") or ""))
+
+    def test_no_secret_reaches_the_dry_run_output(self) -> None:
+        self.put("etc/metrilark/store/generated.env", f"control-pg-admin={CANARY}\njournal-admin={CANARY}2\n")
+        self.put("etc/metrilark/store/issued.env", f"smtp-password={CANARY}3\n")
+        for arguments in ((SHA,), ("--rollback", SHA)):
+            with self.subTest(arguments=arguments):
+                result = self.deploy("--dry-run", *arguments)
+                self.assertEqual(result.returncode, 0)
+                self.assertNotIn(CANARY, result.stdout + result.stderr)
+
+
+class RefusalTests(Scratch):
+    def test_each_gate_file_refuses_with_exit_2(self) -> None:
+        for relative in GATE_FILES:
+            for link in (False, True):
+                with self.subTest(file=relative, link=link):
+                    path = self.host / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    if link:
+                        path.symlink_to(self.host / "missing-target")
+                    else:
+                        path.write_text("test\n")
+                    result = self.deploy("--dry-run", SHA)
+                    path.unlink()
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, "result: failed step=preflight exit=2\n")
+                    self.assertIn(f"/{relative} exists", result.stderr)
+        self.no_tool_ran()
+
+    def test_a_wrong_call_exits_1(self) -> None:
+        for arguments in ((), ("abc",), (SHA.upper(),), (SHA[:39],), ("--dry-run", SHA, SHA), ("--force", SHA),
+                          ("--rollback", "--restart-control-plane", SHA), ("--dry-run",)):
+            with self.subTest(arguments=arguments):
+                result = self.deploy(*arguments)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "")
+        self.no_tool_ran()
+
+    @unittest.skipIf(os.geteuid() == 0, "the refusal is for a caller without root")
+    def test_a_real_run_without_root_is_refused_before_anything(self) -> None:
+        result = self.deploy(SHA)
+        self.assertEqual((result.returncode, result.stdout), (2, "result: failed step=preflight exit=2\n"))
+        self.no_tool_ran()
+
+
+class ExitCodeTests(unittest.TestCase):
+    """failure_exit: the contract's codes for a step that failed."""
+
+    def exit_for(self, step: str, status: int, mode: str = "") -> str:
+        script = f'source "$1"; {mode} failure_exit "$2" "$3"'
+        result = subprocess.run(["bash", "-c", script, "test", str(HOST_DEPLOY), step, str(status)],
+                                capture_output=True, text=True, timeout=30, check=True)
+        return result.stdout.strip()
+
+    def test_release_codes(self) -> None:
+        expected = {("preflight", 1): "2", ("pull", 77): "2", ("secrets", 77): "2",
+                    ("pull", 1): "3", ("secrets", 1): "3", ("install", 1): "3", ("backup", 1): "3", ("data", 1): "3",
+                    ("migrate", 1): "3", ("migrate-clickhouse", 1): "3", ("record", 1): "5"}
+        for (step, status), code in expected.items():
+            with self.subTest(step=step, status=status):
+                self.assertEqual(self.exit_for(step, status), code)
+
+    def test_a_refusal_after_install_is_not_nothing_changed(self) -> None:
+        # /opt/metrilark already names the new release: exit 2 would tell the workflow nothing changed.
+        for step in ("install", "backup", "data", "migrate", "migrate-clickhouse"):
+            with self.subTest(step=step):
+                self.assertEqual(self.exit_for(step, 77), "3")
+        self.assertEqual(self.exit_for("record", 77), "5")
+
+    def test_application_steps_roll_back_automatically(self) -> None:
+        for step in ("worker", "api", "ingest", "web", "caddy", "tracker-alias"):
+            with self.subTest(step=step):
+                self.assertEqual(self.exit_for(step, 1), "rollback")
+
+    def test_a_failing_rollback_needs_a_human(self) -> None:
+        for mode in ("ROLLBACK=1;", "IN_AUTO_ROLLBACK=1;"):
+            with self.subTest(mode=mode):
+                self.assertEqual(self.exit_for("api", 1, mode), "5")
+                self.assertEqual(self.exit_for("restore", 1, mode), "5")
+
+    def test_a_requested_rollback_refused_by_its_preflight_changed_nothing(self) -> None:
+        self.assertEqual(self.exit_for("preflight", 77, "ROLLBACK=1;"), "2")
+
+    def test_the_automatic_rollbacks_preflight_failing_needs_a_human(self) -> None:
+        # The new release's applications are already partly restarted: never "refused, untouched".
+        for status in (1, 77):
+            self.assertEqual(self.exit_for("preflight", status, "IN_AUTO_ROLLBACK=1;"), "5")
+
+    def test_the_result_line_names_the_failed_rollback_step_too(self) -> None:
+        script = 'source "$1"; SHA="$2"; finish 5 api web'
+        result = subprocess.run(["bash", "-c", script, "t", str(HOST_DEPLOY), SHA], capture_output=True, text=True,
+                                timeout=30, check=False)
+        self.assertEqual((result.returncode, result.stdout), (5, "result: failed step=api exit=5 rollback-step=web\n"))
+
+
+class HostSecretsTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.store = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+    def run_tool(self, *arguments: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run([sys.executable, "-I", str(ROOT / "scripts/deploy/host_secrets.py"), *arguments],
+                              capture_output=True, text=True, timeout=30, check=False)
+
+    def test_generate_makes_every_generated_secret_of_main_and_the_operator(self) -> None:
+        names = HOST_SECRETS.generated_names(MANIFEST)
+        self.assertIn("control-pg-admin", names)
+        self.assertIn("pgbackrest-repo1-cipher", names)
+        self.assertNotIn("smtp-password", names)
+        result = self.run_tool("generate", "--store", str(self.store))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path = self.store / "generated.env"
+        values = HOST_SECRETS.parse_dotenv(path.read_text())
+        self.assertEqual(sorted(values), sorted(names))
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        for value in values.values():
+            self.assertNotIn(value, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, "")
+
+    def test_generate_adds_only_what_is_missing(self) -> None:
+        (self.store / "generated.env").write_text(f"control-pg-admin={CANARY}\n")
+        self.run_tool("generate", "--store", str(self.store))
+        first = (self.store / "generated.env").read_text()
+        self.assertIn(f"control-pg-admin={CANARY}\n", first)
+        result = self.run_tool("generate", "--store", str(self.store))
+        self.assertEqual((self.store / "generated.env").read_text(), first)
+        self.assertNotIn(CANARY, result.stdout + result.stderr)
+
+    def test_the_fingerprint_is_32_bytes_written_base64(self) -> None:
+        value = HOST_SECRETS.fresh_value("ingest-fingerprint")
+        self.assertTrue(value.startswith("base64:"))
+        self.assertEqual(len(base64.b64decode(value.removeprefix("base64:"), validate=True)), 32)
+        self.assertRegex(HOST_SECRETS.fresh_value("control-pg-admin"), r"^[0-9a-f]{64}$")
+
+    def test_placeholders_are_fixed_words(self) -> None:
+        result = self.run_tool("placeholders")
+        self.assertEqual(HOST_SECRETS.parse_dotenv(result.stdout),
+                         {"bounce-read-key": "disabled", "s3-repo2-access-key-id": "unused-repo2-detached",
+                          "s3-repo2-secret-key": "unused-repo2-detached"})
+
+    def test_check_issued_names_the_github_secret(self) -> None:
+        (self.store / "issued.env").write_text("".join(f"{name}=v\n" for name in ISSUED if name != "dns-acme-token"))
+        result = self.run_tool("check-issued", "--store", str(self.store))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("HETZNER_DNS_TOKEN", result.stderr)
+        (self.store / "issued.env").write_text("".join(f"{name}=v\n" for name in ISSUED))
+        self.assertEqual(self.run_tool("check-issued", "--store", str(self.store)).returncode, 0)
+
+    def test_issued_names_exclude_placeholders_and_match_the_gate(self) -> None:
+        self.assertNotIn("bounce-read-key", ISSUED)
+        self.assertNotIn("s3-repo2-access-key-id", ISSUED)
+        gate_names = subprocess.run(["bash", "-c", 'source "$1"; printf "%s\\n" "${ISSUED_NAMES[@]}"', "t",
+                                     str(GATE)], capture_output=True, text=True, timeout=30, check=True).stdout.split()
+        self.assertEqual(sorted(gate_names), sorted(ISSUED))
+        self.assertEqual(HOST_SECRETS.github_name("clickhouse-backup-age-recipient"), "OWNER_RECOVERY_AGE_RECIPIENT")
+        self.assertEqual(HOST_SECRETS.github_name("s3-backup-secret-key"), "S3_BACKUP_SECRET_KEY")
+
+    def test_actor_configs_carry_the_keys_of_the_actors(self) -> None:
+        result = self.run_tool("actor-config", "--kind", "readback", "--slot", "b", "--journal-root", "/srv/journal",
+                               "--incarnation", "11111111-1111-4111-8111-111111111111", "--database", "journal")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        keys = dict(line.split("=", 1) for line in result.stdout.splitlines() if line and not line.startswith("#"))
+        self.assertEqual(keys["node_slot"], "slot_b")
+        self.assertEqual(keys["pgdata"], "/srv/journal/slot_b/pgdata")
+        self.assertEqual(keys["receipts_dir"], "/srv/journal/slot_b/receipts")
+        self.assertEqual(keys["node_incarnation"], "11111111-1111-4111-8111-111111111111")
+        bad = self.run_tool("actor-config", "--kind", "readback", "--slot", "a", "--journal-root", "/srv/journal",
+                            "--incarnation", "not-a-uuid", "--database", "journal")
+        self.assertNotEqual(bad.returncode, 0)
+
+
+def host_source() -> str:
+    """host-deploy.sh and the files it sources (host-deploy.d/), as one text."""
+    parts = [HOST_DEPLOY, *sorted((HOST_DEPLOY.parent / "host-deploy.d").glob("*.sh"))]
+    return "\n".join(path.read_text() for path in parts)
+
+
+def host_function(body: str, *arguments: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    """host-deploy.sh sourced, then `body` (with $1… = arguments) in bash."""
+    script = f'source "$1"; shift; {body}'
+    return subprocess.run(["bash", "-c", script, "t", str(HOST_DEPLOY), *arguments], capture_output=True, text=True,
+                          timeout=60, check=False, env={**TEST_PATH, **(env or {})})
+
+
+SCANNER = ROOT / "scripts/deploy/placeholder-scan.sh"
+# Where the render takes each copied file from (infra/render.py COPIED, COPIED_TREES).
+COPY_SOURCES = {"backup/": "scripts/backup/", "host/": "infra/hosts/", "caddy/Caddyfile.common": "config/caddy/Caddyfile",
+                "clickhouse/": "config/clickhouse/", "observability/": "ops/observability/", "ops/": "ops/"}
+# host/single-escrow.sh arrives with the bootstrap package; its own check of the
+# rendered values, verbatim, is what a scan of copies must not trip on.
+ESCROW_CHECK = '  case "$PG_BUCKET$BACKUP_REGION" in *PENDING* | *.invalid*) die "host/backup.env still has placeholder values" ;; esac\n'
+
+
+def copied_files() -> list[str]:
+    script = SCANNER.read_text()
+    block = script.split("COPIED_FILES=(\n", 1)[1].split("\n)", 1)[0]
+    return [line.strip() for line in block.splitlines()]
+
+
+def copy_source(relative: str) -> Path | None:
+    for prefix, source in COPY_SOURCES.items():
+        if relative == prefix or (prefix.endswith("/") and relative.startswith(prefix)):
+            path = ROOT / (source if relative == prefix else source + relative.removeprefix(prefix))
+            return path if path.is_file() else None
+    return None
+
+
+class PlaceholderScanTests(unittest.TestCase):
+    """scripts/deploy/placeholder-scan.sh, the one scanner of the bundler and the host."""
+
+    def node(self) -> Path:
+        node = Path(self.enterContext(tempfile.TemporaryDirectory())) / "single"
+        for relative in copied_files():
+            source = copy_source(relative)
+            (node / relative).parent.mkdir(parents=True, exist_ok=True)
+            (node / relative).write_bytes(source.read_bytes() if source else b"# a copy\n")
+        (node / "host/single-escrow.sh").write_text("#!/usr/bin/env bash\n" + ESCROW_CHECK)
+        (node / "compose.json").write_text(json.dumps({"services": {"api": {"image": "ns/metrilark-app:abc"}}}))
+        (node / "host/installimage.conf").write_text("IMAGE PENDING-6-01\n")
+        (node / "postgresql").mkdir()
+        (node / "postgresql/journal.conf").write_text("# invalidate the cache on reload\nwal_level = replica\n")
+        return node
+
+    def run_scan(self, *arguments: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["bash", str(SCANNER), *arguments], capture_output=True, text=True, timeout=30,
+                              check=False, env=TEST_PATH)
+
+    def scan(self, node: Path) -> list[str]:
+        result = self.run_scan(str(node))
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.returncode == 1, bool(result.stderr))
+        return result.stderr.splitlines()
+
+    def test_copied_scripts_installimage_and_ordinary_words_pass(self) -> None:
+        node = self.node()
+        self.assertIn("PENDING", (node / "host/apply.sh").read_text())
+        self.assertIn(".invalid*)", (node / "host/single-escrow.sh").read_text())
+        self.assertEqual(len(copied_files()), len(set(copied_files())))
+        self.assertIn("host/single-escrow.sh", copied_files())
+        self.assertEqual(self.scan(node), [])
+
+    def test_a_wrong_call_or_a_missing_directory_exits_2(self) -> None:
+        missing = Path(self.enterContext(tempfile.TemporaryDirectory())) / "absent"
+        for arguments in ((), (str(missing),), ("a", "b")):
+            with self.subTest(arguments=arguments):
+                self.assertEqual(self.run_scan(*arguments).returncode, 2)
+
+    def test_the_preflight_runs_the_bundles_scanner(self) -> None:
+        source = host_source()
+        self.assertIn('bash "$RELEASE_DIR/scripts/deploy/placeholder-scan.sh" "$NODE_DIR"', source)
+        required = source.split("bundle_complete() {", 1)[1].split("\n}\n")[0]
+        for part in ("placeholder-scan.sh", *(f"host-deploy.d/{name}.sh" for name in
+                                              ("common", "preflight", "prepare", "journal", "rollout"))):
+            self.assertIn(f"scripts/deploy/{part}", required)
+        self.assertNotIn("PENDING-[0-9]", source)
+
+    def test_an_entry_that_is_not_a_regular_file_stops_the_scan(self) -> None:
+        for label, make in {"symlink": lambda path: path.symlink_to("compose.json"),
+                            "fifo": lambda path: os.mkfifo(path)}.items():
+            with self.subTest(entry=label):
+                node = self.node()
+                make(node / "postgresql/odd")
+                result = self.run_scan(str(node))
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("postgresql/odd", result.stderr)
+                self.assertEqual(result.stdout, "")
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads every file")
+    def test_an_unreadable_file_is_not_read_as_clean(self) -> None:
+        node = self.node()
+        hidden = node / "postgresql/journal.conf"
+        hidden.write_text("PENDING-6-01\n")
+        hidden.chmod(0)
+        self.addCleanup(hidden.chmod, stat.S_IRUSR | stat.S_IWUSR)
+        result = self.run_scan(str(node))
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertRegex(result.stderr, r"placeholder-scan: cannot read \S+/postgresql/journal\.conf")
+
+    def test_a_path_that_only_ends_with_a_copied_name_is_still_scanned(self) -> None:
+        node = self.node()
+        for relative in ("extra/host/apply.sh", "xhost/apply.sh", "backup/ch_backup.sh.bak"):
+            (node / relative).parent.mkdir(parents=True, exist_ok=True)
+            (node / relative).write_text("PENDING-6-01\n")
+        self.assertEqual(self.scan(node), ["backup/ch_backup.sh.bak", "extra/host/apply.sh", "xhost/apply.sh"])
+
+    def test_real_placeholders_are_found(self) -> None:
+        cases = {"compose.json": ("compose.json", '{"services": {"api": {"environment": {"X": "PENDING"}}}}'),
+                 "value": ("postgresql/journal.conf", "PENDING-6-01"),
+                 "invalid host": ("caddy/Caddyfile", "app.example.invalid {\n"),
+                 "registry": ("compose.json", '{"image": "registry-namespace-placeholder/metrilark-app"}')}
+        for label, (relative, text) in cases.items():
+            with self.subTest(case=label):
+                node = self.node()
+                (node / relative).parent.mkdir(parents=True, exist_ok=True)
+                (node / relative).write_text(text)
+                self.assertEqual(self.scan(node), [relative])
+
+
+def stub_compose(directory: Path, calls: Path) -> Path:
+    (directory / "host").mkdir(parents=True)
+    (directory / "host/compose.sh").write_text(f'echo "compose $*" >> "{calls}"\n')
+    return directory
+
+
+# Stand-ins for the database answers of the standby step; every call is logged.
+STANDBY_STUBS = """
+journal_sql() {
+  echo "sql $*" >> "$CALLS"
+  case "$*" in
+    *"count(*) FROM pg_replication_slots"*) echo 1 ;;
+    *wal_status*) echo lost ;;
+    *pg_is_in_recovery*) echo "$IN_RECOVERY" ;;
+  esac
+}
+basebackup_standby() { echo basebackup >> "$CALLS"; mkdir -p "$(standby_pgdata)"; echo 18 > "$(standby_pgdata)/PG_VERSION"; : > "$(standby_pgdata)/standby.signal"; }
+standby_streaming() { echo streaming >> "$CALLS"; }
+service_uid() { echo 2102; }
+"""
+
+
+class LostStandbyTests(unittest.TestCase):
+    def run_standby(self, in_recovery: str, signal: bool) -> tuple[int, list[str], Path]:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        calls = scratch / "calls"
+        calls.touch()
+        pgdata = scratch / "journal/slot_b/pgdata"
+        pgdata.mkdir(parents=True)
+        (pgdata / "PG_VERSION").write_text("18\n")
+        (pgdata / "old-wal").write_text("x")
+        if signal:
+            (pgdata / "standby.signal").touch()
+        deploy = stub_compose(scratch / "opt", calls)
+        body = (f'{STANDBY_STUBS}\nJOURNAL_ROOT="$1"; DEPLOY_DIR="$2"; CALLS="$3"; IN_RECOVERY="$4"; HOST_ROOT=""; '
+                '( standby )')
+        result = host_function(body, str(scratch / "journal"), str(deploy), str(calls), in_recovery)
+        return result.returncode, calls.read_text().splitlines(), pgdata
+
+    def test_a_lost_slot_is_dropped_made_again_and_slot_b_copied_anew(self) -> None:
+        status, calls, pgdata = self.run_standby("f", signal=True)
+        self.assertEqual(status, 0)
+        order = [c for c in calls if c.startswith(("compose stop", "basebackup", "compose up"))
+                 or "pg_drop_replication_slot" in c or "pg_create_physical_replication_slot" in c]
+        self.assertEqual([c.split("(")[0].split()[-1] if c.startswith("sql") else c for c in order],
+                         ["compose stop journal-guard-b journal-pg-b", "pg_drop_replication_slot",
+                          "pg_create_physical_replication_slot", "basebackup",
+                          "compose up --detach --wait --no-deps journal-pg-b"])
+        self.assertFalse((pgdata / "old-wal").exists())
+        self.assertTrue((pgdata / "standby.signal").exists())
+
+    def test_a_primary_in_recovery_or_a_promoted_slot_b_is_never_wiped(self) -> None:
+        for in_recovery, signal in (("t", True), ("f", False)):
+            with self.subTest(in_recovery=in_recovery, signal=signal):
+                status, calls, pgdata = self.run_standby(in_recovery, signal)
+                self.assertEqual(status, 77)
+                self.assertTrue((pgdata / "old-wal").exists())
+                self.assertFalse([c for c in calls if c.startswith("compose") or "drop" in c or c == "basebackup"])
+
+    def test_basebackup_writes_no_connection_into_postgresql_auto_conf(self) -> None:
+        script = host_source()
+        block = script.split("BASEBACKUP_SCRIPT='", 1)[1].split("'\n", 1)[0]
+        self.assertNotIn("--write-recovery-conf", block.replace("No\n# --write-recovery-conf", ""))
+        self.assertNotIn("-R", block.split())
+        self.assertIn("standby.signal", block)
+
+
+class BackupDecisionTests(unittest.TestCase):
+    """step backup: copy, skip (a note) or die (exit 1, step backup -> exit 3), from the host's state."""
+
+    def backup(self, pg_version: bool, marker: bool, stanza: str, log: str = "") -> tuple[str, str]:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / "srv/control-pg").mkdir(parents=True)
+        (root / "var/lib/metrilark/backups").mkdir(parents=True)
+        (root / "var/lib/metrilark/releases.log").write_text(log)
+        if pg_version:
+            (root / "srv/control-pg/PG_VERSION").write_text("18\n")
+        if marker:
+            (root / "var/lib/metrilark/backups/pgbackrest-detached").write_text("repo=2\n")
+        calls = root / "calls"
+        (root / "opt/host").mkdir(parents=True)
+        (root / "opt/host/backup.sh").write_text(f'echo "backup.sh $*" >> "{calls}"\n')
+        answer = "return 1" if stanza == "error" else f"echo {stanza}"
+        body = f'stanza_state() {{ {answer}; }}; HOST_ROOT="$1"; DEPLOY_DIR="$1/opt"; RELEASE_LOG="$1/var/lib/metrilark/releases.log"; ( set -e; backup )'
+        result = host_function(body, str(root))
+        if result.returncode != 0:
+            self.assertIn("cannot read the pgBackRest stanza", result.stderr)
+            return "die", result.stderr
+        return ("copy" if calls.exists() and calls.read_text() == "backup.sh pg\n" else "skip"), result.stderr
+
+    def test_the_backup_follows_the_system_not_the_release_log(self) -> None:
+        for log in ("", f"{SHA}\n"):
+            with self.subTest(log=bool(log)):
+                self.assertEqual(self.backup(True, True, "present", log)[0], "copy")
+                self.assertEqual(self.backup(False, True, "present", log)[0], "skip")
+                self.assertEqual(self.backup(True, True, "missing", log)[0], "skip")
+
+    def test_a_first_run_stopped_before_stanza_create_reruns(self) -> None:
+        # initdb done, repo2 not yet detached: pgBackRest cannot answer (repo2's placeholder keys); not a stop.
+        for stanza in ("error", "present"):
+            with self.subTest(stanza=stanza):
+                outcome, stderr = self.backup(True, False, stanza)
+                self.assertEqual(outcome, "skip")
+                self.assertIn("repo2 is not detached yet", stderr)
+
+    def test_an_unreadable_stanza_stops_the_release(self) -> None:
+        self.assertEqual(self.backup(True, True, "error", f"{SHA}\n")[0], "die")
+        self.assertEqual(self.backup(True, True, "error", "")[0], "die")
+
+    def test_the_stanza_is_read_from_repo1_only(self) -> None:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (scratch / "bin").mkdir()
+        (scratch / "bin/docker").write_text(f'#!/bin/sh\necho "$*" > "{scratch}/args"\n'
+                                            "echo '[{\"name\": \"main\", \"status\": {\"code\": 1}}]'\n")
+        (scratch / "bin/docker").chmod(stat.S_IRWXU)
+        (scratch / "host").mkdir()
+        (scratch / "host/backup.env").write_text('STANZA="main"\n')
+        result = host_function('DEPLOY_DIR="$1"; stanza_state', str(scratch),
+                               env={"PATH": f"{scratch / 'bin'}{os.pathsep}{TEST_PATH['PATH']}"})
+        self.assertEqual((result.returncode, result.stdout), (0, "missing\n"), result.stderr)
+        arguments = (scratch / "args").read_text().split()
+        self.assertIn("--repo=1", arguments)
+        self.assertEqual(arguments[-1], "info")
+
+
+class RollbackTargetTests(unittest.TestCase):
+    def test_a_never_deployed_release_is_refused_before_anything(self) -> None:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        log = scratch / "releases.log"
+        log.write_text("f" * 40 + "\n")
+        result = host_function('RELEASE_LOG="$1"; SHA="$2"; RELEASE_DIR=/nonexistent; ( rollback_preflight )',
+                               str(log), SHA)
+        self.assertEqual(result.returncode, 77)
+        self.assertIn("never deployed", result.stderr)
+        log.write_text(f"{SHA}\n")
+        result = host_function('RELEASE_LOG="$1"; SHA="$2"; RELEASE_DIR=/nonexistent; ( rollback_preflight )',
+                               str(log), SHA)
+        self.assertNotIn("never deployed", result.stderr)
+
+
+class CurrentRecordTests(unittest.TestCase):
+    def test_current_is_written_whole_by_record_only(self) -> None:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        current = scratch / "state/current"
+        result = host_function('CURRENT_FILE="$1"; record_current "$2"', str(current), SHA)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(current.read_text(), f"{SHA}\n")
+        self.assertEqual([p.name for p in current.parent.iterdir()], ["current"])
+        script = host_source()
+        writers = [line for line in script.splitlines() if "CURRENT_FILE" in line and not line.lstrip().startswith("#")]
+        self.assertTrue(all("record_current" in line or "CURRENT_FILE=" in line or "dirname" in line
+                            or "mv -f" in line or "step record" in line for line in writers), writers)
+        callers = [line.strip() for line in script.splitlines() if "record_current " in line]
+        self.assertEqual(callers, ['record_current "$SHA"'])
+        record = re.search(r"^record\(\) \{\n(?P<body>.*?)^\}\n", script, re.M | re.S)
+        assert record is not None
+        self.assertIn('record_current "$SHA"', record.group("body"))
+
+    def record(self, prune: str) -> tuple[subprocess.CompletedProcess[str], Path]:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (scratch / "current").write_text("f" * 40 + "\n")
+        body = (f'SCRATCH="$1"; prune_releases() {{ cp "$SCRATCH/current" "$SCRATCH/seen"; {prune}; }}; RELEASE_LOG="$1/releases.log"; '
+                'CURRENT_FILE="$1/current"; SHA="$2"; ( set -e; record )')
+        return host_function(body, str(scratch), SHA), scratch
+
+    def test_current_is_the_last_thing_record_writes(self) -> None:
+        result, scratch = self.record("return 0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((scratch / "seen").read_text(), "f" * 40 + "\n")
+        self.assertEqual((scratch / "current").read_text(), f"{SHA}\n")
+        self.assertEqual((scratch / "releases.log").read_text(), f"{SHA}\n")
+
+    def test_a_failed_prune_is_a_warning_not_a_failed_release(self) -> None:
+        result, scratch = self.record("false; echo unreachable")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("warning: pruning old releases failed", result.stderr)
+        self.assertEqual((scratch / "current").read_text(), f"{SHA}\n")
+
+
+class PruneUnderPipefailTests(unittest.TestCase):
+    """The release pruning runs under `set -o pipefail`: a reader that stops early must not decide."""
+
+    def test_a_kept_release_keeps_its_content_image_when_the_compose_files_overflow_the_pipe(self) -> None:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        kept, unused = "ns/metrilark-caddy:content-kept", "ns/metrilark-caddy:content-unused"
+        padding = ("\n" + " " * 99) * 4_000
+        for index, name in enumerate(("a" * 40, "b" * 40, "c" * 40, "d" * 40)):
+            (scratch / name / "single").mkdir(parents=True)
+            # The kept reference sits in the first file: grep stops at it while cat still has megabytes to write.
+            text = f'{{"image": "{kept}"}}{padding}\n' if index == 0 else f'{{"image": "other"}}{padding}\n'
+            (scratch / name / "single/compose.json").write_text(text)
+        body = ('SCRATCH="$1"; RELEASES="$1"; KEPT="$2"; UNUSED="$3"; '
+                'docker() { case "$*" in "image ls"*) printf "%s\\n" "$KEPT" "$UNUSED" ;; '
+                '"image rm"*) echo "$3" >>"$SCRATCH/removed" ;; esac; }; prune_content_images')
+        result = host_function(body, str(scratch), kept, unused)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((scratch / "removed").read_text().split(), [unused])
+
+    CONTENT_IMAGES = ('SCRATCH="$1"; RELEASES="$1/releases"; docker() { case "$*" in "image ls"*) '
+                      'echo ns/metrilark-caddy:content-x ;; "image rm"*) echo "$3" >>"$SCRATCH/removed" ;; esac; }; '
+                      'prune_content_images')
+
+    def content_images(self, compose: dict[str, str | None]) -> tuple[subprocess.CompletedProcess[str], Path]:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (scratch / "releases").mkdir()
+        for name, text in compose.items():
+            (scratch / "releases" / name / "single").mkdir(parents=True)
+            if text is not None:
+                (scratch / "releases" / name / "single/compose.json").write_text(text)
+        return host_function(self.CONTENT_IMAGES, str(scratch)), scratch
+
+    def test_a_named_content_image_stays_and_an_unnamed_one_goes(self) -> None:
+        result, scratch = self.content_images({"a" * 40: '{"image": "ns/metrilark-caddy:content-x"}'})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((scratch / "removed").exists())
+        result, scratch = self.content_images({"a" * 40: '{"image": "other"}'})
+        self.assertEqual((scratch / "removed").read_text().split(), ["ns/metrilark-caddy:content-x"])
+
+    def test_a_content_image_stays_when_no_compose_file_exists(self) -> None:
+        result, scratch = self.content_images({})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((scratch / "removed").exists())
+        self.assertIn("kept ns/metrilark-caddy:content-x", result.stderr)
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads every file")
+    def test_a_content_image_stays_when_a_kept_compose_file_cannot_be_read(self) -> None:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        unreadable = scratch / "releases" / ("b" * 40) / "single/compose.json"
+        unreadable.parent.mkdir(parents=True)
+        unreadable.write_text('{"image": "ns/metrilark-caddy:content-x"}')
+        unreadable.chmod(0)
+        self.addCleanup(unreadable.chmod, stat.S_IRUSR | stat.S_IWUSR)
+        result = host_function(self.CONTENT_IMAGES, str(scratch))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((scratch / "removed").exists())
+        self.assertIn("cannot all be read", result.stderr)
+
+    @unittest.skipIf(os.geteuid() == 0, "root removes every file")
+    def test_a_release_directory_that_cannot_be_removed_is_named_and_is_only_a_warning(self) -> None:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        locked = scratch / "releases" / ("c" * 40)
+        (locked / "single").mkdir(parents=True)
+        locked.chmod(stat.S_IRUSR | stat.S_IXUSR)
+        self.addCleanup(locked.chmod, stat.S_IRWXU)
+        body = 'RELEASES="$1/releases"; docker() { :; }; prune_release "$2" || echo failed; echo done'
+        result = host_function(body, str(scratch), "c" * 40)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.split(), ["done"])
+        self.assertIn(f"{'c' * 40}: its directory could not be removed", result.stderr)
+
+    def test_the_kept_releases_survive_a_log_longer_than_the_pipe(self) -> None:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        shas = [f"{number:040x}" for number in range(100_000)]
+        (scratch / "releases.log").write_text("\n".join(shas) + "\n")
+        result = host_function('RELEASE_LOG="$1/releases.log"; kept_releases', str(scratch))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.split(), shas[::-1][:3])
+
+
+class HashProbeTests(unittest.TestCase):
+    def test_the_probe_copies_control_pg_without_what_would_clash(self) -> None:
+        document = {"services": {"control-pg": {"image": "pg@sha256:" + "0" * 64, "ports": ["127.0.0.1:5432:5432"],
+                                                "depends_on": ["x"], "networks": {"data": {}}, "volumes": ["/srv/a:/b"],
+                                                "secrets": ["s"], "labels": {"k": "v"}}, "api": {"image": "a"}},
+                    "volumes": {"named": {}}, "secrets": {"s": {"file": "/etc/s"}}, "networks": {"data": {}}}
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (scratch / "compose.json").write_text(json.dumps(document))
+        result = host_function('python3 -I -c "$PROBE_COMPOSE" "$1"', str(scratch / "compose.json"))
+        probe = json.loads(result.stdout)
+        service = probe["services"]["control-pg"]
+        self.assertEqual(sorted(probe), ["name", "secrets", "services"])
+        self.assertEqual(list(probe["services"]), ["control-pg"])
+        self.assertEqual(service["network_mode"], "none")
+        for gone in ("ports", "depends_on", "networks"):
+            self.assertNotIn(gone, service)
+        self.assertEqual((service["volumes"], service["labels"]), (["/srv/a:/b"], {"k": "v"}))
+        self.assertNotIn("--volumes", host_source().split("hash_probe() {", 1)[1].split("\n}\n")[0])
+
+    def test_a_probe_that_cannot_be_created_is_named_so(self) -> None:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (scratch / "bin").mkdir()
+        (scratch / "bin/docker").write_text('#!/bin/sh\ncase "$*" in *" create "*) exit 1 ;; esac\necho "control-pg ' + "a" * 64 + '"\n')
+        (scratch / "bin/docker").chmod(stat.S_IRWXU)
+        (scratch / "opt").mkdir()
+        (scratch / "opt/compose.json").write_text(json.dumps({"services": {"control-pg": {"image": "pg"}}}))
+        result = host_function('STATE_DIR="$1"; DEPLOY_DIR="$1/opt"; ( set -e; compose_hash_self_test )', str(scratch),
+                               env={"PATH": f"{scratch / 'bin'}{os.pathsep}{TEST_PATH['PATH']}"})
+        self.assertEqual(result.returncode, 77)
+        self.assertIn("could not be created", result.stderr)
+        self.assertEqual(sorted(p.name for p in scratch.iterdir()), ["bin", "opt"])
+
+
+class ReleaseSecretsSingleTests(unittest.TestCase):
+    def test_single_takes_the_entries_of_main(self) -> None:
+        secrets = load("release_secrets_single", "scripts/release_secrets.py")
+        single = [entry["name"] for entry in secrets.node_entries(MANIFEST, "single")]
+        self.assertEqual(single, [entry["name"] for entry in secrets.node_entries(MANIFEST, "main")])
+        self.assertEqual(secrets.github_name("dns-acme-token"), "HETZNER_DNS_TOKEN")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_diag_sdk_release*/ SELECT sdk_name,major,minor,patch,support_ends_at FROM public.sdk_release WHERE sdk_name IN ('browser','node')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sdk_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sdk_release",
+            "name": "sdk_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "major",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "sdk_release",
+            "name": "major"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "minor",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "sdk_release",
+            "name": "minor"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "patch",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "sdk_release",
+            "name": "patch"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "support_ends_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "sdk_release",
+            "name": "support_ends_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "0c5182a9843fcb275cb92fe8e5f94b39f1e3ced03a1e79d8870645046712a59e"
+}

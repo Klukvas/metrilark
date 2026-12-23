@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_gap_barrier*/ SELECT id,action,details FROM public.operator_event WHERE (action IN ('restore.run','failover.run') AND (action='failover.run' OR details->>'step' IN ('1','10','11','11a','12','13','14','15','16','done'))) OR (action IN ('maintenance.resume','maintenance.pause') AND details->>'job' IN ('all','reports','billing_write','billing_timers') AND details->>'changed' IS DISTINCT FROM 'false') ORDER BY id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "action",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "details",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "details"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2d933ab1d5faa895d3d2f7d11a2f2419a965f4f0b822346a7305d49428a919ea"
+}

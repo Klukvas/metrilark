@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_invitation_token_insert*/ INSERT INTO public.one_time_token (kind,invitation_id,token_hash,expires_at,outbox_id) VALUES ('invitation',$1,$2,$3,$4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3e937aa1255d68d0e111c2c7b4075e677e01756fbb54c586496a12b3d1978a46"
+}

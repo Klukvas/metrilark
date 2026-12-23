@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_invitation_delivery*/ UPDATE public.invitation SET delivery=$2,delivery_at=now() WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d99988e5d7dae5e39b259902f32aac21ce62b9af60104fc176b06c0fa6ef652b"
+}

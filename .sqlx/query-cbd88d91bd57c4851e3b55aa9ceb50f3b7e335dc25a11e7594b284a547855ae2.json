@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_billing_rate_delete*/ DELETE FROM public.billing_rate WHERE created_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cbd88d91bd57c4851e3b55aa9ceb50f3b7e335dc25a11e7594b284a547855ae2"
+}

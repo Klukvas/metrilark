@@ -1,0 +1,55 @@
+{
+  "case": "terminate",
+  "run_id": 1794505083203380000,
+  "version": "180006",
+  "pid": 314,
+  "precondition": [
+    [
+      "314",
+      "SyncRep",
+      "874",
+      null,
+      "2026-11-12 17:38:03.202566+00"
+    ]
+  ],
+  "during": {
+    "fresh_snapshot": [
+      [
+        "0",
+        "874",
+        "0/30A6EE0",
+        "0/30A6E00"
+      ]
+    ]
+  },
+  "signal_result": "t",
+  "wire": {
+    "rows": [],
+    "commands": [],
+    "notices": [
+      {
+        "S": "WARNING",
+        "V": "WARNING",
+        "C": "57P01",
+        "M": "canceling the wait for synchronous replication and terminating connection due to administrator command",
+        "D": "The transaction has already committed locally, but might not have been replicated to the standby.",
+        "F": "syncrep.c",
+        "L": "302",
+        "R": "SyncRepWaitForLSN"
+      }
+    ],
+    "errors": [],
+    "eof": true
+  },
+  "after_action": {
+    "fresh_snapshot": [
+      [
+        "1",
+        "875",
+        "0/30A6EE0",
+        "0/30A6E00"
+      ]
+    ]
+  },
+  "outcome": "PASS"
+}

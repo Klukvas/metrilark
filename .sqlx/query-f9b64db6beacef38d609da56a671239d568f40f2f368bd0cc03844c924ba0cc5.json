@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_registration_insert*/ INSERT INTO public.registration_request (email,email_canonical) VALUES ($1,$2) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "registration_request",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f9b64db6beacef38d609da56a671239d568f40f2f368bd0cc03844c924ba0cc5"
+}

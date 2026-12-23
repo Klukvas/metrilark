@@ -1,0 +1,68 @@
+{
+  "screen": "1-08",
+  "schema": "EventNameList",
+  "cases": [
+    {
+      "id": "event-names-top",
+      "title": "Подсказки редактора целей и воронок: top по events_7d, при равенстве — по имени; без вероятных идентификаторов и pageview (ADR-0006 п. 8)",
+      "operation": "listEventNames",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "response": {
+        "items": [
+          {
+            "name": "signup",
+            "events_7d": 1180,
+            "source_class": "public_browser"
+          },
+          {
+            "name": "checkout.start",
+            "events_7d": 412,
+            "source_class": "public_browser"
+          },
+          {
+            "name": "cta:click",
+            "events_7d": 96,
+            "source_class": "public_browser"
+          },
+          {
+            "name": "invoice.paid",
+            "events_7d": 96,
+            "source_class": "trusted_server"
+          },
+          {
+            "name": "newsletter_subscribe",
+            "events_7d": 7,
+            "source_class": "public_browser"
+          }
+        ]
+      }
+    },
+    {
+      "id": "event-names-empty",
+      "title": "Реестр ещё пуст: подсказок нет, имя вводится вручную",
+      "operation": "listEventNames",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "response": {
+        "items": []
+      }
+    }
+  ]
+}

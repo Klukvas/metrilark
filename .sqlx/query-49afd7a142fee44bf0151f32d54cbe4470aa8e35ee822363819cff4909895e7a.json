@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:builder_raw_floor*/ SELECT raw_floor_date FROM public.project WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "raw_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "raw_floor_date"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "49afd7a142fee44bf0151f32d54cbe4470aa8e35ee822363819cff4909895e7a"
+}

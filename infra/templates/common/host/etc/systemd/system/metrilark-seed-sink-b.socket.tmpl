@@ -1,0 +1,20 @@
+# Socket of the seed sink (4-07 S15, ADR-0001 §4а) for journal slot b (4-09 S13, 4-07 S19b decision):
+# one connection, one short-lived process under the slot's account, no
+# daemon. The node's worker reaches it through /run/metrilark/actors,
+# bind-mounted into its container; the group lets uid 65532 connect, and
+# the actor checks that peer again with SO_PEERCRED.
+[Unit]
+Description=Metrilark seed-sink socket, journal slot b
+
+[Socket]
+ListenStream=/run/metrilark/actors/seed-sink-b.sock
+Accept=yes
+SocketUser=root
+SocketGroup=metrilark-worker
+SocketMode=0660
+DirectoryMode=0755
+# One round at a time per slot is all the lifecycle asks for.
+MaxConnections=4
+
+[Install]
+WantedBy=sockets.target

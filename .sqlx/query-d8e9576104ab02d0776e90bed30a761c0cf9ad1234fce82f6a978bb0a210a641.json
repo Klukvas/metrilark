@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:probe_create_membership*/ INSERT INTO public.membership (organization_id,user_id,role) VALUES ($1,$2,'owner')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d8e9576104ab02d0776e90bed30a761c0cf9ad1234fce82f6a978bb0a210a641"
+}

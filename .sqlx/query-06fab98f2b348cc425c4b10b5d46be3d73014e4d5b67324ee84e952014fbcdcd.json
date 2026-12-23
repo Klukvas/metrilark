@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_invitation_recipient_budget*/ SELECT sent_at FROM public.notification_outbox WHERE recipient_limit_hmac=$1 AND kind='invitation' AND state IN ('sent','sending') AND id<>$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sent_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "sent_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "06fab98f2b348cc425c4b10b5d46be3d73014e4d5b67324ee84e952014fbcdcd"
+}

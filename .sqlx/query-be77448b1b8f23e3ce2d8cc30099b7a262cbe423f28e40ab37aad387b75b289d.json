@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_webhook_resumed*/ SELECT public.lifecycle_subscription_resumed($1,$2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lifecycle_subscription_resumed",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "be77448b1b8f23e3ce2d8cc30099b7a262cbe423f28e40ab37aad387b75b289d"
+}

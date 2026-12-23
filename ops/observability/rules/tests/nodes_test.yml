@@ -1,0 +1,61 @@
+rule_files:
+  - ../alerting/nodes.yml
+evaluation_interval: 30s
+tests:
+  - name: Tang reachable and its file fresh stays quiet
+    interval: 1m
+    input_series:
+      - series: 'metrilark_tang_up{job="node",instance="main"}'
+        values: '1x30'
+      # The mtime follows the clock: the timer rewrites the file every minute.
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/metrilark_tang.prom"}'
+        values: '0+60x30'
+    alert_rule_test:
+      - {eval_time: 20m, alertname: tang_unreachable, exp_alerts: []}
+  - name: one failed check stays quiet, a lasting one pages
+    interval: 1m
+    input_series:
+      - series: 'metrilark_tang_up{job="node",instance="main"}'
+        values: '1x5 0x2 1x5 0x20'
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/metrilark_tang.prom"}'
+        values: '0+60x40'
+    alert_rule_test:
+      - {eval_time: 10m, alertname: tang_unreachable, exp_alerts: []}
+      - eval_time: 25m
+        alertname: tang_unreachable
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Main cannot reach Tang, or its check has not written a result for 5 min"
+              runbook_url: docs/operations/runbooks/luks-tang-node-recovery.md#tang-недоступен-при-работающем-основном-узле
+  - name: a file nothing rewrites pages although it still says 1
+    interval: 1m
+    input_series:
+      - series: 'metrilark_tang_up{job="node",instance="main"}'
+        values: '1x40'
+      # The timer stopped at minute 10: the mtime stays there.
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/metrilark_tang.prom"}'
+        values: '0+60x10 600x30'
+    alert_rule_test:
+      - {eval_time: 14m, alertname: tang_unreachable, exp_alerts: []}
+      - eval_time: 25m
+        alertname: tang_unreachable
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Main cannot reach Tang, or its check has not written a result for 5 min"
+              runbook_url: docs/operations/runbooks/luks-tang-node-recovery.md#tang-недоступен-при-работающем-основном-узле
+  - name: no Tang series from the start pages
+    interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="main"}'
+        values: '1x30'
+    alert_rule_test:
+      - {eval_time: 3m, alertname: tang_unreachable, exp_alerts: []}
+      - eval_time: 10m
+        alertname: tang_unreachable
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Main cannot reach Tang, or its check has not written a result for 5 min"
+              runbook_url: docs/operations/runbooks/luks-tang-node-recovery.md#tang-недоступен-при-работающем-основном-узле

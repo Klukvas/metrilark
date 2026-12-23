@@ -1,0 +1,2 @@
+uap-core v0.6.9, commit 2e28be12706c8c31db4d3a7b019943a253d74f20: https://github.com/ua-parser/uap-core/tree/v0.6.9; tests/test_ua.yaml and tests/test_os.yaml are unmodified official corpora from the same pinned commit, used for ingestion snapshots. Their Apache-2.0 attribution is covered by LICENSE and NOTICE here.
+regexes.yaml SHA-256: b130f3bc164302bd597e770ee6c56be44adb47288217757abfdabead6f1c7998; https://raw.githubusercontent.com/ua-parser/uap-core/v0.6.9/regexes.yaml

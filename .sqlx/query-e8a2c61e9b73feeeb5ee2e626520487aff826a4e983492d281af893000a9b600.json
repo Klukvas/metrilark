@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_deletion_cancel_failed*/ SELECT public.lifecycle_cancel_failed($1,$2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lifecycle_cancel_failed",
+        "type_info": "Void",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e8a2c61e9b73feeeb5ee2e626520487aff826a4e983492d281af893000a9b600"
+}

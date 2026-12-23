@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_deletion_lock_timeout*/ SET LOCAL lock_timeout = '1s'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "f1f406555d884da670c430edab3237289b7ee771235d3ca3a32dfe44e1bad1c6"
+}

@@ -1,0 +1,9 @@
+Embedded password filter derives from SecLists, MIT License.
+Copyright (c) 2018 Daniel Miessler.
+Full upstream notice: SECLISTS-LICENSE.
+Source revision and derived artifact details: passwords-provenance.json.
+
+User-Agent rules derive from ua-parser/uap-core, Apache License, Version 2.0.
+Copyright 2009 Google Inc.
+Full upstream notice: UAP-LICENSE.
+Pinned source revision, checksums and the YAML-to-JSON conversion: uap-provenance.json.

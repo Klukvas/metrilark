@@ -1,0 +1,271 @@
+{
+  "run_id": 1794510635800787000,
+  "version": "180006",
+  "kind": "prototype_policy",
+  "execution": "pure offline re-evaluation of committed real PG suffix; no new database operation",
+  "source_file": "evidence/promote.json",
+  "source_sha256": "3eb760dfd50484f83295920fc8132dd8a1830ea3405237804e3a463c65d38398",
+  "identity_mapping": "environment/source explicitly synthetic; event_id=recorded marker; accepted_at unchanged; txid/seq only cursor",
+  "opaque_prefix": "rows1/2 identity/timestamps unpublished, only prefix_count2 retained; never invented",
+  "cases": [
+    {
+      "ch_checkpoint": [
+        "282673",
+        "2"
+      ],
+      "ledger_checkpoint": [
+        "282673",
+        "4"
+      ],
+      "chosen": [
+        282673,
+        2
+      ],
+      "replayed": [
+        [
+          "282673",
+          "3",
+          "2026-11-12 18:33:25.602489+00",
+          "stable_3"
+        ],
+        [
+          "282673",
+          "4",
+          "2026-11-12 18:33:25.602489+00",
+          "stable_4"
+        ],
+        [
+          "282673",
+          "5",
+          "2026-11-12 18:33:25.60249+00",
+          "stable_5"
+        ],
+        [
+          "282673",
+          "6",
+          "2026-11-12 18:33:25.60249+00",
+          "stable_6"
+        ]
+      ],
+      "consumers": [
+        {
+          "consumer": "CH",
+          "checkpoint": [
+            282673,
+            2
+          ],
+          "opaque_prefix_count": 2,
+          "captured_suffix_prefilled": 0,
+          "first_replay_added": 4,
+          "second_replay_added": 0,
+          "final_captured_identities": [
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_3",
+              "2026-11-12 18:33:25.602489+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_4",
+              "2026-11-12 18:33:25.602489+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_5",
+              "2026-11-12 18:33:25.60249+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_6",
+              "2026-11-12 18:33:25.60249+00"
+            ]
+          ],
+          "final_total_with_opaque_prefix": 6
+        },
+        {
+          "consumer": "ledger",
+          "checkpoint": [
+            282673,
+            4
+          ],
+          "opaque_prefix_count": 2,
+          "captured_suffix_prefilled": 2,
+          "first_replay_added": 2,
+          "second_replay_added": 0,
+          "final_captured_identities": [
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_3",
+              "2026-11-12 18:33:25.602489+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_4",
+              "2026-11-12 18:33:25.602489+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_5",
+              "2026-11-12 18:33:25.60249+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_6",
+              "2026-11-12 18:33:25.60249+00"
+            ]
+          ],
+          "final_total_with_opaque_prefix": 6
+        }
+      ],
+      "identity_definition": [
+        "synthetic environment_id",
+        "source_class2",
+        "event_id=recorded marker",
+        "recorded accepted_at"
+      ],
+      "cursor_definition": [
+        "recorded txid",
+        "recorded seq"
+      ]
+    },
+    {
+      "ch_checkpoint": [
+        "282673",
+        "4"
+      ],
+      "ledger_checkpoint": [
+        "282673",
+        "2"
+      ],
+      "chosen": [
+        282673,
+        2
+      ],
+      "replayed": [
+        [
+          "282673",
+          "3",
+          "2026-11-12 18:33:25.602489+00",
+          "stable_3"
+        ],
+        [
+          "282673",
+          "4",
+          "2026-11-12 18:33:25.602489+00",
+          "stable_4"
+        ],
+        [
+          "282673",
+          "5",
+          "2026-11-12 18:33:25.60249+00",
+          "stable_5"
+        ],
+        [
+          "282673",
+          "6",
+          "2026-11-12 18:33:25.60249+00",
+          "stable_6"
+        ]
+      ],
+      "consumers": [
+        {
+          "consumer": "CH",
+          "checkpoint": [
+            282673,
+            4
+          ],
+          "opaque_prefix_count": 2,
+          "captured_suffix_prefilled": 2,
+          "first_replay_added": 2,
+          "second_replay_added": 0,
+          "final_captured_identities": [
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_3",
+              "2026-11-12 18:33:25.602489+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_4",
+              "2026-11-12 18:33:25.602489+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_5",
+              "2026-11-12 18:33:25.60249+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_6",
+              "2026-11-12 18:33:25.60249+00"
+            ]
+          ],
+          "final_total_with_opaque_prefix": 6
+        },
+        {
+          "consumer": "ledger",
+          "checkpoint": [
+            282673,
+            2
+          ],
+          "opaque_prefix_count": 2,
+          "captured_suffix_prefilled": 0,
+          "first_replay_added": 4,
+          "second_replay_added": 0,
+          "final_captured_identities": [
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_3",
+              "2026-11-12 18:33:25.602489+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_4",
+              "2026-11-12 18:33:25.602489+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_5",
+              "2026-11-12 18:33:25.60249+00"
+            ],
+            [
+              "00000000-0000-0000-0000-0000000000aa",
+              2,
+              "stable_6",
+              "2026-11-12 18:33:25.60249+00"
+            ]
+          ],
+          "final_total_with_opaque_prefix": 6
+        }
+      ],
+      "identity_definition": [
+        "synthetic environment_id",
+        "source_class2",
+        "event_id=recorded marker",
+        "recorded accepted_at"
+      ],
+      "cursor_definition": [
+        "recorded txid",
+        "recorded seq"
+      ]
+    }
+  ],
+  "downstream_integration": "NOT_TESTED",
+  "integration_owner": "3-07",
+  "outcome": "PASS"
+}

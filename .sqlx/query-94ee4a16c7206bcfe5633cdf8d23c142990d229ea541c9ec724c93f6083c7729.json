@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_letter_deletion_scheduled*/ INSERT INTO public.notification_outbox (kind,user_id,organization_id,recipient_limit_hmac) VALUES ('organization.deletion_scheduled',$1,$2,$3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "94ee4a16c7206bcfe5633cdf8d23c142990d229ea541c9ec724c93f6083c7729"
+}

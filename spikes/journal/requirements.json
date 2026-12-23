@@ -1,0 +1,332 @@
+[
+  {
+    "identifier": "SYNC_VISIBILITY",
+    "artifact": "first-sync",
+    "fact_kind": "postgres_fact",
+    "expectation": "SyncRep marker invisible in independent fresh snapshot"
+  },
+  {
+    "identifier": "SYNC_XMIN",
+    "artifact": "first-sync",
+    "fact_kind": "postgres_fact",
+    "expectation": "xmin held by writer xid while later xid commits, advances on release"
+  },
+  {
+    "identifier": "SYNC_STATEMENT_TIMEOUT",
+    "artifact": "sync-statement_timeout",
+    "fact_kind": "postgres_fact",
+    "expectation": "500ms statement_timeout produces successful COMMIT plus WARNING"
+  },
+  {
+    "identifier": "SYNC_CANCEL",
+    "artifact": "sync-cancel",
+    "fact_kind": "postgres_fact",
+    "expectation": "cancel produces successful COMMIT plus WARNING"
+  },
+  {
+    "identifier": "SYNC_TERMINATE",
+    "artifact": "sync-terminate",
+    "fact_kind": "postgres_fact",
+    "expectation": "terminate closes connection without ACK"
+  },
+  {
+    "identifier": "SYNC_TRANSACTION_TIMEOUT",
+    "artifact": "sync-transaction_timeout",
+    "fact_kind": "postgres_fact",
+    "expectation": "wait remains or FATAL without false ACK"
+  },
+  {
+    "identifier": "GUARD_RELOAD",
+    "artifact": "sync-reload",
+    "fact_kind": "postgres_fact",
+    "expectation": "real guard releases multiple waiters with standby behind"
+  },
+  {
+    "identifier": "GUARD_AUTO_RELOAD",
+    "artifact": "guard-auto-reload",
+    "fact_kind": "prototype_policy",
+    "expectation": "running real guard10s rule releases3 confirmedSyncRepwaiters whileflushbehind"
+  },
+  {
+    "identifier": "SQLX_DROP_QUERY",
+    "artifact": "driver",
+    "fact_kind": "driver_fact",
+    "expectation": "polled query dropped and connection discarded, no CancelRequest"
+  },
+  {
+    "identifier": "SQLX_TIMEOUT_QUERY",
+    "artifact": "driver",
+    "fact_kind": "driver_fact",
+    "expectation": "Tokio query timeout and connection discard, no CancelRequest"
+  },
+  {
+    "identifier": "SQLX_DROP_COMMIT",
+    "artifact": "driver",
+    "fact_kind": "driver_fact",
+    "expectation": "SyncRep COMMIT future drop no CancelRequest"
+  },
+  {
+    "identifier": "SQLX_TIMEOUT_COMMIT",
+    "artifact": "driver",
+    "fact_kind": "driver_fact",
+    "expectation": "Tokio COMMIT timeout no CancelRequest"
+  },
+  {
+    "identifier": "SQLX_CANCEL_DETECTOR",
+    "artifact": "driver",
+    "fact_kind": "driver_fact",
+    "expectation": "deliberate wire cancel is detected positive control"
+  },
+  {
+    "identifier": "PLAN_GENERIC",
+    "artifact": "partition-plans",
+    "fact_kind": "postgres_fact",
+    "expectation": "actual relation/index OIDs establish generic pruned-leaf locking"
+  },
+  {
+    "identifier": "PLAN_CUSTOM",
+    "artifact": "partition-plans",
+    "fact_kind": "postgres_fact",
+    "expectation": "actual relation/index OIDs establish force_custom pruning"
+  },
+  {
+    "identifier": "DDL_CREATE",
+    "artifact": "partition-ddl",
+    "fact_kind": "postgres_fact",
+    "expectation": "partition creation conflict bounded by lock_timeout then retry"
+  },
+  {
+    "identifier": "DDL_ATTACH",
+    "artifact": "partition-ddl",
+    "fact_kind": "postgres_fact",
+    "expectation": "standalone creation and attach timings under active insert"
+  },
+  {
+    "identifier": "DDL_DETACH",
+    "artifact": "partition-ddl",
+    "fact_kind": "postgres_fact",
+    "expectation": "ordinary and concurrent detach bounded failure/retry"
+  },
+  {
+    "identifier": "DDL_ARRIVING_INSERT",
+    "artifact": "partition-arriving-inserts",
+    "fact_kind": "postgres_fact",
+    "expectation": "actual INSERT arriving during held/queued DDL completes bounded"
+  },
+  {
+    "identifier": "DETACH_PHASE2",
+    "artifact": "partition-detach",
+    "fact_kind": "postgres_fact",
+    "expectation": "phase2 pending/wait observed without xid, independent xids generated"
+  },
+  {
+    "identifier": "DETACH_FINALIZE",
+    "artifact": "partition-detach",
+    "fact_kind": "postgres_fact",
+    "expectation": "interrupt after pending commit persists; FINALIZE retains data"
+  },
+  {
+    "identifier": "REAPER_MAINT",
+    "artifact": "guard-reaper",
+    "fact_kind": "prototype_policy",
+    "expectation": "real target maintenance xid >20s terminated by 1s poll, rollback and retry"
+  },
+  {
+    "identifier": "REAPER_INGEST",
+    "artifact": "guard-reaper",
+    "fact_kind": "prototype_policy",
+    "expectation": "real ingest SyncRep waiter terminated >20s"
+  },
+  {
+    "identifier": "REAPER_NEGATIVES",
+    "artifact": "guard-reaper",
+    "fact_kind": "prototype_policy",
+    "expectation": "young, unrelated and no-xid negative controls survive"
+  },
+  {
+    "identifier": "GUARD_PRIVILEGES",
+    "artifact": "guard-permissions",
+    "fact_kind": "postgres_fact",
+    "expectation": "non-superuser monitor/signal/scoped ALTER SYSTEM and negative grants"
+  },
+  {
+    "identifier": "GUARD_SIGNAL_RISK",
+    "artifact": "guard-permissions",
+    "fact_kind": "postgres_fact",
+    "expectation": "broad signaling unrelated non-superuser accepted risk measured"
+  },
+  {
+    "identifier": "CACHE_COLD",
+    "artifact": "cache",
+    "fact_kind": "prototype_policy",
+    "expectation": "real unknown401, error/timeout cold miss503"
+  },
+  {
+    "identifier": "CACHE_REVOCATION",
+    "artifact": "cache",
+    "fact_kind": "prototype_policy",
+    "expectation": "real60s boundary from query SEND with actual revoke COMMIT"
+  },
+  {
+    "identifier": "CACHE_BODY_RECHECK",
+    "artifact": "cache",
+    "fact_kind": "prototype_policy",
+    "expectation": "preflight before expiry and received_at after expiry ->401"
+  },
+  {
+    "identifier": "CACHE_OUTAGE",
+    "artifact": "cache",
+    "fact_kind": "prototype_policy",
+    "expectation": "separate CP stopped, expired backend and cold miss503, journal healthy"
+  },
+  {
+    "identifier": "PROMOTE_FENCE",
+    "artifact": "promote",
+    "fact_kind": "postgres_fact",
+    "expectation": "own old primary fenced before real promote and resource restart"
+  },
+  {
+    "identifier": "PROMOTE_SEQUENCE",
+    "artifact": "promote",
+    "fact_kind": "postgres_fact",
+    "expectation": "epoch and literal last_value+1e9 before new write, actual new timeline"
+  },
+  {
+    "identifier": "PROMOTE_REPLAY",
+    "artifact": "promote-replay-policy",
+    "fact_kind": "prototype_policy",
+    "expectation": "offline replay on recordedPGsuffix with independentCH/ledger acceptedidentity maps; actual downstream NOT_TESTED owner3-07"
+  },
+  {
+    "identifier": "PROMOTE_MISSING_CURSOR",
+    "artifact": "promote",
+    "fact_kind": "prototype_policy",
+    "expectation": "missing exact cursor row -> no first-cycle partition cutoff"
+  },
+  {
+    "identifier": "LSN_DUPLICATE",
+    "artifact": "lsn-barriers",
+    "fact_kind": "prototype_policy",
+    "expectation": "actual flush<L ->2s503, release ->success"
+  },
+  {
+    "identifier": "LSN_WORKER",
+    "artifact": "lsn-barriers",
+    "fact_kind": "prototype_policy",
+    "expectation": "no fake sink write before actual flush catches L"
+  },
+  {
+    "identifier": "LSN_PRIVILEGES",
+    "artifact": "privilege-audit",
+    "fact_kind": "postgres_fact",
+    "expectation": "real LOGIN helper calls, restricted stats, DEFINER owner and TEMP"
+  },
+  {
+    "identifier": "LSN_NULL",
+    "artifact": "lsn-barriers",
+    "fact_kind": "prototype_policy",
+    "expectation": "NULL standby does not satisfy barrier"
+  },
+  {
+    "identifier": "LSN_DEGRADED",
+    "artifact": "lsn-barriers",
+    "fact_kind": "prototype_policy",
+    "expectation": "executed explicit degraded branch bypasses lagged flush"
+  },
+  {
+    "identifier": "WORKER_WATERMARK",
+    "artifact": "watermark",
+    "fact_kind": "prototype_policy",
+    "expectation": "unrelated early xid stalls h/watermark, release processes all before advance"
+  },
+  {
+    "identifier": "GUARD_STOPPED",
+    "artifact": "guard-stopped",
+    "fact_kind": "prototype_policy",
+    "expectation": "actual stopped guard, healthy success, full pool deadlines503, no downgrade, recovery"
+  },
+  {
+    "identifier": "STATS_INHERITANCE",
+    "artifact": "statistics",
+    "fact_kind": "postgres_fact",
+    "expectation": "inspect CREATE PARTITION OF and ATTACH attstattarget"
+  },
+  {
+    "identifier": "STATS_EXISTING",
+    "artifact": "statistics",
+    "fact_kind": "postgres_fact",
+    "expectation": "real pg_statistic canary before zero and after ANALYZE all stainherit variants"
+  },
+  {
+    "identifier": "STATS_FRESH",
+    "artifact": "statistics",
+    "fact_kind": "postgres_fact",
+    "expectation": "zero from creation leaf and parent recursive ANALYZE"
+  },
+  {
+    "identifier": "BENCH_SEED",
+    "artifact": "seed",
+    "fact_kind": "postgres_fact",
+    "expectation": "13.824M event+4.8384M business keys, real bytes<6GiB"
+  },
+  {
+    "identifier": "BENCH_BATCH1",
+    "artifact": "benchmark-strict-hourly-b1-measured",
+    "fact_kind": "prototype_policy",
+    "expectation": "1000 offeredEPS batch1 warm60+measured60, no loss/error, lookup20ms/path200ms"
+  },
+  {
+    "identifier": "BENCH_BATCH10",
+    "artifact": "benchmark-strict-hourly-b10-measured",
+    "fact_kind": "prototype_policy",
+    "expectation": "1000 offeredEPS batch10 warm60+measured60, no loss/error, lookup20ms/path200ms"
+  },
+  {
+    "identifier": "BENCH_BATCH100",
+    "artifact": "benchmark-strict-hourly-b100-measured",
+    "fact_kind": "prototype_policy",
+    "expectation": "1000 offeredEPS batch100 warm60+measured300, no loss/error, lookup20ms/path200ms"
+  },
+  {
+    "identifier": "BENCH_4H",
+    "artifact": "benchmark-strict-4h-summary",
+    "fact_kind": "prototype_policy",
+    "expectation": "comparable4h after hourly lookup failure, hourly failure preserved"
+  },
+  {
+    "identifier": "BENCH_4H_BATCH1",
+    "artifact": "benchmark-strict-4h-b1-measured",
+    "fact_kind": "prototype_policy",
+    "expectation": "same frozen strict binary/config batch1 comparison"
+  },
+  {
+    "identifier": "BENCH_4H_BATCH10",
+    "artifact": "benchmark-strict-4h-b10-measured",
+    "fact_kind": "prototype_policy",
+    "expectation": "same frozen strict binary/config batch10 comparison"
+  },
+  {
+    "identifier": "BENCH_4H_BATCH100",
+    "artifact": "benchmark-strict-4h-b100-measured",
+    "fact_kind": "prototype_policy",
+    "expectation": "same frozen strict binary/config batch100 comparison"
+  },
+  {
+    "identifier": "BENCH_SCHEMA",
+    "artifact": "benchmark-diagnosis",
+    "fact_kind": "postgres_fact",
+    "expectation": "all4h leafindexes valid andready, stats0, bounded exactshapeplans/IO audit"
+  },
+  {
+    "identifier": "CLEANUP",
+    "artifact": "cleanup",
+    "fact_kind": "prototype_policy",
+    "expectation": "onlyowncontainers/network/volumes removed andnone remaining"
+  },
+  {
+    "identifier": "BENCH_LOCK_CAPACITY",
+    "artifact": "lock-capacity",
+    "fact_kind": "postgres_fact",
+    "expectation": "48 overlapping real writers each100event+100businessx2kids and actual shared locks"
+  }
+]

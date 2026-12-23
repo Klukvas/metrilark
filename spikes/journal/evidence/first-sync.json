@@ -1,0 +1,43 @@
+{
+  "requirement": "sync_visibility_xmin",
+  "version": "180006",
+  "primary_container": "da0c4c7039575f0181648b563871ea95d0e32a6541c0eb16231f48e97b67a5b0",
+  "standby_container": "9f2de5337139ea4594876aa5df2247cb932bec5640218082503f9bd70069fd2a",
+  "system_identifier": "7707338317024153644",
+  "run_id": 1794504678382483000,
+  "expected": "invisible AND xmin<=writer_xid",
+  "writer_pid": 133,
+  "writer_xid": 792,
+  "receiver_pid": 19,
+  "confirmed_wait": [
+    [
+      "133",
+      "SyncRep",
+      "792",
+      null,
+      "2026-11-12 17:31:18.549739+00"
+    ]
+  ],
+  "fresh_observer_during": [
+    "0",
+    "792",
+    "0/3015980",
+    "0/3015808"
+  ],
+  "later_committed_xid": "793",
+  "wire_after_release": {
+    "rows": [],
+    "commands": [
+      "COMMIT"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "fresh_observer_after": [
+    [
+      "1",
+      "794"
+    ]
+  ],
+  "outcome": "PASS"
+}

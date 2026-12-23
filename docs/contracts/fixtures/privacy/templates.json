@@ -1,0 +1,106 @@
+{
+  "$comment": "Этап 2, шаблоны путей проекта. input.url — поле события, input.templates — шаблоны в порядке настройки; expected.stage1_path — путь после этапа 1, expected.stage2_path — после шаблонов.",
+  "rule_source": "privacy.md#шаблоны-проекта-этап-2",
+  "cases": [
+    {
+      "id": "slug",
+      "title": "Персональный slug закрывается шаблоном",
+      "input": {
+        "url": "https://example.com/users/john-smith/settings",
+        "templates": [
+          "/users/:id/settings"
+        ]
+      },
+      "expected": {
+        "stage1_path": "/users/john-smith/settings",
+        "stage2_path": "/users/:id/settings"
+      }
+    },
+    {
+      "id": "first-wins",
+      "title": "Используется первый совпавший шаблон",
+      "input": {
+        "url": "https://example.com/u/jane",
+        "templates": [
+          "/u/:name",
+          "/u/:id"
+        ]
+      },
+      "expected": {
+        "stage1_path": "/u/jane",
+        "stage2_path": "/u/:name"
+      }
+    },
+    {
+      "id": "count-mismatch",
+      "title": "Число сегментов не совпало — следующий шаблон",
+      "input": {
+        "url": "https://example.com/users/john/settings",
+        "templates": [
+          "/users/:id",
+          "/users/:slug/settings"
+        ]
+      },
+      "expected": {
+        "stage1_path": "/users/john/settings",
+        "stage2_path": "/users/:slug/settings"
+      }
+    },
+    {
+      "id": "no-match",
+      "title": "Ни один шаблон не совпал",
+      "input": {
+        "url": "https://example.com/pricing",
+        "templates": [
+          "/users/:id"
+        ]
+      },
+      "expected": {
+        "stage1_path": "/pricing",
+        "stage2_path": "/pricing"
+      }
+    },
+    {
+      "id": "star",
+      "title": "Шаблон с * в конце",
+      "input": {
+        "url": "https://example.com/blog/jane-doe/2024/post",
+        "templates": [
+          "/blog/:author/*"
+        ]
+      },
+      "expected": {
+        "stage1_path": "/blog/jane-doe/2024/post",
+        "stage2_path": "/blog/:author/2024/post"
+      }
+    },
+    {
+      "id": "literal-case",
+      "title": "Литеральный сегмент совпадает без учёта регистра ASCII, регистр пути сохраняется",
+      "input": {
+        "url": "https://example.com/users/jane",
+        "templates": [
+          "/Users/:id"
+        ]
+      },
+      "expected": {
+        "stage1_path": "/users/jane",
+        "stage2_path": "/users/:id"
+      }
+    },
+    {
+      "id": "after-stage1",
+      "title": "Шаблон применяется к результату этапа 1",
+      "input": {
+        "url": "https://example.com/users/12345/settings",
+        "templates": [
+          "/users/:uid/settings"
+        ]
+      },
+      "expected": {
+        "stage1_path": "/users/:id/settings",
+        "stage2_path": "/users/:uid/settings"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_invitation_token_invalidate*/ UPDATE public.one_time_token SET consumed_at=now() WHERE invitation_id=$1 AND kind='invitation' AND consumed_at IS NULL AND (outbox_id<>$2 OR outbox_id IS NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "735d8c5fb34d348d9842e1376d1501e7dae5da34919d391f903f1eaabe793489"
+}

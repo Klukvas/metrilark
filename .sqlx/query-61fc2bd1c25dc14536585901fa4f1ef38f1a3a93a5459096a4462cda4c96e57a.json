@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_key_revoke*/ UPDATE public.backend_key SET revoked_at=now(),revoke_reason='user' WHERE id=$1 AND revoked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "61fc2bd1c25dc14536585901fa4f1ef38f1a3a93a5459096a4462cda4c96e57a"
+}

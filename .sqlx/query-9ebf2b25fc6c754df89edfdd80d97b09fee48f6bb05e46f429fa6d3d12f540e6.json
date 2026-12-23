@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_goal_delete*/ DELETE FROM public.goal WHERE id=$1 AND project_id=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9ebf2b25fc6c754df89edfdd80d97b09fee48f6bb05e46f429fa6d3d12f540e6"
+}

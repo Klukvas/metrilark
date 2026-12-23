@@ -1,0 +1,1269 @@
+{
+  "case": 54,
+  "id": "folded-visit-attribution-until",
+  "title": "Консилиум 3-14: полная идентичность v′ и обрезанные визиты",
+  "checks": [
+    "review/full-day-top-k",
+    "review/folded-visit-attribution"
+  ],
+  "why": "Ручной расчёт ДО исправления модели. UTC11.11 visitorA: /early10:50 и/late11:10 — один визит;12.11 visitorB: /early10:50. now12.11 11Z, previous until11.11 11Z. Полная атрибуция11.11 exit_path=/late у обоих событий;12.11=/early. Оба дня имеют по одному значению, top-K не усечён: daily_tail_folded=false,truncated=false. В метрики каждого периода входит только один /early pageview до11Z: visitors=visits=pv1,events=server0,views1/1,bounce1/1,duration0/1; previous тоже1,low_sample=true. Поздний/late определяет полную идентичность v′, но не длину/состав обрезанного визита. Отчёт1 breakdown exit_path: показанная /early current1/previous0, other current0/previous1; в visit-измерении other точен: previous visitors=visits=pv1,bounce1/1. При нулевой популяции visits0 и bounce0/0/no_denominator. Обе суммы строк+other равны overview1. Отчёты2/3 filter exit_path is /early проверяет обрезанную атрибуцию: оба периода выбраны; overview1/1, breakdown как1. Отчёты4/5 filter /late не выбирает событий до until: overview0/0 с долями0/0, breakdown rows=[],other=null. Отчёт6 search /early: строка current1/previous0,other=null, поскольку previous v′=/late не совпадает с search. Отчёт7 search /late: currentrows=[],other current0/previous1; предыдущий остаток не теряется при отсутствии ключа среди текущих строк. Три принятыхpv:usage accepted=billable3. Везде suppressed=false; сравнение счётчиков с previous0 даётno_baseline, null current доли — change_reason no_value. Ожидания посчитаны без выхода модели.",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-000000000027",
+    "timezone": "UTC",
+    "first_analytic_date": "2026-01-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-00000001004e",
+      "staging": "0190f5c2-0000-7000-8000-00000001004f"
+    }
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T10:50:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "visitor": "a@11",
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_54_0000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:50:00Z",
+        "url": "https://example.com/early"
+      }
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-11T11:10:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "visitor": "a@11",
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_54_0000000002",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T11:10:00Z",
+        "url": "https://example.com/late"
+      }
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-12T10:50:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "visitor": "b@12",
+      "client": {
+        "ip": "203.0.113.2",
+        "user_agent": "Golden/1.0"
+      },
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_54_0000000003",
+        "name": "pageview",
+        "occurred_at": "2026-11-12T10:50:00Z",
+        "url": "https://example.com/early"
+      }
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_54_0000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_54_0000000002",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_54_0000000003",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 3,
+        "billable": 3
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "compare": "previous_period"
+          },
+          "now": "2026-11-12T11:00:00Z"
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000017",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": true
+          },
+          "generated_at": "2026-11-12T11:00:00Z",
+          "freshness": {
+            "processed_until": "2026-11-12T10:59:29Z",
+            "is_complete": false
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 1,
+                "change_kind": "relative",
+                "basis": "daily_unique_sum",
+                "change": 0.0
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 1,
+                "change_kind": "relative",
+                "change": 0.0
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 1,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 1,
+                "change_kind": "relative",
+                "change": 0.0
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 0,
+                "change_kind": "relative",
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 0,
+                "change_kind": "relative",
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 1.0,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 1.0,
+                "change_kind": "relative",
+                "numerator": 1,
+                "denominator": 1,
+                "low_sample": true,
+                "previous_numerator": 1,
+                "previous_denominator": 1,
+                "change": 0.0
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 1.0,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 1.0,
+                "change_kind": "absolute",
+                "numerator": 1,
+                "denominator": 1,
+                "low_sample": true,
+                "previous_numerator": 1,
+                "previous_denominator": 1,
+                "change": 0.0
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 0.0,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 0.0,
+                "change_kind": "relative",
+                "numerator": 0,
+                "denominator": 1,
+                "low_sample": true,
+                "previous_numerator": 0,
+                "previous_denominator": 1,
+                "change": null,
+                "change_reason": "no_baseline"
+              }
+            ],
+            "comparison": {
+              "from": "2026-11-11",
+              "to": "2026-11-11",
+              "until": "2026-11-11T11:00:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getBreakdownReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "compare": "previous_period",
+            "limit": 1
+          },
+          "now": "2026-11-12T11:00:00Z",
+          "path": {
+            "dimension": "exit_path"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000017",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": true
+          },
+          "generated_at": "2026-11-12T11:00:00Z",
+          "freshness": {
+            "processed_until": "2026-11-12T10:59:29Z",
+            "is_complete": false
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "breakdown": {
+              "dimension": "exit_path",
+              "scope": "visit",
+              "limit": 1,
+              "truncated": false,
+              "daily_tail_folded": false,
+              "rows": [
+                {
+                  "value": "/early",
+                  "metrics": [
+                    {
+                      "key": "visitors",
+                      "unit": "visitor_days",
+                      "value": 1,
+                      "estimate": true,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "basis": "daily_unique_sum",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "visits",
+                      "unit": "count",
+                      "value": 1,
+                      "estimate": true,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "pageviews",
+                      "unit": "count",
+                      "value": 1,
+                      "estimate": false,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "events",
+                      "unit": "count",
+                      "value": 0,
+                      "estimate": false,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "bounce_rate",
+                      "unit": "fraction",
+                      "value": 1.0,
+                      "estimate": true,
+                      "suppressed": false,
+                      "previous": null,
+                      "change_kind": "absolute",
+                      "previous_reason": "no_denominator",
+                      "numerator": 1,
+                      "denominator": 1,
+                      "low_sample": true,
+                      "previous_numerator": 0,
+                      "previous_denominator": 0,
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    }
+                  ]
+                }
+              ],
+              "other": {
+                "value": "(other)",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 0,
+                    "estimate": true,
+                    "suppressed": false,
+                    "previous": 1,
+                    "change_kind": "relative",
+                    "basis": "daily_unique_sum",
+                    "change": -1.0
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": true,
+                    "suppressed": false,
+                    "previous": 1,
+                    "change_kind": "relative",
+                    "change": -1.0
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": false,
+                    "suppressed": false,
+                    "previous": 1,
+                    "change_kind": "relative",
+                    "change": -1.0
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": false,
+                    "suppressed": false,
+                    "previous": 0,
+                    "change_kind": "relative",
+                    "change": null,
+                    "change_reason": "no_baseline"
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": null,
+                    "estimate": true,
+                    "suppressed": false,
+                    "previous": 1.0,
+                    "change_kind": "absolute",
+                    "reason": "no_denominator",
+                    "numerator": 0,
+                    "denominator": 0,
+                    "low_sample": true,
+                    "previous_numerator": 1,
+                    "previous_denominator": 1,
+                    "change": null,
+                    "change_reason": "no_value"
+                  }
+                ]
+              }
+            },
+            "comparison": {
+              "from": "2026-11-11",
+              "to": "2026-11-11",
+              "until": "2026-11-11T11:00:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "compare": "previous_period",
+            "filter": [
+              "exit_path:is:/early"
+            ]
+          },
+          "now": "2026-11-12T11:00:00Z"
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000017",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": true
+          },
+          "generated_at": "2026-11-12T11:00:00Z",
+          "freshness": {
+            "processed_until": "2026-11-12T10:59:29Z",
+            "is_complete": false
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 1,
+                "change_kind": "relative",
+                "basis": "daily_unique_sum",
+                "change": 0.0
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 1,
+                "change_kind": "relative",
+                "change": 0.0
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 1,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 1,
+                "change_kind": "relative",
+                "change": 0.0
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 0,
+                "change_kind": "relative",
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 0,
+                "change_kind": "relative",
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 1.0,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 1.0,
+                "change_kind": "relative",
+                "numerator": 1,
+                "denominator": 1,
+                "low_sample": true,
+                "previous_numerator": 1,
+                "previous_denominator": 1,
+                "change": 0.0
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 1.0,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 1.0,
+                "change_kind": "absolute",
+                "numerator": 1,
+                "denominator": 1,
+                "low_sample": true,
+                "previous_numerator": 1,
+                "previous_denominator": 1,
+                "change": 0.0
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 0.0,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 0.0,
+                "change_kind": "relative",
+                "numerator": 0,
+                "denominator": 1,
+                "low_sample": true,
+                "previous_numerator": 0,
+                "previous_denominator": 1,
+                "change": null,
+                "change_reason": "no_baseline"
+              }
+            ],
+            "filters": [
+              {
+                "dimension": "exit_path",
+                "op": "is",
+                "values": [
+                  "/early"
+                ],
+                "scope": "visit"
+              }
+            ],
+            "comparison": {
+              "from": "2026-11-11",
+              "to": "2026-11-11",
+              "until": "2026-11-11T11:00:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getBreakdownReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "compare": "previous_period",
+            "filter": [
+              "exit_path:is:/early"
+            ],
+            "limit": 1
+          },
+          "now": "2026-11-12T11:00:00Z",
+          "path": {
+            "dimension": "exit_path"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000017",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": true
+          },
+          "generated_at": "2026-11-12T11:00:00Z",
+          "freshness": {
+            "processed_until": "2026-11-12T10:59:29Z",
+            "is_complete": false
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "breakdown": {
+              "dimension": "exit_path",
+              "scope": "visit",
+              "limit": 1,
+              "truncated": false,
+              "daily_tail_folded": false,
+              "rows": [
+                {
+                  "value": "/early",
+                  "metrics": [
+                    {
+                      "key": "visitors",
+                      "unit": "visitor_days",
+                      "value": 1,
+                      "estimate": true,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "basis": "daily_unique_sum",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "visits",
+                      "unit": "count",
+                      "value": 1,
+                      "estimate": true,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "pageviews",
+                      "unit": "count",
+                      "value": 1,
+                      "estimate": false,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "events",
+                      "unit": "count",
+                      "value": 0,
+                      "estimate": false,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "bounce_rate",
+                      "unit": "fraction",
+                      "value": 1.0,
+                      "estimate": true,
+                      "suppressed": false,
+                      "previous": null,
+                      "change_kind": "absolute",
+                      "previous_reason": "no_denominator",
+                      "numerator": 1,
+                      "denominator": 1,
+                      "low_sample": true,
+                      "previous_numerator": 0,
+                      "previous_denominator": 0,
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    }
+                  ]
+                }
+              ],
+              "other": {
+                "value": "(other)",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 0,
+                    "estimate": true,
+                    "suppressed": false,
+                    "previous": 1,
+                    "change_kind": "relative",
+                    "basis": "daily_unique_sum",
+                    "change": -1.0
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": true,
+                    "suppressed": false,
+                    "previous": 1,
+                    "change_kind": "relative",
+                    "change": -1.0
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": false,
+                    "suppressed": false,
+                    "previous": 1,
+                    "change_kind": "relative",
+                    "change": -1.0
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": false,
+                    "suppressed": false,
+                    "previous": 0,
+                    "change_kind": "relative",
+                    "change": null,
+                    "change_reason": "no_baseline"
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": null,
+                    "estimate": true,
+                    "suppressed": false,
+                    "previous": 1.0,
+                    "change_kind": "absolute",
+                    "reason": "no_denominator",
+                    "numerator": 0,
+                    "denominator": 0,
+                    "low_sample": true,
+                    "previous_numerator": 1,
+                    "previous_denominator": 1,
+                    "change": null,
+                    "change_reason": "no_value"
+                  }
+                ]
+              }
+            },
+            "filters": [
+              {
+                "dimension": "exit_path",
+                "op": "is",
+                "values": [
+                  "/early"
+                ],
+                "scope": "visit"
+              }
+            ],
+            "comparison": {
+              "from": "2026-11-11",
+              "to": "2026-11-11",
+              "until": "2026-11-11T11:00:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "compare": "previous_period",
+            "filter": [
+              "exit_path:is:/late"
+            ]
+          },
+          "now": "2026-11-12T11:00:00Z"
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000017",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": true
+          },
+          "generated_at": "2026-11-12T11:00:00Z",
+          "freshness": {
+            "processed_until": "2026-11-12T10:59:29Z",
+            "is_complete": false
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 0,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 0,
+                "change_kind": "relative",
+                "basis": "daily_unique_sum",
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 0,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 0,
+                "change_kind": "relative",
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 0,
+                "change_kind": "relative",
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 0,
+                "change_kind": "relative",
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 0,
+                "change_kind": "relative",
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": null,
+                "estimate": true,
+                "suppressed": false,
+                "previous": null,
+                "change_kind": "relative",
+                "reason": "no_denominator",
+                "previous_reason": "no_denominator",
+                "numerator": 0,
+                "denominator": 0,
+                "low_sample": true,
+                "previous_numerator": 0,
+                "previous_denominator": 0,
+                "change": null,
+                "change_reason": "no_value"
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": null,
+                "estimate": true,
+                "suppressed": false,
+                "previous": null,
+                "change_kind": "absolute",
+                "reason": "no_denominator",
+                "previous_reason": "no_denominator",
+                "numerator": 0,
+                "denominator": 0,
+                "low_sample": true,
+                "previous_numerator": 0,
+                "previous_denominator": 0,
+                "change": null,
+                "change_reason": "no_value"
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": null,
+                "estimate": true,
+                "suppressed": false,
+                "previous": null,
+                "change_kind": "relative",
+                "reason": "no_denominator",
+                "previous_reason": "no_denominator",
+                "numerator": 0,
+                "denominator": 0,
+                "low_sample": true,
+                "previous_numerator": 0,
+                "previous_denominator": 0,
+                "change": null,
+                "change_reason": "no_value"
+              }
+            ],
+            "filters": [
+              {
+                "dimension": "exit_path",
+                "op": "is",
+                "values": [
+                  "/late"
+                ],
+                "scope": "visit"
+              }
+            ],
+            "comparison": {
+              "from": "2026-11-11",
+              "to": "2026-11-11",
+              "until": "2026-11-11T11:00:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getBreakdownReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "compare": "previous_period",
+            "filter": [
+              "exit_path:is:/late"
+            ],
+            "limit": 1
+          },
+          "now": "2026-11-12T11:00:00Z",
+          "path": {
+            "dimension": "exit_path"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000017",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": true
+          },
+          "generated_at": "2026-11-12T11:00:00Z",
+          "freshness": {
+            "processed_until": "2026-11-12T10:59:29Z",
+            "is_complete": false
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "breakdown": {
+              "dimension": "exit_path",
+              "scope": "visit",
+              "limit": 1,
+              "truncated": false,
+              "daily_tail_folded": false,
+              "rows": [],
+              "other": null
+            },
+            "filters": [
+              {
+                "dimension": "exit_path",
+                "op": "is",
+                "values": [
+                  "/late"
+                ],
+                "scope": "visit"
+              }
+            ],
+            "comparison": {
+              "from": "2026-11-11",
+              "to": "2026-11-11",
+              "until": "2026-11-11T11:00:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getBreakdownReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "compare": "previous_period",
+            "search": "/early",
+            "limit": 1
+          },
+          "now": "2026-11-12T11:00:00Z",
+          "path": {
+            "dimension": "exit_path"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000017",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": true
+          },
+          "generated_at": "2026-11-12T11:00:00Z",
+          "freshness": {
+            "processed_until": "2026-11-12T10:59:29Z",
+            "is_complete": false
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "breakdown": {
+              "dimension": "exit_path",
+              "scope": "visit",
+              "limit": 1,
+              "truncated": false,
+              "daily_tail_folded": false,
+              "rows": [
+                {
+                  "value": "/early",
+                  "metrics": [
+                    {
+                      "key": "visitors",
+                      "unit": "visitor_days",
+                      "value": 1,
+                      "estimate": true,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "basis": "daily_unique_sum",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "visits",
+                      "unit": "count",
+                      "value": 1,
+                      "estimate": true,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "pageviews",
+                      "unit": "count",
+                      "value": 1,
+                      "estimate": false,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "events",
+                      "unit": "count",
+                      "value": 0,
+                      "estimate": false,
+                      "suppressed": false,
+                      "previous": 0,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "bounce_rate",
+                      "unit": "fraction",
+                      "value": 1.0,
+                      "estimate": true,
+                      "suppressed": false,
+                      "previous": null,
+                      "change_kind": "absolute",
+                      "previous_reason": "no_denominator",
+                      "numerator": 1,
+                      "denominator": 1,
+                      "low_sample": true,
+                      "previous_numerator": 0,
+                      "previous_denominator": 0,
+                      "change": null,
+                      "change_reason": "no_baseline"
+                    }
+                  ]
+                }
+              ],
+              "other": null
+            },
+            "comparison": {
+              "from": "2026-11-11",
+              "to": "2026-11-11",
+              "until": "2026-11-11T11:00:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getBreakdownReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "compare": "previous_period",
+            "search": "/late",
+            "limit": 1
+          },
+          "now": "2026-11-12T11:00:00Z",
+          "path": {
+            "dimension": "exit_path"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000017",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": true
+          },
+          "generated_at": "2026-11-12T11:00:00Z",
+          "freshness": {
+            "processed_until": "2026-11-12T10:59:29Z",
+            "is_complete": false
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "breakdown": {
+              "dimension": "exit_path",
+              "scope": "visit",
+              "limit": 1,
+              "truncated": false,
+              "daily_tail_folded": false,
+              "rows": [],
+              "other": {
+                "value": "(other)",
+                "metrics": [
+                  {
+                    "key": "visitors",
+                    "unit": "visitor_days",
+                    "value": 0,
+                    "estimate": true,
+                    "suppressed": false,
+                    "previous": 1,
+                    "change_kind": "relative",
+                    "basis": "daily_unique_sum",
+                    "change": -1.0
+                  },
+                  {
+                    "key": "visits",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": true,
+                    "suppressed": false,
+                    "previous": 1,
+                    "change_kind": "relative",
+                    "change": -1.0
+                  },
+                  {
+                    "key": "pageviews",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": false,
+                    "suppressed": false,
+                    "previous": 1,
+                    "change_kind": "relative",
+                    "change": -1.0
+                  },
+                  {
+                    "key": "events",
+                    "unit": "count",
+                    "value": 0,
+                    "estimate": false,
+                    "suppressed": false,
+                    "previous": 0,
+                    "change_kind": "relative",
+                    "change": null,
+                    "change_reason": "no_baseline"
+                  },
+                  {
+                    "key": "bounce_rate",
+                    "unit": "fraction",
+                    "value": null,
+                    "estimate": true,
+                    "suppressed": false,
+                    "previous": 1.0,
+                    "change_kind": "absolute",
+                    "reason": "no_denominator",
+                    "numerator": 0,
+                    "denominator": 0,
+                    "low_sample": true,
+                    "previous_numerator": 1,
+                    "previous_denominator": 1,
+                    "change": null,
+                    "change_reason": "no_value"
+                  }
+                ]
+              }
+            },
+            "comparison": {
+              "from": "2026-11-11",
+              "to": "2026-11-11",
+              "until": "2026-11-11T11:00:00Z"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

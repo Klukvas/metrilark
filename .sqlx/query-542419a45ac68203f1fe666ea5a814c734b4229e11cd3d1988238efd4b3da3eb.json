@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:failover_invitation_addresses_clear*/ UPDATE public.invitation SET email=NULL,email_canonical=NULL WHERE state IN ('accepted','expired','revoked') AND closed_at<=now()-interval '30 days'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "542419a45ac68203f1fe666ea5a814c734b4229e11cd3d1988238efd4b3da3eb"
+}

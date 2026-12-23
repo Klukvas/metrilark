@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_funnel_delete*/ DELETE FROM public.funnel WHERE id=$1 AND project_id=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "526f75d4f11058b481b466f095cee1ef758a3ed5e45179cfc890ab74e75e2239"
+}

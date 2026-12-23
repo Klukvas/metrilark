@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_exports_expire*/ UPDATE public.export SET state='expired',enc_identity=NULL WHERE state='ready' AND expires_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fcc0839e42f8ad498ec0ef1192f0ad179f854fd121c988d822cb7a717078a4e2"
+}

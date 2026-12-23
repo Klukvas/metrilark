@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:reconcile_registry_seq_floor*/ SELECT public.deletion_registry_seq_floor($1) AS registry_seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "registry_seq",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ac30a2429a58afd2f619ab2f3a1de9edc551c54dc8ca81eddb3a1cd80a506bfa"
+}

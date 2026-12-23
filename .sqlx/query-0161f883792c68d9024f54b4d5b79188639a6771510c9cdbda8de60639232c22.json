@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_settings_insert*/ INSERT INTO public.project_settings (project_id) VALUES ($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0161f883792c68d9024f54b4d5b79188639a6771510c9cdbda8de60639232c22"
+}

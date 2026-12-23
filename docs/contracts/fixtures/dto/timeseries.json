@@ -1,0 +1,780 @@
+{
+  "screen": "1-08",
+  "schema": "ReportEnvelope",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "project_id": "prj_01j3tw4000e008000000000051",
+    "project_timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-03-01"
+  },
+  "cases": [
+    {
+      "id": "ts-day-compare",
+      "title": "Просмотры по дням со сравнением; нулевой день в обоих периодах",
+      "operation": "getTimeseriesReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "metric": "pageviews",
+        "interval": "day",
+        "compare": "previous_period",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "timeseries": {
+            "metric": "pageviews",
+            "interval": "day",
+            "unit": "count",
+            "estimate": false,
+            "points": [
+              {
+                "start": "2026-11-01T00:00:00+02:00",
+                "end": "2026-11-02T00:00:00+02:00",
+                "value": 412,
+                "previous": 380,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-02T00:00:00+02:00",
+                "end": "2026-11-03T00:00:00+02:00",
+                "value": 455,
+                "previous": 401,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-03T00:00:00+02:00",
+                "end": "2026-11-04T00:00:00+02:00",
+                "value": 390,
+                "previous": 0,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-04T00:00:00+02:00",
+                "end": "2026-11-05T00:00:00+02:00",
+                "value": 0,
+                "previous": 350,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-05T00:00:00+02:00",
+                "end": "2026-11-06T00:00:00+02:00",
+                "value": 501,
+                "previous": 470,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-06T00:00:00+02:00",
+                "end": "2026-11-07T00:00:00+02:00",
+                "value": 488,
+                "previous": 0,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-07T00:00:00+02:00",
+                "end": "2026-11-08T00:00:00+02:00",
+                "value": 233,
+                "previous": 199,
+                "incomplete": false
+              }
+            ]
+          },
+          "comparison": {
+            "from": "2026-10-25",
+            "to": "2026-10-31"
+          }
+        }
+      }
+    },
+    {
+      "id": "ts-hour-visitors",
+      "title": "Visitors по часам: уникальные за час (hourly_unique), часы не складываются в KPI дня",
+      "operation": "getTimeseriesReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-10",
+        "to": "2026-11-10",
+        "metric": "visitors",
+        "interval": "hour",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-10",
+          "to": "2026-11-10",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "timeseries": {
+            "metric": "visitors",
+            "interval": "hour",
+            "unit": "visitors",
+            "basis": "hourly_unique",
+            "estimate": true,
+            "points": [
+              {
+                "start": "2026-11-10T00:00:00+02:00",
+                "end": "2026-11-10T01:00:00+02:00",
+                "value": 3,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T01:00:00+02:00",
+                "end": "2026-11-10T02:00:00+02:00",
+                "value": 2,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T02:00:00+02:00",
+                "end": "2026-11-10T03:00:00+02:00",
+                "value": 1,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T03:00:00+02:00",
+                "end": "2026-11-10T04:00:00+02:00",
+                "value": 0,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T04:00:00+02:00",
+                "end": "2026-11-10T05:00:00+02:00",
+                "value": 0,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T05:00:00+02:00",
+                "end": "2026-11-10T06:00:00+02:00",
+                "value": 1,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T06:00:00+02:00",
+                "end": "2026-11-10T07:00:00+02:00",
+                "value": 4,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T07:00:00+02:00",
+                "end": "2026-11-10T08:00:00+02:00",
+                "value": 9,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T08:00:00+02:00",
+                "end": "2026-11-10T09:00:00+02:00",
+                "value": 17,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T09:00:00+02:00",
+                "end": "2026-11-10T10:00:00+02:00",
+                "value": 25,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T10:00:00+02:00",
+                "end": "2026-11-10T11:00:00+02:00",
+                "value": 31,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T11:00:00+02:00",
+                "end": "2026-11-10T12:00:00+02:00",
+                "value": 28,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T12:00:00+02:00",
+                "end": "2026-11-10T13:00:00+02:00",
+                "value": 30,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T13:00:00+02:00",
+                "end": "2026-11-10T14:00:00+02:00",
+                "value": 27,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T14:00:00+02:00",
+                "end": "2026-11-10T15:00:00+02:00",
+                "value": 26,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T15:00:00+02:00",
+                "end": "2026-11-10T16:00:00+02:00",
+                "value": 29,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T16:00:00+02:00",
+                "end": "2026-11-10T17:00:00+02:00",
+                "value": 24,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T17:00:00+02:00",
+                "end": "2026-11-10T18:00:00+02:00",
+                "value": 22,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T18:00:00+02:00",
+                "end": "2026-11-10T19:00:00+02:00",
+                "value": 19,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T19:00:00+02:00",
+                "end": "2026-11-10T20:00:00+02:00",
+                "value": 21,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T20:00:00+02:00",
+                "end": "2026-11-10T21:00:00+02:00",
+                "value": 18,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T21:00:00+02:00",
+                "end": "2026-11-10T22:00:00+02:00",
+                "value": 12,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T22:00:00+02:00",
+                "end": "2026-11-10T23:00:00+02:00",
+                "value": 8,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T23:00:00+02:00",
+                "end": "2026-11-11T00:00:00+02:00",
+                "value": 5,
+                "incomplete": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "ts-incomplete-today",
+      "title": "Визиты по дням, период включает сегодня: последняя точка неполная, прошлый период обрезан по until",
+      "operation": "getTimeseriesReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-05",
+        "to": "2026-11-11",
+        "metric": "visits",
+        "interval": "day",
+        "compare": "previous_period",
+        "now": "2026-11-11T12:30:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-05",
+          "to": "2026-11-11",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": true
+        },
+        "generated_at": "2026-11-11T12:30:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T12:29:25Z",
+          "is_complete": false
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "timeseries": {
+            "metric": "visits",
+            "interval": "day",
+            "unit": "count",
+            "estimate": true,
+            "points": [
+              {
+                "start": "2026-11-05T00:00:00+02:00",
+                "end": "2026-11-06T00:00:00+02:00",
+                "value": 610,
+                "previous": 575,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-06T00:00:00+02:00",
+                "end": "2026-11-07T00:00:00+02:00",
+                "value": 598,
+                "previous": 590,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-07T00:00:00+02:00",
+                "end": "2026-11-08T00:00:00+02:00",
+                "value": 402,
+                "previous": 610,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-08T00:00:00+02:00",
+                "end": "2026-11-09T00:00:00+02:00",
+                "value": 377,
+                "previous": 420,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-09T00:00:00+02:00",
+                "end": "2026-11-10T00:00:00+02:00",
+                "value": 640,
+                "previous": 391,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T00:00:00+02:00",
+                "end": "2026-11-11T00:00:00+02:00",
+                "value": 655,
+                "previous": 600,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-11T00:00:00+02:00",
+                "end": "2026-11-12T00:00:00+02:00",
+                "value": 281,
+                "previous": 288,
+                "incomplete": true
+              }
+            ]
+          },
+          "comparison": {
+            "from": "2026-10-29",
+            "to": "2026-11-04",
+            "until": "2026-11-04T12:30:00Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "ts-data-gaps",
+      "title": "Разрыв данных: день целиком в разрыве — null с data_unavailable, день частично — значение по доступной части; разрыв в прошлом периоде",
+      "operation": "getTimeseriesReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "metric": "pageviews",
+        "interval": "day",
+        "compare": "previous_period",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [
+          {
+            "from": "2026-11-02T22:00:00Z",
+            "to": "2026-11-04T10:00:00Z",
+            "reason": "journal_new_epoch"
+          },
+          {
+            "from": "2026-10-27T22:00:00Z",
+            "to": "2026-10-28T22:00:00Z",
+            "reason": "restore_backup_older_than_replay",
+            "in_comparison": true
+          }
+        ],
+        "data": {
+          "timeseries": {
+            "metric": "pageviews",
+            "interval": "day",
+            "unit": "count",
+            "estimate": false,
+            "points": [
+              {
+                "start": "2026-11-01T00:00:00+02:00",
+                "end": "2026-11-02T00:00:00+02:00",
+                "value": 412,
+                "previous": 380,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-02T00:00:00+02:00",
+                "end": "2026-11-03T00:00:00+02:00",
+                "value": 455,
+                "previous": 401,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-03T00:00:00+02:00",
+                "end": "2026-11-04T00:00:00+02:00",
+                "value": null,
+                "reason": "data_unavailable",
+                "previous": 366,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-04T00:00:00+02:00",
+                "end": "2026-11-05T00:00:00+02:00",
+                "value": 214,
+                "previous": null,
+                "previous_reason": "data_unavailable",
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-05T00:00:00+02:00",
+                "end": "2026-11-06T00:00:00+02:00",
+                "value": 501,
+                "previous": 470,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-06T00:00:00+02:00",
+                "end": "2026-11-07T00:00:00+02:00",
+                "value": 488,
+                "previous": 452,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-07T00:00:00+02:00",
+                "end": "2026-11-08T00:00:00+02:00",
+                "value": 233,
+                "previous": 199,
+                "incomplete": false
+              }
+            ]
+          },
+          "comparison": {
+            "from": "2026-10-25",
+            "to": "2026-10-31"
+          }
+        }
+      }
+    },
+    {
+      "id": "ts-foreign-timezone-visitors",
+      "title": "Visitors в чужой timezone (Etc/UTC при проекте Europe/Kyiv): все точки null с timezone_differs_from_project",
+      "operation": "getTimeseriesReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "timezone": "Etc/UTC",
+        "metric": "visitors",
+        "interval": "day",
+        "compare": "previous_period",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "timezone": "Etc/UTC",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "timeseries": {
+            "metric": "visitors",
+            "interval": "day",
+            "unit": "visitor_days",
+            "basis": "daily_unique_sum",
+            "estimate": true,
+            "points": [
+              {
+                "start": "2026-11-01T00:00:00+00:00",
+                "end": "2026-11-02T00:00:00+00:00",
+                "value": null,
+                "reason": "timezone_differs_from_project",
+                "previous": null,
+                "previous_reason": "timezone_differs_from_project",
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-02T00:00:00+00:00",
+                "end": "2026-11-03T00:00:00+00:00",
+                "value": null,
+                "reason": "timezone_differs_from_project",
+                "previous": null,
+                "previous_reason": "timezone_differs_from_project",
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-03T00:00:00+00:00",
+                "end": "2026-11-04T00:00:00+00:00",
+                "value": null,
+                "reason": "timezone_differs_from_project",
+                "previous": null,
+                "previous_reason": "timezone_differs_from_project",
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-04T00:00:00+00:00",
+                "end": "2026-11-05T00:00:00+00:00",
+                "value": null,
+                "reason": "timezone_differs_from_project",
+                "previous": null,
+                "previous_reason": "timezone_differs_from_project",
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-05T00:00:00+00:00",
+                "end": "2026-11-06T00:00:00+00:00",
+                "value": null,
+                "reason": "timezone_differs_from_project",
+                "previous": null,
+                "previous_reason": "timezone_differs_from_project",
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-06T00:00:00+00:00",
+                "end": "2026-11-07T00:00:00+00:00",
+                "value": null,
+                "reason": "timezone_differs_from_project",
+                "previous": null,
+                "previous_reason": "timezone_differs_from_project",
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-07T00:00:00+00:00",
+                "end": "2026-11-08T00:00:00+00:00",
+                "value": null,
+                "reason": "timezone_differs_from_project",
+                "previous": null,
+                "previous_reason": "timezone_differs_from_project",
+                "incomplete": false
+              }
+            ]
+          },
+          "comparison": {
+            "from": "2026-10-25",
+            "to": "2026-10-31"
+          }
+        }
+      }
+    },
+    {
+      "id": "ts-fraction-null-previous",
+      "title": "Доля отказов по дням малого проекта: день без визитов — null с no_denominator в текущем и в прошлом периоде",
+      "operation": "getTimeseriesReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-08",
+        "to": "2026-11-10",
+        "metric": "bounce_rate",
+        "interval": "day",
+        "compare": "previous_period",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-11-08",
+          "to": "2026-11-10",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "timeseries": {
+            "metric": "bounce_rate",
+            "interval": "day",
+            "unit": "fraction",
+            "estimate": true,
+            "points": [
+              {
+                "start": "2026-11-08T00:00:00+02:00",
+                "end": "2026-11-09T00:00:00+02:00",
+                "value": 0.4167,
+                "numerator": 5,
+                "denominator": 12,
+                "previous": 0.5,
+                "previous_numerator": 2,
+                "previous_denominator": 4,
+                "low_sample": true,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-09T00:00:00+02:00",
+                "end": "2026-11-10T00:00:00+02:00",
+                "value": null,
+                "reason": "no_denominator",
+                "numerator": 0,
+                "denominator": 0,
+                "previous": 0.3333,
+                "previous_numerator": 1,
+                "previous_denominator": 3,
+                "low_sample": true,
+                "incomplete": false
+              },
+              {
+                "start": "2026-11-10T00:00:00+02:00",
+                "end": "2026-11-11T00:00:00+02:00",
+                "value": 0.6,
+                "numerator": 3,
+                "denominator": 5,
+                "previous": null,
+                "previous_reason": "no_denominator",
+                "previous_numerator": 0,
+                "previous_denominator": 0,
+                "low_sample": true,
+                "incomplete": false
+              }
+            ]
+          },
+          "comparison": {
+            "from": "2026-11-05",
+            "to": "2026-11-07"
+          }
+        }
+      }
+    },
+    {
+      "id": "ts-week-clipped",
+      "title": "Просмотры по неделям (неделя с понедельника, ISO): крайние недели обрезаны границами периода, последняя неделя включает переход на зимнее время",
+      "operation": "getTimeseriesReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-10-07",
+        "to": "2026-10-25",
+        "metric": "pageviews",
+        "interval": "week",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "period": {
+          "from": "2026-10-07",
+          "to": "2026-10-25",
+          "timezone": "Europe/Kyiv",
+          "is_current_interval_incomplete": false
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "data_gaps": [],
+        "data": {
+          "timeseries": {
+            "metric": "pageviews",
+            "interval": "week",
+            "unit": "count",
+            "estimate": false,
+            "points": [
+              {
+                "start": "2026-10-07T00:00:00+03:00",
+                "end": "2026-10-12T00:00:00+03:00",
+                "value": 1630,
+                "incomplete": false
+              },
+              {
+                "start": "2026-10-12T00:00:00+03:00",
+                "end": "2026-10-19T00:00:00+03:00",
+                "value": 3311,
+                "incomplete": false
+              },
+              {
+                "start": "2026-10-19T00:00:00+03:00",
+                "end": "2026-10-26T00:00:00+02:00",
+                "value": 3207,
+                "incomplete": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

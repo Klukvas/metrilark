@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_registration_token_insert*/ INSERT INTO public.one_time_token (kind,registration_request_id,token_hash,expires_at,outbox_id) VALUES ('registration',$1,$2,least(now()+interval '24 hours',$3),$4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "80c2cd85f670ec9a2b43077e75e05c663ddd5f890d465190d47fe0daea0df661"
+}

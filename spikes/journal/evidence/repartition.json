@@ -1,0 +1,25 @@
+{
+  "run_id": 1794507569259395000,
+  "version": "180006",
+  "frozen_cutoff": "2026-11-12 17:00:00+00",
+  "initial_seed_counts": {
+    "event": 13824000,
+    "business": 4838400
+  },
+  "hourly_counts_after_profiles": {
+    "dedup_event_key": "14302763",
+    "dedup_business_key": "4944620"
+  },
+  "four_hour_key_bytes": [
+    [
+      "dedup_business_key",
+      "1095008256"
+    ],
+    [
+      "dedup_event_key",
+      "3285368832"
+    ]
+  ],
+  "semantic_mix": "same frozen historical rows and initial resources; disjoint fresh run namespace; same query semantics and batch profiles",
+  "outcome": "PASS"
+}

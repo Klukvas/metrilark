@@ -1,0 +1,1 @@
+OPTIMIZE TABLE events_raw PARTITION {day:Date} FINAL

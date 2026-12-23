@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_bounce_advance*/ UPDATE public.email_bounce_cursor SET cursor=$2,polled_at=now(),last_error=NULL WHERE provider=$1 AND cursor=$3 AND polled_at IS NOT DISTINCT FROM $4 RETURNING polled_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "polled_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "email_bounce_cursor",
+            "name": "polled_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "4f6142e68cbb5143d71247fda1e57e53fe25c2b537d4caad3ba49faca27df5a8"
+}

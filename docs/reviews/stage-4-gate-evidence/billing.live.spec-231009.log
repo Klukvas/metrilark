@@ -1,0 +1,11 @@
+start 2026-12-19T23:10:09Z e2e-live/billing.live.spec.ts
+
+Running 5 tests using 1 worker
+
+[1/5] [chromium-live] › e2e-live/billing.live.spec.ts:50:1 › live API: an unpaid organization shows its auto-deletion and keeps its data
+[2/5] [chromium-live] › e2e-live/billing.live.spec.ts:66:1 › live API: a declined payment fails; a paid one goes pending → active; a second return starts nothing
+[3/5] [chromium-live] › e2e-live/billing.live.spec.ts:101:1 › live API: an upgrade asks for the password; a cancel ends at the period end and resumes
+[4/5] [chromium-live] › e2e-live/billing.live.spec.ts:128:1 › live API: a member removed while the usage is open loses the organization
+[5/5] [chromium-live] › e2e-live/billing.live.spec.ts:155:1 › live API: a project's and the organization's deletion are cancelled
+  5 passed (39.6s)
+exit 0 end 2026-12-19T23:10:49Z

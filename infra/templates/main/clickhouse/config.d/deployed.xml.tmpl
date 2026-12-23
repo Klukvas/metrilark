@@ -1,0 +1,10 @@
+<!-- Server settings of the deployed ClickHouse (4-09 S8) over
+     config/clickhouse/server.xml: the same 12 GiB budget; inside the
+     container it listens on every address, and the port is published on the
+     node's WireGuard address only (infra-policy). -->
+<clickhouse>
+  <listen_host replace="replace">0.0.0.0</listen_host>
+  <http_port>8123</http_port>
+  <tcp_port>9000</tcp_port>
+  <interserver_http_port remove="remove"/>
+</clickhouse>

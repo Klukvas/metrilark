@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:reconcile_export_keys_shred*/ SELECT public.export_keys_shred($1) AS shredded",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "shredded",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a3a35ec0c862770b39dd4455e7b704cbd5a1dca4ef76155c4b4e48f6183ff36a"
+}

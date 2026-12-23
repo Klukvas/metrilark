@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ingest_key_touch*/ SELECT public.backend_key_touch($1,$2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1b0d349608c51358d9ceaff031b4c98398ae96ce7749d6fa5a756cf6fb972340"
+}

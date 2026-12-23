@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_report_held_keys*/ SELECT key_name FROM public.registry_hold WHERE kind='property_key' AND project_id=$1 AND confirmed_at IS NULL AND voided_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "registry_hold",
+            "name": "key_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "b3e92a4c8fff516b9b0c852c12bdcfa996ae75f7f21b162c27cbb5384f6455ee"
+}

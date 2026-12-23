@@ -1,0 +1,62 @@
+{
+  "extracted_at": "2026-12-20T02:13:41.090903Z",
+  "source": "control-pg of stand metrilark-stand-1a31f80d87de: public.deletion_job (kind = organization) and public.audit_event, read with psql as the stand's postgres role; worker start from <state>/live/logs/worker.log",
+  "build": "7f22c6c58",
+  "worker_log_first_line_at": "2026-12-20T01:57:46.129435Z",
+  "jobs": [
+    {
+      "organization": "org_01ma8b056zfp58v29t045g8cc5",
+      "organization_uuid": "01a290b0-14df-7d8a-8d89-3a010b043185",
+      "job": "01a290b3-6c4f-7c1a-83f2-cb486b5c1f39",
+      "state": "deleted",
+      "attempts": 0,
+      "last_error": null,
+      "requested_at": "2026-12-19T23:46:47.499402Z",
+      "purge_after": "2026-12-20T01:07:16.152174Z",
+      "fenced_at": "2026-12-20T01:07:16.152174Z",
+      "fence_acked_at": "2026-12-20T01:07:34.731Z",
+      "purged_at": "2026-12-20T01:57:47.556122Z",
+      "completed_at": "2026-12-20T02:00:46.925417Z",
+      "verification_builder_cycle_at": "2026-12-20T01:59:46.429Z",
+      "verification_checked_at": "2026-12-20T02:00:46.461Z",
+      "note": "attempts and last_error are reset by the successful purge; the earlier attempts 2 / deletion_runner_database before the restart are in the session's own query output, not in a file (window-steps.log holds attempts 1 at 01:2x)"
+    },
+    {
+      "organization": "org_01ma8jwqaket1veytwy0vtg3fs",
+      "organization_uuid": "01a2912e-5d53-7683-b77b-5cf037a80df9",
+      "job": "01a2912e-64d7-7937-a716-383fb8e5be5e",
+      "state": "deleted",
+      "attempts": 0,
+      "last_error": null,
+      "requested_at": "2026-12-20T02:01:06.514562Z",
+      "purge_after": "2026-12-20T02:01:23.396584Z",
+      "fenced_at": "2026-12-20T02:01:23.396584Z",
+      "fence_acked_at": "2026-12-20T02:01:46.46Z",
+      "purged_at": "2026-12-20T02:02:47.381169Z",
+      "completed_at": "2026-12-20T02:05:46.863349Z",
+      "verification_builder_cycle_at": "2026-12-20T02:04:46.429Z",
+      "verification_checked_at": "2026-12-20T02:05:46.457Z"
+    }
+  ],
+  "audit": [
+    {"at": "2026-12-19T23:46:47.499402Z", "action": "organization.deletion_requested", "actor": "user", "target": "01a290b3-6c4f-7c1a-83f2-cb486b5c1f39"},
+    {"at": "2026-12-20T01:07:16.152174Z", "action": "operator.break_glass_deletion", "actor": "operator", "target": "01a290b3-6c4f-7c1a-83f2-cb486b5c1f39"},
+    {"at": "2026-12-20T01:07:16.152174Z", "action": "organization.deletion_fenced", "actor": "operator", "target": "01a290b3-6c4f-7c1a-83f2-cb486b5c1f39"},
+    {"at": "2026-12-20T02:00:46.925417Z", "action": "organization.deleted", "actor": "system", "target": "01a290b3-6c4f-7c1a-83f2-cb486b5c1f39"},
+    {"at": "2026-12-20T02:01:04.590391Z", "action": "organization.created", "actor": "user", "target": "organization 01a2912e-5d53-7683-b77b-5cf037a80df9"},
+    {"at": "2026-12-20T02:01:04.78573Z", "action": "member.invited", "actor": "user", "target": "invitation 01a2912e-5e1c-7345-abe1-8c384e397d1d"},
+    {"at": "2026-12-20T02:01:04.967941Z", "action": "member.invited", "actor": "user", "target": "invitation 01a2912e-5ed2-7f3d-ae92-3b794d40618d"},
+    {"at": "2026-12-20T02:01:05.291152Z", "action": "invitation.accepted", "actor": "user", "target": "invitation 01a2912e-5e1c-7345-abe1-8c384e397d1d"},
+    {"at": "2026-12-20T02:01:06.514562Z", "action": "organization.deletion_requested", "actor": "user", "target": "01a2912e-64d7-7937-a716-383fb8e5be5e"},
+    {"at": "2026-12-20T02:01:06.514562Z", "action": "invitation.revoked", "actor": "user", "target": "invitation 01a2912e-5ed2-7f3d-ae92-3b794d40618d"},
+    {"at": "2026-12-20T02:01:23.396584Z", "action": "operator.break_glass_deletion", "actor": "operator", "target": "01a2912e-64d7-7937-a716-383fb8e5be5e"},
+    {"at": "2026-12-20T02:01:23.396584Z", "action": "organization.deletion_fenced", "actor": "operator", "target": "01a2912e-64d7-7937-a716-383fb8e5be5e"},
+    {"at": "2026-12-20T02:05:46.863349Z", "action": "organization.deleted", "actor": "system", "target": "01a2912e-64d7-7937-a716-383fb8e5be5e"}
+  ],
+  "state_meaning": "deleting.verifying starts at purged_at (the control-plane purge transaction committed); deleted at completed_at",
+  "row_counts_by_session_query": {
+    "note": "psql output of the session, not stored elsewhere; the 02:02:46 read of the new organization still showed deleting.purging one second before purged_at",
+    "org_01ma8b056zfp58v29t045g8cc5": {"before_restart_01_56_02": {"invitation": 1, "outbox": 1, "token": 1}, "after_01_57_52": {"invitation": 0, "outbox": 0, "token": 0}},
+    "org_01ma8jwqaket1veytwy0vtg3fs": {"before_fence_02_01": {"invitation": 2, "outbox": 2, "token": 2, "membership": 2}, "after_02_04_51": {"invitation": 0, "outbox": 0, "token": 0, "membership": 0}}
+  }
+}

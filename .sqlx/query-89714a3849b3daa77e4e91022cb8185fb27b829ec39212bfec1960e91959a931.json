@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ingest_public*/ SELECT id,environment_id,suspended_at,revoke_reason,rotated_at,valid_until FROM public.public_identifier WHERE value=$1 AND (revoked_at IS NULL OR revoke_reason IN ('project_deletion','organization_deletion')) AND (rotated_at IS NULL OR valid_until>now())",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "89714a3849b3daa77e4e91022cb8185fb27b829ec39212bfec1960e91959a931"
+}

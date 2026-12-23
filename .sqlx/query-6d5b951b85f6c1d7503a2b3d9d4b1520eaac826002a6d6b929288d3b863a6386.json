@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_timer_unpaid_since*/ UPDATE public.organization SET unpaid_since=$2 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6d5b951b85f6c1d7503a2b3d9d4b1520eaac826002a6d6b929288d3b863a6386"
+}

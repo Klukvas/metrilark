@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_frozen_day_digest*/ DELETE FROM public.frozen_day_digest WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "daddef2f8924bbf3a5119d2f302401ef04aa44e2384186902fe32ba9e7781fd9"
+}

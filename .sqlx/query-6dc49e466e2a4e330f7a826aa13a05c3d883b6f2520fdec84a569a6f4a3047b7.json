@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_idempotency_find*/ SELECT operation,request_hash,checkout_id FROM public.billing_idempotency WHERE organization_id=$1 AND key=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "operation",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "billing_idempotency",
+            "name": "operation"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "request_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "billing_idempotency",
+            "name": "request_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "checkout_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "billing_idempotency",
+            "name": "checkout_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "6dc49e466e2a4e330f7a826aa13a05c3d883b6f2520fdec84a569a6f4a3047b7"
+}

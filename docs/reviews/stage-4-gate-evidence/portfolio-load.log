@@ -1,0 +1,11 @@
+Step 17, 2026-12-19 ~23:29–23:32 UTC, portfolio of 100 projects (organization org_01ma8a7k1tfegbyx99ee5zr26p), events dated 2026-12-19 UTC
+setup: 1 login; 100 projects with a /checkout goal each
+seed +1000000 (2.0 s)
+  previous_period: pageviews_today 1000000, ok 20/20, p50 0.377 s, p95 0.410 s, max 0.552 s
+  none:            pageviews_today 1000000, ok 20/20, p50 0.385 s, p95 0.417 s, max 0.564 s
+seed +4000000 (9.6 s) -> 5000000
+  previous_period: pageviews_today 5000000, ok 20/20, p50 1.828 s, p95 2.119 s, max 2.859 s
+  none:            pageviews_today 5000000, ok 20/20, p50 1.948 s, p95 2.300 s, max 2.329 s
+seed +5000000 (13.5 s) -> 10000000
+  previous_period: ok 0/20, refusals 503 temporarily_unavailable x20
+  none:            ok 0/20, refusals 503 temporarily_unavailable x20

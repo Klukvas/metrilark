@@ -1,0 +1,72 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:export_project_facts*/ SELECT generation,timezone,agg_floor_date,raw_floor_date,now() AS server_now FROM public.project WHERE id=$1 AND organization_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "generation",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "generation"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "timezone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "agg_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "agg_floor_date"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "raw_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "raw_floor_date"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "c406b7820dcc2384101106b477bc25fbe191c1d775eb31e33bc469c88193d37e"
+}

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_ingest_pause_journal*/ INSERT INTO public.operator_event (actor_kind,target_type,target_id,action,details) VALUES ('operator','environment',$1,$2,$3) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a48c064f8567ab40e7709fc3fa1cd3d9d9a5a13051592a2f4eacffce17a818f3"
+}

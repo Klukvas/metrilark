@@ -1,0 +1,26 @@
+# Demo site of the local staging stand (deploy/local-staging.yml, service
+# demo). Plain HTTP on demo.metrilark.localhost: the page and ingest are both
+# loopback, so the browser applies no Private Network Access rules.
+{
+	admin off
+	auto_https off
+}
+
+http://demo.metrilark.localhost:80 {
+	header Cache-Control no-store
+	# The SDK build, read-only from sdk/browser/dist/js.
+	handle_path /sdk/* {
+		root * /srv/sdk
+		file_server
+	}
+	# Copied into the container (/srv/demo-config.js) by
+	# scripts/dev/stand_bootstrap.py once the demo project exists.
+	handle /demo-config.js {
+		root * /srv
+		file_server
+	}
+	handle {
+		root * /srv/site
+		file_server
+	}
+}

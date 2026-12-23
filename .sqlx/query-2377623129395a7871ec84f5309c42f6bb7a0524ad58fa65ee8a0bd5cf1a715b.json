@@ -1,0 +1,114 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_live_events*/ SELECT id,at,action,actor_kind,actor_user_id,target_type,target_id,details FROM public.operator_event WHERE id=$1 OR ((action='ledger.set_epoch' OR (action='restore.run' AND details->>'step' IN ('7','8'))) AND (id>$1 OR target_id=$2 OR details->>'operation_id'=$3 OR details->'result'->>'operation_id'=$3)) ORDER BY id LIMIT 5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "action",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "actor_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "actor_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "actor_user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "actor_user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "target_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "target_type"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "target_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "target_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "details",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "details"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "2377623129395a7871ec84f5309c42f6bb7a0524ad58fa65ee8a0bd5cf1a715b"
+}

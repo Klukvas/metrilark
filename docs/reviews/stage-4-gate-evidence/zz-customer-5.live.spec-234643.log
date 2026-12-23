@@ -1,0 +1,14 @@
+start 2026-12-19T23:46:43Z e2e-live/zz-customer-5.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-customer-5.live.spec.ts:24:1 › customer 5: re-login, hostile next, deletion request, cancel, request again
+[chromium-live] › e2e-live/zz-customer-5.live.spec.ts:24:1 › customer 5: re-login, hostile next, deletion request, cancel, request again
+session ended on /o/org_01ma8b056zfp58v29t045g8cc5/p/prj_01ma8b05aged5tywm2gbrz3m6y/funnels → https://app.metrilark.localhost:65188/login?next=%2Fo%2Forg_01ma8b056zfp58v29t045g8cc5%2Fp%2Fprj_01ma8b05aged5tywm2gbrz3m6y%2Fgoals → after login https://app.metrilark.localhost:65188/o/org_01ma8b056zfp58v29t045g8cc5/p/prj_01ma8b05aged5tywm2gbrz3m6y/goals
+
+hostile next: navigations ["https://app.metrilark.localhost:65188/login?next=/.//evil.example","https://app.metrilark.localhost:65188/login?next=/.//evil.example","https://app.metrilark.localhost:65188/","https://app.metrilark.localhost:65188/","https://app.metrilark.localhost:65188/o/org_01ma8b056zfp58v29t045g8cc5/projects"]; landed https://app.metrilark.localhost:65188/o/org_01ma8b056zfp58v29t045g8cc5/projects
+
+after the cancel: «Удалить проект» back; «Удаление отменено.» visible: false
+
+  1 passed (4.4s)
+exit 0 end 2026-12-19T23:46:47Z

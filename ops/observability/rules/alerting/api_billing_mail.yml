@@ -1,0 +1,77 @@
+# Alerting rules for the API login counter, the daily billing reconciliation
+# and the cancel-window letters of docs/operations/README.md «Алерты»
+# (4-08, metrics package A). Prometheus format: promtool tests them,
+# scripts/ci/alert_rules_convert.py turns them into Grafana rules.
+#
+# Event counters appear with their first increment: the two event rules read
+# `increase(x[w]) > 0 or (x unless (x <= last_over_time(x[1d] offset w)))`
+# (see processing.yml for what the second arm does).
+groups:
+  - name: api_billing_mail
+    interval: 30s
+    rules:
+      # ADR-0003 п. 8. Both `invalid_credentials` answers count (unknown
+      # address and wrong password alike, no label tells them apart);
+      # rate-limited and malformed requests do not. Summed over API
+      # instances. The ceiling of 30 failures per second gives 503, this
+      # fires before it. No existing runbook fits a login flood, so none is
+      # linked.
+      - alert: auth_login_failures_high
+        expr: sum(increase(auth_login_failures_total[1m])) > 50
+        labels:
+          severity: alert
+        annotations:
+          summary: "More than 50 failed logins in a minute across the API (possible credential stuffing)"
+      # ADR-0003 п. 8 (1-22, SEC-12). A recovery or registration transaction
+      # that failed after its 202 (error, deadline or overflow) lost a letter
+      # and nobody else sees it. The API creates every code series at 0 on
+      # start, so a failure is an increase; the `unless offset` terms are only
+      # a backstop for a series that appears already non-zero. Every term is
+      # summed and compared with 0, so all share the empty label set (one
+      # alert, not one per code or instance) and a series at 0 stays quiet.
+      # `for: 2m` delays firing: one lost write alerts from about 2 to 10
+      # minutes after it. No runbook fits, so none is linked.
+      # The backstop looks back over a day per series, not at the instant
+      # `offset 10m`: an instant lookup falls into a scrape gap and calls a
+      # flat non-zero series born again. The value is compared with the last
+      # one seen before the window, so a series that sat at 0 before a long
+      # outage, or grew during a gap, counts as born; a reset to a value not
+      # above the earlier one is not seen by this term (same pattern as
+      # registry_job_unknown_project in processing_stops.yml).
+      - alert: auth_background_write_failed
+        expr: >-
+          sum(increase(auth_registration_write_failures_total[10m])) > 0
+          or sum(increase(auth_recovery_write_failures_total[10m])) > 0
+          or sum(auth_registration_write_failures_total unless (auth_registration_write_failures_total <= last_over_time(auth_registration_write_failures_total[1d] offset 10m))) > 0
+          or sum(auth_recovery_write_failures_total unless (auth_recovery_write_failures_total <= last_over_time(auth_recovery_write_failures_total[1d] offset 10m))) > 0
+        for: 2m
+        labels:
+          severity: alert
+        annotations:
+          summary: "A registration or recovery letter was lost after its 202"
+      # The daily pass of every API instance counts the rows the provider
+      # disagrees about (kind=changed) or no longer knows (kind=missing).
+      # 26 h is one daily pass plus a margin. Fires only when a pass found a
+      # mismatch; a pass that did not run is not seen here.
+      - alert: subscription_provider_mismatch
+        expr: >-
+          increase(billing_reconcile_mismatches_total[26h]) > 0
+          or (billing_reconcile_mismatches_total unless (billing_reconcile_mismatches_total <= last_over_time(billing_reconcile_mismatches_total[1d] offset 26h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "The daily billing reconciliation found a subscription that differs from the provider ({{ $labels.kind }})"
+          runbook_url: docs/operations/runbooks/ledger-provider-mismatch.md
+      # ADR-0007 п. 13. Counted when a deletion or auto-deletion letter
+      # reaches the failed state or is dropped for a suppressed address. The
+      # rule fires only when that event happens: a letter stuck in pending
+      # without an SMTP attempt is not seen.
+      - alert: cancel_window_mail_unsent
+        expr: >-
+          increase(email_cancel_window_letters_failed_total[1h]) > 0
+          or (email_cancel_window_letters_failed_total unless (email_cancel_window_letters_failed_total <= last_over_time(email_cancel_window_letters_failed_total[1d] offset 1h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "A cancel-window letter of a deletion was not sent"
+          runbook_url: docs/operations/runbooks/email-bounces-suppression.md

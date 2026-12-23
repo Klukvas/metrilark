@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_diagnostic_tokens_replaced_delete*/ DELETE FROM public.diagnostic_token WHERE replaced_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "388feef96136aeb37861609e7792b0496a36108ff666d1e726601b564fbc2084"
+}

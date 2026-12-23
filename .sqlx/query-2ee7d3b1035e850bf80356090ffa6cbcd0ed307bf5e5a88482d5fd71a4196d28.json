@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_invitation_letters_cancel*/ UPDATE public.notification_outbox SET state='cancelled' WHERE invitation_id=ANY($1) AND state IN ('pending','deferred','sending')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2ee7d3b1035e850bf80356090ffa6cbcd0ed307bf5e5a88482d5fd71a4196d28"
+}

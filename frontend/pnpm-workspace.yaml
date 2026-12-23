@@ -1,0 +1,22 @@
+# Supply-chain policy (ADR-0009): a release must be at least 7 days old.
+# An exception is allowed only for an urgent security patch; add it to
+# minimumReleaseAgeExclude with the reason in the commit message.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+
+# Dependency build scripts are denied unless listed here with a reason.
+# esbuild uses its optional platform binary; lifecycle scripts stay denied.
+allowBuilds:
+  esbuild: false
+
+packages:
+  - .
+
+# GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g (glob <=14.0.5):
+# docgen only uses the unchanged globSync API. 14.0.7 was published 2026-11-29
+# and brings minimatch ^11.0.5; Node 24 is supported.
+# GHSA-ghv9-86vm-4v8m (critical) in cross-spawn <7.1.0, reached through dev
+# tooling.
+overrides:
+  '@joshwooding/vite-plugin-react-docgen-typescript>glob': 14.0.7
+  cross-spawn: 7.1.2

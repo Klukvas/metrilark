@@ -1,0 +1,61 @@
+{
+  "name": "@metrilark/frontend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build && node scripts/check-no-mocks-in-build.mjs",
+    "build:mock": "METRILARK_MOCK_API=1 next build",
+    "start": "node scripts/prepare-standalone.mjs && PORT=3000 node .next/standalone/frontend/server.js",
+    "lint": "eslint --max-warnings=0 .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "e2e:live": "playwright test --config playwright.live.config.ts",
+    "gen:api": "openapi-typescript ../docs/contracts/api.openapi.yaml --output src/lib/api/schema.gen.ts",
+    "gen:api:check": "node scripts/check-api-types.mjs",
+    "sdk:sync": "node scripts/sync-sdk-release.mjs",
+    "sdk:check": "node scripts/sync-sdk-release.mjs --check",
+    "check:bundle": "node scripts/check-no-mocks-in-build.mjs",
+    "e2e:strict-style": "playwright test",
+    "storybook": "storybook dev -p 6006 --disable-telemetry",
+    "storybook:build": "storybook build --disable-telemetry"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.0",
+    "@tanstack/react-query": "5.106.0",
+    "next": "16.4.5",
+    "openapi-fetch": "0.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.1",
+    "@storybook/react-vite": "10.6.6",
+    "@tailwindcss/postcss": "4.3.4",
+    "@tailwindcss/vite": "4.3.4",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.0",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.4.5",
+    "jsdom": "30.1.3",
+    "openapi-typescript": "7.13.0",
+    "storybook": "10.6.6",
+    "tailwindcss": "4.3.4",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.3.7",
+    "vitest": "5.1.0"
+  }
+}

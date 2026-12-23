@@ -1,0 +1,732 @@
+{
+  "screen": "4-04",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h"
+  },
+  "cases": [
+    {
+      "id": "sub-none-not-started",
+      "title": "none: организация создана 5 дней назад, проектов нет, trial ещё можно начать",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "none",
+        "plan_id": null,
+        "trial_started_at": null,
+        "trial_ends_at": null,
+        "trial_available": true,
+        "past_due_since": null,
+        "current_period_end": null,
+        "canceled_at": null,
+        "next_payment_at": null,
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": false,
+        "ingest_stops_at": null,
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "sub-none-trial-expired-kept",
+      "title": "none: trial истёк без оплаты; «Сохранить данные» открыл новый цикл, письмо дня 60 прошлого цикла не сдвигает дату",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "none",
+        "plan_id": null,
+        "trial_started_at": "2026-08-01T09:00:00Z",
+        "trial_ends_at": "2026-08-31T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": null,
+        "canceled_at": null,
+        "next_payment_at": null,
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": false,
+        "ingest_stops_at": "2026-08-31T09:00:00Z",
+        "unpaid_since": "2026-08-31T09:00:00Z",
+        "data_kept_at": "2026-11-20T08:00:00Z",
+        "auto_deletion_at": "2027-02-18T08:00:00Z",
+        "retention_reduces_at": null
+      },
+      "context": {
+        "autodelete_warned_at": "2026-10-30T09:00:00Z"
+      }
+    },
+    {
+      "id": "sub-trialing",
+      "title": "trialing: квота trial до trial_ends_at",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "trialing",
+        "plan_id": "trial",
+        "trial_started_at": "2026-12-01T09:00:00Z",
+        "trial_ends_at": "2026-12-31T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": null,
+        "canceled_at": null,
+        "next_payment_at": null,
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": true,
+        "ingest_stops_at": "2026-12-31T09:00:00Z",
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "sub-pending-live-checkout",
+      "title": "pending из живого pending checkout: plan_id — тариф checkout, права и метки — как у trial",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "pending",
+        "plan_id": "paid_1m",
+        "trial_started_at": "2026-12-01T09:00:00Z",
+        "trial_ends_at": "2026-12-31T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": null,
+        "canceled_at": null,
+        "next_payment_at": null,
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": true,
+        "ingest_stops_at": "2026-12-31T09:00:00Z",
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      },
+      "context": {
+        "live_checkout": {
+          "id": "chk_01jfdc0000e00800000000c0a1",
+          "plan_id": "paid_1m"
+        }
+      }
+    },
+    {
+      "id": "sub-pending-stored",
+      "title": "pending хранимый (провайдер принял оплату, подписку не подтвердил): права и отсчёт — как в прежнем none",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "pending",
+        "plan_id": "paid_100k",
+        "trial_started_at": "2026-10-20T09:00:00Z",
+        "trial_ends_at": "2026-11-19T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": null,
+        "canceled_at": null,
+        "next_payment_at": null,
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": false,
+        "ingest_stops_at": "2026-11-19T09:00:00Z",
+        "unpaid_since": "2026-11-19T09:00:00Z",
+        "data_kept_at": null,
+        "auto_deletion_at": "2027-02-17T09:00:00Z",
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "sub-active",
+      "title": "active: next_payment_at = current_period_end (D-7b), цена null до O-5",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "active",
+        "plan_id": "paid_1m",
+        "trial_started_at": "2026-06-01T09:00:00Z",
+        "trial_ends_at": "2026-07-01T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": "2027-01-05T00:00:00Z",
+        "canceled_at": null,
+        "next_payment_at": "2027-01-05T00:00:00Z",
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": true,
+        "ingest_stops_at": null,
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "sub-active-cancel-at-period-end",
+      "title": "active с cancel_at_period_end: приём до current_period_end, платежа нет",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "active",
+        "plan_id": "paid_1m",
+        "trial_started_at": "2026-06-01T09:00:00Z",
+        "trial_ends_at": "2026-07-01T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": "2027-01-05T00:00:00Z",
+        "canceled_at": null,
+        "next_payment_at": null,
+        "price": null,
+        "cancel_at_period_end": true,
+        "scheduled_plan_id": null,
+        "ingest_allowed": true,
+        "ingest_stops_at": "2027-01-05T00:00:00Z",
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "sub-active-scheduled-downgrade",
+      "title": "active с запланированным понижением paid_5m → paid_1m",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "active",
+        "plan_id": "paid_5m",
+        "trial_started_at": "2026-06-01T09:00:00Z",
+        "trial_ends_at": "2026-07-01T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": "2027-01-05T00:00:00Z",
+        "canceled_at": null,
+        "next_payment_at": "2027-01-05T00:00:00Z",
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": "paid_1m",
+        "ingest_allowed": true,
+        "ingest_stops_at": null,
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "sub-past-due",
+      "title": "past_due: приём до past_due_since + 14 сут",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "past_due",
+        "plan_id": "paid_1m",
+        "trial_started_at": "2026-06-01T09:00:00Z",
+        "trial_ends_at": "2026-07-01T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": "2026-12-10T06:00:00Z",
+        "current_period_end": "2027-01-05T00:00:00Z",
+        "canceled_at": null,
+        "next_payment_at": null,
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": true,
+        "ingest_stops_at": "2026-12-24T06:00:00Z",
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "sub-canceled",
+      "title": "canceled: retention сменится через 30 сут от unpaid_since; письмо дня 60 ушло поздно и сдвинуло автоудаление",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "canceled",
+        "plan_id": "paid_1m",
+        "trial_started_at": "2026-06-01T09:00:00Z",
+        "trial_ends_at": "2026-07-01T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": "2026-09-20T00:00:00Z",
+        "canceled_at": "2026-09-20T00:00:00Z",
+        "next_payment_at": null,
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": false,
+        "ingest_stops_at": "2026-09-20T00:00:00Z",
+        "unpaid_since": "2026-09-20T00:00:00Z",
+        "data_kept_at": null,
+        "auto_deletion_at": "2026-12-31T00:00:00Z",
+        "retention_reduces_at": "2026-10-20T00:00:00Z"
+      },
+      "context": {
+        "autodelete_warned_at": "2026-12-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "sub-internal",
+      "title": "internal: служебная организация оператора, приём без квоты окна",
+      "operation": "getSubscription",
+      "status": 200,
+      "request": {
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "state": "internal",
+        "plan_id": "internal",
+        "trial_started_at": null,
+        "trial_ends_at": null,
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": null,
+        "canceled_at": null,
+        "next_payment_at": null,
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": true,
+        "ingest_stops_at": null,
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "change-upgrade-accepted",
+      "title": "Апгрейд со свежим step-up: 202, тариф меняет только подтверждение провайдера (D-14)",
+      "operation": "changePlan",
+      "status": 202,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_5m"
+      },
+      "context": {
+        "subscription": "sub-active"
+      },
+      "response": {
+        "state": "active",
+        "plan_id": "paid_1m",
+        "trial_started_at": "2026-06-01T09:00:00Z",
+        "trial_ends_at": "2026-07-01T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": "2027-01-05T00:00:00Z",
+        "canceled_at": null,
+        "next_payment_at": "2027-01-05T00:00:00Z",
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": true,
+        "ingest_stops_at": null,
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "change-cancel-repeated",
+      "title": "Повторный cancel: 202 с текущей подпиской без вызова провайдера",
+      "operation": "changePlan",
+      "status": 202,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "cancel"
+      },
+      "context": {
+        "subscription": "sub-active-cancel-at-period-end"
+      },
+      "response": {
+        "state": "active",
+        "plan_id": "paid_1m",
+        "trial_started_at": "2026-06-01T09:00:00Z",
+        "trial_ends_at": "2026-07-01T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": "2027-01-05T00:00:00Z",
+        "canceled_at": null,
+        "next_payment_at": null,
+        "price": null,
+        "cancel_at_period_end": true,
+        "scheduled_plan_id": null,
+        "ingest_allowed": true,
+        "ingest_stops_at": "2027-01-05T00:00:00Z",
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "change-downgrade-repeated",
+      "title": "Тот же downgrade, что уже запланирован: 202 с текущей подпиской",
+      "operation": "changePlan",
+      "status": 202,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_1m"
+      },
+      "context": {
+        "subscription": "sub-active-scheduled-downgrade"
+      },
+      "response": {
+        "state": "active",
+        "plan_id": "paid_5m",
+        "trial_started_at": "2026-06-01T09:00:00Z",
+        "trial_ends_at": "2026-07-01T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": "2027-01-05T00:00:00Z",
+        "canceled_at": null,
+        "next_payment_at": "2027-01-05T00:00:00Z",
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": "paid_1m",
+        "ingest_allowed": true,
+        "ingest_stops_at": null,
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "change-keep-current-plan",
+      "title": "«Оставить текущий тариф» (plan_id = текущий при запланированном понижении): 202, scheduled_plan_id null, без step-up",
+      "operation": "changePlan",
+      "status": 202,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_5m"
+      },
+      "context": {
+        "subscription": "sub-active-scheduled-downgrade",
+        "step_up": false
+      },
+      "response": {
+        "state": "active",
+        "plan_id": "paid_5m",
+        "trial_started_at": "2026-06-01T09:00:00Z",
+        "trial_ends_at": "2026-07-01T09:00:00Z",
+        "trial_available": false,
+        "past_due_since": null,
+        "current_period_end": "2027-01-05T00:00:00Z",
+        "canceled_at": null,
+        "next_payment_at": "2027-01-05T00:00:00Z",
+        "price": null,
+        "cancel_at_period_end": false,
+        "scheduled_plan_id": null,
+        "ingest_allowed": true,
+        "ingest_stops_at": null,
+        "unpaid_since": null,
+        "data_kept_at": null,
+        "auto_deletion_at": null,
+        "retention_reduces_at": null
+      }
+    },
+    {
+      "id": "change-upgrade-reauth-required",
+      "title": "Апгрейд без свежего step-up: 403 reauth_required",
+      "operation": "changePlan",
+      "status": 403,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_5m"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "step_up": false
+      },
+      "response": {
+        "code": "reauth_required",
+        "message": "Request could not be completed"
+      }
+    },
+    {
+      "id": "change-cancel-reauth-required",
+      "title": "Отмена без свежего step-up: 403 reauth_required",
+      "operation": "changePlan",
+      "status": 403,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "cancel"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "step_up": false
+      },
+      "response": {
+        "code": "reauth_required",
+        "message": "Request could not be completed"
+      }
+    },
+    {
+      "id": "change-invalid-state-past-due",
+      "title": "past_due: смена тарифа — 409 invalid_state (cancel разрешён)",
+      "operation": "changePlan",
+      "status": 409,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_5m"
+      },
+      "context": {
+        "subscription": "sub-past-due"
+      },
+      "response": {
+        "code": "invalid_state",
+        "message": "Request could not be completed"
+      }
+    },
+    {
+      "id": "change-invalid-state-no-subscription",
+      "title": "trialing: подписки нет — 409 invalid_state, оформление через createCheckout",
+      "operation": "changePlan",
+      "status": 409,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_1m"
+      },
+      "context": {
+        "subscription": "sub-trialing"
+      },
+      "response": {
+        "code": "invalid_state",
+        "message": "Request could not be completed"
+      }
+    },
+    {
+      "id": "change-invalid-state-resume",
+      "title": "resume без cancel_at_period_end: 409 invalid_state",
+      "operation": "changePlan",
+      "status": 409,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "resume"
+      },
+      "context": {
+        "subscription": "sub-active"
+      },
+      "response": {
+        "code": "invalid_state",
+        "message": "Request could not be completed"
+      }
+    },
+    {
+      "id": "change-not-allowed",
+      "title": "Тариф не из каталога (internal): 422 validation_failed /plan_id not_allowed",
+      "operation": "changePlan",
+      "status": 422,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "internal"
+      },
+      "context": {
+        "subscription": "sub-active"
+      },
+      "response": {
+        "code": "validation_failed",
+        "message": "Request could not be completed",
+        "details": {
+          "fields": [
+            {
+              "path": "/plan_id",
+              "code": "not_allowed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "change-billing-restoring",
+      "title": "Биллинг только на чтение (billing_write): 503 billing_restoring с Retry-After",
+      "operation": "changePlan",
+      "status": 503,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_5m"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "billing_write": true
+      },
+      "response": {
+        "code": "billing_restoring",
+        "message": "Request could not be completed"
+      },
+      "headers": {
+        "Retry-After": "120"
+      }
+    },
+    {
+      "id": "change-rate-limited",
+      "title": "11-я платёжная мутация за час: 429 rate_limited, scope organization",
+      "operation": "changePlan",
+      "status": 429,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_5m"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "mutations_last_hour": 10
+      },
+      "response": {
+        "code": "rate_limited",
+        "message": "Request could not be completed",
+        "scope": "organization"
+      },
+      "headers": {
+        "Retry-After": "1800"
+      }
+    },
+    {
+      "id": "change-provider-unavailable",
+      "title": "Провайдер недоступен: 503 temporarily_unavailable с Retry-After",
+      "operation": "changePlan",
+      "status": 503,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_5m"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "provider_available": false
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Request could not be completed"
+      },
+      "headers": {
+        "Retry-After": "30"
+      }
+    },
+    {
+      "id": "change-insufficient-role",
+      "title": "admin: 403 insufficient_role, required_role owner",
+      "operation": "changePlan",
+      "status": 403,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_5m"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "role": "admin"
+      },
+      "response": {
+        "code": "insufficient_role",
+        "message": "Request could not be completed",
+        "details": {
+          "required_role": "owner"
+        }
+      }
+    },
+    {
+      "id": "change-not-member",
+      "title": "Не член организации: 403 not_member",
+      "operation": "changePlan",
+      "status": 403,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_5m"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "member": false
+      },
+      "response": {
+        "code": "not_member",
+        "message": "Нет доступа к этой организации."
+      }
+    }
+  ]
+}

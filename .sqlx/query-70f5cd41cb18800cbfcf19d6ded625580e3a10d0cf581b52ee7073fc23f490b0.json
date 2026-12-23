@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_property_keys_live*/ SELECT key FROM public.property_key_registry WHERE project_id=$1 AND status<>'deleted' LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "key"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "70f5cd41cb18800cbfcf19d6ded625580e3a10d0cf581b52ee7073fc23f490b0"
+}

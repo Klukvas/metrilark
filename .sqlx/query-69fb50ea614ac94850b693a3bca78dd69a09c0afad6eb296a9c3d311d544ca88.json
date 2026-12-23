@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_requests_delete*/ DELETE FROM public.registration_request WHERE expires_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "69fb50ea614ac94850b693a3bca78dd69a09c0afad6eb296a9c3d311d544ca88"
+}

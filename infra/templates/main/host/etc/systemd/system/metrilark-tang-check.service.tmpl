@@ -1,0 +1,28 @@
+# Whether main reaches Tang on the secondary (ADR-0009: an alert when it does
+# not), as metrilark_tang_up in node_exporter's textfile collector (4-09 S13b).
+# Without Tang an unplanned reboot of main waits for the operator's dropbear.
+[Unit]
+Description=Metrilark Tang reachability for main's Clevis unlock
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash ${METRILARK_HOST_DEPLOY_DIR}/host/tang-check.sh http://${METRILARK_NODES_SECONDARY_PUBLIC_IPV4}:${METRILARK_HOST_TANG_PORT} /var/lib/metrilark/textfile
+TimeoutStartSec=60
+ProtectSystem=strict
+ReadWritePaths=/var/lib/metrilark/textfile
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0022

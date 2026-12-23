@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:probe_create_identifier*/ INSERT INTO public.public_identifier (environment_id,value) VALUES ($1,$2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5b76489105f90babf71b26674ee4a6dc0fefcb3e06fcc35589e301836204869e"
+}

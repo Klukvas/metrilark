@@ -1,0 +1,94 @@
+// Grafana Alloy 1.21.3 (ADR-0009 «Логи», 4-08 S2): the Docker logs of this
+// node's containers to Loki, after dropping what privacy.md forbids.
+//
+// This is the second line. The first is the allowlist of fields in Rust's
+// redaction layer and the field filter of every Caddy logger
+// (config/caddy/Caddyfile); Alloy catches what slips past them. Settings:
+//   METRILARK_LOG_LABEL       Docker label of the containers to read (the
+//                             stand: metrilark.stand=<id>)
+//   METRILARK_LOKI_PUSH_URL   Loki's push endpoint
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+  // Short-lived containers (migrations, drills) log too; the default is 1m.
+  refresh_interval = "5s"
+
+  filter {
+    name   = "label"
+    values = [sys.env("METRILARK_LOG_LABEL")]
+  }
+}
+
+discovery.relabel "containers" {
+  targets = []
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_log_stream"]
+    target_label  = "stream"
+  }
+
+  // Loki's and Alloy's own lines would feed back into themselves.
+  rule {
+    source_labels = ["service"]
+    regex         = "loki|alloy"
+    action        = "drop"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.containers.targets
+  relabel_rules = discovery.relabel.containers.rules
+  forward_to    = [loki.process.privacy.receiver]
+}
+
+loki.process "privacy" {
+  forward_to = [loki.write.loki.receiver]
+
+  // privacy.md «Данные, которые никогда не сохраняются»: the value of a JSON
+  // key that carries a client address, User-Agent, referrer, headers,
+  // cookies, a body or an email becomes "[redacted]".
+  stage.replace {
+    expression = `(?i)"(?:remote_ip|remote_addr|client_ip|ip|x[-_]forwarded[-_]for|x[-_]real[-_]ip|user[-_]agent|referr?er|headers|resp_headers|cookies?|set[-_]cookie|authorization|body|email)"\s*:\s*("(?:[^"\\]|\\.)*"|\[[^\]]*\]|\{[^{}]*\}|[^,}\]\s]+)`
+    replace    = `"[redacted]"`
+  }
+
+  // Query and fragment of a logged URI or URL go; the path stays.
+  stage.replace {
+    expression = `(?i)"(?:uri|url)"\s*:\s*"[^"?#]*([?#](?:[^"\\]|\\.)*)"`
+    replace    = ""
+  }
+
+  // Email addresses in any text, including %40 (privacy.md, second line).
+  stage.replace {
+    expression = `([A-Za-z0-9._%+-]+(?:@|%40)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})`
+    replace    = "[redacted]"
+  }
+
+  // Caddy writes `msg` apart from its field filter, and Go puts socket
+  // addresses into it (2-34): every IP literal of a Caddy line is masked.
+  stage.match {
+    selector = `{service="caddy"}`
+
+    stage.replace {
+      expression = `\b((?:[0-9]{1,3}\.){3}[0-9]{1,3})\b`
+      replace    = "<addr>"
+    }
+
+    stage.replace {
+      expression = `([0-9A-Fa-f:]*::[0-9A-Fa-f:.]*|(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4})`
+      replace    = "<addr>"
+    }
+  }
+}
+
+loki.write "loki" {
+  endpoint {
+    url = sys.env("METRILARK_LOKI_PUSH_URL")
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:sdk_deprecation_flush_fresh*/ SELECT instance_id FROM public.sdk_seen_flush WHERE flushed_at>now()-interval '24 hours' LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "instance_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sdk_seen_flush",
+            "name": "instance_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f45887b60ccfda12560c6cb61ee1933edc82d001ecd3a47b9f26fd8ab7cad9f0"
+}

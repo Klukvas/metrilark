@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_data_gaps_recorded*/ SELECT project_id,environment_id,from_ts,to_ts,reason FROM public.data_gaps WHERE reason IN ('restore_backup_older_than_replay','journal_new_epoch')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "environment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "environment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "from_ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "from_ts"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "to_ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "to_ts"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "reason"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4d8dac928ca3d8931704a1d6b39a73da7e730c358f3006d8718cbc6fe6d57138"
+}

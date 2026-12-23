@@ -1,0 +1,12 @@
+start 2026-12-19T23:43:05Z e2e-live/zz-customer-1.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-customer-1.live.spec.ts:20:1 › customer 1: registration → organization → project → connection screen
+[chromium-live] › e2e-live/zz-customer-1.live.spec.ts:20:1 › customer 1: registration → organization → project → connection screen
+registered gate-customer-9239fd02@example.test; confirmation opened the session at https://app.metrilark.localhost:65188/organizations/new
+
+organization org_01ma8b056zfp58v29t045g8cc5, project prj_01ma8b05aged5tywm2gbrz3m6y, public id mlk_prod_pk_c5wwtpcz05hg7n5wefe2rdqxg81ta4pfr
+
+  1 passed (3.7s)
+exit 0 end 2026-12-19T23:43:09Z

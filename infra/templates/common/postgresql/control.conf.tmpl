@@ -1,0 +1,25 @@
+# control-pg of ${METRILARK_ENVIRONMENT_NAME} (4-09 S8): the primary on the
+# main node, its physical replica on the secondary (standby.signal decides).
+# The port is published on the node's WireGuard address only.
+listen_addresses = '*'
+port = 5432
+unix_socket_directories = '/var/run/postgresql'
+hba_file = '/etc/postgresql/pg_hba.conf'
+# password_encryption stays at the PostgreSQL 18 default, scram-sha-256.
+# TLS is off: WireGuard carries every connection between nodes, and the
+# data network never leaves the node.
+ssl = off
+max_connections = 100
+wal_level = replica
+max_wal_senders = 5
+max_replication_slots = 5
+hot_standby = on
+# WAL to both pgBackRest repositories (ADR-0008 п. 4; 4-09 S15b), on in
+# staging and production alike. A standby does not archive with `on`; after
+# a promote the new primary does. 60 s bound the RPO of a PITR at ≤ 2 min
+# with the asynchronous push.
+archive_mode = on
+archive_command = 'pgbackrest --stanza=${METRILARK_PGBACKREST_STANZA} archive-push %p'
+archive_timeout = 60s
+include = '/etc/postgresql/logging.conf'
+include = '/etc/postgresql/memory.conf'

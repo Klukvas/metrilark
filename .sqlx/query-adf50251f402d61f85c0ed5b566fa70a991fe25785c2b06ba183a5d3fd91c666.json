@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_checkouts_delete*/ DELETE FROM public.checkout WHERE state<>'pending' AND terminal_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "adf50251f402d61f85c0ed5b566fa70a991fe25785c2b06ba183a5d3fd91c666"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_letter_anomaly*/ INSERT INTO public.notification_outbox (kind,user_id,organization_id,project_id,recipient_limit_hmac) VALUES ('quota.anomaly',$1,$2,$3,$4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9ed57cc7381896e9693b3b020f9ed7afc6d25b9afd10161d8735e57456b2683a"
+}

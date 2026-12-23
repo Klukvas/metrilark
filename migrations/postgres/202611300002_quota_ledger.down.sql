@@ -1,0 +1,15 @@
+GRANT CREATE ON SCHEMA public TO cp_owner;
+SET LOCAL ROLE cp_owner;
+DROP FUNCTION public.ledger_restore_gap(uuid,uuid,text,text,timestamptz,bigint,jsonb);
+DROP FUNCTION public.ledger_record_ordinary_seal(jsonb);
+DROP TABLE public.ledger_restore_gap_operation;
+DROP TABLE public.ledger_ordinary_seal_violation;
+DROP TABLE public.usage_adjustment;
+DROP TABLE public.usage_ledger;
+DROP TABLE public.usage_open;
+DROP TABLE public.ledger_gap;
+DROP TABLE public.ledger_cursor;
+DROP TABLE public.ledger_ordinary_seal;
+RESET ROLE;
+REVOKE CREATE ON SCHEMA public FROM cp_owner;
+DROP ROLE ledger_writer;

@@ -1,0 +1,38 @@
+# Caddy of the local staging stand and the light live stack (4-04 S15, B1).
+#
+# The repository Caddyfile unchanged (mounted at /etc/caddy/Caddyfile), plus
+# one site no other environment has: the `fake` provider's checkout page on
+# https://fake-provider.<stand host>. The dashboard opens `Checkout.url`
+# only on an https origin it lists (METRILARK_BILLING_PROVIDER_ORIGINS), while
+# the API calls the fake-provider process on loopback (billing.fake.url).
+#   METRILARK_FAKE_PROVIDER_HOST       host name of the page
+#   METRILARK_FAKE_PROVIDER_UPSTREAM   the fake-provider process on the host
+import /etc/caddy/Caddyfile
+
+https://{$METRILARK_FAKE_PROVIDER_HOST:fake-provider.metrilark.localhost} {
+	import tls_{$METRILARK_ENV}
+	log_skip
+	header {
+		-Server
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+	}
+
+	# Only what a payer's browser uses: the page and its two buttons. The
+	# process API (/checkouts, /subscriptions) and its /control handles stay
+	# on loopback for the API and the tests.
+	@page {
+		method GET POST
+		path_regexp ^/checkout/[A-Za-z0-9_-]{1,128}(/pay|/decline)?$
+	}
+	handle @page {
+		request_header -Cookie
+		request_header -Authorization
+		reverse_proxy {$METRILARK_FAKE_PROVIDER_UPSTREAM:host.docker.internal:9300} {
+			import proxy_timeouts
+		}
+	}
+	handle {
+		respond 404
+	}
+}

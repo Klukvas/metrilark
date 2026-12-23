@@ -1,0 +1,102 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_diag_sdk_seen*/ SELECT source_class,sdk_name,major,minor,patch,hours_seen,last_seen_at FROM public.sdk_version_seen WHERE project_id=$1 AND environment_id=$2 AND last_seen_at>$3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "source_class"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "sdk_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "sdk_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "major",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "major"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "minor",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "minor"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "patch",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "patch"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "hours_seen",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "hours_seen"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "last_seen_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "last_seen_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4d197809f71ae490ba04508167b3663547285358805c0198fa2971971743e14f"
+}

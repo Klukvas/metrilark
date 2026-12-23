@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:reconcile_lifecycle_apply*/ SELECT public.lifecycle_reconcile_apply($1,$2,$3,$4,$5,$6,$7)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lifecycle_reconcile_apply",
+        "type_info": "Void",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "b346fe38b32715dc2d4a8aeabee16fdcc76d9a4afe39d1bfd2e983e93aa97009"
+}

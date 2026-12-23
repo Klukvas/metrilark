@@ -1,0 +1,17 @@
+/** Shared hierarchy for auth and management forms, using the cabinet tokens. */
+const buttonBase = "inline-flex min-h-11 items-center justify-center rounded-control text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+const buttonBox = "border px-4 py-2";
+
+export const primaryButtonClass = `${buttonBase} ${buttonBox} border-control-border bg-primary text-on-primary`;
+export const secondaryButtonClass = `${buttonBase} ${buttonBox} border-control-border bg-surface text-text-primary hover:bg-surface-raised aria-disabled:hover:bg-surface`;
+export const destructiveButtonClass = `${buttonBase} ${buttonBox} border-danger bg-surface text-danger hover:bg-danger-subtle aria-disabled:hover:bg-surface disabled:border-control-border disabled:text-text-secondary disabled:hover:bg-surface aria-disabled:border-control-border aria-disabled:text-text-secondary`;
+export const linkButtonClass = `${buttonBase} self-start py-2 text-text-secondary underline underline-offset-4 hover:text-text-primary aria-disabled:hover:text-text-secondary`;
+/**
+ * The ring of an element that script focuses (after a failed check, a state
+ * change, a step-up). `:focus-visible` does not match script focus after a
+ * mouse click, so these targets show the ring on plain `:focus`.
+ */
+export const programmaticFocusRingClass = "focus:outline-2 focus:outline-focus";
+/** The ring with the usual offset; a target that needs another offset takes the ring class and its own offset. */
+export const programmaticFocusClass = `${programmaticFocusRingClass} focus:outline-offset-2`;
+export const formLayoutClass = "flex flex-col gap-4";

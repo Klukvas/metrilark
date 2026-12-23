@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_portfolio_gaps*/ SELECT environment_id, from_ts, to_ts, reason FROM public.data_gaps WHERE environment_id=ANY($1) AND from_ts<=$3 AND to_ts>=$2 ORDER BY environment_id, from_ts, reason",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "environment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "environment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "from_ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "from_ts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "to_ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "to_ts"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "reason"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8aae6f89e833cf90447d2c2d59a88e6f306d03cf9f22974567ecb3644b3ab3db"
+}

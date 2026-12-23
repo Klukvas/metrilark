@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_invitation_mail*/ SELECT public.invitation_mail_purge($1) AS removed",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "removed",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "330f818e3629f5950870a2848ca6d50774de81fd65cd57d5f887b9c503ec88f1"
+}

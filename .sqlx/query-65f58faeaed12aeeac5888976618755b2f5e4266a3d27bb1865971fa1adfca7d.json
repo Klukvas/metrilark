@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_quota_notices_delete*/ DELETE FROM public.quota_notice WHERE organization_id=ANY($1) AND window_start<=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "65f58faeaed12aeeac5888976618755b2f5e4266a3d27bb1865971fa1adfca7d"
+}

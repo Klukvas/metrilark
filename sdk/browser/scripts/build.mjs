@@ -1,0 +1,18 @@
+import { build } from 'esbuild';
+import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
+const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
+const root = new URL('../dist/', import.meta.url);
+await mkdir(new URL(`js/v${version}/`, root), { recursive: true });
+await build({ entryPoints: ['src/index.ts'], bundle: true, format: 'esm', target: 'es2022', outfile: 'dist/index.js' });
+await build({ entryPoints: ['src/script.ts'], bundle: true, minify: true, format: 'iife', target: 'es2022', outfile: `dist/js/v${version}/script.js` });
+execFileSync('node_modules/.bin/tsc', ['--emitDeclarationOnly'], { stdio: 'inherit' });
+await copyFile(new URL(`js/v${version}/script.js`, root), new URL('js/script.js', root));
+const script = await readFile(new URL('js/script.js', root));
+const size = { version, minifiedBytes: script.length, gzipBytes: gzipSync(script).length, integrity: `sha384-${createHash('sha384').update(script).digest('base64')}` };
+const { LIMITS } = await import(new URL('../src/limits.ts', import.meta.url));
+if (size.gzipBytes > LIMITS.maxGzipBytes) throw new Error(`Bundle exceeds ${LIMITS.maxGzipBytes} gzip bytes`);
+await writeFile(new URL('manifest.json', root), JSON.stringify({ ...size, paths: { [`/js/v${version}/script.js`]: 'public, max-age=31536000, immutable', '/js/script.js': 'public, max-age=3600' }, headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'cross-origin', 'Access-Control-Allow-Origin': '*' } }, null, 2) + '\n');
+process.stdout.write(JSON.stringify(size) + '\n');

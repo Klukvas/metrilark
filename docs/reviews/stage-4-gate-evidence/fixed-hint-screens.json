@@ -1,0 +1,202 @@
+[
+  {
+    "name": "overview-390-light",
+    "rowsBefore": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "rowsAfter": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "overview-390-dark",
+    "rowsBefore": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "rowsAfter": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "overview-1440-light",
+    "rowsBefore": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "rowsAfter": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "overview-1440-dark",
+    "rowsBefore": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "rowsAfter": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "audit-390-light",
+    "rowsBefore": [
+      20
+    ],
+    "rowsAfter": [
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "audit-390-dark",
+    "rowsBefore": [
+      20
+    ],
+    "rowsAfter": [
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "exports-390-light",
+    "rowsBefore": [
+      20
+    ],
+    "rowsAfter": [
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "exports-390-dark",
+    "rowsBefore": [
+      20
+    ],
+    "rowsAfter": [
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "realtime-390-light",
+    "rowsBefore": [
+      20
+    ],
+    "rowsAfter": [
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "realtime-390-dark",
+    "rowsBefore": [
+      20
+    ],
+    "rowsAfter": [
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  }
+]

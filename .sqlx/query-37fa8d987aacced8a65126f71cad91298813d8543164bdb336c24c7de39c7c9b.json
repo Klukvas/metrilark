@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_quota_window_closes_old*/ SELECT DISTINCT organization_id FROM public.quota_window_close WHERE window_end<=$1 AND organization_id>$2 ORDER BY organization_id LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "quota_window_close",
+            "name": "organization_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "37fa8d987aacced8a65126f71cad91298813d8543164bdb336c24c7de39c7c9b"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_job_entry*/ SELECT registry_seq FROM public.deletion_registry WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "registry_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "registry_seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "20817b48962d9dfd43a5e0c23f3981e91ebc9529133bebb545a22ddc25823d45"
+}

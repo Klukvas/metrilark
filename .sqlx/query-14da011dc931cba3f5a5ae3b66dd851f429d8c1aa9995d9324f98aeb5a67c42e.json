@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_registration_scrub*/ UPDATE public.registration_request SET email=NULL,email_canonical=NULL WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "14da011dc931cba3f5a5ae3b66dd851f429d8c1aa9995d9324f98aeb5a67c42e"
+}

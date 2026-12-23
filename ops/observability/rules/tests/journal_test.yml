@@ -1,0 +1,574 @@
+rule_files:
+  - ../alerting/journal.yml
+evaluation_interval: 30s
+tests:
+  - name: healthy journal, sampler and nodes stay quiet
+    interval: 30s
+    input_series:
+      # guard-2 is the standby guard: it publishes 0 for every gauge.
+      - series: 'journal_guard_heartbeat_timestamp_seconds{job="journal-guard",instance="guard-1"}'
+        values: '0+30x40'
+      - series: 'journal_guard_heartbeat_timestamp_seconds{job="journal-guard",instance="guard-2"}'
+        values: '0x40'
+      - series: 'journal_guard_sync_standby_empty_seconds{job="journal-guard",instance="guard-1"}'
+        values: '0x40'
+      - series: 'journal_guard_degraded{job="journal-guard",instance="guard-1"}'
+        values: '0x40'
+      # worker-2 follows: no lead, success series still at its initial 0.
+      - series: 'journal_task_leader{job="worker",instance="worker-1",task="journal_lifecycle"}'
+        values: '1x40'
+      - series: 'journal_task_leader{job="worker",instance="worker-2",task="journal_lifecycle"}'
+        values: '0x40'
+      - series: 'journal_task_last_success_timestamp_seconds{job="worker",instance="worker-1",task="journal_cleanup"}'
+        values: '0+30x40'
+      - series: 'journal_task_last_success_timestamp_seconds{job="worker",instance="worker-1",task="journal_lifecycle"}'
+        values: '0+30x40'
+      - series: 'journal_task_last_success_timestamp_seconds{job="worker",instance="worker-2",task="journal_cleanup"}'
+        values: '0x40'
+      - series: 'journal_task_last_success_timestamp_seconds{job="worker",instance="worker-2",task="journal_lifecycle"}'
+        values: '0x40'
+      # Events that must not alert: the standby's not_leader, a proven kid
+      # cut, a 72 h drop and the regular mirror flush.
+      - series: 'journal_task_events_total{job="worker",instance="worker-2",task="journal_runtime",event="journal_runtime_not_leader",level="warn"}'
+        values: '1+1x40'
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_kid_cut",level="info"}'
+        values: '1+1x40'
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_cleanup",event="journal_cleanup_dropped",level="info"}'
+        values: '1+1x40'
+      - series: 'journal_task_events_total{job="ingest",instance="ingest-1",task="budget_sampler",event="budget_sampler_quota_mirror_flushed",level="info"}'
+        values: '1+1x40'
+      - series: 'budget_sampler_session_refused{job="ingest",instance="ingest-1"}'
+        values: '0x40'
+      - series: 'ingest_responses_total{job="ingest",instance="ingest-1",status="202",reason="ok"}'
+        values: '0+10x40'
+      - series: 'node_md_disks{job="node",instance="node-1",device="md0",state="active"}'
+        values: '2x40'
+      - series: 'node_md_disks{job="node",instance="node-1",device="md0",state="failed"}'
+        values: '0x40'
+      - series: 'node_md_disks_required{job="node",instance="node-1",device="md0"}'
+        values: '2x40'
+      - series: 'node_timex_offset_seconds{job="node",instance="node-1"}'
+        values: '0.002x40'
+      - series: 'node_timex_sync_status{job="node",instance="node-1"}'
+        values: '1x40'
+      - series: 'node_time_seconds{job="node",instance="node-1"}'
+        values: '0+30x40'
+      - series: 'node_time_seconds{job="node",instance="node-2"}'
+        values: '0.3+30x40'
+    alert_rule_test:
+      - {eval_time: 15m, alertname: journal_heartbeat_guard_stale, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_sync_standby_empty, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_degraded, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_maint_rounds_stalled, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_partitions_ahead_short, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_physical_removal_unbounded, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_key_retention_bound_missed, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_key_cleanup_cut_unknown, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_maint_pause_alert, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_maint_pause_page, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_eviction_8gib, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_counters_size_drift, exp_alerts: []}
+      - {eval_time: 15m, alertname: budget_snapshot_stale, exp_alerts: []}
+      - {eval_time: 15m, alertname: budget_sampler_refused, exp_alerts: []}
+      - {eval_time: 15m, alertname: quota_seeding_stuck, exp_alerts: []}
+      - {eval_time: 15m, alertname: quota_mirror_heartbeat_stale, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_horizon_stalled_alert, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_horizon_stalled_page, exp_alerts: []}
+      - {eval_time: 15m, alertname: raid_disk_failure, exp_alerts: []}
+      - {eval_time: 15m, alertname: journal_chrony_offset, exp_alerts: []}
+      - {eval_time: 15m, alertname: ingest_clock_skew, exp_alerts: []}
+
+  - name: guard without heartbeat, with empty standby names and degraded
+    interval: 30s
+    input_series:
+      # Neither guard has written a heartbeat: the primary's stays at 0.
+      - series: 'journal_guard_heartbeat_timestamp_seconds{job="journal-guard",instance="guard-1"}'
+        values: '0x40'
+      - series: 'journal_guard_heartbeat_timestamp_seconds{job="journal-guard",instance="guard-2"}'
+        values: '0x40'
+      - series: 'journal_guard_sync_standby_empty_seconds{job="journal-guard",instance="guard-1"}'
+        values: '0+30x40'
+      - series: 'journal_guard_sync_standby_empty_seconds{job="journal-guard",instance="guard-2"}'
+        values: '0x40'
+      - series: 'journal_guard_degraded{job="journal-guard",instance="guard-1"}'
+        values: '0x10 1x30'
+      - series: 'journal_guard_degraded{job="journal-guard",instance="guard-2"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: journal_heartbeat_guard_stale
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Journal guard heartbeat is older than 30 s or no guard reports one"
+              runbook_url: docs/operations/runbooks/journal-allow-degraded.md#сигналы-guard-и-деградации
+      - eval_time: 4m
+        alertname: journal_sync_standby_empty
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: journal_sync_standby_empty
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "synchronous_standby_names has been empty for more than 5 min"
+              runbook_url: docs/operations/runbooks/journal-allow-degraded.md#сигналы-guard-и-деградации
+      - eval_time: 15m
+        alertname: journal_degraded
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Journal is in degraded mode: an ACK means one copy on the primary"
+              runbook_url: docs/operations/runbooks/journal-allow-degraded.md#сигналы-guard-и-деградации
+
+  - name: no guard is scraped
+    interval: 30s
+    input_series:
+      - series: 'up{job="worker",instance="worker-1"}'
+        values: '1x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: journal_heartbeat_guard_stale
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Journal guard heartbeat is older than 30 s or no guard reports one"
+              runbook_url: docs/operations/runbooks/journal-allow-degraded.md#сигналы-guard-и-деградации
+
+  - name: no worker holds the lifecycle lead
+    interval: 30s
+    input_series:
+      - series: 'journal_task_leader{job="worker",instance="worker-1",task="journal_lifecycle"}'
+        values: '0x40'
+      - series: 'journal_task_leader{job="worker",instance="worker-2",task="journal_lifecycle"}'
+        values: '0x40'
+      - series: 'journal_task_last_success_timestamp_seconds{job="worker",instance="worker-1",task="journal_cleanup"}'
+        values: '0+30x40'
+      - series: 'journal_task_last_success_timestamp_seconds{job="worker",instance="worker-1",task="journal_lifecycle"}'
+        values: '0+30x40'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: journal_maint_rounds_stalled
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: journal_maint_rounds_stalled
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Journal maintenance rounds are stalled: no leader, rounds disabled or no recent success"
+              runbook_url: docs/operations/runbooks/standby-idle-72h.md
+
+  - name: no worker reports, as after a journal_maint_rounds_* start refusal
+    interval: 30s
+    input_series:
+      - series: 'up{job="worker",instance="worker-1"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: journal_maint_rounds_stalled
+        exp_alerts:
+          - exp_labels: {severity: page, task: journal_lifecycle}
+            exp_annotations:
+              summary: "Journal maintenance rounds are stalled: no leader, rounds disabled or no recent success"
+              runbook_url: docs/operations/runbooks/standby-idle-72h.md
+
+  - name: cleanup never succeeded and rounds are disabled
+    interval: 30s
+    input_series:
+      - series: 'journal_task_leader{job="worker",instance="worker-1",task="journal_lifecycle"}'
+        values: '1x60'
+      - series: 'journal_task_last_success_timestamp_seconds{job="worker",instance="worker-1",task="journal_cleanup"}'
+        values: '0x60'
+      - series: 'journal_task_last_success_timestamp_seconds{job="worker",instance="worker-1",task="journal_lifecycle"}'
+        values: '0+30x60'
+      # One event at start: the counter is born with it.
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_rounds_disabled",level="warn"}'
+        values: '_ 1x59'
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: journal_maint_rounds_stalled
+        exp_alerts:
+          - exp_labels: {severity: page, task: journal_cleanup}
+            exp_annotations:
+              summary: "Journal maintenance rounds are stalled: no leader, rounds disabled or no recent success"
+              runbook_url: docs/operations/runbooks/standby-idle-72h.md
+          - exp_labels: {severity: page, job: worker, instance: worker-1, task: journal_lifecycle, event: journal_lifecycle_rounds_disabled, level: warn}
+            exp_annotations:
+              summary: "Journal maintenance rounds are stalled: no leader, rounds disabled or no recent success"
+              runbook_url: docs/operations/runbooks/standby-idle-72h.md
+
+  - name: lifecycle and cleanup events alert
+    interval: 30s
+    input_series:
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_partition_margin_low",level="warn"}'
+        values: '_ 1+1x39'
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_readback_tombstone_overdue",level="warn"}'
+        values: '_ 1+1x39'
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_incident",level="error"}'
+        values: '_ 1x39'
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_kid_cut",level="error"}'
+        values: '_ 1x39'
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_cleanup",event="journal_cleanup_pause_aged",level="warn"}'
+        values: '_ 1+1x39'
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_cleanup",event="journal_cleanup_pause_page",level="error"}'
+        values: '_ 1+1x39'
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_cleanup",event="journal_cleanup_dropped",level="warn"}'
+        values: '_ 1x39'
+      - series: 'journal_task_events_total{job="ingest",instance="ingest-1",task="budget_sampler",event="budget_sampler_size_mismatch",level="warn"}'
+        values: '_ 1x39'
+      - series: 'journal_task_events_total{job="ingest",instance="ingest-1",task="budget_sampler",event="budget_sampler_seed_waiting_too_long",level="error"}'
+        values: '_ 1x39'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: journal_partitions_ahead_short
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1, task: journal_lifecycle, event: journal_lifecycle_partition_margin_low, level: warn}
+            exp_annotations:
+              summary: "Journal forward partitions cover less than 48 h"
+      - eval_time: 15m
+        alertname: journal_physical_removal_unbounded
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1, task: journal_lifecycle, event: journal_readback_tombstone_overdue, level: warn}
+            exp_annotations:
+              summary: "Journal physical removal has no healthy bound: round paused, tombstone overdue or round unresolved"
+      - eval_time: 15m
+        alertname: journal_key_retention_bound_missed
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1, task: journal_lifecycle, event: journal_lifecycle_incident, level: error}
+            exp_annotations:
+              summary: "Journal key retention bound missed: privacy incident, admission CLOSED, keep the proofs"
+      - eval_time: 15m
+        alertname: journal_key_cleanup_cut_unknown
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1, task: journal_lifecycle, event: journal_lifecycle_kid_cut, level: error}
+            exp_annotations:
+              summary: "Retired-kid cut is not proven: privacy incident, admission CLOSED"
+      - eval_time: 15m
+        alertname: journal_maint_pause_alert
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1, task: journal_cleanup, event: journal_cleanup_pause_aged, level: warn}
+            exp_annotations:
+              summary: "Journal cleanup has been paused for more than 6 h"
+      - eval_time: 15m
+        alertname: journal_maint_pause_page
+        exp_alerts:
+          - exp_labels: {severity: page, job: worker, instance: worker-1, task: journal_cleanup, event: journal_cleanup_pause_page, level: error}
+            exp_annotations:
+              summary: "Journal cleanup has been paused for more than 24 h"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+      - eval_time: 15m
+        alertname: journal_eviction_8gib
+        exp_alerts:
+          - exp_labels: {severity: page, job: worker, instance: worker-1, task: journal_cleanup, event: journal_cleanup_dropped, level: warn}
+            exp_annotations:
+              summary: "Journal evicted an hour at 8 GiB: replay depth is shortened"
+              runbook_url: docs/operations/runbooks/journal-filling.md
+      - eval_time: 15m
+        alertname: journal_counters_size_drift
+        exp_alerts:
+          - exp_labels: {severity: alert, job: ingest, instance: ingest-1, task: budget_sampler, event: budget_sampler_size_mismatch, level: warn}
+            exp_annotations:
+              summary: "Journal logical counters differ from pg_total_relation_size by more than 20 %"
+      - eval_time: 15m
+        alertname: quota_seeding_stuck
+        exp_alerts:
+          - exp_labels: {severity: page, job: ingest, instance: ingest-1, task: budget_sampler, event: budget_sampler_seed_waiting_too_long, level: error}
+            exp_annotations:
+              summary: "Quota seeding has been waiting for more than 5 min"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md#sampler-и-засев
+
+  - name: old events resolve once their window has passed
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_paused",level="warn"}'
+        values: '_ 1+1x5 6x200'
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_kid_cut",level="error"}'
+        values: '_ 1x200'
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_cleanup",event="journal_cleanup_pause_aged",level="warn"}'
+        values: '_ 1+1x5 6x200'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: journal_physical_removal_unbounded
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1, task: journal_lifecycle, event: journal_lifecycle_paused, level: warn}
+            exp_annotations:
+              summary: "Journal physical removal has no healthy bound: round paused, tombstone overdue or round unresolved"
+      - eval_time: 45m
+        alertname: journal_physical_removal_unbounded
+        exp_alerts: []
+      - eval_time: 90m
+        alertname: journal_key_cleanup_cut_unknown
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: journal_maint_pause_alert
+        exp_alerts: []
+
+  - name: refused sampler session alerts and does not page by itself
+    interval: 30s
+    input_series:
+      - series: 'budget_sampler_session_refused{job="ingest",instance="ingest-1"}'
+        values: '0x4 1x36'
+      - series: 'journal_task_events_total{job="ingest",instance="ingest-1",task="budget_sampler",event="budget_sampler_exit",level="error"}'
+        values: '_x4 1+1x35'
+      - series: 'journal_task_events_total{job="ingest",instance="ingest-1",task="budget_sampler",event="budget_sampler_quota_mirror_flushed",level="info"}'
+        values: '1+1x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: budget_sampler_refused
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Journal budget sampler session is refused"
+          - exp_labels: {severity: alert, job: ingest, instance: ingest-1, task: budget_sampler, event: budget_sampler_exit, level: error}
+            exp_annotations:
+              summary: "Journal budget sampler session is refused"
+      - eval_time: 15m
+        alertname: budget_snapshot_stale
+        exp_alerts: []
+
+  - name: 503s for a stale snapshot and a stalled horizon
+    interval: 30s
+    input_series:
+      - series: 'budget_sampler_session_refused{job="ingest",instance="ingest-1"}'
+        values: '0x40'
+      - series: 'ingest_responses_total{job="ingest",instance="ingest-1",status="503",reason="budget_snapshot_stale"}'
+        values: '0+5x40'
+      - series: 'ingest_responses_total{job="ingest",instance="ingest-1",status="503",reason="horizon_stalled_quota_stop"}'
+        values: '0+2x40'
+      - series: 'ingest_responses_total{job="ingest",instance="ingest-2",status="503",reason="horizon_stalled_all"}'
+        values: '0+3x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: budget_snapshot_stale
+        exp_alerts:
+          - exp_labels: {severity: page, instance: ingest-1}
+            exp_annotations:
+              summary: "Journal budget snapshot is stale or missing: ingest answers 503"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md#sampler-и-засев
+      - eval_time: 15m
+        alertname: journal_horizon_stalled_alert
+        exp_alerts:
+          - exp_labels: {severity: alert, instance: ingest-1}
+            exp_annotations:
+              summary: "Journal horizon has stood for more than 60 s: 503 at the quota stop point"
+          - exp_labels: {severity: alert, instance: ingest-2}
+            exp_annotations:
+              summary: "Journal horizon has stood for more than 60 s: 503 at the quota stop point"
+      - eval_time: 15m
+        alertname: journal_horizon_stalled_page
+        exp_alerts:
+          - exp_labels: {severity: page, instance: ingest-2}
+            exp_annotations:
+              summary: "Journal horizon has stood for more than 180 s: 503 to every request"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+
+  - name: quota mirror stops flushing
+    interval: 30s
+    input_series:
+      - series: 'journal_task_events_total{job="ingest",instance="ingest-1",task="budget_sampler",event="budget_sampler_quota_mirror_flushed",level="info"}'
+        values: '1+1x10 11x30'
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: quota_mirror_heartbeat_stale
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: quota_mirror_heartbeat_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Quota mirror quota_state has not been flushed for more than 5 min"
+
+  - name: quota mirror never flushed
+    interval: 30s
+    input_series:
+      - series: 'budget_sampler_session_refused{job="ingest",instance="ingest-1"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: quota_mirror_heartbeat_stale
+        exp_alerts:
+          - exp_labels: {severity: alert, task: budget_sampler, event: budget_sampler_quota_mirror_flushed}
+            exp_annotations:
+              summary: "Quota mirror quota_state has not been flushed for more than 5 min"
+
+  - name: failed disk, clock offset, lost sync and node clock skew
+    interval: 30s
+    input_series:
+      - series: 'node_md_disks{job="node",instance="node-1",device="md0",state="active"}'
+        values: '1x40'
+      - series: 'node_md_disks{job="node",instance="node-1",device="md0",state="failed"}'
+        values: '1x40'
+      - series: 'node_md_disks_required{job="node",instance="node-1",device="md0"}'
+        values: '2x40'
+      - series: 'node_timex_offset_seconds{job="node",instance="node-1"}'
+        values: '-0.15x40'
+      - series: 'node_timex_sync_status{job="node",instance="node-1"}'
+        values: '1x40'
+      - series: 'node_timex_offset_seconds{job="node",instance="node-2"}'
+        values: '0x40'
+      - series: 'node_timex_sync_status{job="node",instance="node-2"}'
+        values: '0x40'
+      - series: 'node_time_seconds{job="node",instance="node-1"}'
+        values: '0+30x40'
+      - series: 'node_time_seconds{job="node",instance="node-2"}'
+        values: '1.5+30x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: raid_disk_failure
+        exp_alerts:
+          - exp_labels: {severity: page, job: node, instance: node-1, device: md0, state: failed}
+            exp_annotations:
+              summary: "RAID array has a failed or missing disk"
+              runbook_url: docs/operations/runbooks/luks-tang-node-recovery.md#диск-raid
+          - exp_labels: {severity: page, job: node, instance: node-1, device: md0}
+            exp_annotations:
+              summary: "RAID array has a failed or missing disk"
+              runbook_url: docs/operations/runbooks/luks-tang-node-recovery.md#диск-raid
+      - eval_time: 15m
+        alertname: journal_chrony_offset
+        exp_alerts:
+          - exp_labels: {severity: alert, job: node, instance: node-1}
+            exp_annotations:
+              summary: "Node clock offset over 100 ms or clock not synchronised: privacy incident on journal nodes"
+          - exp_labels: {severity: alert, job: node, instance: node-2}
+            exp_annotations:
+              summary: "Node clock offset over 100 ms or clock not synchronised: privacy incident on journal nodes"
+      - eval_time: 15m
+        alertname: ingest_clock_skew
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Clocks of the nodes differ by more than 1 s"
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-158, 5 from 159.
+  # At 165 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 290 m t-W = 170 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'journal_maint_rounds_stalled: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_rounds_disabled",level="info"}'
+        values: '5x30 _x128 5x140'
+      - series: 'journal_task_leader{job="worker",instance="worker-1",task="journal_lifecycle"}'
+        values: '1x300'
+      - series: 'journal_task_last_success_timestamp_seconds{job="worker",instance="worker-1",task="journal_lifecycle"}'
+        values: '0+60x300'
+    alert_rule_test:
+      - {eval_time: 165m, alertname: journal_maint_rounds_stalled, exp_alerts: []}
+      - {eval_time: 290m, alertname: journal_maint_rounds_stalled, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-48, 5 from 49.
+  # At 55 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 70 m t-W = 60 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'journal_partitions_ahead_short: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_partition_margin_low",level="info"}'
+        values: '5x30 _x18 5x30'
+    alert_rule_test:
+      - {eval_time: 55m, alertname: journal_partitions_ahead_short, exp_alerts: []}
+      - {eval_time: 70m, alertname: journal_partitions_ahead_short, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-68, 5 from 69.
+  # At 75 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 110 m t-W = 80 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'journal_physical_removal_unbounded: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_paused",level="info"}'
+        values: '5x30 _x38 5x50'
+    alert_rule_test:
+      - {eval_time: 75m, alertname: journal_physical_removal_unbounded, exp_alerts: []}
+      - {eval_time: 110m, alertname: journal_physical_removal_unbounded, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'journal_key_retention_bound_missed: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_incident",level="info"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: journal_key_retention_bound_missed, exp_alerts: []}
+      - {eval_time: 170m, alertname: journal_key_retention_bound_missed, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'journal_key_cleanup_cut_unknown: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_lifecycle",event="journal_lifecycle_kid_cut",level="error"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: journal_key_cleanup_cut_unknown, exp_alerts: []}
+      - {eval_time: 170m, alertname: journal_key_cleanup_cut_unknown, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-53, 5 from 54.
+  # At 60 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 80 m t-W = 65 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'journal_maint_pause_alert: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_cleanup",event="journal_cleanup_pause_aged",level="info"}'
+        values: '5x30 _x23 5x35'
+    alert_rule_test:
+      - {eval_time: 60m, alertname: journal_maint_pause_alert, exp_alerts: []}
+      - {eval_time: 80m, alertname: journal_maint_pause_alert, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-53, 5 from 54.
+  # At 60 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 80 m t-W = 65 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'journal_maint_pause_page: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_cleanup",event="journal_cleanup_pause_page",level="info"}'
+        values: '5x30 _x23 5x35'
+    alert_rule_test:
+      - {eval_time: 60m, alertname: journal_maint_pause_page, exp_alerts: []}
+      - {eval_time: 80m, alertname: journal_maint_pause_page, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-68, 5 from 69.
+  # At 75 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 110 m t-W = 80 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'journal_eviction_8gib: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="worker",instance="worker-1",task="journal_cleanup",event="journal_cleanup_dropped",level="warn"}'
+        values: '5x30 _x38 5x50'
+    alert_rule_test:
+      - {eval_time: 75m, alertname: journal_eviction_8gib, exp_alerts: []}
+      - {eval_time: 110m, alertname: journal_eviction_8gib, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-128, 5 from 129.
+  # At 135 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 230 m t-W = 140 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'journal_counters_size_drift: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="ingest",instance="ingest-1",task="budget_sampler",event="budget_sampler_size_mismatch",level="info"}'
+        values: '5x30 _x98 5x110'
+    alert_rule_test:
+      - {eval_time: 135m, alertname: journal_counters_size_drift, exp_alerts: []}
+      - {eval_time: 230m, alertname: journal_counters_size_drift, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-68, 5 from 69.
+  # At 75 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 110 m t-W = 80 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'quota_seeding_stuck: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'journal_task_events_total{job="ingest",instance="ingest-1",task="budget_sampler",event="budget_sampler_seed_waiting_too_long",level="info"}'
+        values: '5x30 _x38 5x50'
+    alert_rule_test:
+      - {eval_time: 75m, alertname: quota_seeding_stuck, exp_alerts: []}
+      - {eval_time: 110m, alertname: quota_seeding_stuck, exp_alerts: []}

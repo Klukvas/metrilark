@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_invitations_due*/ SELECT id FROM public.invitation WHERE state='pending' AND expires_at<=now() AND id>$1 ORDER BY id LIMIT $2 FOR NO KEY UPDATE SKIP LOCKED",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invitation",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "acc614df01c809bad8f93db06e6bb1bcfc1af68bea8fe0e8693a6d3f5aea5d94"
+}

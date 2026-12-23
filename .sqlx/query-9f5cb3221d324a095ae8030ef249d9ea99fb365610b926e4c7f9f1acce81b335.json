@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_notice_statement_timeout*/ SET LOCAL statement_timeout = '5s'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "9f5cb3221d324a095ae8030ef249d9ea99fb365610b926e4c7f9f1acce81b335"
+}

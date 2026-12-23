@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_webhook_inbox_delete*/ DELETE FROM public.webhook_inbox WHERE processed_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bd532e5ddcf43514f162616c3151ffd07f710bc43757f0cfa01fc5dd072287a3"
+}

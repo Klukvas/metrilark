@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ingest_plan*/ SELECT organization_id,plan_kind,trial_eligible,organization_hold,version,effective_from,limits_effective_at,included_events,stop_point_pct,trusted_stop_pct,tolerance,staging_limit,window_start,window_end,last_window_start,window_credit,ingest_allowed_from,ingest_stops_at,domains FROM public.organization_plan_view WHERE organization_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e1043e8ad7ef7e669655f653a839d4a841baa909711dc1931970c7c477d5fc4c"
+}

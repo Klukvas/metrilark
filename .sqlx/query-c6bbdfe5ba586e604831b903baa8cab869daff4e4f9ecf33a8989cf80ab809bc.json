@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:failover_maintenance_pause*/ INSERT INTO public.maintenance_pause (job,reason) VALUES ($1,$2) ON CONFLICT (job) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c6bbdfe5ba586e604831b903baa8cab869daff4e4f9ecf33a8989cf80ab809bc"
+}

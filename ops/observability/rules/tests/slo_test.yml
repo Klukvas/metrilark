@@ -1,0 +1,597 @@
+# SLO rules (4-08 S8): the reference table of response classes, the probe
+# cases, burn-rate windows and the windows of compliance for a period.
+# promtool evaluates every group at evaluation_interval (it ignores a group's
+# own interval), which equals the 1m of the SLO groups here. Ingest, Caddy and
+# probe series are sampled every 15 s like the scrape; the 5-minute window
+# cases use 1 m samples, so increase() extrapolates by exactly 5/4.
+rule_files:
+  - ../recording/slo.yml
+  - ../alerting/slo.yml
+evaluation_interval: 1m
+tests:
+  # ---- Availability: reference table «code and reason -> class» ----------
+  - name: reference table of response classes below 600 EPS
+    interval: 15s
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+1500x40'  # 100 EPS
+      - series: 'ingest_responses_total{instance="ingest-1",status="202",reason="ok"}'
+        values: '0+5x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="409",reason="event_conflict"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="400",reason="invalid_payload"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="401",reason="unauthorized"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="403",reason="wrong_key_type"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="404",reason="not_found"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="408",reason="request_timeout"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="410",reason="project_unavailable"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="413",reason="payload_too_large"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="415",reason="unsupported_media_type"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="429",reason="rate_limited"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="429",reason="quota_exceeded"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="503",reason="global_ceiling"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="503",reason="replica_wait"}'
+        values: '0+1x40'
+      - series: 'caddy_http_request_duration_seconds_count{host="ingest.metrilark.com",handler="subroute",code="499"}'
+        values: '0+1x40'
+      - series: 'caddy_http_request_duration_seconds_count{host="ingest.metrilark.com",handler="subroute",code="502"}'
+        values: '0+1x40'
+      - series: 'caddy_http_request_duration_seconds_count{host="ingest.metrilark.com",handler="subroute",code="504"}'
+        values: '0+1x40'
+      # Answers Rust already counted, and another host: never added again.
+      - series: 'caddy_http_request_duration_seconds_count{host="ingest.metrilark.com",handler="subroute",code="202"}'
+        values: '0+6x40'
+      - series: 'caddy_http_request_duration_seconds_count{host="ingest.metrilark.com",handler="subroute",code="503"}'
+        values: '0+2x40'
+      - series: 'caddy_http_request_duration_seconds_count{host="app.metrilark.com",handler="subroute",code="502"}'
+        values: '0+10x40'
+      - series: 'probe_ingest_success{instance="https://203.0.113.1/v1/events"}'
+        values: '1x40'
+    promql_expr_test:
+      # 2xx 20 + 409 4.
+      - expr: slo:ingest_responses:good1m
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_responses:good1m', value: 24}]
+      # 400 401 403 404 408 410 413 415 (8 x 4) + two 429 (8) + Caddy 499 (4).
+      - expr: slo:ingest_responses:excluded1m
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_responses:excluded1m', value: 44}]
+      # 503 global_ceiling under 600 EPS 4 + 503 replica_wait 4 + Caddy 502 4 + 504 4.
+      - expr: slo:ingest_responses:bad1m
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_responses:bad1m', value: 16}]
+      - expr: slo:ingest_minute:server_bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:server_bad', value: 1}]
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 1}]
+
+  - name: 503 global_ceiling at 600 EPS or more is excluded
+    interval: 15s
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+9750x40'  # 650 EPS
+      - series: 'ingest_responses_total{instance="ingest-1",status="202",reason="ok"}'
+        values: '0+5x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="503",reason="global_ceiling"}'
+        values: '0+1x40'
+    promql_expr_test:
+      - expr: slo:ingest_responses:excluded1m
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_responses:excluded1m', value: 4}]
+      - expr: slo:ingest_responses:bad1m
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_responses:bad1m', value: 0}]
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 0}]
+
+  - name: excluded responses alone never make a bad minute
+    interval: 15s
+    input_series:
+      - series: 'ingest_responses_total{instance="ingest-1",status="401",reason="unauthorized"}'
+        values: '0+25x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="429",reason="rate_limited"}'
+        values: '0+25x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="408",reason="request_timeout"}'
+        values: '0+5x40'
+      - series: 'caddy_http_request_duration_seconds_count{host="ingest.metrilark.com",handler="subroute",code="499"}'
+        values: '0+5x40'
+    promql_expr_test:
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 0}]
+
+  - name: 19 counted requests, all bad, are under the 20-request floor
+    interval: 15s
+    input_series:
+      - series: 'ingest_responses_total{instance="ingest-1",status="503",reason="replica_wait"}'
+        values: '0+4.75x40'
+    promql_expr_test:
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 0}]
+
+  - name: 1 bad of 30 counted requests is under 5 percent
+    interval: 15s
+    input_series:
+      - series: 'ingest_responses_total{instance="ingest-1",status="202",reason="ok"}'
+        values: '0+7.25x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="503",reason="journal_full"}'
+        values: '0+0.25x40'
+    promql_expr_test:
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 0}]
+
+  - name: 2 bad of 20 counted requests is over 5 percent
+    interval: 15s
+    input_series:
+      - series: 'ingest_responses_total{instance="ingest-1",status="202",reason="ok"}'
+        values: '0+4.5x40'
+      - series: 'ingest_responses_total{instance="ingest-2",status="503",reason="journal_full"}'
+        values: '0+0.5x40'
+    promql_expr_test:
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 1}]
+
+  - name: 504 of the ingest host is bad even when ingest itself is dead
+    interval: 15s
+    input_series:
+      - series: 'caddy_http_request_duration_seconds_count{host="ingest.metrilark.com",handler="subroute",code="504"}'
+        values: '0+6x40'
+    promql_expr_test:
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 1}]
+
+  # ---- Availability: the probe -------------------------------------------
+  - name: no 202 from any address in the minute is a bad minute
+    interval: 15s
+    input_series:
+      - series: 'ingest_responses_total{instance="ingest-1",status="202",reason="ok"}'
+        values: '0+10x40'
+      - series: 'probe_ingest_success{instance="https://203.0.113.1/v1/events"}'
+        values: '1x19 0x20'
+      - series: 'probe_ingest_success{instance="https://203.0.113.2/v1/events"}'
+        values: '1x19 0x20'
+    promql_expr_test:
+      - expr: slo:ingest_minute:probe_bad
+        eval_time: 8m
+        exp_samples: [{labels: 'slo:ingest_minute:probe_bad', value: 1}]
+      - expr: slo:ingest_minute:bad
+        eval_time: 8m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 1}]
+      # The minute ending at 5m still had a 202 at 4m45s.
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 0}]
+
+  - name: a 202 from one address keeps the minute good
+    interval: 15s
+    input_series:
+      - series: 'ingest_responses_total{instance="ingest-1",status="202",reason="ok"}'
+        values: '0+10x40'
+      - series: 'probe_ingest_success{instance="https://203.0.113.1/v1/events"}'
+        values: '0x40'
+      - series: 'probe_ingest_success{instance="https://203.0.113.2/v1/events"}'
+        values: '1x40'
+    promql_expr_test:
+      - expr: slo:ingest_minute:bad
+        eval_time: 8m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 0}]
+
+  - name: without server data the probe judges, good
+    interval: 15s
+    input_series:
+      - series: 'probe_ingest_success{instance="https://203.0.113.1/v1/events"}'
+        values: '1x40'
+    promql_expr_test:
+      - expr: slo:ingest_server_data:present1m
+        eval_time: 5m
+        exp_samples: []
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 0}]
+
+  - name: without server data the probe judges, bad
+    interval: 15s
+    input_series:
+      - series: 'probe_ingest_success{instance="https://203.0.113.1/v1/events"}'
+        values: '0x40'
+    promql_expr_test:
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 1}]
+
+  - name: neither probe nor server data is a bad minute
+    interval: 15s
+    input_series: []
+    promql_expr_test:
+      - expr: slo:ingest_minute:bad
+        eval_time: 5m
+        exp_samples: [{labels: 'slo:ingest_minute:bad', value: 1}]
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ingest_response_reason_other
+        exp_alerts: []
+
+  # ---- 503 reasons and the contract fallback -----------------------------
+  - name: 503 reasons fall into their groups, unknown ones into unlisted
+    interval: 15s
+    input_series:
+      - series: 'ingest_responses_total{instance="ingest-1",status="503",reason="replica_wait"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="503",reason="lsn_barrier"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="503",reason="horizon_stalled_all"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="503",reason="registry_reconcile"}'
+        values: '0+1x40'
+      - series: 'ingest_responses_total{instance="ingest-1",status="503",reason="other"}'
+        values: '0+1x40'
+    promql_expr_test:
+      - expr: slo:ingest_unavailable_responses:increase1m
+        eval_time: 5m
+        exp_samples:
+          - {labels: 'slo:ingest_unavailable_responses:increase1m{reason="replica_wait",reason_group="journal_write"}', value: 4}
+          - {labels: 'slo:ingest_unavailable_responses:increase1m{reason="lsn_barrier",reason_group="race"}', value: 4}
+          - {labels: 'slo:ingest_unavailable_responses:increase1m{reason="horizon_stalled_all",reason_group="horizon"}', value: 4}
+          - {labels: 'slo:ingest_unavailable_responses:increase1m{reason="registry_reconcile",reason_group="control_plane"}', value: 4}
+          - {labels: 'slo:ingest_unavailable_responses:increase1m{reason="other",reason_group="unlisted"}', value: 4}
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ingest_response_reason_other
+        exp_alerts:
+          - exp_labels: {severity: alert, status: "503"}
+            exp_annotations:
+              summary: "Ingest answered 503 with a code outside the closed reason list"
+
+  - name: a single reason="other" answer is enough
+    interval: 15s
+    input_series:
+      - series: 'ingest_responses_total{instance="ingest-1",status="400",reason="other"}'
+        values: '1x40'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ingest_response_reason_other
+        exp_alerts:
+          - exp_labels: {severity: alert, status: "400"}
+            exp_annotations:
+              summary: "Ingest answered 400 with a code outside the closed reason list"
+
+  # ---- Burn rate ---------------------------------------------------------
+  # 12 failed probe samples (3 min) give 2 bad minutes: the rolling minute
+  # holds 4 samples. Six good hours come first so the 6 h share is real.
+  - name: fast burn pages, then clears after the 5-minute confirmation
+    interval: 15s
+    input_series:
+      - series: 'probe_ingest_success{instance="https://203.0.113.1/v1/events"}'
+        values: '1x1439 0x11 1x40'
+    promql_expr_test:
+      - expr: slo:ingest_minute_bad:ratio1h
+        eval_time: 364m
+        exp_samples: [{labels: 'slo:ingest_minute_bad:ratio1h', value: 0.03333333333333333}]
+    alert_rule_test:
+      - eval_time: 364m
+        alertname: slo_budget_burn
+        exp_alerts:
+          - exp_labels: {severity: page, burn: fast}
+            exp_annotations:
+              summary: "Ingest availability burns the 99.9 % budget (fast burn)"
+              runbook_url: docs/operations/runbooks/journal-filling.md
+      - eval_time: 370m
+        alertname: slo_budget_burn
+        exp_alerts: []
+
+  - name: slow burn over 6 hours pages without a fast burn
+    interval: 15s
+    input_series:
+      - series: 'probe_ingest_success{instance="https://203.0.113.1/v1/events"}'
+        values: '1x1439 0x11 1x239 0x11 1x239 0x11 1x200'
+    promql_expr_test:
+      - expr: slo:ingest_minute_bad:ratio6h
+        eval_time: 510m
+        exp_samples: [{labels: 'slo:ingest_minute_bad:ratio6h', value: 0.016666666666666666}]
+    alert_rule_test:
+      - eval_time: 510m
+        alertname: slo_budget_burn
+        exp_alerts:
+          - exp_labels: {severity: page, burn: slow}
+            exp_annotations:
+              summary: "Ingest availability burns the 99.9 % budget (slow burn)"
+              runbook_url: docs/operations/runbooks/journal-filling.md
+
+  # ---- Compliance for a period: ACK latency ------------------------------
+  - name: 100 good responses, 95 percent within 200 ms, is a good counted window
+    interval: 1m
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+6000x30'  # 100 EPS
+      - series: 'ingest_ack_duration_seconds_count{instance="ingest-1"}'
+        values: '0+20x30'
+      - series: 'ingest_ack_duration_seconds_bucket{instance="ingest-1",le="0.2"}'
+        values: '0+19x30'
+    promql_expr_test:
+      - expr: slo:ingest_ack_window:bad
+        eval_time: 20m
+        exp_samples: [{labels: 'slo:ingest_ack_window:bad', value: 0}]
+      - expr: slo:ingest_ack_pooled:good5m
+        eval_time: 20m
+        exp_samples: []
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: slo_ack_latency_page
+        exp_alerts: []
+
+  - name: 100 good responses, 94 percent within 200 ms, is a bad window
+    interval: 1m
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+6000x30'
+      - series: 'ingest_ack_duration_seconds_count{instance="ingest-1"}'
+        values: '0+20x30'
+      - series: 'ingest_ack_duration_seconds_bucket{instance="ingest-1",le="0.2"}'
+        values: '0+18.8x30'
+    promql_expr_test:
+      - expr: slo:ingest_ack_window:bad
+        eval_time: 20m
+        exp_samples: [{labels: 'slo:ingest_ack_window:bad', value: 1}]
+    alert_rule_test:
+      # Windows ending 5m, 10m, 15m: three in a row.
+      - eval_time: 15m
+        alertname: slo_ack_latency_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "ACK latency: 3 bad 5-minute windows in a row (under 95 % of good responses within 200 ms)"
+              runbook_url: docs/operations/runbooks/journal-allow-degraded.md
+      - eval_time: 14m
+        alertname: slo_ack_latency_page
+        exp_alerts: []
+
+  - name: 99 good responses are not counted and go to the pooled sample
+    interval: 1m
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+6000x30'
+      - series: 'ingest_ack_duration_seconds_count{instance="ingest-1"}'
+        values: '0+19.8x30'
+      - series: 'ingest_ack_duration_seconds_bucket{instance="ingest-1",le="0.2"}'
+        values: '0+18x30'
+    promql_expr_test:
+      - expr: slo:ingest_ack_window:bad
+        eval_time: 20m
+        exp_samples: []
+      # 19.8 per minute is not exact in binary: 99.00000000000006.
+      - expr: round(slo:ingest_ack_pooled:good5m)
+        eval_time: 20m
+        exp_samples: [{labels: '{}', value: 99}]
+      - expr: slo:ingest_ack_pooled:fast5m
+        eval_time: 20m
+        exp_samples: [{labels: 'slo:ingest_ack_pooled:fast5m', value: 90}]
+
+  - name: 520 EPS is neither counted nor pooled
+    interval: 1m
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+31200x30'  # 520 EPS
+      - series: 'ingest_ack_duration_seconds_count{instance="ingest-1"}'
+        values: '0+20x30'
+      - series: 'ingest_ack_duration_seconds_bucket{instance="ingest-1",le="0.2"}'
+        values: '0+10x30'
+    promql_expr_test:
+      - expr: slo:ingest_ack_window:bad
+        eval_time: 20m
+        exp_samples: []
+      - expr: slo:ingest_ack_pooled:good5m
+        eval_time: 20m
+        exp_samples: []
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: slo_ack_latency_page
+        exp_alerts: []
+
+  - name: 9 bad latency windows in 24 h raise the alert
+    interval: 1m
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+6000x60'
+      - series: 'ingest_ack_duration_seconds_count{instance="ingest-1"}'
+        values: '0+20x60'
+      # 94 % for 45 minutes (windows ending 5m..45m), then 95 %.
+      - series: 'ingest_ack_duration_seconds_bucket{instance="ingest-1",le="0.2"}'
+        values: '0+18.8x45 865+19x15'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: slo_ack_latency_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "ACK latency: at least 9 bad 5-minute windows in 24 h"
+
+  - name: 8 bad latency windows in 24 h stay quiet
+    interval: 1m
+    input_series:
+      - series: 'ingest_input_events_total{instance="ingest-1"}'
+        values: '0+6000x60'
+      - series: 'ingest_ack_duration_seconds_count{instance="ingest-1"}'
+        values: '0+20x60'
+      - series: 'ingest_ack_duration_seconds_bucket{instance="ingest-1",le="0.2"}'
+        values: '0+18.8x40 771+19x20'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: slo_ack_latency_alert
+        exp_alerts: []
+
+  # ---- Compliance for a period: freshness --------------------------------
+  - name: freshness counts the leader, a follower without the gauge is fine
+    interval: 15s
+    input_series:
+      - series: 'processing_processed_until_timestamp_seconds{instance="worker-1"}'
+        values: '-30+15x80'  # 30 s behind
+      - series: 'up{job="worker",instance="worker-2"}'
+        values: '1x80'
+    promql_expr_test:
+      - expr: slo:processing_freshness_window:bad
+        eval_time: 10m
+        exp_samples: [{labels: 'slo:processing_freshness_window:bad', value: 0}]
+      - expr: slo:processing_freshness_window:all_over_5m
+        eval_time: 10m
+        exp_samples: [{labels: 'slo:processing_freshness_window:all_over_5m', value: 0}]
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: slo_freshness_page
+        exp_alerts: []
+
+  - name: one late measurement of 20 keeps the window good, two make it bad
+    interval: 15s
+    input_series:
+      # 30 s behind, except 90 s at 10m15s and 105 s at 11m30s.
+      - series: 'processing_processed_until_timestamp_seconds{instance="worker-1"}'
+        values: '-30+15x40 525 600+15x3 585 660+15x40'
+    promql_expr_test:
+      # Window (6m, 11m]: only 10m15s is late.
+      - expr: slo:processing_freshness_window:bad
+        eval_time: 11m
+        exp_samples: [{labels: 'slo:processing_freshness_window:bad', value: 0}]
+      # Window (8m, 13m]: both are late.
+      - expr: slo:processing_freshness_window:bad
+        eval_time: 13m
+        exp_samples: [{labels: 'slo:processing_freshness_window:bad', value: 1}]
+
+  - name: no instance publishes the watermark, every measurement is bad
+    interval: 15s
+    input_series:
+      - series: 'up{job="worker",instance="worker-1"}'
+        values: '1x80'
+    promql_expr_test:
+      - expr: slo:processing_freshness_window:bad
+        eval_time: 10m
+        exp_samples: [{labels: 'slo:processing_freshness_window:bad', value: 1}]
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: slo_freshness_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Report freshness: 3 windows in a row with every measurement older than 5 min"
+              runbook_url: docs/operations/runbooks/clickhouse-unavailable.md
+
+  - name: a watermark 90 s behind is bad but not a page
+    interval: 15s
+    input_series:
+      - series: 'processing_processed_until_timestamp_seconds{instance="worker-1"}'
+        values: '-90+15x80'
+    promql_expr_test:
+      - expr: slo:processing_freshness_window:bad
+        eval_time: 10m
+        exp_samples: [{labels: 'slo:processing_freshness_window:bad', value: 1}]
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: slo_freshness_page
+        exp_alerts: []
+
+  # The window ending at 0 has no measurement before the series starts, so it
+  # is bad too: 1 + the windows ending 5m..85m = 18.
+  - name: 18 bad freshness windows in 24 h raise the alert
+    interval: 15s
+    input_series:
+      - series: 'processing_processed_until_timestamp_seconds{instance="worker-1"}'
+        values: '-90+15x340 5070+15x140'  # 90 s behind until 85m, then 45 s
+    alert_rule_test:
+      - eval_time: 115m
+        alertname: slo_freshness_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Report freshness: at least 18 bad 5-minute windows in 24 h"
+
+  - name: 17 bad freshness windows in 24 h stay quiet
+    interval: 15s
+    input_series:
+      - series: 'processing_processed_until_timestamp_seconds{instance="worker-1"}'
+        values: '-90+15x320 4770+15x160'  # 90 s behind until 80m, then 45 s
+    alert_rule_test:
+      - eval_time: 115m
+        alertname: slo_freshness_alert
+        exp_alerts: []
+
+  # ---- Compliance for a period: reports ----------------------------------
+  - name: p95 of a class above its target with 60 requests in the hour
+    interval: 1m
+    input_series:
+      - series: 'report_request_duration_seconds_count{report_class="aggregates_short"}'
+        values: '0+1x70'
+      - series: 'report_request_duration_seconds_bucket{report_class="aggregates_short",le="1.0"}'
+        values: '0+0.9x70'
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: slo_reports
+        exp_alerts:
+          - exp_labels: {severity: alert, condition: p95, report_class: aggregates_short}
+            exp_annotations:
+              summary: "Reports over the last hour miss the p95 target"
+
+  - name: reports within their class targets and under 1 percent of 429 stay quiet
+    interval: 1m
+    input_series:
+      - series: 'report_request_duration_seconds_count{report_class="aggregates_short"}'
+        values: '0+1x70'
+      - series: 'report_request_duration_seconds_bucket{report_class="aggregates_short",le="1.0"}'
+        values: '0+0.98x70'
+      # raw is judged at 5 s, not at 1 s.
+      - series: 'report_request_duration_seconds_count{report_class="raw"}'
+        values: '0+1x70'
+      - series: 'report_request_duration_seconds_bucket{report_class="raw",le="1.0"}'
+        values: '0+0.5x70'
+      - series: 'report_request_duration_seconds_bucket{report_class="raw",le="5.0"}'
+        values: '0+1x70'
+      - series: 'report_queue_rejected_total'
+        values: '0+0.005x70'
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: slo_reports
+        exp_alerts: []
+
+  - name: fewer than 20 requests of a class are not judged
+    interval: 1m
+    input_series:
+      - series: 'report_request_duration_seconds_count{report_class="aggregates_long"}'
+        values: '0+0.3x70'
+      - series: 'report_request_duration_seconds_bucket{report_class="aggregates_long",le="3.0"}'
+        values: '0x70'
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: slo_reports
+        exp_alerts: []
+
+  - name: queue 429 over 1 percent of report requests in the hour
+    interval: 1m
+    input_series:
+      - series: 'report_request_duration_seconds_count{report_class="aggregates_short"}'
+        values: '0+1x70'
+      - series: 'report_request_duration_seconds_bucket{report_class="aggregates_short",le="1.0"}'
+        values: '0+1x70'
+      - series: 'report_queue_rejected_total'
+        values: '0+0.02x70'
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: slo_reports
+        exp_alerts:
+          - exp_labels: {severity: alert, condition: queue_429}
+            exp_annotations:
+              summary: "Reports over the last hour miss the queue_429 target"

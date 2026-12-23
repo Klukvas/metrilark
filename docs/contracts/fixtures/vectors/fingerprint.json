@@ -1,0 +1,568 @@
+{
+  "$comment": "Векторы отпечатка повтора из ADR-0002, приложение. Генерируются и проверяются docs/contracts/fixtures/verify.py.",
+  "source": "docs/adr/0002-event-time-and-dedup.md#приложение-тестовые-векторы-отпечатка",
+  "hmac_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "kid": 1,
+  "tag_bytes": 16,
+  "relation_legend": {
+    "null": "базовый вектор",
+    "Vn": "fp_tag равен вектору Vn (повтор → duplicate)",
+    "!Vn": "fp_tag отличается от Vn (при том же event_id → conflict)"
+  },
+  "jcs_number_vectors_comment": "Число → строка по ECMAScript Number#toString (RFC 8785 §3.2.2.3): экспонента только при n ≤ −6 или n > 21.",
+  "jcs_number_vectors": [
+    [
+      0.1,
+      "0.1"
+    ],
+    [
+      -0.0,
+      "0"
+    ],
+    [
+      4.5,
+      "4.5"
+    ],
+    [
+      0.002,
+      "0.002"
+    ],
+    [
+      1e-05,
+      "0.00001"
+    ],
+    [
+      1.5e-05,
+      "0.000015"
+    ],
+    [
+      1e-06,
+      "0.000001"
+    ],
+    [
+      1e-07,
+      "1e-7"
+    ],
+    [
+      -1.5e-07,
+      "-1.5e-7"
+    ],
+    [
+      1e+20,
+      "100000000000000000000"
+    ],
+    [
+      1.2345678901234568e+20,
+      "123456789012345680000"
+    ],
+    [
+      1e+21,
+      "1e+21"
+    ],
+    [
+      1e+30,
+      "1e+30"
+    ],
+    [
+      333333333.3333333,
+      "333333333.3333333"
+    ],
+    [
+      9007199254740992,
+      "9007199254740992"
+    ],
+    [
+      5e-324,
+      "5e-324"
+    ],
+    [
+      1.7976931348623157e+308,
+      "1.7976931348623157e+308"
+    ]
+  ],
+  "vectors": [
+    {
+      "id": "V1",
+      "note": "База",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000f1",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:00:00Z",
+        "url": "https://example.com/pricing?utm_source=newsletter",
+        "referrer": "https://www.google.com/search?q=x",
+        "properties": {
+          "plan": "pro",
+          "seats": 3
+        }
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "pageview",
+        "occurred_at_ms": 1794391200000,
+        "url": {
+          "host": "example.com",
+          "path": "/pricing",
+          "utm_source": "newsletter",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "referrer_host": "google.com",
+        "properties": {
+          "plan": "pro",
+          "seats": 3
+        },
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"pageview\",\"occurred_at_ms\":1794391200000,\"properties\":{\"plan\":\"pro\",\"seats\":3},\"referrer_host\":\"google.com\",\"schema_version\":1,\"src\":\"public_browser\",\"url\":{\"host\":\"example.com\",\"path\":\"/pricing\",\"ref\":null,\"utm_campaign\":null,\"utm_content\":null,\"utm_medium\":null,\"utm_source\":\"newsletter\",\"utm_term\":null}}",
+      "fp_tag": "e3f85cd78be7ae81cf4017c45d732057",
+      "relation": null
+    },
+    {
+      "id": "V2",
+      "note": "Другой offset, порядок ключей, 3.0, регистр host, порт, завершающий /, click-id, fragment, другой путь referrer",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000f1",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T12:00:00.000+02:00",
+        "url": "https://Example.com:443/pricing/?utm_source=newsletter&gclid=abc#top",
+        "referrer": "https://www.google.com/",
+        "properties": {
+          "seats": 3.0,
+          "plan": "pro"
+        }
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "pageview",
+        "occurred_at_ms": 1794391200000,
+        "url": {
+          "host": "example.com",
+          "path": "/pricing",
+          "utm_source": "newsletter",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "referrer_host": "google.com",
+        "properties": {
+          "seats": 3.0,
+          "plan": "pro"
+        },
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"pageview\",\"occurred_at_ms\":1794391200000,\"properties\":{\"plan\":\"pro\",\"seats\":3},\"referrer_host\":\"google.com\",\"schema_version\":1,\"src\":\"public_browser\",\"url\":{\"host\":\"example.com\",\"path\":\"/pricing\",\"ref\":null,\"utm_campaign\":null,\"utm_content\":null,\"utm_medium\":null,\"utm_source\":\"newsletter\",\"utm_term\":null}}",
+      "fp_tag": "e3f85cd78be7ae81cf4017c45d732057",
+      "relation": "V1"
+    },
+    {
+      "id": "V3",
+      "note": "0,4 мс усекаются",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000f1",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:00:00.000400Z",
+        "url": "https://example.com/pricing?utm_source=newsletter",
+        "referrer": "https://www.google.com/search?q=x",
+        "properties": {
+          "plan": "pro",
+          "seats": 3
+        }
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "pageview",
+        "occurred_at_ms": 1794391200000,
+        "url": {
+          "host": "example.com",
+          "path": "/pricing",
+          "utm_source": "newsletter",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "referrer_host": "google.com",
+        "properties": {
+          "plan": "pro",
+          "seats": 3
+        },
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"pageview\",\"occurred_at_ms\":1794391200000,\"properties\":{\"plan\":\"pro\",\"seats\":3},\"referrer_host\":\"google.com\",\"schema_version\":1,\"src\":\"public_browser\",\"url\":{\"host\":\"example.com\",\"path\":\"/pricing\",\"ref\":null,\"utm_campaign\":null,\"utm_content\":null,\"utm_medium\":null,\"utm_source\":\"newsletter\",\"utm_term\":null}}",
+      "fp_tag": "e3f85cd78be7ae81cf4017c45d732057",
+      "relation": "V1"
+    },
+    {
+      "id": "V4",
+      "note": "Другое occurred_at на 1 мс: conflict",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000f1",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:00:00.001Z",
+        "url": "https://example.com/pricing?utm_source=newsletter",
+        "referrer": "https://www.google.com/search?q=x",
+        "properties": {
+          "plan": "pro",
+          "seats": 3
+        }
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "pageview",
+        "occurred_at_ms": 1794391200001,
+        "url": {
+          "host": "example.com",
+          "path": "/pricing",
+          "utm_source": "newsletter",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "referrer_host": "google.com",
+        "properties": {
+          "plan": "pro",
+          "seats": 3
+        },
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"pageview\",\"occurred_at_ms\":1794391200001,\"properties\":{\"plan\":\"pro\",\"seats\":3},\"referrer_host\":\"google.com\",\"schema_version\":1,\"src\":\"public_browser\",\"url\":{\"host\":\"example.com\",\"path\":\"/pricing\",\"ref\":null,\"utm_campaign\":null,\"utm_content\":null,\"utm_medium\":null,\"utm_source\":\"newsletter\",\"utm_term\":null}}",
+      "fp_tag": "e175ec93db3f62ca7ec3375a9aa678a3",
+      "relation": "!V1"
+    },
+    {
+      "id": "V5",
+      "note": "Регистр значения свойства: conflict",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000f1",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:00:00Z",
+        "url": "https://example.com/pricing?utm_source=newsletter",
+        "referrer": "https://www.google.com/search?q=x",
+        "properties": {
+          "plan": "Pro",
+          "seats": 3
+        }
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "pageview",
+        "occurred_at_ms": 1794391200000,
+        "url": {
+          "host": "example.com",
+          "path": "/pricing",
+          "utm_source": "newsletter",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "referrer_host": "google.com",
+        "properties": {
+          "plan": "Pro",
+          "seats": 3
+        },
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"pageview\",\"occurred_at_ms\":1794391200000,\"properties\":{\"plan\":\"Pro\",\"seats\":3},\"referrer_host\":\"google.com\",\"schema_version\":1,\"src\":\"public_browser\",\"url\":{\"host\":\"example.com\",\"path\":\"/pricing\",\"ref\":null,\"utm_campaign\":null,\"utm_content\":null,\"utm_medium\":null,\"utm_source\":\"newsletter\",\"utm_term\":null}}",
+      "fp_tag": "f71f978af003f61e331840fe9f2d1bb6",
+      "relation": "!V1"
+    },
+    {
+      "id": "V6",
+      "note": "Другая среда — другой домен HMAC",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000002",
+        "source_class": "public_browser"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000f1",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:00:00Z",
+        "url": "https://example.com/pricing?utm_source=newsletter",
+        "referrer": "https://www.google.com/search?q=x",
+        "properties": {
+          "plan": "pro",
+          "seats": 3
+        }
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000002",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "pageview",
+        "occurred_at_ms": 1794391200000,
+        "url": {
+          "host": "example.com",
+          "path": "/pricing",
+          "utm_source": "newsletter",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "referrer_host": "google.com",
+        "properties": {
+          "plan": "pro",
+          "seats": 3
+        },
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000002\",\"fp_v\":1,\"name\":\"pageview\",\"occurred_at_ms\":1794391200000,\"properties\":{\"plan\":\"pro\",\"seats\":3},\"referrer_host\":\"google.com\",\"schema_version\":1,\"src\":\"public_browser\",\"url\":{\"host\":\"example.com\",\"path\":\"/pricing\",\"ref\":null,\"utm_campaign\":null,\"utm_content\":null,\"utm_medium\":null,\"utm_source\":\"newsletter\",\"utm_term\":null}}",
+      "fp_tag": "ffe61c59f7a8057743a9300b95b2f5e9",
+      "relation": "!V1"
+    },
+    {
+      "id": "V7",
+      "note": "База серверная",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "trusted_server"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000f7",
+        "name": "purchase",
+        "occurred_at": "2026-11-11T10:00:00Z"
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "trusted_server",
+        "schema_version": 1,
+        "name": "purchase",
+        "occurred_at_ms": 1794391200000,
+        "url": null,
+        "referrer_host": null,
+        "properties": {},
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"purchase\",\"occurred_at_ms\":1794391200000,\"properties\":{},\"referrer_host\":null,\"schema_version\":1,\"src\":\"trusted_server\",\"url\":null}",
+      "fp_tag": "4de5aef2fd13254119adc4cbcb025f6d",
+      "relation": null
+    },
+    {
+      "id": "V8",
+      "note": "Пустые properties = отсутствующие",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "trusted_server"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000f7",
+        "name": "purchase",
+        "occurred_at": "2026-11-11T10:00:00Z",
+        "properties": {}
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "trusted_server",
+        "schema_version": 1,
+        "name": "purchase",
+        "occurred_at_ms": 1794391200000,
+        "url": null,
+        "referrer_host": null,
+        "properties": {},
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"purchase\",\"occurred_at_ms\":1794391200000,\"properties\":{},\"referrer_host\":null,\"schema_version\":1,\"src\":\"trusted_server\",\"url\":null}",
+      "fp_tag": "4de5aef2fd13254119adc4cbcb025f6d",
+      "relation": "V7"
+    },
+    {
+      "id": "V9",
+      "note": "business_key входит в отпечаток: conflict",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "trusted_server"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000f7",
+        "name": "purchase",
+        "occurred_at": "2026-11-11T10:00:00Z",
+        "properties": {},
+        "business_key": "A1"
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "trusted_server",
+        "schema_version": 1,
+        "name": "purchase",
+        "occurred_at_ms": 1794391200000,
+        "url": null,
+        "referrer_host": null,
+        "properties": {},
+        "business_key": "A1"
+      },
+      "canonical_jcs": "{\"business_key\":\"A1\",\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"purchase\",\"occurred_at_ms\":1794391200000,\"properties\":{},\"referrer_host\":null,\"schema_version\":1,\"src\":\"trusted_server\",\"url\":null}",
+      "fp_tag": "d14fe9a18cd6ee0827d697cc6fd3bef8",
+      "relation": "!V8"
+    },
+    {
+      "id": "V10",
+      "note": "Не-ASCII без экранирования, числа по ECMAScript",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000fa",
+        "name": "signup",
+        "occurred_at": "2026-11-11T10:00:00Z",
+        "url": "https://example.com/uk/київ",
+        "properties": {
+          "city": "Київ",
+          "emoji": "🚀",
+          "ratio": 0.1,
+          "big": 1e+21,
+          "tiny": 1e-07,
+          "zero": -0.0
+        }
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "signup",
+        "occurred_at_ms": 1794391200000,
+        "url": {
+          "host": "example.com",
+          "path": "/uk/%D0%BA%D0%B8%D1%97%D0%B2",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "referrer_host": null,
+        "properties": {
+          "city": "Київ",
+          "emoji": "🚀",
+          "ratio": 0.1,
+          "big": 1e+21,
+          "tiny": 1e-07,
+          "zero": -0.0
+        },
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"signup\",\"occurred_at_ms\":1794391200000,\"properties\":{\"big\":1e+21,\"city\":\"Київ\",\"emoji\":\"🚀\",\"ratio\":0.1,\"tiny\":1e-7,\"zero\":0},\"referrer_host\":null,\"schema_version\":1,\"src\":\"public_browser\",\"url\":{\"host\":\"example.com\",\"path\":\"/uk/%D0%BA%D0%B8%D1%97%D0%B2\",\"ref\":null,\"utm_campaign\":null,\"utm_content\":null,\"utm_medium\":null,\"utm_source\":null,\"utm_term\":null}}",
+      "fp_tag": "d2913800bee63e62205a8078caabc081",
+      "relation": null
+    },
+    {
+      "id": "V11",
+      "note": "url без host; PII-значение заменено на [redacted] и входит в отпечаток",
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "payload": {
+        "schema_version": 1,
+        "event_id": "0190f5c2-0000-7000-8000-0000000000fb",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:00:00Z",
+        "url": "/app/settings?ref=partner",
+        "properties": {
+          "contact": "jane@example.com"
+        }
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "pageview",
+        "occurred_at_ms": 1794391200000,
+        "url": {
+          "host": null,
+          "path": "/app/settings",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": "partner"
+        },
+        "referrer_host": null,
+        "properties": {
+          "contact": "[redacted]"
+        },
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"pageview\",\"occurred_at_ms\":1794391200000,\"properties\":{\"contact\":\"[redacted]\"},\"referrer_host\":null,\"schema_version\":1,\"src\":\"public_browser\",\"url\":{\"host\":null,\"path\":\"/app/settings\",\"ref\":\"partner\",\"utm_campaign\":null,\"utm_content\":null,\"utm_medium\":null,\"utm_source\":null,\"utm_term\":null}}",
+      "fp_tag": "6c00a0b770bb1500b4dffc4fd83cb912",
+      "relation": null
+    }
+  ],
+  "bk_vectors": [
+    {
+      "id": "BK1",
+      "object": {
+        "bk_v": 1,
+        "business_key": "A1",
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "name": "purchase"
+      },
+      "canonical_jcs": "{\"bk_v\":1,\"business_key\":\"A1\",\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"name\":\"purchase\"}",
+      "bk_tag": "e7aebf3a7f91fc637b861fb588c8953f"
+    }
+  ]
+}

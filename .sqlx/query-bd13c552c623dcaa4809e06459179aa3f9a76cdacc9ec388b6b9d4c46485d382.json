@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:probe_create_plan*/ INSERT INTO public.plan_version (organization_id,version,effective_from,limits_effective_at,plan_id) VALUES ($1,1,date_trunc('hour',now(),'UTC'),date_trunc('hour',now(),'UTC'),'internal')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bd13c552c623dcaa4809e06459179aa3f9a76cdacc9ec388b6b9d4c46485d382"
+}

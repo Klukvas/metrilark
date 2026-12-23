@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_tokens_delete*/ DELETE FROM public.one_time_token WHERE consumed_at<=$1 OR expires_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ab74fffcc38acf8374514de4267238b94ea44724026c246bc212a0c0875d9fb7"
+}

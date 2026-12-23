@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_diag_last*/ SELECT source_class,last_accepted_at FROM public.ingest_last WHERE project_id=$1 AND environment_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ingest_last",
+            "name": "source_class"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "last_accepted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ingest_last",
+            "name": "last_accepted_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "7df769b79a6a16a7ffd9e8131fe7855ea64a403584f42e8fbb1bd049cb143174"
+}

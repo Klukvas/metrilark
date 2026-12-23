@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_billing_idempotency_delete*/ DELETE FROM public.billing_idempotency WHERE created_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a517d2a3f802622da67f2c10078f63d7e90eeadcf37ca0e15f392ae18074b85f"
+}

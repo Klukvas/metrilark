@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+# Only the disposable compose network can reach this fixture.
+echo 'host replication replicator samenet trust' >> "$PGDATA/pg_hba.conf"

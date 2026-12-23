@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:reconcile_registry_orphan_insert*/ SELECT public.registry_orphan_insert($1,$2) AS registry_seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "registry_seq",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6074a2f8acc7fc20dee1aefbc6f1699d41b071048be87d761e15fe33681a2453"
+}

@@ -1,0 +1,7 @@
+﻿"goal_id","goal_name","source_class","metric","unit","value","numerator","denominator","estimate","reason"
+"goal_01j3tw4000e008000000001r01","Цель 1","public_browser","goal_events","count",2,,,false,
+"goal_01j3tw4000e008000000001r01","Цель 1","public_browser","conversion_rate","fraction",0.5,1,2,true,
+"goal_01j3tw4000e008000000001r02","Цель 2","public_browser","goal_events","count",2,,,false,
+"goal_01j3tw4000e008000000001r02","Цель 2","public_browser","conversion_rate","fraction",0.5,1,2,true,
+"goal_01j3tw4000e008000000001r03","Цель 3","trusted_server","goal_events","count",2,,,false,
+"goal_01j3tw4000e008000000001r03","Цель 3","trusted_server","conversion_rate","fraction",,,,true,"no_visitor_identity"

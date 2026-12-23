@@ -1,0 +1,11 @@
+# The archive gap and the copies waiting for .done.json, every 5 minutes.
+[Unit]
+Description=Metrilark backup metrics every 5 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

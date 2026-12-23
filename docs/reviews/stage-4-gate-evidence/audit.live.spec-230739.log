@@ -1,0 +1,7 @@
+start 2026-12-19T23:07:39Z e2e-live/audit.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/audit.live.spec.ts:93:1 › live audit: the owner's member.invited under the owner's name; an admin gets «Недостаточно прав»; axe
+  1 passed (3.3s)
+exit 0 end 2026-12-19T23:07:42Z

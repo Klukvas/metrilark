@@ -1,0 +1,15 @@
+<!-- TEST ONLY: mounted by e2e_clickhouse() in scripts/ci/journal_schema.py into the
+     throwaway ClickHouse of the deletion end-to-end tests, never by compose,
+     infra/ or deploy/. Verifying waits for the parts a mutation replaced; the
+     tests compress a two-hour window into minutes, so replaced parts must go
+     within seconds, not after old_parts_lifetime (480 s) and the cleanup delay. -->
+<clickhouse>
+  <merge_tree>
+    <old_parts_lifetime>1</old_parts_lifetime>
+    <cleanup_delay_period>1</cleanup_delay_period>
+    <max_cleanup_delay_period>1</max_cleanup_delay_period>
+    <cleanup_delay_period_random_add>0</cleanup_delay_period_random_add>
+    <cleanup_thread_preferred_points_per_iteration>0</cleanup_thread_preferred_points_per_iteration>
+    <merge_tree_clear_old_parts_interval_seconds>1</merge_tree_clear_old_parts_interval_seconds>
+  </merge_tree>
+</clickhouse>

@@ -1,0 +1,284 @@
+# Alerting rules of the ingestion journal (4-08 S9): journal-guard, the
+# journal_maint job of worker, the budget sampler of ingest and the journal
+# nodes. Alert names are the ids of docs/operations/README.md «Журнал и приём».
+#
+# Conventions of this file:
+# - Several processes publish the same gauge and only one of them is active
+#   (guard on the standby node, follower workers), so rules take max() across
+#   instances instead of judging one instance.
+# - journal_task_events_total{task, event, level} is created on the first
+#   event of a label set, so increase() cannot see that first event. An event
+#   rule therefore also fires on a series that did not exist one window ago:
+#   `increase(x[w]) > 0 or (x unless (x <= last_over_time(x[1d] offset w)))`
+#   (see processing.yml for what the second arm does).
+groups:
+  - name: journal
+    interval: 30s
+    rules:
+      - alert: journal_heartbeat_guard_stale
+        # A standby guard publishes 0, and 0 before the first primary tick
+        # reads as an old heartbeat (D-4). A guard that is not scraped at all
+        # has no series: absent() pages too. `for` absorbs one failed scrape,
+        # whose staleness markers make the series absent at once.
+        expr: >-
+          (time() - max(journal_guard_heartbeat_timestamp_seconds) > 30)
+          or absent(journal_guard_heartbeat_timestamp_seconds)
+        for: 30s
+        labels:
+          severity: page
+        annotations:
+          summary: "Journal guard heartbeat is older than 30 s or no guard reports one"
+          runbook_url: docs/operations/runbooks/journal-allow-degraded.md#сигналы-guard-и-деградации
+
+      - alert: journal_sync_standby_empty
+        # Read by the guard itself; postgres_exporter is not wired yet (R-15).
+        expr: max(journal_guard_sync_standby_empty_seconds) > 300
+        labels:
+          severity: page
+        annotations:
+          summary: "synchronous_standby_names has been empty for more than 5 min"
+          runbook_url: docs/operations/runbooks/journal-allow-degraded.md#сигналы-guard-и-деградации
+
+      - alert: journal_degraded
+        # Delivery that survives the loss of this monitoring (external
+        # heartbeat or blackbox from the primary) is not part of this rule.
+        expr: max(journal_guard_degraded) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "Journal is in degraded mode: an ACK means one copy on the primary"
+          runbook_url: docs/operations/runbooks/journal-allow-degraded.md#сигналы-guard-и-деградации
+
+      - alert: journal_maint_rounds_stalled
+        # No worker holds the lifecycle lead, or none reports at all (a worker
+        # that refused to start with journal_maint_rounds_* publishes nothing),
+        # or a maintenance task has not succeeded for 15 min (a cleanup DETACH
+        # may legitimately take 11 min), or the rounds are disabled. The
+        # success series is 0 until the first success (D-6), so a task that
+        # never succeeded is old as well. journal_runtime_not_leader is not
+        # used: the standby worker emits it every 5 min by design. A step
+        # failure is reported once per streak; it pages here only if it lasts.
+        # rounds_disabled is emitted when the number of due pairs changes,
+        # which in forward_only happens every hour, hence the 2 h window.
+        expr: >-
+          (max(journal_task_leader{task="journal_lifecycle"}) == 0)
+          or absent(journal_task_leader{task="journal_lifecycle"})
+          or (time() - max by (task) (journal_task_last_success_timestamp_seconds) > 900)
+          or (increase(journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_rounds_disabled"}[2h]) > 0)
+          or (journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_rounds_disabled"}
+            unless (journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_rounds_disabled"} <= last_over_time(journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_rounds_disabled"}[1d] offset 2h)))
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "Journal maintenance rounds are stalled: no leader, rounds disabled or no recent success"
+          runbook_url: docs/operations/runbooks/standby-idle-72h.md
+
+      - alert: journal_partitions_ahead_short
+        # Emitted after every successful lifecycle pass while a parent has
+        # less than 48 h of forward partitions.
+        expr: >-
+          (increase(journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_partition_margin_low"}[10m]) > 0)
+          or (journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_partition_margin_low"}
+            unless (journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_partition_margin_low"} <= last_over_time(journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_partition_margin_low"}[1d] offset 10m)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "Journal forward partitions cover less than 48 h"
+
+      - alert: journal_physical_removal_unbounded
+        # A round paused by the §9 pause or a restore, a tombstone still
+        # present after 2 × checkpoint_timeout, and an unfinished round no
+        # candidate hour resumes: the healthy physical-removal bound is not
+        # guaranteed. Paused and tombstone events repeat while the state lasts.
+        expr: >-
+          (increase(journal_task_events_total{task="journal_lifecycle",event=~"journal_lifecycle_paused|journal_readback_tombstone_overdue|journal_lifecycle_unresolved_round"}[30m]) > 0)
+          or (journal_task_events_total{task="journal_lifecycle",event=~"journal_lifecycle_paused|journal_readback_tombstone_overdue|journal_lifecycle_unresolved_round"}
+            unless (journal_task_events_total{task="journal_lifecycle",event=~"journal_lifecycle_paused|journal_readback_tombstone_overdue|journal_lifecycle_unresolved_round"} <= last_over_time(journal_task_events_total{task="journal_lifecycle",event=~"journal_lifecycle_paused|journal_readback_tombstone_overdue|journal_lifecycle_unresolved_round"}[1d] offset 30m)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "Journal physical removal has no healthy bound: round paused, tombstone overdue or round unresolved"
+
+      - alert: journal_key_retention_bound_missed
+        # Every missed bound (dispatch, round, standby, privacy deadline,
+        # drain, readback) is reported as one journal_lifecycle_incident per
+        # operation and reason; the reason is in the log line, not a label.
+        expr: >-
+          (increase(journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_incident"}[1h]) > 0)
+          or (journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_incident"}
+            unless (journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_incident"} <= last_over_time(journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_incident"}[1d] offset 1h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "Journal key retention bound missed: privacy incident, admission CLOSED, keep the proofs"
+
+      - alert: journal_key_cleanup_cut_unknown
+        # A kid cut is logged at error unless its verdict is proven, i.e. for
+        # unknown and violated.
+        expr: >-
+          (increase(journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_kid_cut",level="error"}[1h]) > 0)
+          or (journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_kid_cut",level="error"}
+            unless (journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_kid_cut",level="error"} <= last_over_time(journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_kid_cut",level="error"}[1d] offset 1h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "Retired-kid cut is not proven: privacy incident, admission CLOSED"
+
+      - alert: journal_maint_pause_alert
+        # The leader's cleanup emits the event on every tick (60 s, longer
+        # while a DETACH waits) once journal_meta.maint_paused_at is older
+        # than 6 h and not yet 24 h. The pause-age gauge is not used: a
+        # former leader keeps its last value.
+        expr: >-
+          (increase(journal_task_events_total{task="journal_cleanup",event="journal_cleanup_pause_aged"}[15m]) > 0)
+          or (journal_task_events_total{task="journal_cleanup",event="journal_cleanup_pause_aged"}
+            unless (journal_task_events_total{task="journal_cleanup",event="journal_cleanup_pause_aged"} <= last_over_time(journal_task_events_total{task="journal_cleanup",event="journal_cleanup_pause_aged"}[1d] offset 15m)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "Journal cleanup has been paused for more than 6 h"
+
+      - alert: journal_maint_pause_page
+        expr: >-
+          (increase(journal_task_events_total{task="journal_cleanup",event="journal_cleanup_pause_page"}[15m]) > 0)
+          or (journal_task_events_total{task="journal_cleanup",event="journal_cleanup_pause_page"}
+            unless (journal_task_events_total{task="journal_cleanup",event="journal_cleanup_pause_page"} <= last_over_time(journal_task_events_total{task="journal_cleanup",event="journal_cleanup_pause_page"}[1d] offset 15m)))
+        labels:
+          severity: page
+        annotations:
+          summary: "Journal cleanup has been paused for more than 24 h"
+          runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+
+      - alert: journal_eviction_8gib
+        # journal_cleanup_dropped is logged at warn only on the 8 GiB path
+        # (replay = true); the 72 h drop is info.
+        expr: >-
+          (increase(journal_task_events_total{task="journal_cleanup",event="journal_cleanup_dropped",level="warn"}[30m]) > 0)
+          or (journal_task_events_total{task="journal_cleanup",event="journal_cleanup_dropped",level="warn"}
+            unless (journal_task_events_total{task="journal_cleanup",event="journal_cleanup_dropped",level="warn"} <= last_over_time(journal_task_events_total{task="journal_cleanup",event="journal_cleanup_dropped",level="warn"}[1d] offset 30m)))
+        labels:
+          severity: page
+        annotations:
+          summary: "Journal evicted an hour at 8 GiB: replay depth is shortened"
+          runbook_url: docs/operations/runbooks/journal-filling.md
+
+      - alert: journal_counters_size_drift
+        # The sampler compares once an hour and emits only on a mismatch
+        # over 20 %, so the window spans more than one comparison.
+        expr: >-
+          (increase(journal_task_events_total{task="budget_sampler",event="budget_sampler_size_mismatch"}[90m]) > 0)
+          or (journal_task_events_total{task="budget_sampler",event="budget_sampler_size_mismatch"}
+            unless (journal_task_events_total{task="budget_sampler",event="budget_sampler_size_mismatch"} <= last_over_time(journal_task_events_total{task="budget_sampler",event="budget_sampler_size_mismatch"}[1d] offset 90m)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "Journal logical counters differ from pg_total_relation_size by more than 20 %"
+
+      - alert: budget_snapshot_stale
+        # Seen by requests: a 503 because the budget snapshot is older than
+        # 30 s or missing.
+        expr: >-
+          sum by (instance) (increase(ingest_responses_total{status="503",reason=~"budget_snapshot_stale|budget_snapshot_missing"}[1m])) > 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "Journal budget snapshot is stale or missing: ingest answers 503"
+          runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md#sampler-и-засев
+
+      - alert: budget_sampler_refused
+        # A refused sampler session (D-9) writes no snapshot; it is an alert,
+        # and pages only through budget_snapshot_stale once the snapshot
+        # ages. The gauge covers the first refusal, which the counter's first
+        # sample hides; the counter covers refusals between scrapes.
+        expr: >-
+          (max(budget_sampler_session_refused) > 0)
+          or (increase(journal_task_events_total{task="budget_sampler",event="budget_sampler_exit"}[5m]) > 0)
+        for: 1m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Journal budget sampler session is refused"
+
+      - alert: quota_seeding_stuck
+        # Emitted once per wait, after seed readiness has been blocked 5 min.
+        expr: >-
+          (increase(journal_task_events_total{task="budget_sampler",event="budget_sampler_seed_waiting_too_long"}[30m]) > 0)
+          or (journal_task_events_total{task="budget_sampler",event="budget_sampler_seed_waiting_too_long"}
+            unless (journal_task_events_total{task="budget_sampler",event="budget_sampler_seed_waiting_too_long"} <= last_over_time(journal_task_events_total{task="budget_sampler",event="budget_sampler_seed_waiting_too_long"}[1d] offset 30m)))
+        labels:
+          severity: page
+        annotations:
+          summary: "Quota seeding has been waiting for more than 5 min"
+          runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md#sampler-и-засев
+
+      - alert: quota_mirror_heartbeat_stale
+        # Only the sampler leader flushes quota_state, every 30 s; no flush
+        # by any instance for 5 min is the stale mirror.
+        expr: >-
+          (sum(increase(journal_task_events_total{task="budget_sampler",event="budget_sampler_quota_mirror_flushed"}[5m])) == 0)
+          or absent(journal_task_events_total{task="budget_sampler",event="budget_sampler_quota_mirror_flushed"})
+        for: 1m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Quota mirror quota_state has not been flushed for more than 5 min"
+
+      - alert: journal_horizon_stalled_alert
+        # No gauge of the horizon lag is published; it shows in the 503s it
+        # causes: over 60 s at an organization's stop point, over 180 s to all.
+        expr: >-
+          sum by (instance) (increase(ingest_responses_total{status="503",reason=~"horizon_stalled_quota_stop|horizon_stalled_all"}[2m])) > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "Journal horizon has stood for more than 60 s: 503 at the quota stop point"
+
+      - alert: journal_horizon_stalled_page
+        expr: >-
+          sum by (instance) (increase(ingest_responses_total{status="503",reason="horizon_stalled_all"}[2m])) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "Journal horizon has stood for more than 180 s: 503 to every request"
+          runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+
+  - name: journal_nodes
+    interval: 30s
+    rules:
+      - alert: raid_disk_failure
+        # node_exporter's mdadm collector: a failed member, or fewer active
+        # members than the array requires.
+        expr: >-
+          (node_md_disks{state="failed"} > 0)
+          or (node_md_disks_required > ignoring (state) node_md_disks{state="active"})
+        labels:
+          severity: page
+        annotations:
+          summary: "RAID array has a failed or missing disk"
+          runbook_url: docs/operations/runbooks/luks-tang-node-recovery.md#диск-raid
+
+      - alert: journal_chrony_offset
+        # node_exporter timex: the kernel's view of the chrony discipline.
+        # Applies to every node; the journal nodes are the ones it is for.
+        expr: >-
+          (abs(node_timex_offset_seconds) > 0.1)
+          or (node_timex_sync_status == 0)
+        for: 1m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Node clock offset over 100 ms or clock not synchronised: privacy incident on journal nodes"
+
+      - alert: ingest_clock_skew
+        # Clock of each node against the scrape time of the same Prometheus;
+        # the spread between nodes cancels Prometheus' own clock.
+        expr: >-
+          max(node_time_seconds - timestamp(node_time_seconds))
+          - min(node_time_seconds - timestamp(node_time_seconds)) > 1
+        for: 5m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Clocks of the nodes differ by more than 1 s"

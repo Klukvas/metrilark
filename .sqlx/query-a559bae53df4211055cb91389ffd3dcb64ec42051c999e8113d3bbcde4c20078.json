@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_job_failed*/ UPDATE public.deletion_job SET attempts=attempts+1,last_error=$2,last_failed_at=$3 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a559bae53df4211055cb91389ffd3dcb64ec42051c999e8113d3bbcde4c20078"
+}

@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_deletion_schedule*/ SELECT deletion_job_id,lifecycle_seq,purge_after FROM public.lifecycle_schedule('organization',$1,$2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "deletion_job_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "lifecycle_seq",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "purge_after",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "c23db20b25f0a17069f86b72ecc7f57fc62350a52dc1cc82939a639152916c4a"
+}

@@ -1,0 +1,12 @@
+Step 18, ~2026-12-19T23:27Z
+1) The stand's Garage (127.0.0.1:65218), bucket backups, signed with the stand's generated S3 key
+   (probe: <scratch>/garage_versions_probe.py):
+ListObjectsV2 backups: HTTP 200
+ListObjectVersions backups: HTTP 501 NotImplemented
+GetBucketVersioning backups: HTTP 200
+2) cargo test -p metrilark-ops --test restore_verify_live copy_sha256 (CLI check 1 over a Garage-like stub):
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out
+  incl. copy_sha256_versions_unsupported_without_the_stand_key (backup_bucket_versions_unsupported)
+  and copy_sha256_single_version_stand_passes_only_with_the_key (history single_version_stand)
+Not run: `metrilark restore verify` against this stand: it needs the full journal and the restore-drill
+session (stops host processes, provisions pgBackRest); the stand runs the light journal.

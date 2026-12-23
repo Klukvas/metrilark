@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_registry_users*/ SELECT DISTINCT user_id FROM public.deletion_registry WHERE kind='user' AND user_id IS NOT NULL ORDER BY user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "7831a237e74c7e8d963d5f186564c6c2151b2466e9f8bcf926ba6ee916641707"
+}

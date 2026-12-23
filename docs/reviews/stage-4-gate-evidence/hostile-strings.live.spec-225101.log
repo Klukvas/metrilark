@@ -1,0 +1,11 @@
+start 2026-12-19T22:51:01Z e2e-live/hostile-strings.live.spec.ts
+
+Running 5 tests using 1 worker
+
+[1/5] [chromium-live] › e2e-live/hostile-strings.live.spec.ts:170:1 › live hostile strings: shown literally on the overview and detailed reports, hostile names refused
+[2/5] [chromium-live] › e2e-live/hostile-strings.live.spec.ts:215:1 › live hostile strings: shown literally on the realtime screen's top pages and sources
+[3/5] [chromium-live] › e2e-live/hostile-strings.live.spec.ts:230:1 › live hostile strings: the events screen lists neither the refused name nor the key; the property's values open from it after the registry pass; a held key leaves the registry
+[4/5] [chromium-live] › e2e-live/hostile-strings.live.spec.ts:279:1 › live hostile strings: goals and funnels named with them on the goals screen, the funnels, the editor and the overview
+[5/5] [chromium-live] › e2e-live/hostile-strings.live.spec.ts:334:1 › live hostile strings: the connection screen and a project named with them in the portfolio
+  5 passed (1.7m)
+exit 0 end 2026-12-19T22:52:41Z

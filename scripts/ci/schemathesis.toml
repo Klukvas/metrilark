@@ -1,0 +1,117 @@
+# A fixed seed keeps the CI step deterministic. This one found the C1 control
+# character in PATCH /me (seed from the coordinator's run on ce1eac87), so it
+# also guards that regression. Explore with METRILARK_ST_SEED=<n> (auth_ci.py).
+seed = 49900578532371508846120579849936614324
+
+# Auth fuzzing runs with a real session. The session cookie is a parameter the
+# contract declares, so it is set here rather than as a raw Cookie header:
+# otherwise a request the fuzzer builds without the cookie would still carry it.
+# The value comes from the environment and is never written to disk.
+[parameters]
+"cookie.__Host-mlk_session" = "${METRILARK_ST_SESSION}"
+
+# Council 1-04 (D1): checks stay on for every operation; only these exceptions apply.
+
+# 0-39 (docs/backlog/stage-0.md#0-39-согласование-auth-wire-контракта-с-нормализацией)
+# deliberately validates password length after NFKC and email after trimming
+# and IDNA; tightening raw JSON shapes would reject accepted inputs. The HTTP
+# oracle is docs/contracts/fixtures/vectors/auth.json, not stricter schema limits.
+# Independently, token validity, breached passwords and the signed
+# opaque page cursor depend on server state/policy, so valid JSON can receive 422.
+# Auth has no redirects. Its implemented outage response is specifically 503.
+[[operations]]
+include-operation-id-regex = "^(login|register|confirmRegistration|requestRecovery|confirmRecovery|reauthenticate|confirmEmailChange|changePassword|requestEmailChange|listMySecurityEvents)$"
+checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409, 422, 429, 503]
+
+# Organization routes (1-05 A1, invitations A2, deletion B). The fuzzer's user is a member
+# of no organization, so a well-formed id names a foreign one: 403 not_member,
+# by contract the same answer as for a missing one. Organization limits (429,
+# 409) and the name rules (bidi, zero width, "://": 422) are not schema rules.
+[[operations]]
+include-operation-id-regex = "^(listOrganizations|createOrganization|getOrganization|updateOrganization|transferOwnership|listMembers|updateMemberRole|removeMember|listAuditEvents|listInvitations|createInvitation|revokeInvitation|resendInvitation|requestOrganizationDeletion|getOrganizationDeletion|cancelOrganizationDeletion|keepOrganizationData)$"
+checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409, 422, 429]
+
+# deleteMe is in the contract but never fuzzed: it would delete the fuzzer's
+# own account, as logout would end its session. auth_ci.py leaves it out of
+# the selection; tenancy_deletion_http.py covers it with schema checks.
+
+# Invitation token routes (1-05 A2). A generated token is never a live one, so a
+# well-shaped request gets 422 token_invalid; with the fuzzer's session a
+# password is refused (422) as the contract says.
+[[operations]]
+include-operation-id-regex = "^(lookupInvitation|acceptInvitation)$"
+checks.positive_data_acceptance.expected-statuses = ["2XX", 403, 409, 422]
+
+# Project routes (1-06). Like organizations, a well-formed id usually names a
+# foreign organization (403) or project (404). Server rules that the schema
+# does not express: timezone only from config/timezones.allow (422
+# timezone_unsupported), domains after UTS-46 and the Public Suffix List (422),
+# expires_at not in the future (422 not_in_future), deleted property keys in
+# lists and lifecycle state (409), If-Match (428/412), project and deletion
+# limits (409/429).
+[[operations]]
+include-operation-id-regex = "^(listProjects|createProject|getProject|updateProject|listEnvironments|getEnvironment|updateEnvironment|rotatePublicId|getProjectSettings|updateProjectSettings|listPropertyKeys|listBackendKeys|createBackendKey|revokeBackendKey|requestProjectDeletion|getProjectDeletion|cancelProjectDeletion|requestPropertyDeletion|getPropertyDeletion)$"
+checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409, 412, 422, 428, 429, 503]
+
+# Billing reads (4-04 S7). The fuzzer's user is a member of no organization:
+# a well-formed id names a foreign one (403 not_member); a checkout id of no
+# row is 404; a deleting organization answers 409.
+[[operations]]
+include-operation-id-regex = "^(listPlans|getSubscription|getCheckout)$"
+checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409]
+
+# createCheckout (4-04 S8): admission answers before the body and the
+# Idempotency-Key, so the fuzzer (no membership) mostly sees 403; the rest are
+# the documented refusals of the seven situations. auth_ci.py runs the fuzzer
+# with the fake provider listed, so an organization the stateful phase creates
+# gets 201 for a paid plan; ST101 stays on, and 503 here is only the
+# documented billing_restoring / provider-failure answer, which it reports.
+[[operations]]
+include-operation-id-regex = "^createCheckout$"
+checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409, 422, 429, 503]
+
+# previewPlanChange and changePlan (4-04 S9): admission answers first, so the
+# fuzzer (no membership) mostly sees 403; an organization the stateful phase
+# creates has no paid subscription, so a valid plan is 409 and anything else
+# outside the self-serve catalog 422. changePlan also answers 403
+# reauth_required for an upgrade or a cancel without a fresh step-up; 503 is
+# the documented billing_restoring / provider answer, which ST101 reports.
+[[operations]]
+include-operation-id-regex = "^(previewPlanChange|changePlan)$"
+checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409, 422, 429, 503]
+
+# Exports (4-06 S9): admission answers before the body, so the fuzzer (no
+# membership) mostly sees 403; a project of another organization or a job of
+# another member is 404, a deleting organization or project 409. Server rules
+# the schema does not express: the timezone allow-list, from <= to, no future
+# period, fewer than 13 months, retention floors (422); two running or twenty
+# a day per organization (429). No 503 in this harness: nothing pauses
+# reports and no object is stored while the fuzzer runs, and the contract's
+# staging-floor 503 (report ClickHouse is a dead URL here) comes only after
+# the project check, which a generated project id never passes.
+[[operations]]
+include-operation-id-regex = "^(createExport|listExports|getExport)$"
+checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409, 422, 429]
+
+# downloadExport (4-06 S12): the fuzzer's ids name no export of its own, so
+# admission (403) or the creator check (404) answers before Range is read;
+# 409/410 are a job that is not ready or has expired, 416 a range past the
+# end, 429 a third stream of one user. No 5XX: no file is opened.
+[[operations]]
+include-operation-id-regex = "^downloadExport$"
+checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409, 410, 416, 429]
+
+# ingestEvents runs separately through public Caddy with its own real scoped key.
+# JSON-schema-valid events can fail time/hostname/business-key policy (400),
+# deduplication (409), byte budgets (413), quota (429), or journal health (503).
+# Negative singleton JSON uses the ordinary rejection check. Batch per-event
+# rejection intentionally returns 202 and is outside that generated oracle.
+[[operations]]
+include-operation-id-regex = "^ingestEvents$"
+checks.positive_data_acceptance.expected-statuses = ["2XX", 400, 409, 413, 429, 503]
+checks.negative_data_rejection.expected-statuses = [400, 413, 429, 503]
+
+# No example database: replaying examples saved by earlier runs would make the
+# pinned-seed run depend on the machine's history.
+[generation]
+database = "none"

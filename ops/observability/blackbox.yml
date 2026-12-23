@@ -1,0 +1,38 @@
+# blackbox_exporter modules (ADR-0009 «Экспортёры», 4-08 S2).
+#
+# ingest_202: the temporary ingest probe until O-12 (Q-26). The body is a
+# one-event batch whose event is long past the lateness window: a batch
+# always answers 202 with per-event statuses (the availability method counts
+# per-event `rejected` as good), so the probe needs no clock and leaves no
+# event in the journal. The target URL carries `?pid=` of the probe project
+# (S13, internal plan on the stand too). Only a 202 within 5 s counts.
+modules:
+  ingest_202:
+    prober: http
+    timeout: 5s
+    http: &ingest_http
+      method: POST
+      headers:
+        Content-Type: text/plain
+      body: '{"batch_id":"blackbox","events":[{"schema_version":1,"event_id":"00000000-0000-4000-8000-00000000b0b0","name":"probe","occurred_at":"2026-01-01T00:00:00Z"}]}'
+      valid_status_codes: [202]
+      follow_redirects: false
+      fail_if_not_ssl: true
+      preferred_ip_protocol: ip4
+  # The stand's Caddy signs with its own `tls internal` CA; nothing else differs.
+  ingest_202_stand:
+    prober: http
+    timeout: 5s
+    http:
+      <<: *ingest_http
+      tls_config:
+        insecure_skip_verify: true
+  # Mutual node check until O-12: the peer's monitoring answers 200.
+  node_peer:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      follow_redirects: false
+      preferred_ip_protocol: ip4

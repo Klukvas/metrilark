@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_window_adjustment_orgs*/ SELECT DISTINCT organization_id FROM public.usage_adjustment WHERE window_start=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "usage_adjustment",
+            "name": "organization_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4d6c8a8cfd00633e6ab13ba35df0755be54902d8f1496013a1d7c60df62b5e5f"
+}

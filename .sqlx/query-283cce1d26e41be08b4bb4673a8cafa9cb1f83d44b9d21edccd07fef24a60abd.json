@@ -1,0 +1,113 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_archive_usage*/ SELECT organization_id,environment_id,env_kind,source_class,bill_class,tariff_rules_version,hour_utc,units FROM public.usage_ledger WHERE hour_utc>=$1 AND hour_utc<$2 ORDER BY hour_utc,organization_id,environment_id,env_kind,source_class,bill_class,tariff_rules_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "environment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "environment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "env_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "env_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "source_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "source_class"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "bill_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "bill_class"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "tariff_rules_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "tariff_rules_version"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "hour_utc",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "hour_utc"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "units",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "units"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "283cce1d26e41be08b4bb4673a8cafa9cb1f83d44b9d21edccd07fef24a60abd"
+}

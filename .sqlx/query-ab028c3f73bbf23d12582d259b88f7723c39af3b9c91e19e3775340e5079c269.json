@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_deletion_flag*/ SELECT subscription_cancel_by_deletion FROM public.deletion_job WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "subscription_cancel_by_deletion",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "subscription_cancel_by_deletion"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ab028c3f73bbf23d12582d259b88f7723c39af3b9c91e19e3775340e5079c269"
+}

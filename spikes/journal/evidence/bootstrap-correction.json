@@ -1,0 +1,33 @@
+{
+  "run_id": 1794509389835869000,
+  "version": "180006",
+  "observed_error": "replication.sh: /bin/bash: bad interpreter: Permission denied",
+  "host_and_container_mode": "0644",
+  "observed_container_test_x": "true as postgres",
+  "entrypoint_observed_branch": "exec, lines183-185 of pinned image entrypoint",
+  "rejected_hypothesis": "set-u leakage was not the observed failure",
+  "old_script_sha256": "325697106556eed211dc1be06cb52af5bf8bf5603d3ff87c55696a08d1c903fc",
+  "new_script_sha256": "b0c8027736f15f6238bf349ea6076847740edf980b96bc2d91d403d5a23ff37e",
+  "old_mount": "/docker-entrypoint-initdb.d/replication.sh",
+  "new_mount": "/journal-fixtures/replication.sh",
+  "execution": "psql explicit /bin/bash reads0644script, subshell options isolated; SQL verifies HBA presence",
+  "effective_rule_unchanged": "host replication replicator samenet trust",
+  "measured_reference": "large reference cluster had exactsameHBAline appended manually before first-sync; no data/query/performanceparameters changed",
+  "full_runner_claim": "phases individually executed; run.py full end-to-end was not run",
+  "corrected_fresh_start": "PASS",
+  "corrected_fresh_audit": "PASS",
+  "parsed_effective_hba": [
+    [
+      "host",
+      "{replication}",
+      "{replicator}",
+      "samenet",
+      "trust",
+      null
+    ]
+  ],
+  "new_audit_system_identifier": "7707359143875391532",
+  "reference_benchmark_system_identifier": "7707338317024153644",
+  "entrypoint_source_sha256": "9c440299ae04a0a79d55b8bf03307036d890a40979d2fb698073c9050d4b20a5",
+  "cleanup": "all three owncontainers/volumes andownnetworkremoved"
+}

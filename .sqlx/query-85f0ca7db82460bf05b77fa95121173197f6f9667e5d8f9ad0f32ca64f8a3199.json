@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:reconcile_lifecycle_present*/ SELECT lifecycle_seq FROM public.lifecycle_event WHERE lifecycle_seq>=1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lifecycle_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "lifecycle_event",
+            "name": "lifecycle_seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "85f0ca7db82460bf05b77fa95121173197f6f9667e5d8f9ad0f32ca64f8a3199"
+}

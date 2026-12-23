@@ -1,0 +1,15 @@
+# pg_hba of control-pg (4-09 S8; 4-08 P4). Password logins only; no network
+# superuser (ADR-0001 §12). The first matching line wins, so every reject
+# precedes the broader line that would admit it.
+# Known limit: the operator /32 line is unreachable until the operator is a
+# WireGuard peer (gap OPWG, stage 6-01); it fails closed meanwhile.
+# TYPE  DATABASE     USER                                              ADDRESS                                              METHOD
+local   all          postgres                                                                                                 peer
+host    replication  cp_replicator                                     ${METRILARK_PEER_WIREGUARD_ADDRESS}/32               scram-sha-256
+host    metrilark    cp_failover,cp_restore,cp_operator_cli            ${METRILARK_NETWORK_OPERATOR_WIREGUARD_ADDRESS}/32   scram-sha-256
+host    all          cp_failover,cp_restore,cp_operator_cli,cp_replicator  ${METRILARK_DATA_COMPOSE_CIDR}                     reject
+host    all          cp_failover,cp_restore,cp_operator_cli,cp_replicator  ${METRILARK_NETWORK_WIREGUARD_CIDR}                reject
+host    metrilark    cp_monitor                                        ${METRILARK_DATA_COMPOSE_CIDR}                       scram-sha-256
+host    all          cp_monitor                                        ${METRILARK_NETWORK_WIREGUARD_CIDR}                  reject
+host    metrilark    all                                               ${METRILARK_DATA_COMPOSE_CIDR}                       scram-sha-256
+host    metrilark    all                                               ${METRILARK_NETWORK_WIREGUARD_CIDR}                  scram-sha-256

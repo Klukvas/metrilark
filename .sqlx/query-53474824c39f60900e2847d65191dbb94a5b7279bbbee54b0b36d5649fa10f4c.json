@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_exports_fail*/ UPDATE public.export SET enc_identity=NULL,state='failed',error_code='entity_deleted',finished_at=now() WHERE organization_id=$1 AND (project_id=$2 OR $2 IS NULL) AND state IN ('queued','running')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "53474824c39f60900e2847d65191dbb94a5b7279bbbee54b0b36d5649fa10f4c"
+}

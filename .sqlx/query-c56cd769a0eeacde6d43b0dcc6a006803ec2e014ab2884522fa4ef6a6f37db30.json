@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_failure_aggregate*/ INSERT INTO public.account_event (user_id,action,hour_utc) VALUES ($1,$2,date_trunc('hour',now())) ON CONFLICT (user_id,action,hour_utc) WHERE action IN ('login.failed','reauth.failed') DO UPDATE SET count=account_event.count+1,last_at=now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c56cd769a0eeacde6d43b0dcc6a006803ec2e014ab2884522fa4ef6a6f37db30"
+}

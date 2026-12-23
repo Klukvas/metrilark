@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:failover_sessions_revoke_all*/ UPDATE public.auth_session SET revoked_at=now(),revoke_reason='restore' WHERE revoked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "bcdef4832216b23b8c503814516ed64a3e8c2857f22c2d091c4eafad9923b3b7"
+}

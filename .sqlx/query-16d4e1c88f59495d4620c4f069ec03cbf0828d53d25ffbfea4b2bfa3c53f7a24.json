@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_outbox_delete*/ DELETE FROM public.notification_outbox WHERE state IN ('sent','failed','cancelled') AND terminal_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "16d4e1c88f59495d4620c4f069ec03cbf0828d53d25ffbfea4b2bfa3c53f7a24"
+}

@@ -1,0 +1,266 @@
+rule_files:
+  - ../alerting/journal_tasks.yml
+evaluation_interval: 30s
+tests:
+  - name: no journal task series at all stays quiet
+    interval: 1m
+    input_series:
+      - series: 'up{job="worker",instance="worker-1"}'
+        values: '1x60'
+    alert_rule_test:
+      - {eval_time: 40m, alertname: journal_detach_stuck, exp_alerts: []}
+      - {eval_time: 40m, alertname: sampler_cursor_lag, exp_alerts: []}
+      - {eval_time: 40m, alertname: journal_replay_depth_alert, exp_alerts: []}
+      - {eval_time: 40m, alertname: journal_replay_depth_page, exp_alerts: []}
+
+  - name: a stuck detach on the leader fires after 30 min, the follower's 0 hides nothing
+    interval: 1m
+    input_series:
+      - series: 'journal_cleanup_detach_pending_seconds{job="worker",instance="worker-1"}'
+        values: '0+60x60'
+      - series: 'journal_cleanup_detach_pending_seconds{job="worker",instance="worker-2"}'
+        values: '0x60'
+    alert_rule_test:
+      - {eval_time: 10m, alertname: journal_detach_stuck, exp_alerts: []}
+      # Exactly 1800 s is not yet longer than 30 min.
+      - {eval_time: 30m, alertname: journal_detach_stuck, exp_alerts: []}
+      - eval_time: 31m
+        alertname: journal_detach_stuck
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A journal partition has waited more than 30 min to be detached (DETACH not finished)"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+
+  - name: a published 0 on every instance is quiet
+    interval: 1m
+    input_series:
+      - series: 'journal_cleanup_detach_pending_seconds{job="worker",instance="worker-1"}'
+        values: '0x60'
+      - series: 'journal_cleanup_detach_pending_seconds{job="worker",instance="worker-2"}'
+        values: '0x60'
+      - series: 'budget_sampler_cursor_behind_seconds{job="ingest",instance="ingest-1"}'
+        values: '0x60'
+      - series: 'budget_sampler_cursor_behind_seconds{job="ingest",instance="ingest-2"}'
+        values: '0x60'
+    alert_rule_test:
+      - {eval_time: 45m, alertname: journal_detach_stuck, exp_alerts: []}
+      - {eval_time: 45m, alertname: sampler_cursor_lag, exp_alerts: []}
+
+  - name: the detach age moves with the cleanup leadership and the old leader does not stay non-zero
+    interval: 1m
+    input_series:
+      # worker-1 leads for 40 min with a detach pending, then loses the lock
+      # and reports 0; worker-2 takes over and counts from its first sighting.
+      - series: 'journal_cleanup_detach_pending_seconds{job="worker",instance="worker-1"}'
+        values: '0+60x40 0x20'
+      - series: 'journal_cleanup_detach_pending_seconds{job="worker",instance="worker-2"}'
+        values: '0x40 0+60x20'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: journal_detach_stuck
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A journal partition has waited more than 30 min to be detached (DETACH not finished)"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+      - {eval_time: 45m, alertname: journal_detach_stuck, exp_alerts: []}
+
+  - name: the sampler cursor lag fires after 5 min of lag and not at 5 min
+    interval: 30s
+    input_series:
+      - series: 'budget_sampler_cursor_behind_seconds{job="ingest",instance="ingest-1"}'
+        values: '0+30x30'
+      - series: 'budget_sampler_cursor_behind_seconds{job="ingest",instance="ingest-2"}'
+        values: '0x30'
+    alert_rule_test:
+      - {eval_time: 2m, alertname: sampler_cursor_lag, exp_alerts: []}
+      # Exactly 300 s is not yet more than 5 min.
+      - {eval_time: 5m, alertname: sampler_cursor_lag, exp_alerts: []}
+      - eval_time: 5m30s
+        alertname: sampler_cursor_lag
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "sampler_cursor has lagged journal_cursor for more than 5 min; journal cleanup is held back"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md#sampler-и-засев
+
+  - name: the sampler lag follows a leadership move
+    interval: 30s
+    input_series:
+      - series: 'budget_sampler_cursor_behind_seconds{job="ingest",instance="ingest-1"}'
+        values: '0+30x20 0x20'
+      - series: 'budget_sampler_cursor_behind_seconds{job="ingest",instance="ingest-2"}'
+        values: '0x20 0+30x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: sampler_cursor_lag
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "sampler_cursor has lagged journal_cursor for more than 5 min; journal cleanup is held back"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md#sampler-и-засев
+      - {eval_time: 12m, alertname: sampler_cursor_lag, exp_alerts: []}
+
+  # The replay depth is judged on a timestamp series, so eval times are in
+  # hours: depth = eval_time - timestamp. The reading series equals the clock
+  # unless a case says otherwise.
+  - name: a healthy replay depth stays quiet
+    interval: 1h
+    input_series:
+      # 72.5 h deep at 80 h.
+      - series: 'journal_replay_oldest_leaf_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '27000x80'
+      # A former leader's frozen bound is older and hides nothing.
+      - series: 'journal_replay_oldest_leaf_timestamp_seconds{job="ingest",instance="ingest-2"}'
+        values: '3600x80'
+      - series: 'journal_replay_observed_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '0+3600x80'
+      - series: 'journal_cleanup_byte_cap_drops_total{job="worker",instance="worker-1"}'
+        values: '0x80'
+    alert_rule_test:
+      - {eval_time: 80h, alertname: journal_replay_depth_alert, exp_alerts: []}
+      - {eval_time: 80h, alertname: journal_replay_depth_page, exp_alerts: []}
+
+  - name: a fresh journal growing from 0 is shallow and stays quiet without a byte-cap cut
+    interval: 1h
+    input_series:
+      # The first leaf is the bound the whole time: depth 20 h at 20 h, 50 h at 50 h.
+      - series: 'journal_replay_oldest_leaf_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '0x80'
+      - series: 'journal_replay_observed_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '0+3600x80'
+      - series: 'journal_cleanup_byte_cap_drops_total{job="worker",instance="worker-1"}'
+        values: '0x80'
+    alert_rule_test:
+      - {eval_time: 20h, alertname: journal_replay_depth_alert, exp_alerts: []}
+      - {eval_time: 20h, alertname: journal_replay_depth_page, exp_alerts: []}
+      - {eval_time: 50h, alertname: journal_replay_depth_alert, exp_alerts: []}
+      - {eval_time: 50h, alertname: journal_replay_depth_page, exp_alerts: []}
+
+  - name: an old journal cut below 72 h alerts and below 30 h pages
+    interval: 1h
+    input_series:
+      # Bound at 9 h: 29 h deep at 38 h, 71 h at 80 h. The 8 GiB cap cut at 30 h.
+      - series: 'journal_replay_oldest_leaf_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '32400x80'
+      - series: 'journal_replay_observed_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '0+3600x80'
+      - series: 'journal_cleanup_byte_cap_drops_total{job="worker",instance="worker-1"}'
+        values: '0x30 1x50'
+    alert_rule_test:
+      # Before the cut the same depth is only a young journal.
+      - {eval_time: 20h, alertname: journal_replay_depth_page, exp_alerts: []}
+      - eval_time: 38h
+        alertname: journal_replay_depth_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Journal replay depth is below 30 h after a byte-cap cut: a ClickHouse restore may not be replayable"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+      - eval_time: 80h
+        alertname: journal_replay_depth_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Journal replay depth is below 72 h after a byte-cap cut, or its reading is stale"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+      - {eval_time: 80h, alertname: journal_replay_depth_page, exp_alerts: []}
+
+  - name: a cut journal at exactly 72 h and exactly 30 h is not below the thresholds
+    interval: 1h
+    input_series:
+      - series: 'journal_replay_oldest_leaf_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '28800x80'
+      - series: 'journal_replay_observed_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '0+3600x80'
+      - series: 'journal_cleanup_byte_cap_drops_total{job="worker",instance="worker-1"}'
+        values: '0x5 1x75'
+    alert_rule_test:
+      # 80 h - 8 h = 72 h exactly.
+      - {eval_time: 80h, alertname: journal_replay_depth_alert, exp_alerts: []}
+      - {eval_time: 80h, alertname: journal_replay_depth_page, exp_alerts: []}
+      # 38 h - 8 h = 30 h exactly: the alert has fired, the page has not.
+      - eval_time: 38h
+        alertname: journal_replay_depth_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Journal replay depth is below 72 h after a byte-cap cut, or its reading is stale"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+      - {eval_time: 38h, alertname: journal_replay_depth_page, exp_alerts: []}
+
+  - name: a byte-cap cut older than 7 days no longer guards a short depth
+    interval: 1h
+    input_series:
+      # Cut at 10 h and never again; at 250 h the bound is 219 h old.
+      - series: 'journal_replay_oldest_leaf_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '720000x250'
+      - series: 'journal_replay_observed_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '0+3600x250'
+      - series: 'journal_cleanup_byte_cap_drops_total{job="worker",instance="worker-1"}'
+        values: '0x10 1x240'
+    alert_rule_test:
+      - {eval_time: 250h, alertname: journal_replay_depth_alert, exp_alerts: []}
+      - {eval_time: 250h, alertname: journal_replay_depth_page, exp_alerts: []}
+
+  - name: the newest bound over instances is the one judged after a leadership move
+    interval: 1h
+    input_series:
+      # ingest-1 led while the journal was healthy and froze at an old bound;
+      # from 101 h on ingest-2 leads and reports a leaf 60 h deep at 120 h.
+      - series: 'journal_replay_oldest_leaf_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '7200x130'
+      - series: 'journal_replay_oldest_leaf_timestamp_seconds{job="ingest",instance="ingest-2"}'
+        values: '_x100 216000x30'
+      - series: 'journal_replay_observed_timestamp_seconds{job="ingest",instance="ingest-2"}'
+        values: '0+3600x130'
+      - series: 'journal_cleanup_byte_cap_drops_total{job="worker",instance="worker-1"}'
+        values: '0x95 1x35'
+    alert_rule_test:
+      - {eval_time: 90h, alertname: journal_replay_depth_alert, exp_alerts: []}
+      - eval_time: 120h
+        alertname: journal_replay_depth_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Journal replay depth is below 72 h after a byte-cap cut, or its reading is stale"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+      - {eval_time: 120h, alertname: journal_replay_depth_page, exp_alerts: []}
+
+  - name: a replay reading that the leader does not renew for more than 2 h raises the alert, not the page
+    interval: 1h
+    input_series:
+      # ingest-1 took leadership at 1 h and never renewed; ingest-2 is a
+      # follower that restarted and publishes 0, which hides nothing.
+      - series: 'journal_replay_observed_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '0 3600x10'
+      - series: 'journal_replay_observed_timestamp_seconds{job="ingest",instance="ingest-2"}'
+        values: '0x10'
+    alert_rule_test:
+      # Exactly 7200 s after the stamp is not yet older than 2 h.
+      - {eval_time: 3h, alertname: journal_replay_depth_alert, exp_alerts: []}
+      - eval_time: 4h
+        alertname: journal_replay_depth_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Journal replay depth is below 72 h after a byte-cap cut, or its reading is stale"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+      - {eval_time: 4h, alertname: journal_replay_depth_page, exp_alerts: []}
+
+  - name: a leadership move gives the new leader's stamp and all zeros are quiet
+    interval: 1h
+    input_series:
+      # ingest-1 stops renewing at 2 h and loses the lock at 5 h (0); ingest-2
+      # leads from 5 h and renews. Later both are followers (0).
+      - series: 'journal_replay_observed_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '0 3600 7200x2 0x20'
+      - series: 'journal_replay_observed_timestamp_seconds{job="ingest",instance="ingest-2"}'
+        values: '0x4 18000 21600 25200 28800 32400 36000 0x10'
+    alert_rule_test:
+      # The old leader reset to 0 and the new leader's stamp is current.
+      - {eval_time: 6h, alertname: journal_replay_depth_alert, exp_alerts: []}
+      - {eval_time: 10h, alertname: journal_replay_depth_alert, exp_alerts: []}
+      # Nobody leads: this arm is quiet (budget_snapshot_stale covers it).
+      - {eval_time: 20h, alertname: journal_replay_depth_alert, exp_alerts: []}

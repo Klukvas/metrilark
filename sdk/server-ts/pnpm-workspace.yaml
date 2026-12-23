@@ -1,0 +1,22 @@
+# Supply-chain policy (ADR-0009), the same as frontend/: a release must be at
+# least 7 days old. An exception is allowed only for an urgent security patch;
+# add it to minimumReleaseAgeExclude with the reason in the commit message.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+# GHSA-ghv9-86vm-4v8m (critical) in cross-spawn <7.1.0, reached through ESLint;
+# dev-only, the published SDK does not include it. 7.1.2 was published
+# 2026-11-28 by the same maintainer with unchanged dependencies. Drop the
+# exclude once it is 7 days old.
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
+
+overrides:
+  cross-spawn: 7.1.2
+
+# Dependency build scripts are denied unless listed here with a reason.
+# esbuild uses its optional platform binary; lifecycle scripts stay denied.
+allowBuilds:
+  esbuild: false
+
+packages:
+  - .

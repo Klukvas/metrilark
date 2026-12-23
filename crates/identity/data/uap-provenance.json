@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/ua-parser/uap-core",
+  "commit": "73e7340c3ed8055051607b296bf46ead7aa5f19e",
+  "file": "regexes.yaml",
+  "license": "Apache-2.0",
+  "file_sha256": "acf2c9af91158a00c444c3b795e7769f8af3d894106327a299c70bd64a81c8e6",
+  "converted_to": "ua-regexes.json",
+  "conversion": "PyYAML 6.0.3 safe_load, then json.dumps(ensure_ascii=False, indent=1); structure verified equal after reload",
+  "converted_sha256": "2c27d981d0e0bbf17146b04d5e711793aa1c4d761f4be5c36f4de092ba5d2160"
+}

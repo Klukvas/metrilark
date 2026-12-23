@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_mail_cancel*/ UPDATE public.notification_outbox SET state='cancelled' WHERE state IN ('pending','deferred','sending') AND created_at<$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4e09ea91700aeba6083b696cd03d46dccae32b5a6cebd8a5617531b2c421625f"
+}

@@ -1,0 +1,76 @@
+{
+  "responses": [
+    {
+      "id": "transfer-to-self",
+      "operation": "transferOwnership",
+      "status": 422,
+      "payload": {"code": "validation_failed", "message": "Request could not be completed", "details": {"fields": [{"path": "/user_id", "code": "not_allowed"}]}},
+      "valid": true,
+      "described": ["Передача самому себе", "not_allowed"]
+    },
+    {
+      "id": "transfer-to-self-with-value",
+      "operation": "transferOwnership",
+      "status": 422,
+      "payload": {"code": "validation_failed", "message": "Request could not be completed", "details": {"fields": [{"path": "/user_id", "code": "not_allowed", "value": "usr_01jcz9b3x4f7m2k8q6r5t0v9wy"}]}},
+      "valid": false,
+      "described": []
+    },
+    {
+      "id": "organizations-per-user",
+      "operation": "createOrganization",
+      "status": 409,
+      "payload": {"code": "limit_exceeded", "message": "Request could not be completed"},
+      "valid": true,
+      "described": ["участник 100 организаций", "limit_exceeded"]
+    },
+    {
+      "id": "seats-on-invite",
+      "operation": "createInvitation",
+      "status": 409,
+      "payload": {"code": "limit_exceeded", "message": "Request could not be completed"},
+      "valid": true,
+      "described": ["больше 500 участников", "limit_exceeded"]
+    },
+    {
+      "id": "limits-on-accept",
+      "operation": "acceptInvitation",
+      "status": 409,
+      "payload": {"code": "limit_exceeded", "message": "Request could not be completed"},
+      "valid": true,
+      "described": ["100 организаций", "500", "limit_exceeded"]
+    },
+    {
+      "id": "limit-code-is-closed",
+      "operation": "acceptInvitation",
+      "status": 409,
+      "payload": {"code": "limit_reached", "message": "Request could not be completed"},
+      "valid": false,
+      "described": []
+    },
+    {
+      "id": "tenancy-outage",
+      "operation": "listMembers",
+      "status": 503,
+      "payload": {"code": "temporarily_unavailable", "message": "Request could not be completed", "request_id": "6b0a4f2e-3c1d-4e5f-8a9b-0c1d2e3f4a5b"},
+      "valid": true,
+      "described": []
+    },
+    {
+      "id": "lookup-outage",
+      "operation": "lookupInvitation",
+      "status": 503,
+      "payload": {"code": "temporarily_unavailable", "message": "Request could not be completed"},
+      "valid": true,
+      "described": []
+    },
+    {
+      "id": "lookup-outage-no-details",
+      "operation": "lookupInvitation",
+      "status": 503,
+      "payload": {"code": "temporarily_unavailable", "message": "Request could not be completed", "details": {"fields": []}},
+      "valid": false,
+      "described": []
+    }
+  ]
+}

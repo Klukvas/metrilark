@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_window_orgs*/ SELECT DISTINCT organization_id FROM public.usage_ledger WHERE hour_utc>=$1 AND hour_utc<$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "organization_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "61c629da0c775240c0a43f7b5205f35befcca2394587bebcb7f8b7594a59d378"
+}

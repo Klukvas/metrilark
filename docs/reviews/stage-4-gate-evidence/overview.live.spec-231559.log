@@ -1,0 +1,7 @@
+start 2026-12-19T23:15:59Z e2e-live/overview.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/overview.live.spec.ts:66:1 › live overview: non-zero numbers after the watermark, «Все» of a card and Back to the same overview
+  1 passed (47.3s)
+exit 0 end 2026-12-19T23:16:47Z

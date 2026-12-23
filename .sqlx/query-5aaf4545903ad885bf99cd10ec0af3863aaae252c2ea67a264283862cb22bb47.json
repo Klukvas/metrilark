@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_registration_outbox_cancel*/ UPDATE public.notification_outbox SET state='cancelled' WHERE registration_request_id=$1 AND state IN ('pending','deferred','sending')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5aaf4545903ad885bf99cd10ec0af3863aaae252c2ea67a264283862cb22bb47"
+}

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_paused*/ SELECT job FROM public.maintenance_pause WHERE job IN ('all','deletion_runner')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "job",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "maintenance_pause",
+            "name": "job"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "e42c90bdf5aa9b66b1a5f0d5fbe4b335fdd9f614931ac6a455a2502a73c872ef"
+}

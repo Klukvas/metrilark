@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_floors*/ SELECT id,raw_floor_date,agg_floor_date FROM public.project WHERE raw_floor_date IS NOT NULL OR agg_floor_date IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "raw_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "raw_floor_date"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "agg_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "agg_floor_date"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "c60bcf61a67a434b5e931ddcb0474995eff141e2f8c0ee3ff713f048c85e0f5a"
+}

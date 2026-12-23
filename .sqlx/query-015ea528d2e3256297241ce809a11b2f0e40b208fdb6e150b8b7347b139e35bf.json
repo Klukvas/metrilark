@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_subscription_organization*/ SELECT created_at,trial_started_at,data_kept_at,autodelete_warned_at FROM public.organization WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "trial_started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "trial_started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "data_kept_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "data_kept_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "autodelete_warned_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "autodelete_warned_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "015ea528d2e3256297241ce809a11b2f0e40b208fdb6e150b8b7347b139e35bf"
+}

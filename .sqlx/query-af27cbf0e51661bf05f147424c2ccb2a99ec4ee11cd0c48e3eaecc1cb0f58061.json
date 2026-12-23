@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_registration_reuse*/ SELECT id FROM public.registration_request WHERE email_canonical=$1 AND expires_at>now() ORDER BY created_at DESC,id DESC LIMIT 1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "registration_request",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "af27cbf0e51661bf05f147424c2ccb2a99ec4ee11cd0c48e3eaecc1cb0f58061"
+}

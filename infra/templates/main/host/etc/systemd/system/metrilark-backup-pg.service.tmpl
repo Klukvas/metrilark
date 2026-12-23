@@ -1,0 +1,14 @@
+# PostgreSQL copy: pgBackRest full on Sunday, diff otherwise (4-09 S15c; ADR-0008). Root: it runs docker and reads the key files.
+[Unit]
+Description=Metrilark PostgreSQL copy: pgBackRest full on Sunday, diff otherwise
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash ${METRILARK_HOST_DEPLOY_DIR}/host/backup.sh pg
+TimeoutStartSec=6h
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes

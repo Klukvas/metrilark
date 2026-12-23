@@ -1,0 +1,12 @@
+# ADR-0008 п. 4: full on Sunday, diff on the other days, at 04:30 UTC.
+# Persistent: a copy missed while the node was down runs at boot.
+[Unit]
+Description=Metrilark PostgreSQL copy at 04:30 UTC
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 UTC
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

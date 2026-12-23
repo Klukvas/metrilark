@@ -1,0 +1,473 @@
+{
+  "screen": "4-04",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "fake_provider_origin": "https://fake-provider.metrilark.localhost",
+    "billing_state": "trialing"
+  },
+  "cases": [
+    {
+      "id": "checkout-pending",
+      "title": "pending: URL страницы fake-провайдера, error_code null",
+      "operation": "getCheckout",
+      "status": 200,
+      "request": {
+        "checkout_id": "chk_01jfdc0000e00800000000c0a1",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "chk_01jfdc0000e00800000000c0a1",
+        "state": "pending",
+        "url": "https://fake-provider.metrilark.localhost/checkout/fcs_01jfdc0000e00800000000r0a1",
+        "plan_id": "paid_1m",
+        "created_at": "2026-12-15T09:50:00Z",
+        "error_code": null
+      },
+      "context": {
+        "stored": {
+          "state": "pending",
+          "expires_at": "2026-12-16T09:50:00Z"
+        }
+      }
+    },
+    {
+      "id": "checkout-completed",
+      "title": "completed: URL null после завершения",
+      "operation": "getCheckout",
+      "status": 200,
+      "request": {
+        "checkout_id": "chk_01jfdc0000e00800000000c0d4",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "chk_01jfdc0000e00800000000c0d4",
+        "state": "completed",
+        "url": null,
+        "plan_id": "paid_1m",
+        "created_at": "2026-12-14T09:00:00Z",
+        "error_code": null
+      },
+      "context": {
+        "stored": {
+          "state": "completed",
+          "expires_at": "2026-12-15T09:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "checkout-failed-payment",
+      "title": "failed: провайдер отклонил оплату — payment_failed",
+      "operation": "getCheckout",
+      "status": 200,
+      "request": {
+        "checkout_id": "chk_01jfdc0000e00800000000c0e5",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "chk_01jfdc0000e00800000000c0e5",
+        "state": "failed",
+        "url": null,
+        "plan_id": "paid_1m",
+        "created_at": "2026-12-14T10:00:00Z",
+        "error_code": "payment_failed"
+      },
+      "context": {
+        "stored": {
+          "state": "failed",
+          "expires_at": "2026-12-15T10:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "checkout-failed-provider",
+      "title": "failed: ошибка провайдера — provider_error",
+      "operation": "getCheckout",
+      "status": 200,
+      "request": {
+        "checkout_id": "chk_01jfdc0000e00800000000c0f6",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "chk_01jfdc0000e00800000000c0f6",
+        "state": "failed",
+        "url": null,
+        "plan_id": "paid_5m",
+        "created_at": "2026-12-14T11:00:00Z",
+        "error_code": "provider_error"
+      },
+      "context": {
+        "stored": {
+          "state": "failed",
+          "expires_at": "2026-12-15T11:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "checkout-expired",
+      "title": "expired: записан таймером, URL null",
+      "operation": "getCheckout",
+      "status": 200,
+      "request": {
+        "checkout_id": "chk_01jfdc0000e00800000000c0g7",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "chk_01jfdc0000e00800000000c0g7",
+        "state": "expired",
+        "url": null,
+        "plan_id": "paid_1m",
+        "created_at": "2026-12-12T08:00:00Z",
+        "error_code": null
+      },
+      "context": {
+        "stored": {
+          "state": "expired",
+          "expires_at": "2026-12-13T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "checkout-expired-before-timer",
+      "title": "pending с expires_at ≤ now отдаётся как expired до таймера",
+      "operation": "getCheckout",
+      "status": 200,
+      "request": {
+        "checkout_id": "chk_01jfdc0000e00800000000c0h8",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "chk_01jfdc0000e00800000000c0h8",
+        "state": "expired",
+        "url": null,
+        "plan_id": "paid_1m",
+        "created_at": "2026-12-14T09:00:00Z",
+        "error_code": null
+      },
+      "context": {
+        "stored": {
+          "state": "pending",
+          "expires_at": "2026-12-15T09:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "checkout-not-found",
+      "title": "Чужой или неизвестный checkout в своей организации: 404 not_found",
+      "operation": "getCheckout",
+      "status": 404,
+      "request": {
+        "checkout_id": "chk_01jfdc0000e00800000000c0zz",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "code": "not_found",
+        "message": "Request could not be completed"
+      },
+      "context": {
+        "stored": null
+      }
+    },
+    {
+      "id": "create-new",
+      "title": "Новый checkout у trial: 201 pending с URL fake-провайдера",
+      "operation": "createCheckout",
+      "status": 201,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_1m"
+      },
+      "response": {
+        "id": "chk_01jfdc0000e00800000000c0c3",
+        "state": "pending",
+        "url": "https://fake-provider.metrilark.localhost/checkout/fcs_01jfdc0000e00800000000r0c3",
+        "plan_id": "paid_1m",
+        "created_at": "2026-12-15T10:00:00Z",
+        "error_code": null
+      }
+    },
+    {
+      "id": "create-same-plan-live",
+      "title": "Живой pending того же тарифа: 201 он же, лимит не тратится (даже исчерпанный)",
+      "operation": "createCheckout",
+      "status": 201,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a02",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_1m"
+      },
+      "response": {
+        "id": "chk_01jfdc0000e00800000000c0a1",
+        "state": "pending",
+        "url": "https://fake-provider.metrilark.localhost/checkout/fcs_01jfdc0000e00800000000r0a1",
+        "plan_id": "paid_1m",
+        "created_at": "2026-12-15T09:50:00Z",
+        "error_code": null
+      },
+      "context": {
+        "live_pending": {
+          "id": "chk_01jfdc0000e00800000000c0a1",
+          "state": "pending",
+          "url": "https://fake-provider.metrilark.localhost/checkout/fcs_01jfdc0000e00800000000r0a1",
+          "plan_id": "paid_1m",
+          "created_at": "2026-12-15T09:50:00Z",
+          "error_code": null,
+          "expires_at": "2026-12-16T09:50:00Z"
+        },
+        "mutations_last_hour": 10
+      }
+    },
+    {
+      "id": "create-replaces-other-plan",
+      "title": "Живой pending другого тарифа: старый → expired, новый — 201",
+      "operation": "createCheckout",
+      "status": 201,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a03",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_1m"
+      },
+      "response": {
+        "id": "chk_01jfdc0000e00800000000c0j9",
+        "state": "pending",
+        "url": "https://fake-provider.metrilark.localhost/checkout/fcs_01jfdc0000e00800000000r0j9",
+        "plan_id": "paid_1m",
+        "created_at": "2026-12-15T10:00:00Z",
+        "error_code": null
+      },
+      "context": {
+        "live_pending": {
+          "id": "chk_01jfdc0000e00800000000c0b2",
+          "state": "pending",
+          "url": "https://fake-provider.metrilark.localhost/checkout/fcs_01jfdc0000e00800000000r0b2",
+          "plan_id": "paid_100k",
+          "created_at": "2026-12-15T09:40:00Z",
+          "error_code": null,
+          "expires_at": "2026-12-16T09:40:00Z"
+        }
+      }
+    },
+    {
+      "id": "create-after-own-expiry",
+      "title": "Свой pending с истёкшим expires_at сначала становится expired: новый checkout — 201",
+      "operation": "createCheckout",
+      "status": 201,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a04",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_1m"
+      },
+      "response": {
+        "id": "chk_01jfdc0000e00800000000c0c3",
+        "state": "pending",
+        "url": "https://fake-provider.metrilark.localhost/checkout/fcs_01jfdc0000e00800000000r0c3",
+        "plan_id": "paid_1m",
+        "created_at": "2026-12-15T10:00:00Z",
+        "error_code": null
+      },
+      "context": {
+        "live_pending": {
+          "id": "chk_01jfdc0000e00800000000c0h8",
+          "state": "pending",
+          "url": "https://fake-provider.metrilark.localhost/checkout/fcs_01jfdc0000e00800000000r0b2",
+          "plan_id": "paid_1m",
+          "created_at": "2026-12-14T09:00:00Z",
+          "error_code": null,
+          "expires_at": "2026-12-15T09:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "create-billing-restoring",
+      "title": "Биллинг только на чтение: 503 billing_restoring раньше всех проверок",
+      "operation": "createCheckout",
+      "status": 503,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "internal"
+      },
+      "response": {
+        "code": "billing_restoring",
+        "message": "Request could not be completed"
+      },
+      "headers": {
+        "Retry-After": "120"
+      },
+      "context": {
+        "billing_write": true
+      }
+    },
+    {
+      "id": "create-not-allowed",
+      "title": "Тариф не из каталога: 422 validation_failed /plan_id not_allowed",
+      "operation": "createCheckout",
+      "status": 422,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "internal"
+      },
+      "response": {
+        "code": "validation_failed",
+        "message": "Request could not be completed",
+        "details": {
+          "fields": [
+            {
+              "path": "/plan_id",
+              "code": "not_allowed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "create-trial-not-allowed",
+      "title": "trial не покупается (самостоятельная регистрация): 422 validation_failed /plan_id not_allowed",
+      "operation": "createCheckout",
+      "status": 422,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "trial"
+      },
+      "response": {
+        "code": "validation_failed",
+        "message": "Request could not be completed",
+        "details": {
+          "fields": [
+            {
+              "path": "/plan_id",
+              "code": "not_allowed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "create-invalid-state",
+      "title": "Хранимая подписка active: 409 invalid_state (смена тарифа — changePlan)",
+      "operation": "createCheckout",
+      "status": 409,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_5m"
+      },
+      "response": {
+        "code": "invalid_state",
+        "message": "Request could not be completed"
+      },
+      "context": {
+        "billing_state": "active"
+      }
+    },
+    {
+      "id": "create-rate-limited",
+      "title": "10 мутаций за скользящий час: 429, Retry-After — до выхода самой старой",
+      "operation": "createCheckout",
+      "status": 429,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_1m"
+      },
+      "response": {
+        "code": "rate_limited",
+        "message": "Request could not be completed",
+        "scope": "organization"
+      },
+      "headers": {
+        "Retry-After": "1260"
+      },
+      "context": {
+        "mutations_last_hour": 10,
+        "oldest_mutation_at": "2026-12-15T09:21:00Z"
+      }
+    },
+    {
+      "id": "create-provider-unavailable",
+      "title": "Провайдер недоступен: 503 temporarily_unavailable (D-13)",
+      "operation": "createCheckout",
+      "status": 503,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_1m"
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Request could not be completed"
+      },
+      "headers": {
+        "Retry-After": "30"
+      },
+      "context": {
+        "provider_available": false
+      }
+    },
+    {
+      "id": "create-insufficient-role",
+      "title": "admin: 403 insufficient_role",
+      "operation": "createCheckout",
+      "status": 403,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_1m"
+      },
+      "response": {
+        "code": "insufficient_role",
+        "message": "Request could not be completed",
+        "details": {
+          "required_role": "owner"
+        }
+      },
+      "context": {
+        "role": "admin"
+      }
+    },
+    {
+      "id": "create-not-member",
+      "title": "Не член организации: 403 not_member",
+      "operation": "createCheckout",
+      "status": 403,
+      "request": {
+        "Idempotency-Key": "0b6f9a52-3c1d-4e8f-9a7b-1c2d3e4f5a01",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "body": {
+        "plan_id": "paid_1m"
+      },
+      "response": {
+        "code": "not_member",
+        "message": "Нет доступа к этой организации."
+      },
+      "context": {
+        "member": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_invitations_closed*/ SELECT id FROM public.invitation WHERE state IN ('accepted','expired','revoked') AND closed_at>=$1::timestamptz-interval '60 days' AND closed_at<=$1 AND id>$2 ORDER BY id LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invitation",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "fef83fda0fbcc09ce94496de770832788bb82810f7c56b3fe3558949bec7010f"
+}

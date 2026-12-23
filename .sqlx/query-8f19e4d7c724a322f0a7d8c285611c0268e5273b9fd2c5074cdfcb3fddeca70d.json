@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_ingest_pause_environment*/ SELECT project_id,ingest_paused_at FROM public.environment WHERE id=$1 FOR NO KEY UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "environment",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ingest_paused_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "environment",
+            "name": "ingest_paused_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "8f19e4d7c724a322f0a7d8c285611c0268e5273b9fd2c5074cdfcb3fddeca70d"
+}

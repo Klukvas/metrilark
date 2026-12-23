@@ -1,0 +1,7 @@
+<!-- Local staging stand only (deploy/local-staging.yml): the repository's
+     server.xml allows 12 GiB, the stand's container gets 2 GiB. A ratio of
+     the cgroup limit keeps ClickHouse below the OOM killer (4-14 plan R-2). -->
+<clickhouse>
+  <max_server_memory_usage replace="replace">0</max_server_memory_usage>
+  <max_server_memory_usage_to_ram_ratio>0.75</max_server_memory_usage_to_ram_ratio>
+</clickhouse>

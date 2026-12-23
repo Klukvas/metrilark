@@ -1,0 +1,14 @@
+# Routing by the `severity` label every rule carries (alert | page | stop).
+apiVersion: 1
+policies:
+  - orgId: 1
+    receiver: oncall-mail
+    group_by: [alertname, severity]
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h
+    routes:
+      - receiver: pager
+        object_matchers:
+          - [severity, "=~", "page|stop"]
+        repeat_interval: 1h

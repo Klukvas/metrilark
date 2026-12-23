@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_ingest_outcome_hourly*/ DELETE FROM public.ingest_outcome_hourly WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5a52a62f9720c4c8b7e644eba8a000cbc2702e7cad4e3f6a214fd00ed2be8cb6"
+}

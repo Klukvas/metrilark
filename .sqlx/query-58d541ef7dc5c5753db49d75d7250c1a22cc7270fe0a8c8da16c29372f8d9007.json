@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_window_units*/ SELECT units FROM public.usage_ledger WHERE organization_id=$1 AND hour_utc>=$2 AND hour_utc<$3 AND env_kind=$4 AND bill_class=$5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "units",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "units"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "58d541ef7dc5c5753db49d75d7250c1a22cc7270fe0a8c8da16c29372f8d9007"
+}

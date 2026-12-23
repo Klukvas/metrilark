@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_outbox_task_lock*/ SELECT pg_try_advisory_lock($1) AS acquired",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "acquired",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f87b6928409ae90dfcdb8ac796b1142ed9110dda4f6c68eb46f1fff6716d7af6"
+}

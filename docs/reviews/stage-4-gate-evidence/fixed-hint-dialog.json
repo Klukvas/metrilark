@@ -1,0 +1,71 @@
+[
+  {
+    "name": "plan-dialog-390-light",
+    "rowsBefore": [
+      20
+    ],
+    "rowsAfter": [
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "plan-dialog-390-dark",
+    "rowsBefore": [
+      20
+    ],
+    "rowsAfter": [
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "plan-dialog-1440-light",
+    "rowsBefore": [
+      20
+    ],
+    "rowsAfter": [
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "plan-dialog-1440-dark",
+    "rowsBefore": [
+      20
+    ],
+    "rowsAfter": [
+      20
+    ],
+    "hintsWithText": 1,
+    "hintLines": [
+      1
+    ],
+    "comparable": true,
+    "elementsBelowHintMoved": 0,
+    "maxShiftPx": 0
+  },
+  {
+    "name": "another-org-reads-own-data",
+    "status": 200,
+    "bodyStart": "{\"data\":{\"filters\":[],\"metrics\":[{\"basis\":\"daily_unique_sum\",\"estimate\":true,\"key\":\"visitors\",\"suppressed\":false,\"unit\":\"visitor_days\",\"value\":12},{\"estimate\":true,\"key\":\"visits\",\"suppressed\":false,\"unit\":\"count\",\"value\":12},{\"estimate\":false,\"key\":\"pageviews\",\"suppressed\":false,\"unit\":\"count\",\"valu"
+  }
+]

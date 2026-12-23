@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:salt_persistence*/ SELECT relpersistence FROM pg_catalog.pg_class WHERE relname=$1 AND relnamespace='public'::regnamespace",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aaa0067e4f2b62d6e9b7fb4cd05fc5c0a0f6056cce8e431fe5f7915e7a28959a"
+}

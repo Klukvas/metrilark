@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_password_disable*/ UPDATE public.authenticator SET disabled_at=now() WHERE user_id=$1 AND kind='password' AND disabled_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0994554ce28a7582e2ec8361bebef8c42c53d6f240981226377b5637adeb9e5c"
+}

@@ -1,0 +1,16 @@
+# Dashboards as code (4-08 S11): scripts/ci/dashboards.py renders
+# ops/observability/grafana/dashboards/*.json from dashboards_spec.py, and
+# the compose file mounts that directory read-only at the path below. The UI
+# cannot save over them: a change goes through the spec.
+apiVersion: 1
+providers:
+  - name: metrilark
+    orgId: 1
+    folder: metrilark
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 60
+    options:
+      path: /etc/grafana/dashboards
+      foldersFromFilesStructure: false

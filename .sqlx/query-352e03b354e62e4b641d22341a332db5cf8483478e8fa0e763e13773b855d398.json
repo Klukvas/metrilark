@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_plan_catalog*/ SELECT id,name,included_events,stop_point_pct,trusted_stop_pct,tolerance,staging_limit,self_serve,price_minor,currency FROM public.plan WHERE id<>'internal' ORDER BY id='trial' DESC,included_events,id LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "included_events",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "included_events"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "stop_point_pct",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "stop_point_pct"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "trusted_stop_pct",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "trusted_stop_pct"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "tolerance",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "tolerance"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "staging_limit",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "staging_limit"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "self_serve",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "self_serve"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "price_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "price_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "currency"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "352e03b354e62e4b641d22341a332db5cf8483478e8fa0e763e13773b855d398"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_gap_archive_days*/ SELECT details FROM public.operator_event WHERE action='restore.run' AND details->>'helper'='ledger_archive_load' AND id>$1 ORDER BY id LIMIT 10001",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "details",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "details"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "df3464b4c82f6bfc33e7e93c320e0d80af6c313fb9a08d1ec50b4492c2b7caa5"
+}

@@ -1,0 +1,239 @@
+# Values of the production nodes' configuration (4-09 S6), rendered by
+# infra/render.py into build/infra/production/. Staging and production share
+# every template; their values may differ only where infra/parity-allowlist.yml
+# says so (step infra-parity). Addresses and domains are documentation values
+# until 6-01 (O-1, O-2); the operator copies the real ones from `tofu output`.
+
+[environment]
+name = "production"
+
+[domains]
+app = "app.metrilark.invalid"
+ingest = "ingest.metrilark.invalid"
+
+[nodes.main]
+public_ipv4 = "203.0.113.10"
+public_ipv6 = "2001:db8:a42::1"
+wireguard_address = "10.78.0.1"
+# Recorded by the operator from the node once it generated its key (S13).
+wireguard_public_key = "PENDING-6-01"
+# WireGuard-published ports the other node may reach (Prometheus, Caddy's
+# second ingest upstream, the standby worker, replication); infra-policy
+# holds them equal to the ports the node publishes on WireGuard.
+peer_ports = "5432, 5433, 8123, 8081, 9100, 9101, 9102, 9103, 9104, 9187, 9188, 2020, 8080"
+# Published on WireGuard for this host only: the operator reaches them through
+# an SSH tunnel to the node (the Hetzner Firewall keeps WireGuard between the
+# nodes, S3); nftables admits nobody to them over wg0.
+local_ports = ""
+# The AX42's two NVMe drives, RAID1 (S13b); the kernel's ip= for the
+# initramfs (Clevis and dropbear need the network before the root is
+# open): <ip>::<gateway>:<netmask>::<interface>:none, from Robot in 6-01.
+disks = "/dev/nvme0n1, /dev/nvme1n1"
+initramfs_ip = "PENDING-6-01"
+
+[nodes.secondary]
+public_ipv4 = "198.51.100.20"
+public_ipv6 = "2001:db8:20::1"
+wireguard_address = "10.78.0.2"
+wireguard_public_key = "PENDING-6-01"
+peer_ports = "5432, 5433, 8081, 9102, 3100, 9090"
+local_ports = "3000"
+# A Cloud node: one disk, DHCP in the initramfs (S13b).
+disks = "/dev/sda"
+initramfs_ip = "dhcp"
+# Thumbprint of the Tang signing key (`tang-show-keys 7500` on this node),
+# checked by the operator before main binds to it (6-01).
+tang_thumbprint = "PENDING-6-01"
+
+[network]
+wireguard_cidr = "10.78.0.0/24"
+operator_wireguard_address = "10.78.0.10"
+
+[hsts]
+# ADR-0010 п. 6: 300 s on staging, two years on production, no includeSubDomains.
+max_age = 63072000
+
+[age]
+# SOPS recipients of this environment (K-1, owner action R-14); placeholder until then.
+recipients = "age1placeholder-production-recipient-k1"
+
+[buckets]
+pg = "metrilark-production-pg"
+ch = "metrilark-production-ch"
+exports = "metrilark-production-exports"
+evidence = "metrilark-production-evidence"
+repo2 = "metrilark-production-repo2"
+
+[memory.main]
+# mem_limit of the main node's data services (ADR-0009, ADR-0001 §2). The
+# ClickHouse server budget is 12 GiB (ADR-0006 п. 11); the container gets
+# headroom above it. control-pg has no ADR figure yet: 4 GiB on a 32/64 GB
+# node, shared_buffers 1 GB (4-09 S8).
+control_pg = "4g"
+journal_pg = "3g"
+journal_guard = "128m"
+clickhouse = "14g"
+# Applications (S10): no ADR figure on the main node yet; ingest as on the
+# secondary, the worker with room for its batches. 5-02 sets the budgets.
+api = "512m"
+ingest = "256m"
+worker = "1g"
+salt_rotator = "128m"
+web = "512m"
+caddy = "256m"
+
+[memory.secondary]
+# ADR-0009 «Память второго узла»: the replica 2 GiB, the journal standby
+# 1 GiB (the promote runbook raises it to 3 GiB), the guard within 256 MiB.
+control_pg = "2g"
+journal_pg = "1g"
+journal_guard = "128m"
+# ADR-0009: ingestion №2 and the standby worker.
+ingest = "256m"
+worker = "512m"
+caddy = "256m"
+
+[journal]
+# The journal LV (S13) and its two PGDATA slots. Paths and accounts are the
+# constants of crates/ops/src/restore/core/promote_actor.rs; infra-policy
+# compares them. The uids are fixed so cloud-init (S13) creates the same
+# accounts on every node.
+root = "/srv/journal"
+slot_a_account = "metrilark-journal-a"
+slot_a_uid = 2101
+slot_b_account = "metrilark-journal-b"
+slot_b_uid = 2102
+port = 5433
+database = "metrilark_journal"
+
+[data]
+# Bind mounts on the node's NVMe (ADR-0009 «Развёртывание») and the subnet
+# of the data network. The node's secrets stay in /etc/metrilark/secrets on
+# LUKS (S13), the same path everywhere.
+control_pg_dir = "/srv/control-pg"
+clickhouse_dir = "/srv/clickhouse"
+caddy_dir = "/srv/caddy"
+# Observability (S12): data of the secondary's monitoring, Alloy's read
+# positions on both nodes, the textfile collector's directory (S15 writes it).
+prometheus_dir = "/srv/prometheus"
+prometheus_targets_dir = "/etc/metrilark/prometheus-targets"
+loki_dir = "/srv/loki"
+grafana_dir = "/srv/grafana"
+alloy_dir = "/srv/alloy"
+textfile_dir = "/var/lib/metrilark/textfile"
+compose_cidr = "172.30.0.0/24"
+control_pg_port = 5432
+clickhouse_port = 8123
+
+# The tracker scripts Caddy serves (S14): root writes them, Caddy reads.
+tracker_dir = "/srv/tracker"
+# pgBackRest's async queue of control-pg (S15b): it outlives a restart.
+pgbackrest_spool_dir = "/srv/pgbackrest-spool"
+# clickhouse_backup.prom of the sidecar (uid 101), copied into textfile_dir by
+# host/backup.sh, which root writes (S15c).
+ch_backup_textfile_dir = "/srv/ch-backup-textfile"
+[pgbackrest]
+# control-pg's stanza and repositories (ADR-0008 п. 4, S15b): repo1 is the
+# backup project in FSN1, repo2 the second provider (O-13), on the NBG1
+# fallback until the owner names it. Hosts without a scheme, as pgBackRest
+# takes them. Backups from the primary until the replica exists (S9*).
+stanza = "metrilark"
+repo1_host = "fsn1.your-objectstorage.com"
+repo1_region = "fsn1"
+repo2_host = "nbg1.your-objectstorage.com"
+repo2_region = "nbg1"
+backup_standby = "n"
+
+[images]
+# Bases by multi-arch index digest: the journal base and ClickHouse are the
+# ones the dev compose and the local stand run. The Metrilark images carry
+# the git sha that scripts/release.sh (S14) builds; until then a tag that
+# exists nowhere, so nothing starts by accident.
+postgres = "postgres:18.6-bookworm@sha256:f1ea2a1a4fb7b68d4836be1fdcb8a6466a89b072158bf9d97663600538c294c5"
+clickhouse = "clickhouse/clickhouse-server:26.8@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7"
+journal = "metrilark-journal:unreleased"
+app = "metrilark-app:unreleased"
+web = "metrilark-web:unreleased"
+caddy = "metrilark-caddy:unreleased"
+# PostgreSQL of images.postgres with pgBackRest (S15b), for control-pg on both nodes.
+control_pg = "metrilark-control-pg:unreleased"
+# The ClickHouse backup sidecar (S15c): CLICKHOUSE_BACKUP_IMAGE with age.
+ch_backup = "metrilark-ch-backup:unreleased"
+
+[app]
+# Settings of the application services (S10) that are not addresses or
+# secrets. The journal epoch is the active generation of the host record
+# (ADR-0001 §4а): the promote runbook raises it with the release.
+journal_epoch = 1
+# The journal LV, 40 GiB (ADR-0001 §2): the budget sampler's volume.
+sampler_volume_bytes = 42949672960
+sdk_releases = '["browser/0.1.0","node/0.1.0"]'
+# Caddy's fixed address on the data network (S11): the only trusted proxy.
+caddy_address = "172.30.0.10"
+# The transactional mail relay waits for the owner's provider (O-3).
+smtp_host = "smtp.invalid"
+smtp_port = 587
+# The bounce mailbox reader (ADR-0003) waits for the owner's provider (O-3):
+# `disabled` keeps the poll stale (alert) and does not read the mounted key.
+bounce_provider = "disabled"
+mail_from = "robot@metrilark.invalid"
+
+[s3]
+# Endpoints of the Object Storage projects (S4): exports in FSN1; evidence
+# (lifecycle copy, ledger/ archive) on the NBG1 fallback until O-13.
+exports_endpoint = "https://fsn1.your-objectstorage.com"
+exports_region = "fsn1"
+evidence_endpoint = "https://nbg1.your-objectstorage.com"
+evidence_region = "nbg1"
+# The backup project in FSN1 (buckets pg and ch): the ClickHouse copies and
+# the manifests' source bucket (S15c).
+backup_endpoint = "https://fsn1.your-objectstorage.com"
+backup_region = "fsn1"
+
+# The host (S12, S13): the gid of the docker group, which Alloy and cAdvisor
+# join to read the Docker API. Debian assigns it at install; S13 fixes it.
+[host]
+# Where the release puts a node's rendered directory (S14) and host/apply.sh
+# installs from (S13).
+deploy_dir = "/opt/metrilark"
+wireguard_port = 51820
+# The group of the containers' uid 65532: it may connect to the slot actors'
+# sockets (4-07 S19b).
+worker_gid = 65532
+docker_gid = 990
+# The operator's node key (R-21, owner action): sshd runs `metrilark-host --ssh`
+# for it and nothing else, and only from this address list (a comma-separated
+# list of CIDRs, OpenSSH `from=`). A documentation address until 6-01. The key
+# is the public half only (`ssh-ed25519 AAAA...`); PENDING-6-01 installs none.
+operator_ssh_from = "198.51.100.10/32"
+node_step_public_key = "PENDING-6-01"
+
+# The disks (S13b): the journal's own file system (ADR-0001 §2), XFS on the
+# node's LUKS volume, no LVM snapshots.
+journal_lv_size = "40G"
+# The Debian 13 image of Hetzner's rescue system (ls /root/images), 6-01.
+installimage_image = "PENDING-6-01"
+# Public half of the separate dropbear key that unlocks LUKS from the
+# initramfs (K-3, ADR-0009); its private half stays offline.
+dropbear_public_key = "PENDING-6-01"
+# Tang on the secondary's public address (ADR-0009), only for main's IPv4.
+tang_port = 7500
+
+[docker]
+# Docker Engine and the Compose plugin on the nodes (4-09 S14), from Docker's
+# apt repository for Debian 13, exact versions; host/apply.sh installs and
+# holds them and refuses a key of another fingerprint. Compose as ADR-0009
+# (infra-policy rule docker-pins compares).
+repository = "https://download.docker.com/linux/debian"
+suite = "trixie"
+key_fingerprint = "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+engine = "5:29.10.2-1~debian.13~trixie"
+containerd = "2.4.3-1~debian.13~trixie"
+compose = "5.7.0-1~debian.13~trixie"
+
+# Alert mail (ADR-0009, R-12): Grafana sends it itself; real addresses are
+# the owner's (owner-actions), placeholders until then.
+[alerts]
+from = "grafana@metrilark.invalid"
+email = "alerts@metrilark.invalid"
+pager = "pager@metrilark.invalid"

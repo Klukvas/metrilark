@@ -1,0 +1,6 @@
+﻿"dimension_value","is_other","metric","unit","value","numerator","denominator","estimate","reason"
+"desktop",false,"visitors","visitor_days",1,,,true,
+"desktop",false,"visits","count",1,,,true,
+"desktop",false,"pageviews","count",2,,,false,
+"desktop",false,"events","count",0,,,false,
+"desktop",false,"bounce_rate","fraction",0.0,0,1,true,

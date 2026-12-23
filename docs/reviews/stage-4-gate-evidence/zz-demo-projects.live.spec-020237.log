@@ -1,0 +1,12 @@
+start 2026-12-20T02:02:37Z e2e-live/zz-demo-projects.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-demo-projects.live.spec.ts:11:1 › demo organization projects page is unchanged
+[chromium-live] › e2e-live/zz-demo-projects.live.spec.ts:11:1 › demo organization projects page is unchanged
+demo 390 light: alerts 0; deleting entries 2
+
+demo 1440 dark: alerts 0; deleting entries 2
+
+  1 passed (2.3s)
+exit 0 end 2026-12-20T02:02:40Z

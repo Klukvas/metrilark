@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:sdk_deprecation_release_projects*/ SELECT project_id FROM public.sdk_version_seen WHERE sdk_name=$1 AND major=$2 AND minor=$3 AND patch=$4 AND last_seen_at>now()-interval '30 days' AND (source_class='trusted_server' OR hours_seen>=24)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "sdk_version_seen",
+            "name": "project_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int2",
+        "Int2",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "eb1ebc975cd62e183407ae432739de95350599a56966e992b1538d4df0882bd8"
+}

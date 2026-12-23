@@ -1,0 +1,8 @@
+# Tang (ADR-0009) on this node's public address and its own port instead of
+# Debian's :80, which is Caddy's. The Hetzner Firewall (S3) and nftables admit
+# only main's public IPv4. host/apply.sh installs this before the package, so
+# tangd never listens on :80. The keys stay in /var/lib/tang, never copied.
+[Socket]
+ListenStream=
+ListenStream=${METRILARK_SELF_PUBLIC_IPV4}:${METRILARK_HOST_TANG_PORT}
+FreeBind=yes

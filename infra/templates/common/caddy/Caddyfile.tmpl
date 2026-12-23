@@ -1,0 +1,18 @@
+# Caddy of a deployed node (4-09 S11): the repository Caddyfile unchanged
+# (config/caddy/Caddyfile, copied next to this file by infra/render.py),
+# after the one snippet it leaves to the deployment.
+#
+# tls_dns: certificates by ACME DNS-01 through the zone's DNS API (D-4,
+# Hetzner Cloud DNS), so no node has to answer HTTP-01 or TLS-ALPN-01 for
+# the other, and ingest. on two addresses gets its certificate on both. The
+# token reaches only Caddy, as a file (dns-acme-token, K-10): a project token
+# that can edit this one zone and nothing else. tls_staging and
+# tls_production import it; the snippet has to exist before the file that
+# uses it is read.
+(tls_dns) {
+	tls {
+		dns hetzner {file./run/secrets/dns-acme-token}
+	}
+}
+
+import /etc/caddy/Caddyfile.common

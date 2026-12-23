@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_domains_delete*/ DELETE FROM public.project_domain WHERE project_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b3c85a923dca2f71451baf9c3e5c06000147797107b84f354717acf9419b85ca"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_name_update*/ UPDATE public.user SET name=$2 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bb0523810fd203d72f3b50f9353027ea45a78ea0cbcb24dcd32f7da61e13e49a"
+}

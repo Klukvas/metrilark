@@ -1,0 +1,4 @@
+Mounted at /run/pgbackrest while the stand's pgBackRest is not provisioned:
+without a `stanza` file here control-pg-start.sh leaves WAL archiving off.
+scripts/ci/stand_pg_backup_checks.py points STAND_PGBACKREST_DIR at the
+values it writes instead (4-07 S7).

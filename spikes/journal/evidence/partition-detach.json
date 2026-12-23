@@ -1,0 +1,89 @@
+{
+  "run_id": 1794504932619361000,
+  "version": "180006",
+  "reader_pid": 257,
+  "reader_touched": [
+    [
+      "0",
+      "intact"
+    ]
+  ],
+  "ddl_pid": 258,
+  "pending_observed": true,
+  "phase2_state": [
+    [
+      "258",
+      null,
+      null,
+      "virtualxid",
+      "ALTER TABLE journal.detach_keys DETACH PARTITION journal.detach_old CONCURRENTLY"
+    ]
+  ],
+  "phase2_locks": [],
+  "horizon_samples": [
+    [
+      [
+        "838",
+        "838",
+        null
+      ]
+    ],
+    [
+      [
+        "839",
+        "839",
+        null
+      ]
+    ],
+    [
+      [
+        "840",
+        "840",
+        null
+      ]
+    ],
+    [
+      [
+        "841",
+        "841",
+        null
+      ]
+    ]
+  ],
+  "interrupt": {
+    "rows": [],
+    "commands": [],
+    "notices": [],
+    "errors": [
+      {
+        "S": "ERROR",
+        "V": "ERROR",
+        "C": "57014",
+        "M": "canceling statement due to user request",
+        "F": "postgres.c",
+        "L": "3464",
+        "R": "ProcessInterrupts"
+      }
+    ]
+  },
+  "pending_after_interrupt": [
+    [
+      "true"
+    ]
+  ],
+  "finalize": {
+    "rows": [],
+    "commands": [
+      "ALTER TABLE"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "data_after": [
+    [
+      "0",
+      "intact"
+    ]
+  ],
+  "outcome": "PASS"
+}

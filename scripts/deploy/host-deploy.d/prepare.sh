@@ -1,0 +1,185 @@
+# shellcheck shell=bash
+# host-deploy.sh, prepare.sh — sourced by scripts/deploy/host-deploy.sh only.
+# Steps pull, secrets, install, backup and data.
+
+# --- step: pull --------------------------------------------------------------
+
+pull_locked_image() {
+  # $1 images.<key>, $2 <ns>/metrilark-X:<tag>@sha256:<digest>
+  local key="$1" ref="$2" tag digest_ref pulled held
+  [[ "$key" =~ ^images\.[a-z_]+$ && "$ref" =~ ^[a-z0-9._/-]+/metrilark-[a-z-]+:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}$ ]] \
+    || die "images.lock: '$key $ref' is not a pinned Metrilark image"
+  tag="${ref%@*}"
+  digest_ref="${tag%:*}@${ref#*@}"
+  grep -qF "\"$tag\"" "$NODE_DIR/compose.json" || die "images.lock pins $tag, which compose.json does not run"
+  docker pull --quiet "$digest_ref" >/dev/null
+  pulled="$(docker image inspect --format '{{.Id}}' "$digest_ref")"
+  held="$(docker image ls --quiet --no-trunc "$tag")"
+  if [[ -n "$held" && "$held" != "$pulled" && "$tag" == *:content-* ]]; then
+    die "the host holds $tag as $held, the lock pins $pulled: a content tag never changes its image"
+  fi
+  docker tag "$digest_ref" "$tag"
+  [[ "$(docker image inspect --format '{{.Id}}' "$tag")" == "$pulled" ]] || die "$tag is not the pinned image after tagging"
+}
+
+pull() {
+  local key ref
+  while read -r key ref; do
+    [[ -n "$key" ]] || continue
+    pull_locked_image "$key" "$ref"
+  done <"$RELEASE_DIR/images.lock"
+  # The other images are pinned by digest in the render (postgres, ClickHouse).
+  bash "$NODE_DIR/host/compose.sh" config --images | grep '@sha256:' | sort -u | xargs -r -n1 docker pull --quiet >/dev/null
+  control_plane_guard preflight
+}
+
+# --- step: secrets -----------------------------------------------------------
+
+secrets() {
+  # Generated values first (never changed once made), then the escrow, which
+  # fails closed before any data exists; then the files of the containers.
+  python3 -I "$RELEASE_DIR/scripts/deploy/host_secrets.py" generate --store "$STORE"
+  local status=0
+  (cd "$NODE_DIR" && bash host/single-escrow.sh "$STORE/generated.env") || status=$?
+  ((status == 0)) || refuse "the escrow of generated.env failed (host/single-escrow.sh exit $status): nothing more is done"
+  install -d -o 0 -g 0 -m 0700 "$SECRETS"
+  install_secret_files
+}
+
+install_secret_files() {
+  # Unpacked beside the files, then each moved in by rename. Files the
+  # manifest no longer names are reported by name and kept: deleting a secret
+  # is a person's decision.
+  local incoming name wanted stale=""
+  incoming="$(mktemp -d "$SECRETS/.incoming.XXXXXX")"
+  secrets_env | python3 -I "$RELEASE_DIR/scripts/release_secrets.py" tar --node single --render "$RELEASE_DIR" \
+    | tar -x -C "$incoming"
+  wanted="$(file_names "$incoming")"
+  while read -r name; do
+    [[ -z "$name" ]] || mv -f "$incoming/$name" "$SECRETS/$name"
+  done <<<"$wanted"
+  rmdir "$incoming"
+  stale="$(stale_names "$SECRETS" "$wanted")"
+  [[ -z "$stale" ]] || note "secrets: files no longer in the manifest, kept (remove by hand when sure): $stale"
+}
+
+file_names() { find "$1" -mindepth 1 -maxdepth 1 -type f ! -name '.*' -exec basename {} \; | LC_ALL=C sort; }
+
+stale_names() {
+  # $1 directory, $2 the wanted names (one a line): the other file names, on one line.
+  file_names "$1" | grep -vxF -e "${2:-/}" | tr '\n' ' ' | sed 's/ $//' || true
+}
+
+# --- step: install (restore reuses activate) ---------------------------------
+
+point_deploy_dir() {
+  # $1 the release's node directory: /opt/metrilark becomes a link to it, by rename.
+  if [[ -d "$DEPLOY_DIR" && ! -L "$DEPLOY_DIR" ]]; then
+    note "$DEPLOY_DIR is a directory, not a release link: kept as $DEPLOY_DIR.replaced"
+    rm -rf "$DEPLOY_DIR.replaced"
+    mv "$DEPLOY_DIR" "$DEPLOY_DIR.replaced"
+  fi
+  ln -sfn "$1" "$DEPLOY_DIR.new"
+  mv -T "$DEPLOY_DIR.new" "$DEPLOY_DIR"
+}
+
+activate() {
+  # The release's directory behind /opt/metrilark, its actor binaries, then
+  # host/apply.sh through the link (the copy timers need that path).
+  # repo-idle first (release.sh activate): a running repo-detach holds the pgBackRest lock.
+  bash "$NODE_DIR/host/backup.sh" repo-idle
+  point_deploy_dir "$NODE_DIR"
+  install -d -m 0755 "$ACTOR_BIN"
+  install -o 0 -g 0 -m 0755 "$RELEASE_DIR"/host-bin/* "$ACTOR_BIN/"
+  bash "$DEPLOY_DIR/host/apply.sh"
+}
+
+install_release() { activate; }
+
+# --- step: backup ------------------------------------------------------------
+
+stanza_state() {
+  # present, missing (pgBackRest's own "missing stanza path", code 1 of `info`)
+  # or a failure: an answer that is neither is never read as "no stanza".
+  # repo1 only: repo2's keys stay placeholders on the single host.
+  local answer
+  answer="$(docker exec -u "$CONTROL_PG_UID" "$PROJECT-control-pg-1" pgbackrest --stanza="$(stanza)" \
+    --repo=1 --output=json info)" || return 1
+  python3 -I -c 'import json, sys
+stanzas = json.loads(sys.stdin.read())
+codes = {s.get("status", {}).get("code") for s in stanzas}
+if len(stanzas) != 1 or len(codes) != 1:
+    sys.exit(1)
+print("missing" if codes == {1} else "present")' <<<"$answer"
+}
+
+backup_needed() {
+  # From the system, never from the release log: no backup only while there is
+  # nothing to copy (control-pg never initialised) or nowhere yet to copy it to
+  # (no stanza: the data step creates it). Anything else copies. The data step
+  # writes the repo2 marker before stanza-create, so no marker means no stanza
+  # yet: a first run that stopped between initdb and stanza-create reruns.
+  local state
+  control_pg_initialised || { note "control-pg has no PG_VERSION: no data to copy yet"; return 1; }
+  if [[ ! -f "$(at "$REPO2_MARKER")" ]]; then
+    note "control-pg has data but repo2 is not detached yet, so no stanza exists: step data creates it; no backup is possible before"
+    return 1
+  fi
+  state="$(stanza_state)" || die "cannot read the pgBackRest stanza of control-pg: refusing to migrate without a backup"
+  [[ "$state" == missing ]] || return 0
+  note "control-pg has data but no pgBackRest stanza yet: step data creates it; no backup is possible before"
+  return 1
+}
+
+backup() {
+  backup_needed || return 0
+  bash "$DEPLOY_DIR/host/backup.sh" pg
+}
+
+# --- step: data --------------------------------------------------------------
+
+initdb_once() {
+  # $1 service, $2 host PGDATA, $3 PGDATA in the container, $4 the superuser's secret.
+  local service="$1" host_dir="$2" inner="$3" secret="$4" uid image
+  [[ ! -s "$host_dir/PG_VERSION" ]] || return 0
+  [[ -z "$(ls -A "$host_dir")" ]] || die "$host_dir has files but no PG_VERSION: look before anything is removed"
+  uid="$(service_uid "$service")"
+  image="$(service_image "$service")"
+  note "$service: initdb in $host_dir (uid $uid)"
+  secret_value "$secret" | docker run --rm --interactive --network none --read-only --tmpfs /tmp \
+    --cap-drop ALL --security-opt no-new-privileges --user "$uid:$uid" --volume "$host_dir:$inner" \
+    --entrypoint initdb "$image" --pgdata="$inner" --username=postgres --pwfile=/dev/stdin \
+    --encoding="$INITDB_ENCODING" --locale="$INITDB_LOCALE" --auth-local=trust --auth-host=reject >/dev/null
+}
+
+data_service_names() {
+  # Every service but the applications, the guards, Caddy; slot B only once it
+  # holds a basebackup (step migrate makes it).
+  local services
+  services="$(bash "$DEPLOY_DIR/host/compose.sh" config --services | grep -vE "$APP_SERVICES|$GUARDS|$EDGE|$STANDBY" || true)"
+  standby_initialised && services+=$'\n'journal-pg-b
+  echo "$services"
+}
+
+single_repository() {
+  # repo2 is detached before stanza-create: create and check run on every
+  # repository of the config, and repo2's keys are placeholders (M5).
+  if [[ ! -f "$REPO2_MARKER" ]]; then
+    bash "$DEPLOY_DIR/host/backup.sh" repo-detach 2 "$REPO2_REASON"
+  fi
+  grep -qx 'repo=2' "$REPO2_MARKER" || die "$REPO2_MARKER does not say repo=2: look at it before deploying"
+  docker exec -u "$CONTROL_PG_UID" "$PROJECT-control-pg-1" pgbackrest --stanza="$(stanza)" stanza-create
+  bash "$DEPLOY_DIR/host/backup.sh" check
+}
+
+data_services() {
+  compose_hash_self_test
+  control_plane_guard data
+  clickhouse_compose_guard
+  initdb_once control-pg "$CONTROL_PG_DIR" "$CONTROL_PG_PGDATA" control-pg-admin
+  initdb_once journal-pg-a "$JOURNAL_ROOT/slot_a/pgdata" "$JOURNAL_ROOT/slot_a/pgdata" journal-admin
+  local -a services
+  mapfile -t services < <(data_service_names)
+  bash "$DEPLOY_DIR/host/compose.sh" up --detach --wait --no-deps "${services[@]}"
+  single_repository
+}

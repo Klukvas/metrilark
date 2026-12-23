@@ -1,0 +1,143 @@
+{
+  "$comment": "5-02 load profiles: the single source for the k6 scripts (open()), tests/load/run.py and tests/load/profiles_test.py. Rates are per second over the whole stand; one ingest request carries one event, so EPS equals requests per second. Limits scale per live ingest instance by 1.1/n_live (crates/ingestion/src/admission/nominal.rs), so the service-wide global ceiling is 600 × 1.1 = 660 EPS when every live instance gets traffic. k6_cpus is the generator's --cpus inside a ~5-CPU Docker VM (capacity.md). slo_eps_tolerance is the harness's own allowance for snapshot-based window edges (an open-model 500 EPS run must stay a counted window), not a document value. ceiling_tolerance: no tolerance is documented for the limiter («допуск не задокументирован»); see docs/reviews/performance.md for the derivation.",
+  "schema": "metrilark.load.profiles.v1",
+  "slo": {
+    "ingest_ack_p95_ms": 200,
+    "freshness_p95_s": 60,
+    "source": "docs/operations/README.md (SLO and «Соответствие SLO за период»), docs/architecture/capacity.md §2 (RSS)"
+  },
+  "rss_budget_mib": {
+    "INGEST": 256,
+    "INGEST_B": 256,
+    "WORKER": 512,
+    "API": 384
+  },
+  "global_ceiling_eps": 660,
+  "profiles": {
+    "baseline_40": {
+      "script": "ingest",
+      "source": "ADR-0009 (40 EPS)",
+      "proves": "SLO windows, RSS and journal accounting at a quiet rate",
+      "does_not_prove": "anything about capacity",
+      "k6_cpus": 1,
+      "duration_s": 600,
+      "scenarios": {
+        "events": {"kind": "events", "rate": 40, "duration_s": 600}
+      },
+      "allowed_status": {"events": [202]},
+      "thresholds": {
+        "http_req_duration{scenario:events,expected_response:true}": ["p(95)<200"],
+        "accepted_requests{scenario:events}": ["rate>=0.999"],
+        "refused_ip_prefix": ["count==0"],
+        "unexpected_status": ["count==0"]
+      },
+      "runner": {"rss_roles": ["INGEST", "INGEST_B", "WORKER", "API"], "freshness": true, "journal_check": true,
+                 "slo_windows": true, "slo_eps_tolerance": 0.005}
+    },
+    "steady_500": {
+      "script": "ingest",
+      "source": "ADR-0009, capacity.md (500 EPS × 30 min, decision 2-14)",
+      "proves": "the 500 EPS target on this stand: SLO windows, RSS of every process, freshness, no lost event",
+      "does_not_prove": "the range above 500 up to 600 EPS, or production capacity (single host)",
+      "k6_cpus": 1,
+      "duration_s": 1800,
+      "scenarios": {
+        "events": {"kind": "events", "rate": 500, "duration_s": 1800}
+      },
+      "allowed_status": {"events": [202]},
+      "thresholds": {
+        "http_req_duration{scenario:events,expected_response:true}": ["p(95)<200"],
+        "accepted_requests{scenario:events}": ["rate>=0.999"],
+        "refused_ip_prefix": ["count==0"],
+        "unexpected_status": ["count==0"]
+      },
+      "runner": {"rss_roles": ["INGEST", "INGEST_B", "WORKER", "API"], "freshness": true, "journal_check": true,
+                 "slo_windows": true, "slo_eps_tolerance": 0.005}
+    },
+    "above_ceiling": {
+      "script": "ingest",
+      "source": "ADR-0009 (> 600 EPS), ADR-0004 п. 5 (global ceiling, 503 + Retry-After), stage-5.md 5-02",
+      "proves": "the global ceiling admits ≈ 660 EPS, refuses the rest with 503 global_ceiling + Retry-After, writes nothing beyond it and keeps every process in budget",
+      "does_not_prove": "behaviour with several live instances unless the stand runs them",
+      "k6_cpus": 1,
+      "duration_s": 720,
+      "scenarios": {
+        "events": {"kind": "events", "stages": [[60, 500], [60, 800], [600, 800]]}
+      },
+      "allowed_status": {"events": [202, 503]},
+      "thresholds": {
+        "http_req_duration{scenario:events,expected_response:true}": ["p(95)<200"],
+        "refused_unavailable": ["count>0"],
+        "retry_after_missing": ["count==0"],
+        "refused_ip_prefix": ["count==0"],
+        "unexpected_status": ["count==0"]
+      },
+      "runner": {"rss_roles": ["INGEST", "INGEST_B", "WORKER", "API"], "freshness": false, "journal_check": true,
+                 "ceiling_settle_s": 180, "ceiling_window_s": 60, "ceiling_floor": 0.95, "ceiling_tolerance": 0.01,
+                 "unavailable_reasons_allowed": ["global_ceiling"],
+                 "unavailable_reasons_required": ["global_ceiling"]}
+    },
+    "abuse_5000": {
+      "script": "ingest",
+      "source": "ADR-0009 (abuse 5000 rps × 10 min)",
+      "proves": "a 5000 rps flood against one trial tenant is refused without hurting a 40 EPS neighbour or ingest memory",
+      "does_not_prove": "a distributed flood from many prefixes, or the server-side SLO windows (input above 500 EPS is outside the SLO)",
+      "k6_cpus": 3,
+      "duration_s": 600,
+      "scenarios": {
+        "abuse": {"kind": "abuse", "rate": 5000, "duration_s": 600},
+        "events": {"kind": "events", "rate": 40, "duration_s": 600}
+      },
+      "allowed_status": {"abuse": [202, 401, 429, 503], "events": [202]},
+      "thresholds": {
+        "http_req_duration{scenario:events,expected_response:true}": ["p(95)<200"],
+        "accepted_requests{scenario:events}": ["rate>=0.99"],
+        "retry_after_missing": ["count==0"],
+        "unexpected_status": ["count==0"]
+      },
+      "runner": {"rss_roles": ["INGEST", "INGEST_B"], "freshness": false, "journal_check": false}
+    },
+    "login_abuse_1000": {
+      "script": "login",
+      "source": "ADR-0003 (k6 login abuse 1000 req/s, API RSS < 384 MiB, ingestion p95 not degraded; Argon2 ≈ 50 ms)",
+      "proves": "1000 wrong-password logins/s from 508 synthetic prefixes over 500 unknown addresses keep API memory in budget, answer only 401/429/503 with Retry-After, and do not degrade a 40 EPS ingest neighbour; Argon2 runs until the per-prefix, per-address and global limiters close",
+      "does_not_prove": "the Argon2 time of ≈ 50 ms (hardware-specific, 6-01), lockout of real accounts, or Caddy in the path (requests go straight to the API so the synthetic prefixes count)",
+      "k6_cpus": 1,
+      "duration_s": 600,
+      "scenarios": {
+        "login": {"kind": "login", "rate": 1000, "duration_s": 600},
+        "events": {"kind": "events", "rate": 40, "duration_s": 600}
+      },
+      "allowed_status": {"login": [401, 429, 503], "events": [202]},
+      "thresholds": {
+        "http_req_duration{scenario:events,expected_response:true}": ["p(95)<200"],
+        "accepted_requests{scenario:events}": ["rate>=0.99"],
+        "retry_after_missing": ["count==0"],
+        "unexpected_status": ["count==0"]
+      },
+      "runner": {"rss_roles": ["API", "INGEST", "INGEST_B"], "freshness": false, "journal_check": false,
+                 "slo_windows": true, "slo_eps_tolerance": 0.005}
+    },
+    "worker_replay": {
+      "script": "ingest",
+      "source": "capacity.md, stage-5.md 5-02 (worker ≥ 2000 EPS replay of a backlog)",
+      "proves": "the worker's drain rate over a 150 000-event backlog",
+      "does_not_prove": "sustained catch-up of the documented ≈ 5.37 M-event hour with a 4 GiB journal (see docs/reviews/performance.md)",
+      "k6_cpus": 1,
+      "duration_s": 300,
+      "scenarios": {
+        "events": {"kind": "events", "rate": 500, "duration_s": 300}
+      },
+      "allowed_status": {"events": [202]},
+      "thresholds": {
+        "http_req_duration{scenario:events,expected_response:true}": ["p(95)<200"],
+        "accepted_requests{scenario:events}": ["rate>=0.999"],
+        "refused_ip_prefix": ["count==0"],
+        "unexpected_status": ["count==0"]
+      },
+      "runner": {"rss_roles": ["WORKER", "INGEST"], "freshness": false, "journal_check": true,
+                 "slo_windows": true, "slo_eps_tolerance": 0.005,
+                 "hold_worker_s": 300, "drain_eps_min": 2000, "drain_timeout_s": 900}
+    }
+  }
+}

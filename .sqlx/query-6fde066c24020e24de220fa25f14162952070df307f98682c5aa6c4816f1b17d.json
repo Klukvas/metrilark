@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_property_keys_held*/ SELECT key_name,held_at FROM public.registry_hold WHERE kind='property_key' AND project_id=$1 AND confirmed_at IS NULL AND voided_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "registry_hold",
+            "name": "key_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "held_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "registry_hold",
+            "name": "held_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "6fde066c24020e24de220fa25f14162952070df307f98682c5aa6c4816f1b17d"
+}

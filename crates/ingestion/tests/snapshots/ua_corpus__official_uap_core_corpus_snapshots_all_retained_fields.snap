@@ -1,0 +1,83 @@
+---
+source: crates/ingestion/tests/ua_corpus.rs
+expression: outputs
+---
+{
+  "Android/Android 3.0": {
+    "browser_family": "Android",
+    "browser_major": "3",
+    "os_family": "Android",
+    "os_major": "3",
+    "device_type": "tablet"
+  },
+  "Android/Mobile": {
+    "browser_family": "Android",
+    "browser_major": "2",
+    "os_family": "Android",
+    "os_major": "2",
+    "device_type": "mobile"
+  },
+  "Apple Watch App/Watch3,4": {
+    "browser_family": "Apple Watch App",
+    "browser_major": "3",
+    "os_family": "WatchOS",
+    "os_major": "5",
+    "device_type": "unknown"
+  },
+  "Chrome Mobile/Android": {
+    "browser_family": "Chrome Mobile",
+    "browser_major": "18",
+    "os_family": "Android",
+    "os_major": "4",
+    "device_type": "mobile"
+  },
+  "Chrome/Google Web Preview": {
+    "browser_family": "Chrome",
+    "browser_major": "27",
+    "os_family": "Linux",
+    "os_major": null,
+    "device_type": "bot"
+  },
+  "Firefox/Ubuntu": {
+    "browser_family": "Firefox",
+    "browser_major": "3",
+    "os_family": "Ubuntu",
+    "os_major": "10",
+    "device_type": "desktop"
+  },
+  "Googlebot/Googlebot": {
+    "browser_family": "Googlebot",
+    "browser_major": "2",
+    "os_family": null,
+    "os_major": null,
+    "device_type": "bot"
+  },
+  "Mobile Safari/iPad": {
+    "browser_family": "Mobile Safari",
+    "browser_major": "4",
+    "os_family": "iOS",
+    "os_major": "3",
+    "device_type": "tablet"
+  },
+  "Mobile Safari/iPod": {
+    "browser_family": "Mobile Safari",
+    "browser_major": "5",
+    "os_family": "iOS",
+    "os_major": "4",
+    "device_type": "mobile"
+  },
+  "Other/SomethingWeNeverKnewExisted": {
+    "browser_family": null,
+    "browser_major": null,
+    "os_family": null,
+    "os_major": null,
+    "device_type": "unknown"
+  },
+  "Safari/Version/5": {
+    "browser_family": "Safari",
+    "browser_major": "5",
+    "os_family": "Mac OS X",
+    "os_major": "10",
+    "device_type": "desktop"
+  }
+}

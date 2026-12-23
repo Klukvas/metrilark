@@ -1,0 +1,200 @@
+rule_files:
+  - ../alerting/ingest.yml
+evaluation_interval: 30s
+tests:
+  - name: stale flush on a live instance fires
+    interval: 30s
+    input_series:
+      - series: 'ingest_report_last_success_timestamp{job="ingest",instance="ingest-1"}'
+        values: '0x20'
+      - series: 'up{job="ingest",instance="ingest-1"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ingest_report_flush_stale
+        exp_alerts:
+          - exp_labels: {severity: alert, job: ingest, instance: ingest-1}
+            exp_annotations:
+              summary: "Ingest outcome flush has not succeeded for more than 180 s"
+  - name: fresh flush stays quiet
+    interval: 30s
+    input_series:
+      - series: 'ingest_report_last_success_timestamp{job="ingest",instance="ingest-1"}'
+        values: '0+30x20'
+      - series: 'up{job="ingest",instance="ingest-1"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: ingest_report_flush_stale
+        exp_alerts: []
+  - name: stopped instance is not this alert
+    interval: 30s
+    input_series:
+      - series: 'ingest_report_last_success_timestamp{job="ingest",instance="ingest-1"}'
+        values: '0x20'
+      - series: 'up{job="ingest",instance="ingest-1"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: ingest_report_flush_stale
+        exp_alerts: []
+  - name: healthy ingestion stays quiet
+    interval: 15s
+    input_series:
+      # Failures of the budget snapshot read are not record reads.
+      - series: 'ingest_cp_read_failures_total{job="ingest",instance="ingest-1",source="budget"}'
+        values: '0+1x80'
+      - series: 'ingest_cp_read_failures_total{job="ingest",instance="ingest-1",source="record"}'
+        values: '0x80'
+      - series: 'ingest_organizations_key_share_warning{job="ingest",instance="ingest-1"}'
+        values: '0x80'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '30+15x80'
+      - series: 'ingest_responses_total{job="ingest",instance="ingest-1",status="202",reason="ok"}'
+        values: '0+50x80'
+      - series: 'ingest_responses_total{job="ingest",instance="ingest-1",status="401",reason="unauthorized"}'
+        values: '0+1x80'
+      - series: 'sdk_seen_last_success_timestamp{job="ingest",instance="ingest-1"}'
+        values: '0+15x80'
+      - series: 'up{job="ingest",instance="ingest-1"}'
+        values: '1x80'
+      - series: 'visitor_salt_overdue_seconds{job="salt-rotator",instance="salt-1"}'
+        values: '0x80'
+    alert_rule_test:
+      - {eval_time: 20m, alertname: ingest_control_plane_read_failing, exp_alerts: []}
+      - {eval_time: 20m, alertname: ingest_org_key_share_high, exp_alerts: []}
+      - {eval_time: 20m, alertname: ingest_traffic_anomaly, exp_alerts: []}
+      - {eval_time: 20m, alertname: ingest_4xx_regression, exp_alerts: []}
+      - {eval_time: 20m, alertname: sdk_seen_flush_stale, exp_alerts: []}
+      - {eval_time: 20m, alertname: visitor_salt_destruction_overdue, exp_alerts: []}
+  - name: control plane reads keep failing
+    interval: 15s
+    input_series:
+      - series: 'ingest_cp_read_failures_total{job="ingest",instance="ingest-1",source="record_queue"}'
+        values: '0+2x80'
+      - series: 'ingest_cp_read_failures_total{job="ingest",instance="ingest-1",source="record_background"}'
+        values: '0+1x80'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ingest_control_plane_read_failing
+        exp_alerts:
+          - exp_labels: {severity: page, instance: ingest-1}
+            exp_annotations:
+              summary: "Ingestion keeps failing to read the control plane"
+              runbook_url: docs/operations/runbooks/promote-control-plane-journal.md#ingestion-не-читает-control-plane
+  - name: one failed control plane read does not page
+    interval: 15s
+    input_series:
+      - series: 'ingest_cp_read_failures_total{job="ingest",instance="ingest-1",source="record"}'
+        values: '0x9 1x70'
+    alert_rule_test:
+      - eval_time: 150s
+        alertname: ingest_control_plane_read_failing
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ingest_control_plane_read_failing
+        exp_alerts: []
+  - name: key share warning counts only from a fresh snapshot
+    interval: 30s
+    input_series:
+      - series: 'ingest_organizations_key_share_warning{job="ingest",instance="ingest-1"}'
+        values: '1x40'
+      - series: 'ingest_key_share_snapshot_valid_until_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '60+30x20 660x20'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ingest_org_key_share_high
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "An organization holds at least 50 % of the dedup keys"
+      - eval_time: 15m
+        alertname: ingest_org_key_share_high
+        exp_alerts: []
+  - name: traffic anomaly delivered, then old
+    interval: 1m
+    input_series:
+      - series: 'budget_sampler_quota_anomalies_delivered_total{job="ingest",instance="ingest-1"}'
+        values: '_x10 1x150'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ingest_traffic_anomaly
+        exp_alerts:
+          - exp_labels: {severity: alert, job: ingest, instance: ingest-1}
+            exp_annotations:
+              summary: "Traffic anomaly reported for a project: operator review"
+      - eval_time: 150m
+        alertname: ingest_traffic_anomaly
+        exp_alerts: []
+  - name: share of 401 triples against the week
+    interval: 20m
+    input_series:
+      - series: 'ingest_responses_total{job="ingest",instance="ingest-1",status="202",reason="ok"}'
+        values: '0+200x580'
+      - series: 'ingest_responses_total{job="ingest",instance="ingest-1",status="401",reason="unauthorized"}'
+        values: '0+2x530 1100+40x49'
+    alert_rule_test:
+      - eval_time: 10400m
+        alertname: ingest_4xx_regression
+        exp_alerts: []
+      - eval_time: 11400m
+        alertname: ingest_4xx_regression
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Share of 400 and 401 is more than 3 times the weekly baseline"
+  - name: sdk version flush is stale or never succeeded
+    interval: 10m
+    input_series:
+      - series: 'sdk_seen_last_success_timestamp{job="ingest",instance="ingest-1"}'
+        values: '0x30'
+      - series: 'up{job="ingest",instance="ingest-1"}'
+        values: '1x30'
+      - series: 'up{job="ingest",instance="ingest-2"}'
+        values: '1x30'
+      - series: 'up{job="ingest",instance="ingest-3"}'
+        values: '_x12 1x18'
+    alert_rule_test:
+      - eval_time: 170m
+        alertname: sdk_seen_flush_stale
+        exp_alerts: []
+      - eval_time: 200m
+        alertname: sdk_seen_flush_stale
+        exp_alerts:
+          - exp_labels: {severity: alert, job: ingest, instance: ingest-1}
+            exp_annotations:
+              summary: "SDK version flush has not succeeded for more than 3 h"
+          - exp_labels: {severity: alert, job: ingest, instance: ingest-2}
+            exp_annotations:
+              summary: "SDK version flush has not succeeded for more than 3 h"
+  - name: visitor salt past its destruction time
+    interval: 30s
+    input_series:
+      - series: 'visitor_salt_overdue_seconds{job="salt-rotator",instance="salt-1"}'
+        values: '0+30x40'
+      - series: 'visitor_salt_overdue_seconds{job="salt-rotator",instance="salt-2"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: visitor_salt_destruction_overdue
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: visitor_salt_destruction_overdue
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "A visitor salt past its destruction time has not been deleted for more than 15 min"
+              runbook_url: docs/operations/runbooks/privacy-reopen.md#ротатор-соли
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'ingest_traffic_anomaly: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'budget_sampler_quota_anomalies_delivered_total{job="ingest",instance="ingest-1"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: ingest_traffic_anomaly, exp_alerts: []}
+      - {eval_time: 170m, alertname: ingest_traffic_anomaly, exp_alerts: []}

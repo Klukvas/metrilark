@@ -1,0 +1,46 @@
+{
+  "run_id": 1794508481628181000,
+  "version": "180006",
+  "profiles": [
+    {
+      "batch": 1,
+      "source_raw_sha256": "767f69ff882a56627db3f431dc025eb50aa5ee515c515c24545c5662c5065465",
+      "scheduled_events": 60000,
+      "result_events": 60000,
+      "successful_events": 40913,
+      "failed_events": 19087,
+      "offered_eps": 1000,
+      "successful_eps_including_drain": 454.5831150519623,
+      "original_achieved_eps_measurement_window_actually": "all result events divided by offered window, including failures and drain; NOT successfulEPS",
+      "original_lookup_p95_ms": 168.399584,
+      "lookup_note": "includes zero for not-executed stages on failed requests; lower-bound adverse evidence when errors present"
+    },
+    {
+      "batch": 10,
+      "source_raw_sha256": "21334509fe87c97c174b1fb76d4ec56ad66a12fe1fa6b918bf43e1ab91ff794d",
+      "scheduled_events": 60000,
+      "result_events": 60000,
+      "successful_events": 60000,
+      "failed_events": 0,
+      "offered_eps": 1000,
+      "successful_eps_including_drain": 999.810227687033,
+      "original_achieved_eps_measurement_window_actually": "all result events divided by offered window, including failures and drain; NOT successfulEPS",
+      "original_lookup_p95_ms": 44.045,
+      "lookup_note": "includes zero for not-executed stages on failed requests; lower-bound adverse evidence when errors present"
+    },
+    {
+      "batch": 100,
+      "source_raw_sha256": "fd22959aa4db6fb315271139195d89ef07cecd52650a4d7af6cdbe02ef5e2122",
+      "scheduled_events": 300000,
+      "result_events": 300000,
+      "successful_events": 300000,
+      "failed_events": 0,
+      "offered_eps": 1000,
+      "successful_eps_including_drain": 1000.2222411868374,
+      "original_achieved_eps_measurement_window_actually": "all result events divided by offered window, including failures and drain; NOT successfulEPS",
+      "original_lookup_p95_ms": 33.876583000000004,
+      "lookup_note": "includes zero for not-executed stages on failed requests; lower-bound adverse evidence when errors present"
+    }
+  ],
+  "scope": "derived correction only; originals and numerical samples retained"
+}

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_budget_lock*/ SELECT pg_advisory_xact_lock($1,$2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pg_advisory_xact_lock",
+        "type_info": "Void",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "cedefe487dd9e78a8a30d6235511c394459c71a4f07196288bfceaee3e779a77"
+}

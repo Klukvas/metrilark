@@ -1,0 +1,225 @@
+{
+  "$comment": "Таблица «host → источник» для имени источника referrer (privacy.md, Referrer, шаг 4). Ключи — host в форме шага 3 (нижний регистр, punycode, без www. и завершающей точки) и имена пакетов android-app. Совпадение host — равенство или суффикс по границе метки, побеждает самый длинный ключ; пакет — только точно. Нет совпадения — источник равен host. Только публичные хосты массовых сервисов; меняется только релизом, version увеличивается при любом изменении.",
+  "version": 1,
+  "sources": [
+    {
+      "name": "Google",
+      "hosts": [
+        "google.com",
+        "google.de",
+        "google.co.uk",
+        "google.fr",
+        "google.it",
+        "google.es",
+        "google.nl",
+        "google.pl",
+        "google.com.ua",
+        "google.ca",
+        "google.com.au",
+        "google.co.in",
+        "google.com.br",
+        "google.co.jp",
+        "google.ch",
+        "google.at",
+        "google.be",
+        "google.se",
+        "google.cz",
+        "google.pt"
+      ],
+      "android_apps": [
+        "com.google.android.googlequicksearchbox"
+      ]
+    },
+    {
+      "name": "Gemini",
+      "hosts": [
+        "gemini.google.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Gmail",
+      "hosts": [
+        "mail.google.com"
+      ],
+      "android_apps": [
+        "com.google.android.gm"
+      ]
+    },
+    {
+      "name": "Bing",
+      "hosts": [
+        "bing.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Yandex",
+      "hosts": [
+        "yandex.ru",
+        "yandex.com",
+        "yandex.kz",
+        "yandex.by",
+        "ya.ru"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "DuckDuckGo",
+      "hosts": [
+        "duckduckgo.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Baidu",
+      "hosts": [
+        "baidu.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Yahoo",
+      "hosts": [
+        "search.yahoo.com",
+        "yahoo.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Ecosia",
+      "hosts": [
+        "ecosia.org"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Brave Search",
+      "hosts": [
+        "search.brave.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "ChatGPT",
+      "hosts": [
+        "chatgpt.com",
+        "chat.openai.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Perplexity",
+      "hosts": [
+        "perplexity.ai"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Claude",
+      "hosts": [
+        "claude.ai"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Facebook",
+      "hosts": [
+        "facebook.com",
+        "m.facebook.com",
+        "l.facebook.com",
+        "lm.facebook.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Instagram",
+      "hosts": [
+        "instagram.com",
+        "l.instagram.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "X",
+      "hosts": [
+        "t.co",
+        "twitter.com",
+        "x.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "LinkedIn",
+      "hosts": [
+        "linkedin.com",
+        "lnkd.in"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Reddit",
+      "hosts": [
+        "reddit.com",
+        "old.reddit.com",
+        "out.reddit.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "YouTube",
+      "hosts": [
+        "youtube.com",
+        "m.youtube.com",
+        "youtu.be"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "TikTok",
+      "hosts": [
+        "tiktok.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Pinterest",
+      "hosts": [
+        "pinterest.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "VK",
+      "hosts": [
+        "vk.com",
+        "m.vk.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "Telegram",
+      "hosts": [
+        "t.me",
+        "web.telegram.org"
+      ],
+      "android_apps": [
+        "org.telegram.messenger"
+      ]
+    },
+    {
+      "name": "Hacker News",
+      "hosts": [
+        "news.ycombinator.com"
+      ],
+      "android_apps": []
+    },
+    {
+      "name": "GitHub",
+      "hosts": [
+        "github.com"
+      ],
+      "android_apps": []
+    }
+  ]
+}

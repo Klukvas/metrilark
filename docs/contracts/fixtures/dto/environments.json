@@ -1,0 +1,83 @@
+{
+  "screen": "1-06",
+  "schema": "EnvironmentList",
+  "cases": [
+    {
+      "operation": "listEnvironments",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "items": [
+          {
+            "hostname_filter_enabled": true,
+            "name": "production",
+            "previous_public_id": null,
+            "public_id": "mlk_prod_pk_040g2081040g2081040g2081049t4d62g"
+          },
+          {
+            "hostname_filter_enabled": false,
+            "name": "staging",
+            "previous_public_id": null,
+            "public_id": "mlk_stg_pk_081040g2081040g2081040g208j481z0g"
+          }
+        ]
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "id": "environments-current",
+      "title": "Sanitized API response: listEnvironments"
+    },
+    {
+      "operation": "getEnvironment",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "hostname_filter_enabled": true,
+        "name": "production",
+        "previous_public_id": null,
+        "public_id": "mlk_prod_pk_040g2081040g2081040g2081049t4d62g"
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "id": "environment-production",
+      "title": "Sanitized API response: getEnvironment",
+      "schema": "Environment"
+    },
+    {
+      "operation": "getEnvironment",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "environment": "staging",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "hostname_filter_enabled": false,
+        "name": "staging",
+        "previous_public_id": null,
+        "public_id": "mlk_stg_pk_081040g2081040g2081040g208j481z0g"
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "id": "environment-staging",
+      "title": "Sanitized API response: getEnvironment",
+      "schema": "Environment"
+    }
+  ]
+}

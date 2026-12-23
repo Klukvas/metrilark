@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_timer_org_lock*/ SELECT lifecycle_state,created_at,trial_eligible,trial_started_at,unpaid_since,data_kept_at,autodelete_warned_at FROM public.organization WHERE id=$1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lifecycle_state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "lifecycle_state"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "trial_eligible",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "trial_eligible"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "trial_started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "trial_started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "unpaid_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "unpaid_since"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "data_kept_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "data_kept_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "autodelete_warned_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "autodelete_warned_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "a407f4cafb1a2fef593655f3e2b0ec8ff803c503cc0aa6050d0211b12a8b74e6"
+}

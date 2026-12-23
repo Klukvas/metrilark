@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_email_update*/ UPDATE public.user SET email=$2,email_canonical=$3 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b66e48afb5ec4b545e6737e0966cdc4475c66a2cb54462cdc3816c1bdf625fb5"
+}

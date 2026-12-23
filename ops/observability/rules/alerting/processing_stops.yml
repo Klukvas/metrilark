@@ -1,0 +1,209 @@
+# Alerting rules of the event-processing worker for the stops, the quarantine,
+# the single-row mode and the freshness of the registry snapshot and the day
+# builder (4-08, docs/operations/README.md «Обработка и учёт», «Карантин»).
+# Series come from crates/processing (job.rs, registry.rs, registry_jobs/unknown.rs, resilience.rs,
+# journal/{cycle,restart_tracker}.rs, builder/job.rs).
+#
+# A process that stops or crashes is only partly visible to a metric: the stop
+# reason is held for 35 s (two scrapes) before the worker exits, and a crash
+# publishes nothing at all, so the stop and crash rules read what survives in
+# the scrape history. A stop reason is a gauge: 0 for every reason from a clean
+# start, 1 for the reason of the stop. `max_over_time` keeps it for 10 min after
+# the process is gone and also catches a series that first appears at 1.
+#
+# Event counters are set to 0 at the start of the worker, so increase() sees
+# their first event. An event between a restart and the first scrape can still
+# make a series appear non-zero, which increase() alone cannot see (it needs two
+# samples), so such a rule also reads `increase(x[w]) > 0 or (x > 0 unless x <= the last
+# value seen before the window)`: growth inside the window, or a series born
+# inside it (see processing.yml for the exact form).
+groups:
+  - name: processing_stops
+    interval: 30s
+    rules:
+      # ADR-0007 п. 13. Every instance refreshes the snapshot each cycle (at
+      # most 5 s old when it is used) and stamps the gauge; 0 until the first
+      # refresh of the process, so a worker that never reads the registry shows
+      # as an old stamp. 30 s on top of the 60 s absorbs the moment between the
+      # start and the first refresh.
+      - alert: registry_snapshot_stale
+        expr: time() - max(processing_registry_snapshot_timestamp_seconds) > 60
+        for: 30s
+        labels:
+          severity: alert
+        annotations:
+          summary: "The deletion registry snapshot in the worker is older than 60 s"
+          description: "No worker has refreshed the registry snapshot for more than 60 s; the write filter would run on a stale registry. A worker that crashed shows only as a stamp that stops growing."
+      # The stop reasons below: processing_stop_reason{reason} is 1 for the
+      # reason the worker stopped with. reason="registry_seq_regress" is the
+      # journal cursor ahead of the control-plane registry (ADR-0007 п. 5).
+      - alert: registry_seq_regression
+        expr: max(max_over_time(processing_stop_reason{reason="registry_seq_regress"}[10m])) > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "The worker stopped: registry_seq of the cursor is ahead of the registry"
+          description: "The cursor has acknowledged a registry_seq the control plane no longer has. The worker holds the reason for 35 s and exits, so the alert reads the last 10 min of the series; a process that crashed before it set the gauge is not seen."
+      # reason="system_invariant": version, epoch or registry out of step, or a
+      # write batch that disagrees with its events (ADR-0006 п. 9).
+      - alert: processing_system_invariant
+        expr: max(max_over_time(processing_stop_reason{reason="system_invariant"}[10m])) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "The worker stopped on a system invariant"
+          description: "Processing stopped without moving the cursor because versions, epoch or registry disagree. The reason is held for 35 s before the exit and read from the last 10 min; a process that crashed before it set the gauge is not seen. A refused start (mapping_v newer than the worker, unclean ClickHouse, bad checkpoint) sets the same reason before the process exits."
+          runbook_url: docs/operations/runbooks/clickhouse-restore.md
+      # reason="safeguard": over 1 % of a packet and over 100 rows, or over
+      # 1000 an hour, from more than one project (ADR-0006 п. 9).
+      - alert: quarantine_breaker
+        expr: max(max_over_time(processing_stop_reason{reason="safeguard"}[10m])) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "The quarantine safeguard stopped the worker"
+          description: "Too many rows went to quarantine from several projects, so the worker stopped before moving the cursor. The reason is held for 35 s before the exit and read from the last 10 min; a process that crashed before it set the gauge is not seen."
+          runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+      # Same limits, but at least 90 % of the rows from one project: the worker
+      # goes on and only counts the packet. The counter counts packets, one per
+      # cycle while the condition lasts.
+      # The born branch compares the value with the last one seen before the
+      # window (a range lookup over a day): see registry_job_unknown_project
+      # below for why, and for worker_crash_restarts and registry_unknown_project
+      # likewise. Per series inside the sum, so a series that vanished with a
+      # high value cannot hide a rise on the other instance. A gap longer
+      # than a day still trips it.
+      - alert: quarantine_breaker_one_project
+        expr: >-
+          sum(increase(processing_quarantine_breaker_single_project_total[15m])) > 0
+          or sum(processing_quarantine_breaker_single_project_total
+                 unless (processing_quarantine_breaker_single_project_total
+                         <= last_over_time(processing_quarantine_breaker_single_project_total[1d] offset 15m))) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "The quarantine safeguard limit was passed by one project; the worker went on"
+          description: "At least 90 % of the quarantined rows over the limit come from one project, so the worker did not stop. Counted per packet; a worker that crashed in between is not seen."
+          runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+      # One count per row of an unknown project_id, whether or not its packet
+      # is later retried. The counter starts at 0 with the worker; the born
+      # branch covers an event between a restart and the first scrape.
+      - alert: registry_unknown_project
+        expr: >-
+          sum(increase(processing_unknown_project_rows_total[1h])) > 0
+          or sum(processing_unknown_project_rows_total
+                 unless (processing_unknown_project_rows_total
+                         <= last_over_time(processing_unknown_project_rows_total[1d] offset 1h))) > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "Rows arrived for a project_id the control plane does not know"
+          description: "The worker counts every row of an unknown project_id; after 7 days the id needs a registry entry (ADR-0007 п. 4)."
+      # The registry job (hourly, and at 04:00 UTC) drops the (project, key) and
+      # (project, name) observations of a project the control plane has no row
+      # for and counts them: once per pass while they stay in the 7-day window
+      # (twice when the hourly and the daily pass coincide). Expected for up to
+      # 7 days after a control-plane restore from an older backup, not otherwise.
+      # The counter is set to 0 when the registry loop starts, but the first pass
+      # runs at once, so the 0 is rarely scraped: the born branch covers a series
+      # that first appears non-zero. It is true for 2 h after the birth. «Existed
+      # 2 h ago» is a range lookup over a day, not an instant one: an instant
+      # lookup falls into any scrape gap longer than the staleness window and
+      # calls a flat non-zero counter born again 2 h after the gap. A gap longer
+      # than a day still trips it. `unless` ignores the value, so each series is
+      # compared with the last value seen before the window: a counter that
+      # sat at 0 before a long outage (a restore), or that grew during a gap
+      # longer than the window, counts as born; one that is flat does not. No
+      # earlier value at all also counts as born. A reset to a value not above
+      # the earlier one is not seen by this term (the `increase` term sees it
+      # when its samples are visible). The window of 2 h spans a skipped hourly pass,
+      # and `for` keeps a single stray pass from paging the working-hours channel.
+      - alert: registry_job_unknown_project
+        expr: >-
+          sum(increase(processing_registry_job_unknown_project_rows_total[2h])) > 0
+          or sum(processing_registry_job_unknown_project_rows_total
+                 unless (processing_registry_job_unknown_project_rows_total
+                         <= last_over_time(processing_registry_job_unknown_project_rows_total[1d] offset 2h))) > 0
+        for: 10m
+        labels:
+          severity: alert
+        annotations:
+          summary: "The registry job skipped rows of a project the control plane does not know"
+          description: "ClickHouse holds rows of a project_id with no control-plane row, so the registry job drops them for each pass (the other projects are learned as usual). Expected for up to 7 days after a restore from an older control-plane backup; otherwise unexpected."
+          runbook_url: docs/operations/runbooks/registry-job-unknown-project.md
+      # Rows are counted once their cycle's checkpoint is in; a packet retried
+      # before that counts only when it passes.
+      # Three terms per series, first match wins: a series with no value
+      # before the window counts whole (increase() would drop its first jump);
+      # one that has an earlier value counts its growth since that value, which
+      # a range lookup over a day finds even across a scrape gap (a flat counter
+      # after a gap counts 0, not its whole value); the rest take increase().
+      # Growth is the first term, so a reset followed by regrowth past the
+      # earlier value is counted short by it; a reset to a lower value is read
+      # by increase() while its samples are visible. Normal growth is now the
+      # raw difference from the earlier value, which reads slightly lower than
+      # the extrapolated increase(). After a gap, growth since a value up to a
+      # day old counts as «the last hour» for one hour. A gap longer than a
+      # day still counts a flat counter whole.
+      - alert: quarantine_rate_high
+        expr: >-
+          sum((processing_quarantined_rows_total unless last_over_time(processing_quarantined_rows_total[1d] offset 1h))
+              or ((processing_quarantined_rows_total - last_over_time(processing_quarantined_rows_total[1d] offset 1h)) > 0)
+              or increase(processing_quarantined_rows_total[1h])) > 100
+        labels:
+          severity: page
+        annotations:
+          summary: "More than 100 rows went to quarantine in the last hour"
+          description: "Rows are counted when their packet's checkpoint is written, so a packet retried after a ClickHouse failure may count twice. A series born inside the hour counts whole: increase() alone would drop its first jump."
+          runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+      # processing_quarantine_rows and the oldest stamp come from a ClickHouse
+      # query every 5 min in each worker (no FINAL: rows not yet merged may be
+      # counted twice, which does not matter for "any row"). A failed query
+      # leaves the last value, so a long ClickHouse outage shows in the
+      # worker alerts, not here.
+      - alert: quarantine_nonempty
+        expr: max(processing_quarantine_rows) > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "The quarantine table is not empty"
+          description: "At least one row sits in quarantine (read every 5 min). Rows leave by the 14-day TTL or by reprocessing."
+      # The table has no insert time, so the age is taken from accepted_at of
+      # the oldest row: it can be older than the row's stay and fire early.
+      - alert: quarantine_oldest_7d
+        expr: time() - min(processing_quarantine_oldest_accepted_timestamp_seconds > 0) > 604800
+        labels:
+          severity: alert
+        annotations:
+          summary: "The oldest quarantine row was accepted more than 7 days ago"
+          description: "Age is counted from accepted_at, not from the insert into quarantine, so the alert may fire earlier than the row has been waiting. The stamp is 0 when the table is empty and is then ignored."
+      # processing_single_row_mode is 1 while the cursor is inside a single-row
+      # range (read back from the durable worker_restart row, so a restarted
+      # process continues it); the counter counts entries into the mode: three
+      # process starts at one journal position (ADR-0006 п. 9).
+      - alert: worker_crash_restarts
+        expr: >-
+          max(max_over_time(processing_single_row_mode[15m])) > 0
+          or sum(increase(processing_worker_restart_single_row_total[15m])) > 0
+          or sum(processing_worker_restart_single_row_total
+                 unless (processing_worker_restart_single_row_total
+                         <= last_over_time(processing_worker_restart_single_row_total[1d] offset 15m))) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "The worker crashed three times at one position and went to single-row mode"
+          description: "A crashing process is only partly visible to a metric: the mode is read back from the journal after the restart, so the alert fires once a process has survived to the next packet, and a worker that dies before reaching the next packet is not seen by this rule. Second runbook: docs/operations/runbooks/clickhouse-unavailable.md (a worker that restarts because ClickHouse is down)."
+          runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+      # day_builder_caught_up_timestamp_seconds is stamped by an ordinary pass
+      # of the day builder that was not paused, not held off by another leader
+      # and left no closed day for a later run; the time of the first pass of
+      # the process until one catches up (so a restart keeps the full hour as
+      # its grace). The stamp of any worker counts, hence max.
+      - alert: day_builder_lag
+        expr: time() - max(day_builder_caught_up_timestamp_seconds) > 3600
+        for: 10m
+        labels:
+          severity: alert
+        annotations:
+          summary: "The day builder has not caught up for more than 1 h"
+          description: "No ordinary pass has finished with nothing left over for more than an hour: the builder is paused (deletion runner, maintenance), another process holds the leader, the per-run cap leaves days behind, or the passes fail (ADR-0006 п. 6)."

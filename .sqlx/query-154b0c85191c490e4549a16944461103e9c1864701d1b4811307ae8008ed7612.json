@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_expire_aged_credit*/ SELECT window_start FROM public.plan_window_credit WHERE window_start<$1 LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "window_start",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "plan_window_credit",
+            "name": "window_start"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "154b0c85191c490e4549a16944461103e9c1864701d1b4811307ae8008ed7612"
+}

@@ -1,0 +1,52 @@
+{
+  "screen": "1-06",
+  "schema": "CurrentSession",
+  "cases": [
+    {
+      "operation": "getSession",
+      "status": 200,
+      "request": {
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "authz_version": 1,
+        "csrf_token": "mock-csrf-token-not-a-secret",
+        "organizations": [
+          {
+            "deletion": null,
+            "id": "org_01j3tw4000e00800000000005h",
+            "lifecycle_state": "active",
+            "name": "Metrilark Demo",
+            "registry_hold": null,
+            "role": "owner"
+          },
+          {
+            "deletion": null,
+            "id": "org_01j3tw4000e00800000000007a",
+            "lifecycle_state": "active",
+            "name": "Очень длинное название второй организации для проверки переноса в переключателе",
+            "registry_hold": null,
+            "role": "viewer"
+          }
+        ],
+        "session": {
+          "absolute_expires_at": "2026-12-11T08:00:00Z",
+          "created_at": "2026-11-11T08:00:00Z",
+          "id": "ses_01j3tw4000e00800000000001b",
+          "idle_expires_at": "2026-11-18T08:00:00Z",
+          "reauth_valid_until": null
+        },
+        "user": {
+          "created_at": "2026-03-01T08:00:00Z",
+          "email": "owner@example.com",
+          "id": "usr_01j3tw4000e00800000000001a",
+          "name": "Владелец демо",
+          "trial_available": false,
+          "email_change_pending": false
+        }
+      },
+      "id": "session-current",
+      "title": "Sanitized API response: getSession"
+    }
+  ]
+}

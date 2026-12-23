@@ -1,0 +1,1950 @@
+{
+  "version": 1,
+  "schema": "public",
+  "tables": {
+    "user": {
+      "columns": {
+        "id": "uuid",
+        "email": "text",
+        "email_canonical": "text",
+        "name": "text",
+        "state": "text",
+        "deleted_at": "timestamp with time zone",
+        "authz_version": "bigint",
+        "email_change_seq": "bigint",
+        "failed_streak": "integer",
+        "trial_used_at": "timestamp with time zone",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "authenticator": {
+      "columns": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "kind": "text",
+        "secret": "text",
+        "pepper_kid": "smallint",
+        "disabled_at": "timestamp with time zone",
+        "created_at": "timestamp with time zone",
+        "updated_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "auth_session": {
+      "columns": {
+        "id_hash": "bytea",
+        "public_id": "uuid",
+        "user_id": "uuid",
+        "created_at": "timestamp with time zone",
+        "last_seen_at": "timestamp with time zone",
+        "idle_expires_at": "timestamp with time zone",
+        "absolute_expires_at": "timestamp with time zone",
+        "auth_at": "timestamp with time zone",
+        "reauth_at": "timestamp with time zone",
+        "amr": "text[]",
+        "aal": "smallint",
+        "device_label": "text",
+        "revoked_at": "timestamp with time zone",
+        "revoke_reason": "text"
+      },
+      "unlogged": false
+    },
+    "registration_request": {
+      "columns": {
+        "id": "uuid",
+        "email": "text",
+        "email_canonical": "text",
+        "created_at": "timestamp with time zone",
+        "expires_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "organization": {
+      "columns": {
+        "id": "uuid",
+        "name": "text",
+        "lifecycle_state": "text",
+        "created_by": "uuid",
+        "created_at": "timestamp with time zone",
+        "trial_started_at": "timestamp with time zone",
+        "trial_eligible": "boolean",
+        "unpaid_since": "timestamp with time zone",
+        "data_kept_at": "timestamp with time zone",
+        "deletion_requested_at": "timestamp with time zone",
+        "fenced_at": "timestamp with time zone",
+        "deleted_at": "timestamp with time zone",
+        "requested_by": "uuid",
+        "provider_customer_ref": "text",
+        "verification": "jsonb",
+        "autodelete_warned_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "membership": {
+      "columns": {
+        "organization_id": "uuid",
+        "user_id": "uuid",
+        "role": "text",
+        "joined_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "invitation": {
+      "columns": {
+        "id": "uuid",
+        "organization_id": "uuid",
+        "email": "text",
+        "email_canonical": "text",
+        "role": "text",
+        "state": "text",
+        "invited_by": "uuid",
+        "created_at": "timestamp with time zone",
+        "expires_at": "timestamp with time zone",
+        "closed_at": "timestamp with time zone",
+        "delivery": "text",
+        "delivery_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "project": {
+      "columns": {
+        "id": "uuid",
+        "organization_id": "uuid",
+        "name": "text",
+        "timezone": "text",
+        "timezone_next": "text",
+        "timezone_switch_at": "timestamp with time zone",
+        "timezone_floor_date": "date",
+        "timezone_floor_day_start": "timestamp with time zone",
+        "timezone_effective_at": "timestamp with time zone",
+        "lifecycle_state": "text",
+        "generation": "bigint",
+        "deletion_requested_at": "timestamp with time zone",
+        "fenced_at": "timestamp with time zone",
+        "deleted_at": "timestamp with time zone",
+        "requested_by": "uuid",
+        "raw_floor_date": "date",
+        "agg_floor_date": "date",
+        "verification": "jsonb",
+        "created_at": "timestamp with time zone",
+        "first_analytic_date": "date",
+        "primary_goal_id": "uuid"
+      },
+      "unlogged": false
+    },
+    "project_settings": {
+      "columns": {
+        "project_id": "uuid",
+        "config_version": "integer",
+        "path_templates": "text[]",
+        "property_policy": "text",
+        "property_denylist": "text[]",
+        "property_allowlist": "text[]",
+        "deleted_property_keys": "text[]",
+        "blocked_event_names": "text[]",
+        "updated_at": "timestamp with time zone",
+        "updated_by": "uuid"
+      },
+      "unlogged": false
+    },
+    "project_domain": {
+      "columns": {
+        "project_id": "uuid",
+        "hostname": "text"
+      },
+      "unlogged": false
+    },
+    "environment": {
+      "columns": {
+        "id": "uuid",
+        "project_id": "uuid",
+        "kind": "text",
+        "hostname_filter_enabled": "boolean",
+        "created_at": "timestamp with time zone",
+        "ingest_paused_at": "timestamp with time zone",
+        "ingest_pause_reason": "text",
+        "paused_by": "uuid"
+      },
+      "unlogged": false
+    },
+    "public_identifier": {
+      "columns": {
+        "id": "uuid",
+        "environment_id": "uuid",
+        "value": "text",
+        "created_at": "timestamp with time zone",
+        "rotated_at": "timestamp with time zone",
+        "valid_until": "timestamp with time zone",
+        "suspended_at": "timestamp with time zone",
+        "revoked_at": "timestamp with time zone",
+        "revoke_reason": "text"
+      },
+      "unlogged": false
+    },
+    "backend_key": {
+      "columns": {
+        "id": "uuid",
+        "environment_id": "uuid",
+        "name": "text",
+        "prefix": "text",
+        "secret_hash": "bytea",
+        "scopes": "text[]",
+        "display_suffix": "text",
+        "created_at": "timestamp with time zone",
+        "created_by": "uuid",
+        "expires_at": "timestamp with time zone",
+        "last_used_at": "timestamp with time zone",
+        "browser_use_seen_at": "timestamp with time zone",
+        "suspended_at": "timestamp with time zone",
+        "revoked_at": "timestamp with time zone",
+        "revoke_reason": "text"
+      },
+      "unlogged": false
+    },
+    "audit_event": {
+      "columns": {
+        "id": "uuid",
+        "at": "timestamp with time zone",
+        "actor_kind": "text",
+        "actor_user_id": "uuid",
+        "target_type": "text",
+        "target_id": "uuid",
+        "details": "jsonb",
+        "organization_id": "uuid",
+        "action": "text"
+      },
+      "unlogged": false
+    },
+    "account_event": {
+      "columns": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "at": "timestamp with time zone",
+        "hour_utc": "timestamp with time zone",
+        "action": "text",
+        "details": "jsonb",
+        "count": "bigint",
+        "first_at": "timestamp with time zone",
+        "last_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "operator_event": {
+      "columns": {
+        "id": "uuid",
+        "at": "timestamp with time zone",
+        "actor_kind": "text",
+        "actor_user_id": "uuid",
+        "target_type": "text",
+        "target_id": "uuid",
+        "details": "jsonb",
+        "action": "text"
+      },
+      "unlogged": false
+    },
+    "visitor_salt": {
+      "columns": {
+        "timezone": "text",
+        "local_date": "date",
+        "salt": "bytea",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": true
+    },
+    "deletion_registry": {
+      "columns": {
+        "registry_seq": "bigint",
+        "kind": "text",
+        "organization_id": "uuid",
+        "project_id": "uuid",
+        "user_id": "uuid",
+        "up_to_generation": "bigint",
+        "key_name": "text",
+        "id": "uuid",
+        "fenced_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "registry_hold": {
+      "columns": {
+        "registry_seq": "bigint",
+        "kind": "text",
+        "organization_id": "uuid",
+        "project_id": "uuid",
+        "user_id": "uuid",
+        "up_to_generation": "bigint",
+        "key_name": "text",
+        "held_at": "timestamp with time zone",
+        "confirmed_at": "timestamp with time zone",
+        "voided_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "deletion_job": {
+      "columns": {
+        "id": "uuid",
+        "kind": "text",
+        "organization_id": "uuid",
+        "project_id": "uuid",
+        "property_keys": "text[]",
+        "state": "text",
+        "lifecycle_seq": "bigint",
+        "cancel_pending_at": "timestamp with time zone",
+        "requested_at": "timestamp with time zone",
+        "requested_by": "uuid",
+        "purge_after": "timestamp with time zone",
+        "fenced_at": "timestamp with time zone",
+        "fence_acked_at": "timestamp with time zone",
+        "purged_at": "timestamp with time zone",
+        "completed_at": "timestamp with time zone",
+        "attempts": "integer",
+        "last_error": "text",
+        "verification": "jsonb",
+        "subscription_cancel_by_deletion": "boolean",
+        "notify_user_ids": "uuid[]",
+        "target_name": "text",
+        "last_failed_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "lifecycle_event": {
+      "columns": {
+        "lifecycle_seq": "bigint",
+        "target_kind": "text",
+        "target_id": "uuid",
+        "deletion_job_id": "uuid",
+        "event": "text",
+        "at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "registry_copy_outbox": {
+      "columns": {
+        "id": "uuid",
+        "registry_seq": "bigint",
+        "lifecycle_seq": "bigint",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "notification_outbox": {
+      "columns": {
+        "id": "uuid",
+        "kind": "text",
+        "user_id": "uuid",
+        "invitation_id": "uuid",
+        "registration_request_id": "uuid",
+        "organization_id": "uuid",
+        "project_id": "uuid",
+        "deletion_job_id": "uuid",
+        "email_change_seq": "bigint",
+        "recipient": "text",
+        "recipient_limit_hmac": "bytea",
+        "state": "text",
+        "attempts": "smallint",
+        "created_at": "timestamp with time zone",
+        "sent_at": "timestamp with time zone",
+        "terminal_at": "timestamp with time zone",
+        "smtp_code": "smallint"
+      },
+      "unlogged": false
+    },
+    "one_time_token": {
+      "columns": {
+        "id": "uuid",
+        "kind": "text",
+        "user_id": "uuid",
+        "invitation_id": "uuid",
+        "registration_request_id": "uuid",
+        "token_hash": "bytea",
+        "expires_at": "timestamp with time zone",
+        "consumed_at": "timestamp with time zone",
+        "created_at": "timestamp with time zone",
+        "new_email": "text",
+        "new_email_canonical": "text",
+        "email_change_seq": "bigint",
+        "outbox_id": "uuid"
+      },
+      "unlogged": false
+    },
+    "property_key_registry": {
+      "columns": {
+        "project_id": "uuid",
+        "key": "text",
+        "status": "text",
+        "value_types": "text[]",
+        "events_7d": "bigint",
+        "max_daily_cardinality": "bigint",
+        "probable_identifier": "boolean",
+        "high_cardinality": "boolean",
+        "redacted_values_7d": "bigint",
+        "first_seen_on": "date",
+        "last_seen_on": "date"
+      },
+      "unlogged": false
+    },
+    "event_name_registry": {
+      "columns": {
+        "project_id": "uuid",
+        "name": "text",
+        "events_7d": "bigint",
+        "source_class": "text",
+        "first_seen_on": "date",
+        "last_seen_on": "date",
+        "probable_identifier": "boolean",
+        "over_daily_limit": "boolean"
+      },
+      "unlogged": false
+    },
+    "goal": {
+      "columns": {
+        "id": "uuid",
+        "project_id": "uuid",
+        "definition": "jsonb",
+        "created_at": "timestamp with time zone",
+        "updated_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "funnel": {
+      "columns": {
+        "id": "uuid",
+        "project_id": "uuid",
+        "definition": "jsonb",
+        "created_at": "timestamp with time zone",
+        "updated_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "diagnostic_token": {
+      "columns": {
+        "id": "uuid",
+        "project_id": "uuid",
+        "environment_id": "uuid",
+        "source_class": "text",
+        "token_hash": "bytea",
+        "expires_at": "timestamp with time zone",
+        "used_event_tags": "bytea[]",
+        "replaced_at": "timestamp with time zone",
+        "last_outcome": "text",
+        "last_attempt_at": "timestamp with time zone",
+        "created_by": "uuid",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "ingest_outcome_hourly": {
+      "columns": {
+        "project_id": "uuid",
+        "environment_id": "uuid",
+        "source_class": "text",
+        "hour_utc": "timestamp with time zone",
+        "outcome": "text",
+        "events": "bigint"
+      },
+      "unlogged": false
+    },
+    "ingest_last": {
+      "columns": {
+        "project_id": "uuid",
+        "environment_id": "uuid",
+        "source_class": "text",
+        "last_accepted_at": "timestamp with time zone",
+        "last_rejected_at": "timestamp with time zone",
+        "last_reject_code": "text"
+      },
+      "unlogged": false
+    },
+    "ingest_outcome_flush": {
+      "columns": {
+        "instance_id": "text",
+        "flushed_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "sdk_release": {
+      "columns": {
+        "sdk_name": "text",
+        "major": "smallint",
+        "minor": "smallint",
+        "patch": "smallint",
+        "released_at": "timestamp with time zone",
+        "support_ends_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "sdk_version_seen": {
+      "columns": {
+        "project_id": "uuid",
+        "environment_id": "uuid",
+        "source_class": "text",
+        "sdk_name": "text",
+        "major": "smallint",
+        "minor": "smallint",
+        "patch": "smallint",
+        "first_seen_at": "timestamp with time zone",
+        "last_seen_at": "timestamp with time zone",
+        "hours_seen": "integer"
+      },
+      "unlogged": false
+    },
+    "sdk_seen_flush": {
+      "columns": {
+        "instance_id": "text",
+        "flushed_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "export": {
+      "columns": {
+        "id": "uuid",
+        "organization_id": "uuid",
+        "project_id": "uuid",
+        "generation": "bigint",
+        "requested_by": "uuid",
+        "state": "text",
+        "request": "jsonb",
+        "object_key": "text",
+        "enc_identity": "bytea",
+        "plaintext_size": "bigint",
+        "size_bytes": "bigint",
+        "error_code": "text",
+        "created_at": "timestamp with time zone",
+        "finished_at": "timestamp with time zone",
+        "expires_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "frozen_day_digest": {
+      "columns": {
+        "project_id": "uuid",
+        "environment_id": "uuid",
+        "analytic_date": "date",
+        "frozen_at": "timestamp with time zone",
+        "metrics_v": "smallint",
+        "visitors": "bigint",
+        "visits": "bigint",
+        "pageviews": "bigint",
+        "events": "bigint",
+        "dim_hash": "bytea"
+      },
+      "unlogged": false
+    },
+    "data_gaps": {
+      "columns": {
+        "id": "uuid",
+        "project_id": "uuid",
+        "environment_id": "uuid",
+        "from_ts": "timestamp with time zone",
+        "to_ts": "timestamp with time zone",
+        "reason": "text",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "maintenance_pause": {
+      "columns": {
+        "job": "text",
+        "paused_at": "timestamp with time zone",
+        "reason": "text",
+        "actor": "text"
+      },
+      "unlogged": false
+    },
+    "email_bounce_cursor": {
+      "columns": {
+        "provider": "text",
+        "cursor": "text",
+        "polled_at": "timestamp with time zone",
+        "last_error": "text"
+      },
+      "unlogged": false
+    },
+    "email_suppression": {
+      "columns": {
+        "address_hmac": "bytea",
+        "reason": "text",
+        "created_at": "timestamp with time zone",
+        "expires_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "plan": {
+      "columns": {
+        "id": "text",
+        "name": "text",
+        "included_events": "bigint",
+        "stop_point_pct": "integer",
+        "trusted_stop_pct": "integer",
+        "tolerance": "bigint",
+        "staging_limit": "bigint",
+        "self_serve": "boolean",
+        "created_at": "timestamp with time zone",
+        "price_minor": "bigint",
+        "currency": "text",
+        "provider_price_ref": "text"
+      },
+      "unlogged": false
+    },
+    "plan_version": {
+      "columns": {
+        "organization_id": "uuid",
+        "version": "integer",
+        "effective_from": "timestamp with time zone",
+        "limits_effective_at": "timestamp with time zone",
+        "plan_id": "text",
+        "included_events": "bigint",
+        "stop_point_pct": "integer",
+        "trusted_stop_pct": "integer",
+        "tolerance": "bigint",
+        "staging_limit": "bigint",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "subscription": {
+      "columns": {
+        "organization_id": "uuid",
+        "plan_id": "text",
+        "state": "text",
+        "past_due_since": "timestamp with time zone",
+        "current_period_end": "timestamp with time zone",
+        "canceled_at": "timestamp with time zone",
+        "cancel_at_period_end": "boolean",
+        "updated_at": "timestamp with time zone",
+        "provider": "text",
+        "provider_ref": "text",
+        "scheduled_plan_id": "text"
+      },
+      "unlogged": false
+    },
+    "plan_window_credit": {
+      "columns": {
+        "organization_id": "uuid",
+        "window_start": "timestamp with time zone",
+        "units": "bigint",
+        "actor": "text",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "quota_state": {
+      "columns": {
+        "organization_id": "uuid",
+        "window_start": "timestamp with time zone",
+        "stop_state": "text[]",
+        "seeded_epoch": "integer",
+        "mirrored_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "quota_state_project": {
+      "columns": {
+        "organization_id": "uuid",
+        "window_start": "timestamp with time zone",
+        "project_id": "uuid",
+        "prod_accepted": "bigint",
+        "prod_billable": "bigint",
+        "trusted_billable": "bigint",
+        "bot": "bigint",
+        "staging": "bigint",
+        "diagnostic": "bigint"
+      },
+      "unlogged": false
+    },
+    "quota_notice": {
+      "columns": {
+        "organization_id": "uuid",
+        "window_start": "timestamp with time zone",
+        "threshold": "text",
+        "first_sent_at": "timestamp with time zone",
+        "repeat_after": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "quota_anomaly": {
+      "columns": {
+        "project_id": "uuid",
+        "hour_utc": "timestamp with time zone",
+        "kind": "text",
+        "value": "numeric",
+        "created_at": "timestamp with time zone",
+        "notified_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "quota_window_close": {
+      "columns": {
+        "organization_id": "uuid",
+        "window_start": "timestamp with time zone",
+        "window_end": "timestamp with time zone",
+        "plan_id": "text",
+        "included_events": "bigint",
+        "billable_units": "bigint",
+        "over_100": "boolean",
+        "closed_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "quota_mirror_flush": {
+      "columns": {
+        "instance_id": "text",
+        "flushed_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "ledger_cursor": {
+      "columns": {
+        "dataset_id": "uuid",
+        "activation_id": "uuid",
+        "epoch": "integer",
+        "txid": "bigint",
+        "seq": "bigint",
+        "sealed_until": "timestamp with time zone",
+        "ordinary_certificate_id": "uuid",
+        "ordinary_rebase_operation_id": "uuid"
+      },
+      "unlogged": false
+    },
+    "ledger_ordinary_seal": {
+      "columns": {
+        "certificate_id": "uuid",
+        "dataset_id": "uuid",
+        "activation_id": "uuid",
+        "epoch": "integer",
+        "cursor_txid": "bigint",
+        "cursor_seq": "bigint",
+        "journal_cycle_id": "uuid",
+        "anchor_t_k": "timestamp with time zone",
+        "anchor_x_k": "xid8",
+        "observed_h": "xid8",
+        "processed_until": "timestamp with time zone",
+        "ordinary_until": "timestamp with time zone",
+        "proof_version": "integer",
+        "input_sha256": "bytea",
+        "created_at": "timestamp with time zone",
+        "journal_exposure_state": "text",
+        "journal_exposure_cycle_id": "uuid",
+        "journal_exposure_floor_p": "timestamp with time zone",
+        "journal_exposure_continuity_id": "uuid",
+        "journal_exposure_sha256": "bytea"
+      },
+      "unlogged": false
+    },
+    "usage_open": {
+      "columns": {
+        "organization_id": "uuid",
+        "environment_id": "uuid",
+        "env_kind": "text",
+        "source_class": "text",
+        "bill_class": "text",
+        "tariff_rules_version": "integer",
+        "hour_utc": "timestamp with time zone",
+        "units": "bigint"
+      },
+      "unlogged": false
+    },
+    "usage_ledger": {
+      "columns": {
+        "organization_id": "uuid",
+        "environment_id": "uuid",
+        "env_kind": "text",
+        "source_class": "text",
+        "bill_class": "text",
+        "tariff_rules_version": "integer",
+        "hour_utc": "timestamp with time zone",
+        "units": "bigint",
+        "sealed_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "usage_adjustment": {
+      "columns": {
+        "id": "uuid",
+        "organization_id": "uuid",
+        "environment_id": "uuid",
+        "env_kind": "text",
+        "source_class": "text",
+        "bill_class": "text",
+        "tariff_rules_version": "integer",
+        "hour_utc": "timestamp with time zone",
+        "window_start": "timestamp with time zone",
+        "units": "bigint",
+        "kind": "text",
+        "reason": "text",
+        "actor": "text",
+        "ref": "jsonb",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "ledger_ordinary_seal_violation": {
+      "columns": {
+        "certificate_id": "uuid",
+        "adjustment_id": "uuid",
+        "at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "ledger_gap": {
+      "columns": {
+        "id": "uuid",
+        "organization_id": "uuid",
+        "from_hour": "timestamp with time zone",
+        "to_hour": "timestamp with time zone",
+        "reason": "text",
+        "epoch_before": "integer",
+        "epoch_after": "integer",
+        "actor": "text",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "ledger_restore_gap_operation": {
+      "columns": {
+        "operation_id": "uuid",
+        "organization_id": "uuid",
+        "project_id": "uuid",
+        "env_kind": "text",
+        "source_class": "text",
+        "hour_utc": "timestamp with time zone",
+        "input_sha256": "bytea",
+        "ordinary_certificate_id": "uuid",
+        "actuals_receipt_id": "uuid",
+        "actuals_sha256": "bytea",
+        "source_receipt_id": "uuid",
+        "source_sha256": "bytea",
+        "exposure_source_id": "uuid",
+        "exposure_sha256": "bytea",
+        "units": "bigint",
+        "adjustment_id": "uuid",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "ledger_rebase_operation": {
+      "columns": {
+        "operation_id": "uuid",
+        "expected_dataset": "uuid",
+        "expected_activation": "uuid",
+        "expected_epoch": "integer",
+        "expected_txid": "bigint",
+        "expected_seq": "bigint",
+        "target_dataset": "uuid",
+        "target_activation": "uuid",
+        "target_epoch": "integer",
+        "target_txid": "bigint",
+        "target_seq": "bigint",
+        "receipt_id": "uuid",
+        "receipt_sha256": "bytea",
+        "input_sha256": "bytea",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "webhook_inbox": {
+      "columns": {
+        "provider": "text",
+        "provider_event_id": "text",
+        "received_at": "timestamp with time zone",
+        "processed_at": "timestamp with time zone",
+        "payload_hash": "bytea"
+      },
+      "unlogged": false
+    },
+    "checkout": {
+      "columns": {
+        "id": "uuid",
+        "organization_id": "uuid",
+        "plan_id": "text",
+        "state": "text",
+        "provider": "text",
+        "provider_session_ref": "text",
+        "url": "text",
+        "error_code": "text",
+        "created_at": "timestamp with time zone",
+        "expires_at": "timestamp with time zone",
+        "terminal_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "provider_outbox": {
+      "columns": {
+        "id": "uuid",
+        "organization_id": "uuid",
+        "deletion_job_id": "uuid",
+        "kind": "text",
+        "provider": "text",
+        "provider_ref": "text",
+        "state": "text",
+        "attempts": "integer",
+        "next_attempt_at": "timestamp with time zone",
+        "last_error_code": "text",
+        "created_at": "timestamp with time zone",
+        "done_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "billing_rate": {
+      "columns": {
+        "organization_id": "uuid",
+        "kind": "text",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    },
+    "billing_idempotency": {
+      "columns": {
+        "organization_id": "uuid",
+        "key": "uuid",
+        "operation": "text",
+        "request_hash": "bytea",
+        "checkout_id": "uuid",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
+    }
+  },
+  "roles": {
+    "cp_owner": {
+      "login": false
+    },
+    "cp_readonly": {
+      "login": true
+    },
+    "cp_api": {
+      "login": true
+    },
+    "cp_janitor": {
+      "login": true
+    },
+    "cp_ingest": {
+      "login": true
+    },
+    "salt_rotator": {
+      "login": true
+    },
+    "cp_operator_cli": {
+      "login": true
+    },
+    "cp_restore": {
+      "login": true
+    },
+    "cp_collector": {
+      "login": true
+    },
+    "cp_deletion_runner": {
+      "login": true
+    },
+    "cp_failover": {
+      "login": true
+    },
+    "ledger_writer": {
+      "login": true
+    }
+  },
+  "infra_roles": {
+    "cp_replicator": {
+      "login": true,
+      "replication": true,
+      "connlimit": 2,
+      "member_of": [],
+      "execute": [],
+      "settings": []
+    },
+    "cp_monitor": {
+      "login": true,
+      "replication": false,
+      "connlimit": 3,
+      "member_of": [
+        "pg_read_all_stats"
+      ],
+      "execute": [
+        "pg_ls_waldir()"
+      ],
+      "settings": [
+        "default_transaction_read_only=on",
+        "statement_timeout=5s"
+      ]
+    }
+  },
+  "sequences": [
+    "deletion_registry_seq",
+    "lifecycle_seq"
+  ],
+  "views": [
+    "ingest_project",
+    "ingest_environment",
+    "organization_plan_view",
+    "organization_billing_state"
+  ],
+  "functions": [
+    {
+      "name": "lifecycle_apply",
+      "identity_arguments": "text, uuid, uuid, text, timestamptz, timestamptz",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_api",
+        "cp_operator_cli",
+        "cp_deletion_runner",
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_schedule",
+      "identity_arguments": "text, uuid, uuid",
+      "returns": "TABLE (deletion_job_id uuid, lifecycle_seq bigint, purge_after timestamptz)",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_cancel",
+      "identity_arguments": "uuid, uuid",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_cancel_failed",
+      "identity_arguments": "uuid, uuid",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_subscription_resumed",
+      "identity_arguments": "uuid, uuid",
+      "returns": "boolean",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_cancel_operator",
+      "identity_arguments": "uuid, text",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_operator_cli"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_cancel_from_copy",
+      "identity_arguments": "uuid, bigint, timestamptz",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_deletion_runner"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "property_keys_delete_request",
+      "identity_arguments": "uuid, text[], uuid",
+      "returns": "TABLE (deletion_job_id uuid, registry_seq bigint[])",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_fence",
+      "identity_arguments": "uuid",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_deletion_runner"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_fence_effects",
+      "identity_arguments": "uuid, text",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_deletion_runner",
+        "cp_operator_cli"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_advance",
+      "identity_arguments": "uuid, text",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_deletion_runner"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_fence_break_glass",
+      "identity_arguments": "text, uuid, text",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_operator_cli"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_reconcile_apply",
+      "identity_arguments": "text, uuid, uuid, text, bigint, timestamptz, timestamptz",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "deletion_registry_restore",
+      "identity_arguments": "jsonb, bigint",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "registry_orphan_insert",
+      "identity_arguments": "uuid, uuid",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "deletion_registry_seq_floor",
+      "identity_arguments": "bigint",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "restore_notify",
+      "identity_arguments": "timestamptz",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "account_delete_request",
+      "identity_arguments": "uuid",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "account_delete_reapply",
+      "identity_arguments": "uuid",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "account_delete_core",
+      "identity_arguments": "uuid, boolean",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_api",
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "export_open",
+      "identity_arguments": "uuid, uuid",
+      "returns": "bytea",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "export_keys_shred",
+      "identity_arguments": "boolean",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "salt_restore_check",
+      "identity_arguments": "timestamptz",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_failover",
+        "cp_restore"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "salt_leader_try",
+      "identity_arguments": "",
+      "returns": "boolean",
+      "ready": true,
+      "session_roles": [
+        "salt_rotator"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "salt_leader_release",
+      "identity_arguments": "",
+      "returns": "boolean",
+      "ready": true,
+      "session_roles": [
+        "salt_rotator"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "backend_key_touch",
+      "identity_arguments": "uuid, boolean",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_ingest"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "deletion_registry_insert",
+      "identity_arguments": "uuid, text, uuid, uuid, uuid, bigint, text",
+      "returns": "bigint",
+      "ready": true,
+      "session_roles": [
+        "cp_api",
+        "cp_operator_cli",
+        "cp_deletion_runner",
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "registration_request_expire",
+      "identity_arguments": "uuid",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_janitor"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "notification_outbox_terminal_guard",
+      "identity_arguments": "",
+      "returns": "trigger",
+      "ready": true,
+      "session_roles": [],
+      "security": "INVOKER"
+    },
+    {
+      "name": "property_key_deleted_guard",
+      "identity_arguments": "",
+      "returns": "trigger",
+      "ready": true,
+      "session_roles": [],
+      "security": "INVOKER"
+    },
+    {
+      "name": "usage_adjustment_ledger_writer_late_only",
+      "identity_arguments": "",
+      "returns": "trigger",
+      "ready": true,
+      "session_roles": [],
+      "security": "INVOKER"
+    },
+    {
+      "name": "membership_owner_serialize",
+      "identity_arguments": "",
+      "returns": "trigger",
+      "ready": true,
+      "session_roles": [
+        "cp_api",
+        "cp_operator_cli",
+        "cp_deletion_runner",
+        "cp_failover"
+      ],
+      "security": "DEFINER",
+      "trusted_migrator_superuser": true
+    },
+    {
+      "name": "membership_owner_check",
+      "identity_arguments": "",
+      "returns": "trigger",
+      "ready": true,
+      "session_roles": [
+        "cp_api",
+        "cp_operator_cli",
+        "cp_deletion_runner",
+        "cp_failover"
+      ],
+      "security": "DEFINER",
+      "trusted_migrator_superuser": true
+    },
+    {
+      "name": "lifecycle_schedule_effects",
+      "identity_arguments": "text, uuid, uuid, uuid, uuid",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "lifecycle_cancel_effects",
+      "identity_arguments": "uuid, uuid, text, uuid, uuid, uuid",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "account_delete_guard",
+      "identity_arguments": "uuid, boolean",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_api",
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "organization_trial_version",
+      "identity_arguments": "",
+      "returns": "trigger",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "project_materialize_timezone",
+      "identity_arguments": "",
+      "returns": "trigger",
+      "ready": true,
+      "session_roles": [
+        "cp_api"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "ledger_record_ordinary_seal",
+      "identity_arguments": "jsonb",
+      "returns": "uuid",
+      "ready": true,
+      "session_roles": [
+        "ledger_writer"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "ledger_set_epoch",
+      "identity_arguments": "uuid, uuid, uuid, integer, bigint, bigint, uuid, uuid, integer, bigint, bigint, uuid, bytea",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_failover"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "ledger_cursor_bootstrap",
+      "identity_arguments": "uuid, bytea, jsonb",
+      "returns": "boolean",
+      "ready": true,
+      "session_roles": [],
+      "security": "DEFINER"
+    },
+    {
+      "name": "ledger_restore_gap",
+      "identity_arguments": "uuid, uuid, text, text, timestamptz, bigint, jsonb",
+      "returns": "uuid",
+      "ready": true,
+      "session_roles": [
+        "cp_restore"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "usage_adjustment_insert",
+      "identity_arguments": "text, text, uuid, uuid, text, text, text, integer, timestamptz, timestamptz, bigint, text, jsonb",
+      "returns": "uuid",
+      "ready": true,
+      "session_roles": [
+        "cp_operator_cli"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "ledger_recovery_seal",
+      "identity_arguments": "",
+      "returns": "TABLE (certificate_id uuid, certificate_sha256 bytea, dataset_id uuid, activation_id uuid, epoch integer, txid bigint, seq bigint, sealed_until timestamptz, certificate_txid bigint, certificate_seq bigint, processed_until timestamptz, ordinary_until timestamptz, floor_p timestamptz, continuity_id uuid, snapshot_sha256 bytea)",
+      "ready": true,
+      "session_roles": [
+        "ledger_writer"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "ledger_expire",
+      "identity_arguments": "timestamptz",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "ledger_writer"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "ledger_archive_load",
+      "identity_arguments": "text, bytea, jsonb",
+      "returns": "TABLE (inserted bigint, skipped bigint)",
+      "ready": true,
+      "session_roles": [
+        "cp_restore"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "quota_seed",
+      "identity_arguments": "",
+      "returns": "TABLE (dataset_id uuid, activation_id uuid, epoch integer, txid bigint, seq bigint, sealed_until timestamp with time zone, organization_id uuid, window_start timestamp with time zone, project_id uuid, environment_id uuid, env_kind text, source_class text, bill_class text, units bigint)",
+      "ready": true,
+      "session_roles": [
+        "cp_ingest"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "quota_state_upsert",
+      "identity_arguments": "text, quota_state_input[], quota_state_project_input[]",
+      "returns": "integer",
+      "ready": true,
+      "session_roles": [
+        "cp_ingest"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "quota_anomaly_report",
+      "identity_arguments": "uuid, timestamptz, text, numeric",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_ingest"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "diagnostic_token_lookup",
+      "identity_arguments": "bytea, uuid, uuid, text",
+      "returns": "TABLE (token_id uuid, status text)",
+      "ready": true,
+      "session_roles": [
+        "cp_ingest"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "diagnostic_token_reserve",
+      "identity_arguments": "uuid, uuid, uuid, text, bytea",
+      "returns": "text",
+      "ready": true,
+      "session_roles": [
+        "cp_ingest"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "diagnostic_token_outcome",
+      "identity_arguments": "uuid, uuid, text",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_ingest"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "ingest_outcome_report",
+      "identity_arguments": "text, ingest_outcome_hourly_input[], ingest_outcome_last_input[]",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_ingest"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "sdk_seen_report",
+      "identity_arguments": "text, sdk_seen_input[]",
+      "returns": "integer",
+      "ready": true,
+      "session_roles": [
+        "cp_ingest"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "registry_flag_mail",
+      "identity_arguments": "uuid, text",
+      "returns": "void",
+      "ready": true,
+      "session_roles": [
+        "cp_collector"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "backend_key_metadata_cleared",
+      "identity_arguments": "uuid",
+      "returns": "boolean",
+      "ready": true,
+      "session_roles": [
+        "cp_deletion_runner"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "export_keys_left",
+      "identity_arguments": "uuid, timestamptz",
+      "returns": "TABLE (export_id uuid, key_present boolean)",
+      "ready": true,
+      "session_roles": [
+        "cp_deletion_runner"
+      ],
+      "security": "DEFINER"
+    },
+    {
+      "name": "invitation_mail_purge",
+      "identity_arguments": "uuid",
+      "returns": "integer",
+      "ready": true,
+      "session_roles": [
+        "cp_deletion_runner"
+      ],
+      "security": "DEFINER"
+    }
+  ],
+  "statistics_exemptions": {
+    "user": [
+      "state"
+    ],
+    "authenticator": [
+      "kind"
+    ],
+    "auth_session": [],
+    "registration_request": [],
+    "organization": [
+      "lifecycle_state"
+    ],
+    "membership": [
+      "role"
+    ],
+    "invitation": [
+      "role",
+      "state",
+      "delivery"
+    ],
+    "project": [
+      "timezone",
+      "timezone_next",
+      "lifecycle_state"
+    ],
+    "project_settings": [
+      "property_policy"
+    ],
+    "project_domain": [],
+    "environment": [
+      "kind"
+    ],
+    "public_identifier": [
+      "revoke_reason"
+    ],
+    "backend_key": [
+      "prefix",
+      "revoke_reason"
+    ],
+    "audit_event": [
+      "actor_kind",
+      "action"
+    ],
+    "account_event": [
+      "action"
+    ],
+    "operator_event": [
+      "actor_kind",
+      "action"
+    ],
+    "visitor_salt": [
+      "timezone"
+    ],
+    "deletion_registry": [
+      "kind"
+    ],
+    "registry_hold": [
+      "kind"
+    ],
+    "deletion_job": [
+      "kind",
+      "state"
+    ],
+    "lifecycle_event": [
+      "target_kind",
+      "event"
+    ],
+    "registry_copy_outbox": [],
+    "notification_outbox": [
+      "state"
+    ],
+    "one_time_token": [
+      "kind"
+    ],
+    "property_key_registry": [
+      "status"
+    ],
+    "event_name_registry": [
+      "source_class"
+    ],
+    "export": [
+      "state"
+    ],
+    "frozen_day_digest": [],
+    "data_gaps": [
+      "reason"
+    ],
+    "maintenance_pause": [
+      "job"
+    ],
+    "email_bounce_cursor": [
+      "provider",
+      "last_error"
+    ],
+    "email_suppression": [
+      "reason"
+    ],
+    "subscription": [
+      "organization_id",
+      "past_due_since",
+      "current_period_end",
+      "canceled_at",
+      "cancel_at_period_end",
+      "updated_at"
+    ],
+    "plan_window_credit": [
+      "organization_id",
+      "window_start",
+      "units",
+      "created_at"
+    ],
+    "quota_state": [
+      "organization_id",
+      "window_start",
+      "seeded_epoch",
+      "mirrored_at"
+    ],
+    "quota_state_project": [
+      "organization_id",
+      "window_start",
+      "project_id",
+      "prod_accepted",
+      "prod_billable",
+      "trusted_billable",
+      "bot",
+      "staging",
+      "diagnostic"
+    ],
+    "quota_notice": [
+      "organization_id",
+      "window_start",
+      "first_sent_at",
+      "repeat_after"
+    ],
+    "quota_anomaly": [
+      "project_id",
+      "hour_utc",
+      "value",
+      "created_at",
+      "notified_at"
+    ],
+    "quota_window_close": [
+      "organization_id",
+      "window_start",
+      "window_end",
+      "included_events",
+      "billable_units",
+      "over_100",
+      "closed_at"
+    ],
+    "quota_mirror_flush": [
+      "flushed_at"
+    ],
+    "ledger_cursor": [
+      "dataset_id",
+      "activation_id",
+      "epoch",
+      "txid",
+      "seq",
+      "sealed_until"
+    ],
+    "ledger_ordinary_seal": [
+      "epoch",
+      "cursor_txid",
+      "cursor_seq",
+      "anchor_t_k",
+      "anchor_x_k",
+      "observed_h",
+      "processed_until",
+      "ordinary_until",
+      "proof_version",
+      "created_at",
+      "journal_exposure_floor_p"
+    ],
+    "usage_open": [
+      "organization_id",
+      "environment_id",
+      "tariff_rules_version",
+      "hour_utc",
+      "units"
+    ],
+    "usage_ledger": [
+      "organization_id",
+      "environment_id",
+      "tariff_rules_version",
+      "hour_utc",
+      "units",
+      "sealed_at"
+    ],
+    "usage_adjustment": [
+      "id",
+      "organization_id",
+      "environment_id",
+      "tariff_rules_version",
+      "hour_utc",
+      "window_start",
+      "units",
+      "created_at"
+    ],
+    "ledger_ordinary_seal_violation": [
+      "at"
+    ],
+    "ledger_gap": [
+      "id",
+      "organization_id",
+      "from_hour",
+      "to_hour",
+      "epoch_before",
+      "epoch_after",
+      "created_at"
+    ],
+    "ledger_restore_gap_operation": [
+      "operation_id",
+      "organization_id",
+      "project_id",
+      "hour_utc",
+      "units",
+      "adjustment_id",
+      "created_at"
+    ],
+    "diagnostic_token": [
+      "source_class",
+      "last_outcome"
+    ],
+    "ingest_outcome_hourly": [
+      "source_class",
+      "outcome"
+    ],
+    "ingest_last": [
+      "source_class",
+      "last_reject_code"
+    ],
+    "ingest_outcome_flush": [],
+    "sdk_release": [
+      "sdk_name"
+    ],
+    "sdk_version_seen": [
+      "source_class",
+      "sdk_name"
+    ],
+    "sdk_seen_flush": [],
+    "goal": [
+      "definition"
+    ],
+    "funnel": [
+      "definition"
+    ],
+    "ledger_rebase_operation": [
+      "receipt_id",
+      "receipt_sha256",
+      "input_sha256"
+    ],
+    "webhook_inbox": [],
+    "checkout": [],
+    "provider_outbox": [],
+    "billing_rate": [],
+    "billing_idempotency": []
+  },
+  "lifecycle_advisory_lock": 1296389196,
+  "extension": {
+    "name": "pgcrypto",
+    "schema": "public",
+    "owned_if_created": true
+  },
+  "audit_actions": [
+    "member.invited",
+    "invitation.resent",
+    "invitation.revoked",
+    "invitation.accepted",
+    "member.role_changed",
+    "member.removed",
+    "ownership.transferred",
+    "organization.created",
+    "organization.renamed",
+    "project.created",
+    "project.updated",
+    "project.settings_updated",
+    "environment.hostname_filter_changed",
+    "key.created",
+    "key.revoked",
+    "public_id.rotated",
+    "export.requested",
+    "export.downloaded",
+    "project.deletion_requested",
+    "project.deletion_cancelled",
+    "project.deletion_fenced",
+    "project.deleted",
+    "organization.deletion_requested",
+    "organization.deletion_cancelled",
+    "organization.deletion_fenced",
+    "organization.deleted",
+    "organization.data_kept",
+    "organization.auto_deletion_scheduled",
+    "property.deletion_requested",
+    "property.purged",
+    "subscription.state_changed",
+    "subscription.plan_changed",
+    "subscription.cancel_scheduled",
+    "subscription.resumed",
+    "usage.credit_granted",
+    "operator.break_glass_deletion",
+    "operator.deletion_cancelled",
+    "operator.owner_assigned",
+    "operator.ingest.pause",
+    "operator.ingest.resume"
+  ],
+  "operator_actions": [
+    "auth.revoke_user",
+    "auth.revoke_all",
+    "auth.expire_tokens",
+    "email.unsuppress",
+    "registry.reconcile",
+    "restore.run",
+    "lifecycle.cancel",
+    "deletion.break_glass",
+    "owner.assign",
+    "usage.credit",
+    "usage.correction",
+    "ledger.gap",
+    "ledger.expire",
+    "ledger.set_epoch",
+    "salt.break_glass",
+    "failover.run",
+    "journal.maint_resume",
+    "quarantine.reprocess",
+    "maintenance.pause",
+    "maintenance.resume",
+    "ingest.pause",
+    "ingest.resume",
+    "org.internal_create",
+    "email.maintenance_notice"
+  ],
+  "composite_types": {
+    "quota_state_input": {
+      "organization_id": "uuid",
+      "window_start": "timestamp with time zone",
+      "stop_state": "text[]",
+      "seeded_epoch": "integer"
+    },
+    "quota_state_project_input": {
+      "organization_id": "uuid",
+      "window_start": "timestamp with time zone",
+      "project_id": "uuid",
+      "prod_accepted": "bigint",
+      "prod_billable": "bigint",
+      "trusted_billable": "bigint",
+      "bot": "bigint",
+      "staging": "bigint",
+      "diagnostic": "bigint"
+    },
+    "ingest_outcome_hourly_input": {
+      "project_id": "uuid",
+      "environment_id": "uuid",
+      "source_class": "text",
+      "hour_utc": "timestamp with time zone",
+      "outcome": "text",
+      "events": "bigint"
+    },
+    "ingest_outcome_last_input": {
+      "project_id": "uuid",
+      "environment_id": "uuid",
+      "source_class": "text",
+      "last_accepted_at": "timestamp with time zone",
+      "last_rejected_at": "timestamp with time zone",
+      "last_reject_code": "text"
+    },
+    "sdk_seen_input": {
+      "project_id": "uuid",
+      "environment_id": "uuid",
+      "source_class": "text",
+      "sdk_name": "text",
+      "major": "smallint",
+      "minor": "smallint",
+      "patch": "smallint"
+    }
+  }
+}

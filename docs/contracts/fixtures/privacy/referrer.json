@@ -1,0 +1,491 @@
+{
+  "$comment": "Referrer: input.referrer — поле события; expected.stage1 — host или NULL после этапа 1 (входит в отпечаток). Если заданы input.project_domains, expected.stage2 — результат этапа 2 (внутренний переход → NULL). Если задан expected.source — имя источника по docs/contracts/referrer-sources.json (решение 0-23): самый длинный ключ, неизвестный host — сам host, нет referrer — null.",
+  "rule_source": "privacy.md#referrer",
+  "cases": [
+    {
+      "id": "host-only",
+      "title": "Путь и query с PII отбрасываются",
+      "input": {
+        "referrer": "https://www.google.com/search?q=jane%40example.com"
+      },
+      "expected": {
+        "stage1": "google.com",
+        "source": "Google"
+      }
+    },
+    {
+      "id": "www-stripped",
+      "title": "Регистр и www.",
+      "input": {
+        "referrer": "https://WWW.Google.COM/"
+      },
+      "expected": {
+        "stage1": "google.com",
+        "source": "Google"
+      }
+    },
+    {
+      "id": "www2-kept",
+      "title": "Удаляется только префикс www.",
+      "input": {
+        "referrer": "https://www2.example.com/"
+      },
+      "expected": {
+        "stage1": "www2.example.com"
+      }
+    },
+    {
+      "id": "www-once",
+      "title": "www. удаляется один раз",
+      "input": {
+        "referrer": "https://www.www.example.com/"
+      },
+      "expected": {
+        "stage1": "www.example.com"
+      }
+    },
+    {
+      "id": "userinfo-port-fragment",
+      "title": "userinfo, порт, fragment отбрасываются",
+      "input": {
+        "referrer": "http://user:pass@www.site.com:8080/x#y"
+      },
+      "expected": {
+        "stage1": "site.com"
+      }
+    },
+    {
+      "id": "idn",
+      "title": "IDN → punycode",
+      "input": {
+        "referrer": "https://пример.рф/"
+      },
+      "expected": {
+        "stage1": "xn--e1afmkfd.xn--p1ai"
+      }
+    },
+    {
+      "id": "idn-www",
+      "title": "IDN с www.",
+      "input": {
+        "referrer": "https://www.пример.рф/"
+      },
+      "expected": {
+        "stage1": "xn--e1afmkfd.xn--p1ai"
+      }
+    },
+    {
+      "id": "trailing-dot",
+      "title": "Завершающая точка",
+      "input": {
+        "referrer": "https://google.com./"
+      },
+      "expected": {
+        "stage1": "google.com"
+      }
+    },
+    {
+      "id": "trailing-dot-www",
+      "title": "Точка и www.",
+      "input": {
+        "referrer": "https://www.example.com./"
+      },
+      "expected": {
+        "stage1": "example.com"
+      }
+    },
+    {
+      "id": "android-app",
+      "title": "android-app → имя пакета",
+      "input": {
+        "referrer": "android-app://com.google.android.gm/"
+      },
+      "expected": {
+        "stage1": "com.google.android.gm"
+      }
+    },
+    {
+      "id": "android-app-path",
+      "title": "android-app с путём",
+      "input": {
+        "referrer": "android-app://com.example.app/https/www.example.com/path"
+      },
+      "expected": {
+        "stage1": "com.example.app"
+      }
+    },
+    {
+      "id": "android-app-case",
+      "title": "Регистр имени пакета сохраняется",
+      "input": {
+        "referrer": "android-app://com.Example.App/"
+      },
+      "expected": {
+        "stage1": "com.Example.App"
+      }
+    },
+    {
+      "id": "android-app-no-host",
+      "title": "android-app без //",
+      "input": {
+        "referrer": "android-app:com.example"
+      },
+      "expected": {
+        "stage1": null
+      }
+    },
+    {
+      "id": "ftp",
+      "title": "Схема ftp → NULL",
+      "input": {
+        "referrer": "ftp://example.com/"
+      },
+      "expected": {
+        "stage1": null
+      }
+    },
+    {
+      "id": "javascript",
+      "title": "Схема javascript → NULL",
+      "input": {
+        "referrer": "javascript:alert(1)"
+      },
+      "expected": {
+        "stage1": null
+      }
+    },
+    {
+      "id": "empty",
+      "title": "Пустая строка → NULL",
+      "input": {
+        "referrer": ""
+      },
+      "expected": {
+        "stage1": null
+      }
+    },
+    {
+      "id": "garbage",
+      "title": "Не URL → NULL",
+      "input": {
+        "referrer": "not a url"
+      },
+      "expected": {
+        "stage1": null
+      }
+    },
+    {
+      "id": "relative",
+      "title": "Относительный путь → NULL (базы нет)",
+      "input": {
+        "referrer": "/relative/path"
+      },
+      "expected": {
+        "stage1": null
+      }
+    },
+    {
+      "id": "no-scheme",
+      "title": "Без схемы → NULL",
+      "input": {
+        "referrer": "www.google.com"
+      },
+      "expected": {
+        "stage1": null
+      }
+    },
+    {
+      "id": "empty-host",
+      "title": "https:// → NULL",
+      "input": {
+        "referrer": "https://"
+      },
+      "expected": {
+        "stage1": null
+      }
+    },
+    {
+      "id": "empty-host-dot",
+      "title": "http://./ — host из одной точки пуст после нормализации → NULL, не пустая строка",
+      "input": {
+        "referrer": "http://./"
+      },
+      "expected": {
+        "stage1": null
+      }
+    },
+    {
+      "id": "ipv4",
+      "title": "IP-адрес host сохраняется",
+      "input": {
+        "referrer": "https://192.168.1.1/admin"
+      },
+      "expected": {
+        "stage1": "192.168.1.1"
+      }
+    },
+    {
+      "id": "ipv6",
+      "title": "IPv6 host с портом",
+      "input": {
+        "referrer": "https://[2001:db8::1]:8443/"
+      },
+      "expected": {
+        "stage1": "[2001:db8::1]"
+      }
+    },
+    {
+      "id": "short-host",
+      "title": "Короткий host",
+      "input": {
+        "referrer": "https://t.co/abc"
+      },
+      "expected": {
+        "stage1": "t.co"
+      }
+    },
+    {
+      "id": "self",
+      "title": "Этап 2: домен проекта → NULL",
+      "input": {
+        "referrer": "https://example.com/pricing",
+        "project_domains": [
+          "example.com"
+        ]
+      },
+      "expected": {
+        "stage1": "example.com",
+        "stage2": null
+      }
+    },
+    {
+      "id": "self-www",
+      "title": "Этап 2: www.домен проекта → NULL",
+      "input": {
+        "referrer": "https://www.example.com/",
+        "project_domains": [
+          "example.com"
+        ]
+      },
+      "expected": {
+        "stage1": "example.com",
+        "stage2": null
+      }
+    },
+    {
+      "id": "self-subdomain",
+      "title": "Этап 2: поддомен → NULL",
+      "input": {
+        "referrer": "https://blog.example.com/",
+        "project_domains": [
+          "example.com"
+        ]
+      },
+      "expected": {
+        "stage1": "blog.example.com",
+        "stage2": null
+      }
+    },
+    {
+      "id": "self-subdomain-port",
+      "title": "Этап 2: поддомен с портом → NULL",
+      "input": {
+        "referrer": "https://shop.example.com:8443/",
+        "project_domains": [
+          "example.com"
+        ]
+      },
+      "expected": {
+        "stage1": "shop.example.com",
+        "stage2": null
+      }
+    },
+    {
+      "id": "lookalike",
+      "title": "Этап 2: notexample.com — не поддомен",
+      "input": {
+        "referrer": "https://notexample.com/",
+        "project_domains": [
+          "example.com"
+        ]
+      },
+      "expected": {
+        "stage1": "notexample.com",
+        "stage2": "notexample.com"
+      }
+    },
+    {
+      "id": "suffix-attack",
+      "title": "Этап 2: example.com.evil.net — чужой",
+      "input": {
+        "referrer": "https://example.com.evil.net/",
+        "project_domains": [
+          "example.com"
+        ]
+      },
+      "expected": {
+        "stage1": "example.com.evil.net",
+        "stage2": "example.com.evil.net"
+      }
+    },
+    {
+      "id": "domain-with-www",
+      "title": "Этап 2: домен проекта задан с www.",
+      "input": {
+        "referrer": "https://www.example.com/",
+        "project_domains": [
+          "www.example.com"
+        ]
+      },
+      "expected": {
+        "stage1": "example.com",
+        "stage2": null
+      }
+    },
+    {
+      "id": "domain-case",
+      "title": "Этап 2: домен проекта в верхнем регистре",
+      "input": {
+        "referrer": "https://example.com/",
+        "project_domains": [
+          "Example.COM"
+        ]
+      },
+      "expected": {
+        "stage1": "example.com",
+        "stage2": null
+      }
+    },
+    {
+      "id": "domain-punycode",
+      "title": "Этап 2: IDN referrer и punycode-домен",
+      "input": {
+        "referrer": "https://www.пример.рф/",
+        "project_domains": [
+          "xn--e1afmkfd.xn--p1ai"
+        ]
+      },
+      "expected": {
+        "stage1": "xn--e1afmkfd.xn--p1ai",
+        "stage2": null
+      }
+    },
+    {
+      "id": "no-domains",
+      "title": "Этап 2: доменов нет — referrer остаётся",
+      "input": {
+        "referrer": "https://google.com/",
+        "project_domains": []
+      },
+      "expected": {
+        "stage1": "google.com",
+        "stage2": "google.com"
+      }
+    },
+    {
+      "id": "external",
+      "title": "Этап 2: внешний источник остаётся",
+      "input": {
+        "referrer": "https://google.com/",
+        "project_domains": [
+          "example.com"
+        ]
+      },
+      "expected": {
+        "stage1": "google.com",
+        "stage2": "google.com"
+      }
+    },
+    {
+      "id": "android-external",
+      "title": "Этап 2: пакет приложения не сравнивается как поддомен",
+      "input": {
+        "referrer": "android-app://com.example.app/",
+        "project_domains": [
+          "example.com"
+        ]
+      },
+      "expected": {
+        "stage1": "com.example.app",
+        "stage2": "com.example.app"
+      }
+    },
+    {
+      "id": "source-gemini-longest",
+      "title": "gemini.google.com — побеждает самый длинный ключ, а не google.com",
+      "input": {
+        "referrer": "https://gemini.google.com/app"
+      },
+      "expected": {
+        "stage1": "gemini.google.com",
+        "source": "Gemini"
+      }
+    },
+    {
+      "id": "source-subdomain",
+      "title": "Поддомен по границе метки получает имя источника",
+      "input": {
+        "referrer": "https://news.google.de/articles/x"
+      },
+      "expected": {
+        "stage1": "news.google.de",
+        "source": "Google"
+      }
+    },
+    {
+      "id": "source-lookalike",
+      "title": "notgoogle.com не совпадает с google.com — источник равен host",
+      "input": {
+        "referrer": "https://notgoogle.com/"
+      },
+      "expected": {
+        "stage1": "notgoogle.com",
+        "source": "notgoogle.com"
+      }
+    },
+    {
+      "id": "source-unknown",
+      "title": "Неизвестный host — источник равен host",
+      "input": {
+        "referrer": "https://blog.example.org/post"
+      },
+      "expected": {
+        "stage1": "blog.example.org",
+        "source": "blog.example.org"
+      }
+    },
+    {
+      "id": "source-android-app",
+      "title": "Пакет android-app совпадает точно",
+      "input": {
+        "referrer": "android-app://com.google.android.gm/"
+      },
+      "expected": {
+        "stage1": "com.google.android.gm",
+        "source": "Gmail"
+      }
+    },
+    {
+      "id": "source-none",
+      "title": "Без referrer источника нет",
+      "input": {
+        "referrer": "javascript:alert(1)"
+      },
+      "expected": {
+        "stage1": null,
+        "source": null
+      }
+    },
+    {
+      "id": "source-android-app-unknown-suffix",
+      "title": "Пакет совпадает только точно: com.foo.t.me — не Telegram, источник равен пакету",
+      "input": {
+        "referrer": "android-app://com.foo.t.me/x"
+      },
+      "expected": {
+        "stage1": "com.foo.t.me",
+        "source": "com.foo.t.me"
+      }
+    }
+  ]
+}

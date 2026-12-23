@@ -1,0 +1,346 @@
+{
+  "description": "Векторы идентификаторов: публичный идентификатор и диагностический токен (ADR-0003 п. 10, DiagnosticTokenValue), TypeID идентификаторов API, backend key (secret_keys, консилиум 1-06). Формат и упаковка — в docstring checks/ids.py; каналы учётных данных — 403 wrong_key_type против 401 (ADR-0003 п. 10, консилиум 0-26).",
+  "public_ids": [
+    {
+      "id": "pk-prod-zero",
+      "kind": "pk",
+      "environment": "prod",
+      "bytes_hex": "00000000000000000000000000000000",
+      "input": "mlk_prod_pk_00000000000000000000000000tsp03gg",
+      "valid": true,
+      "normalized": "mlk_prod_pk_00000000000000000000000000tsp03gg",
+      "note": "все биты 0: тело из нулей, CRC не нулевой"
+    },
+    {
+      "id": "pk-prod-ones",
+      "kind": "pk",
+      "environment": "prod",
+      "bytes_hex": "ffffffffffffffffffffffffffffffff",
+      "input": "mlk_prod_pk_zzzzzzzzzzzzzzzzzzzzzzzzzwnne140g",
+      "valid": true,
+      "normalized": "mlk_prod_pk_zzzzzzzzzzzzzzzzzzzzzzzzzwnne140g",
+      "note": "все биты 1: последний символ тела — дополнение 2 нулевыми битами"
+    },
+    {
+      "id": "pk-stg-seq",
+      "kind": "pk",
+      "environment": "stg",
+      "bytes_hex": "000102030405060708090a0b0c0d0e0f",
+      "input": "mlk_stg_pk_000g40r40m30e209185gr38e1wgt96pd8",
+      "valid": true,
+      "normalized": "mlk_stg_pk_000g40r40m30e209185gr38e1wgt96pd8"
+    },
+    {
+      "id": "dt-prod",
+      "kind": "dt",
+      "environment": "prod",
+      "bytes_hex": "8f3a01c45e7b9d2061f4a3c8b07e5d19",
+      "input": "mlk_prod_dt_hwx03h2yfeej0rfmmf4b0zjx34smsjtg0",
+      "valid": true,
+      "normalized": "mlk_prod_dt_hwx03h2yfeej0rfmmf4b0zjx34smsjtg0"
+    },
+    {
+      "id": "dt-stg",
+      "kind": "dt",
+      "environment": "stg",
+      "bytes_hex": "1c2d3e4f5061728394a5b6c7d8e9fa0b",
+      "input": "mlk_stg_dt_3gpkwktgc5s87555pv3xhtft1cb8h4vj0",
+      "valid": true,
+      "normalized": "mlk_stg_dt_3gpkwktgc5s87555pv3xhtft1cb8h4vj0"
+    },
+    {
+      "id": "pk-upper",
+      "kind": "pk",
+      "input": "MLK_STG_PK_000G40R40M30E209185GR38E1WGT96PD8",
+      "valid": true,
+      "normalized": "mlk_stg_pk_000g40r40m30e209185gr38e1wgt96pd8",
+      "note": "регистр не учитывается: CMS и диктовка меняют регистр"
+    },
+    {
+      "id": "dt-mixed",
+      "kind": "dt",
+      "input": "MLK_PROD_DT_HWX03H2Yfeej0rfmmf4b0zjx34smsjtg0",
+      "valid": true,
+      "normalized": "mlk_prod_dt_hwx03h2yfeej0rfmmf4b0zjx34smsjtg0",
+      "note": "смешанный регистр приводится к нижнему до проверки CRC"
+    },
+    {
+      "id": "pk-bad-crc",
+      "kind": "pk",
+      "input": "mlk_stg_pk_000g40r40m30e209185gr38e1wgt96pd0",
+      "valid": false,
+      "reason": "invalid_crc",
+      "note": "ingestion отсекает до PostgreSQL"
+    },
+    {
+      "id": "dt-bad-crc",
+      "kind": "dt",
+      "input": "mlk_prod_dt_hwx03h2yfeej0rfmmf4b0zjx34smsjtaa",
+      "valid": false,
+      "reason": "invalid_crc",
+      "input_schema_valid": true,
+      "note": "формат верный, CRC нет: DiagnosticTokenInput пропускает, проверка CRC — нет"
+    },
+    {
+      "id": "pk-bad-padding",
+      "kind": "pk",
+      "input": "mlk_prod_pk_zzzzzzzzzzzzzzzzzzzzzzzzzx7qhgz4r",
+      "valid": false,
+      "reason": "invalid_padding",
+      "note": "CRC верный, но 2 бита дополнения не нулевые: у одного значения не может быть двух записей (предложение 0-19, ADR-0003 п. 10 это явно не оговаривает)"
+    },
+    {
+      "id": "pk-as-dt",
+      "kind": "dt",
+      "input": "mlk_prod_pk_00000000000000000000000000tsp03gg",
+      "valid": false,
+      "reason": "invalid_format",
+      "input_schema_valid": false,
+      "note": "публичный идентификатор вместо диагностического токена"
+    },
+    {
+      "id": "dt-as-pk",
+      "kind": "pk",
+      "input": "mlk_prod_dt_hwx03h2yfeej0rfmmf4b0zjx34smsjtg0",
+      "valid": false,
+      "reason": "invalid_format",
+      "note": "диагностический токен вместо публичного идентификатора"
+    },
+    {
+      "id": "pk-unknown-env",
+      "kind": "pk",
+      "input": "mlk_dev_pk_00000000000000000000000000tsp03gg",
+      "valid": false,
+      "reason": "invalid_format"
+    },
+    {
+      "id": "pk-short",
+      "kind": "pk",
+      "input": "mlk_prod_pk_00000000000000000000000000tsp03g",
+      "valid": false,
+      "reason": "invalid_format"
+    },
+    {
+      "id": "pk-forbidden-char",
+      "kind": "pk",
+      "input": "mlk_prod_pk_00000000u00000000000000000tsp03gg",
+      "valid": false,
+      "reason": "invalid_format",
+      "note": "u, i, l, o не входят в алфавит; подмена по Crockford не делается"
+    },
+    {
+      "id": "dt-trailing-newline",
+      "kind": "dt",
+      "input": "mlk_prod_dt_hwx03h2yfeej0rfmmf4b0zjx34smsjtg0\n",
+      "valid": false,
+      "reason": "invalid_format",
+      "input_schema_valid": false,
+      "note": "ECMA-262: $ не совпадает перед переводом строки; Python re.search без поправки пропустил бы"
+    },
+    {
+      "id": "dt-surrounding-space",
+      "kind": "dt",
+      "input": " mlk_prod_dt_hwx03h2yfeej0rfmmf4b0zjx34smsjtg0",
+      "valid": false,
+      "reason": "invalid_format",
+      "input_schema_valid": false
+    },
+    {
+      "id": "pk-kelvin-sign",
+      "kind": "pk",
+      "input": "mlK_prod_pk_00000000000000000000000000tsp03gg",
+      "valid": false,
+      "reason": "invalid_format",
+      "note": "U+212A KELVIN SIGN вместо k: toLowerCase() и str.lower() дают ASCII k, поэтому регистр приводится только после проверки, что строка ASCII"
+    },
+    {
+      "id": "dt-kelvin-sign",
+      "kind": "dt",
+      "input": "mlK_prod_dt_hwx03h2yfeej0rfmmf4b0zjx34smsjtg0",
+      "valid": false,
+      "reason": "invalid_format",
+      "input_schema_valid": false,
+      "note": "то же для диагностического токена"
+    }
+  ],
+  "typeids": [
+    {
+      "id": "spec-example",
+      "prefix": "prefix",
+      "uuid": "01890a5d-ac96-774b-bcce-b302099a8057",
+      "typeid": "prefix_01h455vb4pex5vsknk084sn02q",
+      "note": "пример из спецификации TypeID (github.com/jetify-com/typeid) — независимая сверка кодека"
+    },
+    {
+      "id": "nil",
+      "prefix": "org",
+      "uuid": "00000000-0000-0000-0000-000000000000",
+      "typeid": "org_00000000000000000000000000"
+    },
+    {
+      "id": "max",
+      "prefix": "prj",
+      "uuid": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "typeid": "prj_7zzzzzzzzzzzzzzzzzzzzzzzzz"
+    },
+    {
+      "id": "golden-organization",
+      "prefix": "org",
+      "uuid": "0190f5c2-0000-7000-8000-0000000000b1",
+      "typeid": "org_01j3tw4000e00800000000005h",
+      "note": "organization_id всех golden-случаев"
+    },
+    {
+      "id": "golden-project",
+      "prefix": "prj",
+      "uuid": "0190f5c2-0000-7000-8000-0000000000a1",
+      "typeid": "prj_01j3tw4000e008000000000051",
+      "note": "project_id всех golden-случаев"
+    }
+  ],
+  "channels": [
+    {
+      "id": "pk-in-pid",
+      "channel": "pid",
+      "input": "mlk_prod_pk_00000000000000000000000000tsp03gg",
+      "outcome": "checked",
+      "http_status": null,
+      "note": "свой канал: формат и CRC верны, дальше кеш и PostgreSQL"
+    },
+    {
+      "id": "pk-in-header",
+      "channel": "header",
+      "input": "mlk_stg_pk_000g40r40m30e209185gr38e1wgt96pd8",
+      "outcome": "checked",
+      "http_status": null
+    },
+    {
+      "id": "sk-in-pid",
+      "channel": "pid",
+      "input": "mlk_prod_sk_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA000000",
+      "outcome": "wrong_key_type",
+      "http_status": 403,
+      "note": "секретный ключ в pid уже опубликован: 403, сообщение просит отозвать ключ; значение не ищется и не логируется"
+    },
+    {
+      "id": "sk-stg-in-header",
+      "channel": "header",
+      "input": "mlk_stg_sk_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz000000",
+      "outcome": "wrong_key_type",
+      "http_status": 403
+    },
+    {
+      "id": "sk-prefix-only-in-pid",
+      "channel": "pid",
+      "input": "mlk_prod_sk_",
+      "outcome": "wrong_key_type",
+      "http_status": 403,
+      "note": "решает только литеральный префикс: формат тела не проверяется до 403"
+    },
+    {
+      "id": "pk-in-bearer",
+      "channel": "bearer",
+      "input": "mlk_prod_pk_00000000000000000000000000tsp03gg",
+      "outcome": "wrong_key_type",
+      "http_status": 403
+    },
+    {
+      "id": "pk-bad-crc-in-bearer",
+      "channel": "bearer",
+      "input": "mlk_stg_pk_000g40r40m30e209185gr38e1wgt96pd0",
+      "outcome": "wrong_key_type",
+      "http_status": 403,
+      "note": "префикс канала проверяется до CRC"
+    },
+    {
+      "id": "sk-in-bearer",
+      "channel": "bearer",
+      "input": "mlk_prod_sk_00000000000000000000000000000000000000000002CZclj",
+      "outcome": "checked",
+      "http_status": null,
+      "note": "свой канал; валидный ключ (sk-prod-zero) идёт дальше в кеш и PostgreSQL"
+    },
+    {
+      "id": "dt-in-pid",
+      "channel": "pid",
+      "input": "mlk_prod_dt_hwx03h2yfeej0rfmmf4b0zjx34smsjtg0",
+      "outcome": "unauthorized",
+      "http_status": 401,
+      "note": "диагностический токен — не учётные данные канала: неверный формат своего канала, 401 как неизвестное значение"
+    },
+    {
+      "id": "dt-in-bearer",
+      "channel": "bearer",
+      "input": "mlk_prod_dt_hwx03h2yfeej0rfmmf4b0zjx34smsjtg0",
+      "outcome": "unauthorized",
+      "http_status": 401
+    },
+    {
+      "id": "unknown-env-sk-in-pid",
+      "channel": "pid",
+      "input": "mlk_dev_sk_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA000000",
+      "outcome": "unauthorized",
+      "http_status": 401,
+      "note": "mlk_dev_ — не префикс канала: неверный формат, 401"
+    },
+    {
+      "id": "space-before-sk-in-pid",
+      "channel": "pid",
+      "input": " mlk_prod_sk_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA000000",
+      "outcome": "unauthorized",
+      "http_status": 401,
+      "note": "префикс литеральный и с начала значения"
+    },
+    {
+      "id": "pk-bad-crc-in-pid",
+      "channel": "pid",
+      "input": "mlk_stg_pk_000g40r40m30e209185gr38e1wgt96pd0",
+      "outcome": "unauthorized",
+      "http_status": 401,
+      "note": "свой канал, битая CRC: 401 без обращения к PostgreSQL"
+    }
+  ],
+  "secret_keys": [
+    {
+      "id": "sk-prod-zero",
+      "environment": "prod",
+      "bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "input": "mlk_prod_sk_00000000000000000000000000000000000000000002CZclj",
+      "valid": true,
+      "display_suffix": "Zclj",
+      "note": "нулевое тело дополнено нулями слева до 43 символов"
+    },
+    {
+      "id": "sk-prod-ones",
+      "environment": "prod",
+      "bytes_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "input": "mlk_prod_sk_yhjskwdA6OZ1AL1YmHWZWm8LLG7HjnuCA2j5rOw8Xp13sRzl1",
+      "valid": true,
+      "display_suffix": "Rzl1",
+      "note": "максимальное тело"
+    },
+    {
+      "id": "sk-stg-seq",
+      "environment": "stg",
+      "bytes_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "input": "mlk_stg_sk_003aUlTJC7tjlCTQj2uNU3MFagCXG9LRKRcwGkBIDlf1Yo7hP",
+      "valid": true,
+      "display_suffix": "o7hP"
+    },
+    {
+      "id": "sk-bad-crc",
+      "environment": "stg",
+      "input": "mlk_stg_sk_003aUlTJC7tjlCTQj2uNU3MFagCXG9LRKRcwGkBIDlf1Yo7hQ",
+      "valid": false,
+      "reason": "invalid_crc",
+      "note": "401 без обращения к PostgreSQL"
+    },
+    {
+      "id": "sk-foreign-prefix",
+      "environment": "stg",
+      "input": "mlk_stg_sk_00000000000000000000000000000000000000000002CZclj",
+      "valid": true,
+      "note": "префикс в CRC не входит: формат и CRC верны, а ключа с таким хешем нет — 401 как неизвестный (среда берётся из записи ключа)"
+    }
+  ]
+}

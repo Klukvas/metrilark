@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_property_key_registry*/ DELETE FROM public.property_key_registry WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1282bfb6c86e0242815f702abd182f0fd76c602f803a1207e2a60eea13bfeae2"
+}

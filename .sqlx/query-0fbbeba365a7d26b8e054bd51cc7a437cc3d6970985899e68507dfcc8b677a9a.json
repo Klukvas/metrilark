@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_fence_ack*/ UPDATE public.deletion_job SET fence_acked_at=$2 WHERE id=$1 AND state='deleting.fenced' AND fence_acked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0fbbeba365a7d26b8e054bd51cc7a437cc3d6970985899e68507dfcc8b677a9a"
+}

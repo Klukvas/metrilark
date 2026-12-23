@@ -1,0 +1,273 @@
+rule_files:
+  - ../alerting/postgres.yml
+evaluation_interval: 30s
+tests:
+  # control_plane_replica_lag
+  - name: a streaming replica without lag stays quiet
+    interval: 1m
+    input_series:
+      - series: 'pg_replication_is_replica{cluster="control",node="main",instance="main:9187"}'
+        values: '0x40'
+      - series: 'pg_replication_is_replica{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x40'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '0x40'
+      - series: 'pg_wal_receiver_streaming{cluster="control",node="main",instance="main:9187"}'
+        values: '0x40'
+      - series: 'pg_wal_receiver_streaming{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x40'
+    alert_rule_test:
+      - {eval_time: 5m, alertname: control_plane_replica_lag, exp_alerts: []}
+      - {eval_time: 35m, alertname: control_plane_replica_lag, exp_alerts: []}
+  - name: a primary's own lag value never counts, only a replica's
+    interval: 1m
+    input_series:
+      - series: 'pg_replication_is_replica{cluster="control",node="main",instance="main:9187"}'
+        values: '0x40'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="main",instance="main:9187"}'
+        values: '5000x40'
+      - series: 'pg_replication_is_replica{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x40'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '10x40'
+      - series: 'pg_wal_receiver_streaming{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x40'
+    alert_rule_test:
+      - {eval_time: 30m, alertname: control_plane_replica_lag, exp_alerts: []}
+  - name: a replica more than 15 min behind pages
+    interval: 1m
+    input_series:
+      - series: 'pg_replication_is_replica{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x40'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '10x5 901x35'
+      - series: 'pg_wal_receiver_streaming{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x40'
+    alert_rule_test:
+      - {eval_time: 4m, alertname: control_plane_replica_lag, exp_alerts: []}
+      - eval_time: 10m
+        alertname: control_plane_replica_lag
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The control plane replica lags more than 15 min, has not streamed for 15 min, or is absent for 15 min"
+              description: "Fires permanently until the replica is wired (stage 6): with no replica there is nothing to promote to"
+              runbook_url: docs/operations/runbooks/promote-control-plane-journal.md
+  - name: a disconnected idle replica pages although its lag reads 0
+    interval: 1m
+    input_series:
+      - series: 'pg_replication_is_replica{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x40'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '0x40'
+      - series: 'pg_wal_receiver_streaming{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x5 0x35'
+    alert_rule_test:
+      - {eval_time: 12m, alertname: control_plane_replica_lag, exp_alerts: []}
+      - eval_time: 25m
+        alertname: control_plane_replica_lag
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The control plane replica lags more than 15 min, has not streamed for 15 min, or is absent for 15 min"
+              description: "Fires permanently until the replica is wired (stage 6): with no replica there is nothing to promote to"
+              runbook_url: docs/operations/runbooks/promote-control-plane-journal.md
+  - name: no replica at all pages, as the stage-6 gap says
+    interval: 1m
+    input_series:
+      - series: 'pg_replication_is_replica{cluster="control",node="main",instance="main:9187"}'
+        values: '0x40'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="main",instance="main:9187"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: control_plane_replica_lag
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The control plane replica lags more than 15 min, has not streamed for 15 min, or is absent for 15 min"
+              description: "Fires permanently until the replica is wired (stage 6): with no replica there is nothing to promote to"
+              runbook_url: docs/operations/runbooks/promote-control-plane-journal.md
+  - name: a replica that vanishes pages once it has been gone 15 min
+    interval: 1m
+    input_series:
+      - series: 'pg_replication_is_replica{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x10 _x40'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '0x10 _x40'
+      - series: 'pg_wal_receiver_streaming{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x10 _x40'
+    alert_rule_test:
+      - {eval_time: 20m, alertname: control_plane_replica_lag, exp_alerts: []}
+      - eval_time: 35m
+        alertname: control_plane_replica_lag
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The control plane replica lags more than 15 min, has not streamed for 15 min, or is absent for 15 min"
+              description: "Fires permanently until the replica is wired (stage 6): with no replica there is nothing to promote to"
+              runbook_url: docs/operations/runbooks/promote-control-plane-journal.md
+  - name: after a failover the roles follow the server, not the node label
+    interval: 1m
+    input_series:
+      - series: 'pg_replication_is_replica{cluster="control",node="main",instance="main:9187"}'
+        values: '0x10 1x40'
+      - series: 'pg_replication_is_replica{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x10 0x40'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="main",instance="main:9187"}'
+        values: '0x50'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '0x50'
+      - series: 'pg_wal_receiver_streaming{cluster="control",node="main",instance="main:9187"}'
+        values: '0x10 1x40'
+      - series: 'pg_wal_receiver_streaming{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x10 0x40'
+    alert_rule_test:
+      - {eval_time: 8m, alertname: control_plane_replica_lag, exp_alerts: []}
+      - {eval_time: 30m, alertname: control_plane_replica_lag, exp_alerts: []}
+  - name: the journal cluster's replica does not count for the control plane
+    interval: 1m
+    input_series:
+      - series: 'pg_replication_is_replica{cluster="journal",node="secondary",instance="secondary:9188"}'
+        values: '1x40'
+      - series: 'pg_replication_lag_seconds{cluster="journal",node="secondary",instance="secondary:9188"}'
+        values: '5000x40'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: control_plane_replica_lag
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The control plane replica lags more than 15 min, has not streamed for 15 min, or is absent for 15 min"
+              description: "Fires permanently until the replica is wired (stage 6): with no replica there is nothing to promote to"
+              runbook_url: docs/operations/runbooks/promote-control-plane-journal.md
+  - name: a single bad lag sample does not page, a lag that holds for 2 min does
+    interval: 1m
+    input_series:
+      - series: 'pg_replication_is_replica{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x40'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '10x5 901 stale 10x10 901x25'
+      - series: 'pg_wal_receiver_streaming{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x40'
+    alert_rule_test:
+      - {eval_time: 7m, alertname: control_plane_replica_lag, exp_alerts: []}
+      - {eval_time: 18m, alertname: control_plane_replica_lag, exp_alerts: []}
+      - {eval_time: 20m, alertname: control_plane_replica_lag, exp_alerts: []}
+      - eval_time: 22m
+        alertname: control_plane_replica_lag
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The control plane replica lags more than 15 min, has not streamed for 15 min, or is absent for 15 min"
+              description: "Fires permanently until the replica is wired (stage 6): with no replica there is nothing to promote to"
+              runbook_url: docs/operations/runbooks/promote-control-plane-journal.md
+  - name: a new replica whose first scrape reads not streaming does not page
+    interval: 1m
+    input_series:
+      - series: 'pg_replication_is_replica{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '1x40'
+      - series: 'pg_replication_lag_seconds{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '0x40'
+      - series: 'pg_wal_receiver_streaming{cluster="control",node="secondary",instance="secondary:9187"}'
+        values: '0 1x39'
+    alert_rule_test:
+      - {eval_time: 1m, alertname: control_plane_replica_lag, exp_alerts: []}
+      - {eval_time: 30m, alertname: control_plane_replica_lag, exp_alerts: []}
+
+  # journal_role_xid_long
+  # Scrapes are 15 s apart, so the age of one open transaction grows 15 per step.
+  - name: a long transaction alerts at the first scrape that sees it older than 5 s
+    interval: 15s
+    input_series:
+      - series: 'pg_role_xact_max_xid_age_seconds{cluster="journal",node="main",usename="journal_maint"}'
+        values: '_x4 7+15x60'
+    alert_rule_test:
+      - {eval_time: 30s, alertname: journal_role_xid_long, exp_alerts: []}
+      - eval_time: 1m
+        alertname: journal_role_xid_long
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A journal maintenance or failover login has held a transaction with an xid for more than 5 s"
+              description: "A scrape every 15 s cannot see a transaction shorter than about 15-30 s, so this is a floor, not a guarantee: shorter transactions can pass unseen"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+      - eval_time: 5m
+        alertname: journal_role_xid_long
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A journal maintenance or failover login has held a transaction with an xid for more than 5 s"
+              description: "A scrape every 15 s cannot see a transaction shorter than about 15-30 s, so this is a floor, not a guarantee: shorter transactions can pass unseen"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+  - name: a transaction of about 30 s alerts while it is seen and resolves when it ends
+    interval: 15s
+    input_series:
+      # Seen at two scrapes (12 s, 27 s old), then gone.
+      - series: 'pg_role_xact_max_xid_age_seconds{cluster="journal",node="main",usename="failover"}'
+        values: '_x4 12 27 stale'
+    alert_rule_test:
+      - {eval_time: 30s, alertname: journal_role_xid_long, exp_alerts: []}
+      - eval_time: 1m
+        alertname: journal_role_xid_long
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A journal maintenance or failover login has held a transaction with an xid for more than 5 s"
+              description: "A scrape every 15 s cannot see a transaction shorter than about 15-30 s, so this is a floor, not a guarantee: shorter transactions can pass unseen"
+              runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+      - {eval_time: 2m, alertname: journal_role_xid_long, exp_alerts: []}
+  - name: a transaction of 4 s, another cluster, and no series stay quiet
+    interval: 15s
+    input_series:
+      - series: 'pg_role_xact_max_xid_age_seconds{cluster="journal",node="main",usename="failover"}'
+        values: '_x4 4 stale'
+      - series: 'pg_role_xact_max_xid_age_seconds{cluster="control",node="main",usename="journal_maint"}'
+        values: '60x80'
+      - series: 'up{job="postgres_journal",instance="main:9188"}'
+        values: '1x80'
+    alert_rule_test:
+      - {eval_time: 1m, alertname: journal_role_xid_long, exp_alerts: []}
+      - {eval_time: 5m, alertname: journal_role_xid_long, exp_alerts: []}
+
+  # wal_archive_failing_page
+  - name: pg_wal over a quarter of its own disk pages after 5 min
+    interval: 1m
+    input_series:
+      - series: 'pg_wal_size_bytes{cluster="control",node="main"}'
+        values: '30x30'
+      - series: 'node_filesystem_size_bytes{job="node",node="main",mountpoint="/"}'
+        values: '100x30'
+      - series: 'node_filesystem_size_bytes{job="node",node="main",mountpoint="/boot"}'
+        values: '10000x30'
+    alert_rule_test:
+      - {eval_time: 4m, alertname: wal_archive_failing_page, exp_alerts: []}
+      - eval_time: 10m
+        alertname: wal_archive_failing_page
+        exp_alerts:
+          - exp_labels: {severity: page, node: main}
+            exp_annotations:
+              summary: "pg_wal of control-pg takes more than 25 % of its volume: the disk is filling with WAL that is not recycled"
+              description: "Assumes control-pg's data directory is on the filesystem node_exporter reports as mountpoint=/ (to confirm on the first node start, stage 6-01); the exporters of the main node listen on its WireGuard address, ports 9187 and 9188, reachable by the second node only (nftables)"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#pg_wal-растёт
+  - name: a WAL under a quarter, another node's disk and the journal cluster stay quiet
+    interval: 1m
+    input_series:
+      # main: 30 of 1000 (3 %); the secondary's small disk must not be joined to it.
+      - series: 'pg_wal_size_bytes{cluster="control",node="main"}'
+        values: '30x30'
+      - series: 'node_filesystem_size_bytes{job="node",node="main",mountpoint="/"}'
+        values: '1000x30'
+      - series: 'node_filesystem_size_bytes{job="node",node="secondary",mountpoint="/"}'
+        values: '100x30'
+      - series: 'pg_wal_size_bytes{cluster="journal",node="main"}'
+        values: '90x30'
+    alert_rule_test:
+      - {eval_time: 20m, alertname: wal_archive_failing_page, exp_alerts: []}
+  - name: no WAL series stays quiet
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_size_bytes{job="node",node="main",mountpoint="/"}'
+        values: '100x30'
+    alert_rule_test:
+      - {eval_time: 20m, alertname: wal_archive_failing_page, exp_alerts: []}

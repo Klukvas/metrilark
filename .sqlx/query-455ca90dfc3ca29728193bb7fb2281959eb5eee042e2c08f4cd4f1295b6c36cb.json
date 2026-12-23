@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:observe_open_jobs*/ SELECT state,purge_after,fenced_at,fence_acked_at FROM public.deletion_job WHERE state IN ('deleting.scheduled','deleting.fenced','deleting.purging','deleting.verifying')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "purge_after",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "purge_after"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "fenced_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "fenced_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "fence_acked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "fence_acked_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "455ca90dfc3ca29728193bb7fb2281959eb5eee042e2c08f4cd4f1295b6c36cb"
+}

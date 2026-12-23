@@ -1,0 +1,24 @@
+# The status page (4-08 S17) from the secondary's Prometheus over WireGuard
+# and the announced maintenance. Local output only: publishing is O-12.
+[Unit]
+Description=Metrilark status page build
+After=network-online.target wg-quick@wg0.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=metrilark-status-page
+ExecStart=/usr/bin/python3 -I ${METRILARK_HOST_DEPLOY_DIR}/ops/status-page/build.py --prometheus http://${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS}:9090 --out /var/lib/metrilark-status-page
+TimeoutStartSec=120
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+SystemCallArchitectures=native

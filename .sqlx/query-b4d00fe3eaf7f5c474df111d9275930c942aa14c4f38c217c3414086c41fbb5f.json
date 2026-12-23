@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_goal_insert*/ INSERT INTO public.goal (project_id,definition) VALUES ($1,$2) RETURNING id,definition,created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "goal",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "definition",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "goal",
+            "name": "definition"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "goal",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b4d00fe3eaf7f5c474df111d9275930c942aa14c4f38c217c3414086c41fbb5f"
+}

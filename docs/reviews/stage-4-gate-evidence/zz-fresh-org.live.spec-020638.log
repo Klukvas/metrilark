@@ -1,0 +1,17 @@
+start 2026-12-20T02:06:38Z e2e-live/zz-fresh-org.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-fresh-org.live.spec.ts:42:1 › fresh organization: accepted + pending invitation, deletion request, projects page
+[chromium-live] › e2e-live/zz-fresh-org.live.spec.ts:42:1 › fresh organization: accepted + pending invitation, deletion request, projects page
+deleted owner 390 light: status «Нет доступа к этой организации.»; alerts 1; cancel links 0
+deleted owner 1440 dark: status «Нет доступа к этой организации.»; alerts 1; cancel links 0
+deleted owner 390 dark: status «Нет доступа к этой организации.»; alerts 1; cancel links 0
+deleted owner 1440 light: status «Нет доступа к этой организации.»; alerts 1; cancel links 0
+deleted member 390 light: status «Нет доступа к этой организации.»; alerts 1; cancel links 0
+deleted member 1440 dark: status «Нет доступа к этой организации.»; alerts 1; cancel links 0
+deleted member 390 dark: status «Нет доступа к этой организации.»; alerts 1; cancel links 0
+deleted member 1440 light: status «Нет доступа к этой организации.»; alerts 1; cancel links 0
+
+  1 passed (5.6s)
+exit 0 end 2026-12-20T02:06:44Z

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_cancel_fresh*/ SELECT id FROM public.operator_event WHERE target_id=$1 AND action='lifecycle.cancel' AND at=now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9c5c4b946122bd731436b5c0147e17640e168d2bfdc76392a0e4e7cdc160889d"
+}

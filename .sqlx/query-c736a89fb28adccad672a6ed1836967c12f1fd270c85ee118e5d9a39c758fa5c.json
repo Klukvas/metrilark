@@ -1,0 +1,125 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_report_floors*/ SELECT agg_floor_date, raw_floor_date, generation, first_analytic_date, timezone, timezone_next, timezone_switch_at, timezone_floor_date, timezone_floor_day_start FROM public.project WHERE id=$1 AND organization_id=$2 AND lifecycle_state<>'deleted'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "agg_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "agg_floor_date"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "raw_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "raw_floor_date"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "generation",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "generation"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "first_analytic_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "first_analytic_date"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "timezone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "timezone_next",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_next"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "timezone_switch_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_switch_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "timezone_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_floor_date"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "timezone_floor_day_start",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_floor_day_start"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "c736a89fb28adccad672a6ed1836967c12f1fd270c85ee118e5d9a39c758fa5c"
+}

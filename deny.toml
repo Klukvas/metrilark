@@ -1,0 +1,75 @@
+# cargo-deny 0.20.2 policy (ADR-0009, «Supply chain»). Run by scripts/ci.sh:
+#   cargo deny --locked check
+# and nightly against the release tag's lockfile:
+#   cargo deny --locked check advisories
+#
+# Every exception below must carry a reason and an expiry date
+# ("reason: …; until YYYY-MM-DD"). scripts/ci/deny_exceptions.py fails the
+# run when an exception has no date or the date has passed.
+
+[graph]
+all-features = true
+
+[advisories]
+# Any advisory (vulnerability, unmaintained, unsound, notice) fails the check
+# unless listed in `ignore` with a reason and a date.
+yanked = "deny"
+unmaintained = "all"
+unsound = "all"
+ignore = [
+    # sqlx and the journal clock use chrono. The advisory marks every version
+    # unmaintained and names jiff/time; swapping it is a stack change, not a bump.
+    { id = "RUSTSEC-2026-0543", reason = "chrono 0.4.45 is required by sqlx and the journal clock and no compatible maintained release exists; until 2027-02-18" },
+    # IANA database pin for the tzdata gate (ADR-0006). No successor is published.
+    { id = "RUSTSEC-2026-0555", reason = "chrono-tz 0.10.4 is the locked IANA database for the tzdata gate and no successor is published; until 2027-02-18" },
+    # Export encryption (4-06 S8): age 0.13 reads its own i18n.toml through
+    # i18n-config at compile time; basic-toml never parses runtime input.
+    { id = "RUSTSEC-2026-0374", reason = "basic-toml 0.1.10 runs only at build time inside the i18n-config proc macros of age 0.13 and i18n-config 0.4.8 has no maintained successor; until 2027-03-16" },
+]
+
+[licenses]
+# Permissive licences only. A new licence is a deliberate change to this list.
+allow = [
+    # lettre MIME encoder (quoted_printable) and bundled CA data (webpki-roots).
+    # Reviewed upstream license texts for the locked 0.5.2 / 1.0.12 versions.
+    "0BSD",
+    "CDLA-Permissive-2.0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "MIT",
+    # moka (the ingest plan cache) depends on borrow-or-share, MIT No Attribution.
+    "MIT-0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.93
+# Our own crates are proprietary (publish = false, license = "UNLICENSED").
+private = { ignore = true }
+exceptions = [
+    # { crate = "name", allow = ["LICENSE-ID"], reason = "…; until YYYY-MM-DD" },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+    # Rejected in ADR-0009 in favour of cargo-deny's own advisory database.
+    { crate = "openssl-sys", reason = "rustls only; native TLS is not part of the stack" },
+    # The S3 client of the lifecycle/ copy runs rustls on ring (ADR-0009,
+    # консилиум 1-05): aws-lc is a C/assembly build the stack does not carry.
+    { crate = "aws-lc-sys", reason = "rustls on ring only (ADR-0009, S3 client of 1-05)" },
+    { crate = "aws-lc-rs", reason = "rustls on ring only (ADR-0009, S3 client of 1-05)" },
+]
+
+[sources]
+# crates.io only: no git dependencies, no other registries (ADR-0009).
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

@@ -1,0 +1,28 @@
+# journal-pg of ${METRILARK_ENVIRONMENT_NAME} (ADR-0001 §2, «Dev compose» of
+# 2-01 S8): primary on the main node, synchronous standby on the secondary.
+# PGDATA is one of the two fixed slots on the journal LV; the port is
+# published on the node's WireGuard address only.
+listen_addresses = '*'
+port = 5432
+hba_file = '/etc/postgresql/pg_hba.conf'
+# password_encryption stays at the PostgreSQL 18 default, scram-sha-256.
+# TLS is off: WireGuard carries every connection between nodes, and the
+# data network never leaves the node.
+ssl = off
+max_connections = 60
+max_locks_per_transaction = 1024
+max_prepared_transactions = 0
+wal_level = replica
+max_wal_size = 2GB
+checkpoint_timeout = 15min
+archive_mode = off
+max_wal_senders = 5
+max_replication_slots = 5
+max_slot_wal_keep_size = 4GB
+hot_standby = on
+hot_standby_feedback = off
+# Synchronous replication to journal_standby needs the replicator login,
+# which is NOLOGIN until S9* (owner approval R-14).
+synchronous_standby_names = ''
+include = '/etc/postgresql/logging.conf'
+include = '/etc/postgresql/memory.conf'

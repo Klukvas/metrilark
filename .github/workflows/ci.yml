@@ -1,0 +1,103 @@
+# Thin wrapper over scripts/ci.sh (ADR-0009, «CI»). All logic lives in the
+# script, so a local run and a CI run are the same check.
+# Runs on pushes to main and on pull requests; a nightly job checks advisories.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Nightly advisories against the lockfile of the latest release tag.
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Only superseded PR runs are cancelled: every main commit needs its own
+  # verdict, N−1 for the compatibility test is the last green main commit.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Cache CI tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-nextest
+            ~/.cargo/bin/cargo-deny
+            ~/.local/share/metrilark/bin
+          key: ci-tools-${{ runner.os }}-${{ hashFiles('scripts/ci/versions.sh') }}
+      - name: Tools
+        run: |
+          rustup toolchain install
+          corepack enable
+          scripts/ci/install-tools.sh
+      - name: Chromium for sdk/browser
+        # The sdk-browser step runs Playwright on the host and never downloads a
+        # browser itself; frontend/ runs its e2e inside the pinned image instead.
+        working-directory: sdk/browser
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - name: scripts/ci.sh
+        # Default includes the mandatory journal-schema (migrations, exact ACL, canonical
+        # red controls). Until the first server deploy journal-live does not join by
+        # itself on journal changes (JOURNAL_LIVE_AUTO in scripts/ci/lib.sh).
+        # --full also runs journal-live and all other deferred live gates.
+        run: scripts/ci.sh
+        env:
+          # Through env, never inlined into the script: labels are user input.
+          CI_BASE_REF: origin/${{ github.base_ref || 'main' }}
+          CI_RELEASE_LABEL: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+
+  advisories:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Cache CI tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-nextest
+            ~/.cargo/bin/cargo-deny
+            ~/.local/share/metrilark/bin
+          key: ci-tools-${{ runner.os }}-${{ hashFiles('scripts/ci/versions.sh') }}
+      - name: Tools from main
+        run: |
+          rustup toolchain install
+          scripts/ci/install-tools.sh
+      - name: Exceptions in deny.toml are still in date
+        run: python3 -I scripts/ci/deny_exceptions.py deny.toml
+      - name: cargo deny check advisories on the release lockfile
+        # Tools and policy come from main; only the lockfile is the tag's.
+        run: |
+          tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
+          if [ -z "$tag" ]; then
+            echo "no release tag yet; checking main's lockfile"
+            cargo deny --locked check advisories
+            exit 0
+          fi
+          git worktree add --quiet "$RUNNER_TEMP/release" "$tag"
+          cargo deny --manifest-path "$RUNNER_TEMP/release/Cargo.toml" --locked --config "$PWD/deny.toml" check advisories

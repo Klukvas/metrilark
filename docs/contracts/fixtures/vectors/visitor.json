@@ -1,0 +1,139 @@
+{
+  "$comment": "Векторы visitor_id из ADR-0005, п. 2. Проверяются docs/contracts/fixtures/verify.py.",
+  "source": "docs/adr/0005-visitor-identification.md#2-формула-visitor",
+  "salt_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+  "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+  "visitor_id_format": "UInt64 big-endian из первых 8 байт HMAC, десятичной строкой (JSON не держит UInt64 без потерь) и hex",
+  "vectors": [
+    {
+      "id": "U1",
+      "note": "База IPv4",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "203.0.113.7",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "visitor_id": "13666992741153368936",
+      "visitor_id_hex": "bdaae97cbc49eb68",
+      "relation": null
+    },
+    {
+      "id": "U2",
+      "note": "IPv4-mapped IPv6 приводится к IPv4",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "::ffff:203.0.113.7",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "visitor_id": "13666992741153368936",
+      "visitor_id_hex": "bdaae97cbc49eb68",
+      "relation": "U1"
+    },
+    {
+      "id": "U3",
+      "note": "Пробелы и табуляции по краям UA удаляются",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "203.0.113.7",
+      "user_agent": " \tMozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15 ",
+      "visitor_id": "13666992741153368936",
+      "visitor_id_hex": "bdaae97cbc49eb68",
+      "relation": "U1"
+    },
+    {
+      "id": "U4",
+      "note": "Другой IPv4 — другой visitor",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "203.0.113.8",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "visitor_id": "10337772760000311215",
+      "visitor_id_hex": "8f77258da8872faf",
+      "relation": "!U1"
+    },
+    {
+      "id": "U5",
+      "note": "IPv6: учитывается только /64",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "2001:db8:1:2:aaaa::1",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "visitor_id": "9294797864739632677",
+      "visitor_id_hex": "80fdc1697add7625",
+      "relation": null
+    },
+    {
+      "id": "U6",
+      "note": "Тот же /64 — тот же visitor",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "2001:db8:1:2:bbbb::9",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "visitor_id": "9294797864739632677",
+      "visitor_id_hex": "80fdc1697add7625",
+      "relation": "U5"
+    },
+    {
+      "id": "U7",
+      "note": "Другой /64 — другой visitor",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "2001:db8:1:3::1",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "visitor_id": "737007003093615110",
+      "visitor_id_hex": "0a3a5ff6e85ec206",
+      "relation": "!U5"
+    },
+    {
+      "id": "U8",
+      "note": "Отсутствующий UA — пустая строка",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "203.0.113.7",
+      "user_agent": "",
+      "visitor_id": "1544402098682655825",
+      "visitor_id_hex": "156ed186b258f451",
+      "relation": "!U1"
+    },
+    {
+      "id": "U9",
+      "note": "UA 600 байт усекается до 512 байт (256 символов по 2 байта)",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "203.0.113.7",
+      "user_agent": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "visitor_id": "5107888355982026501",
+      "visitor_id_hex": "46e2dd65a2a9a705",
+      "relation": null
+    },
+    {
+      "id": "U10",
+      "note": "Ровно 512 байт — равно U9",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "203.0.113.7",
+      "user_agent": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя",
+      "visitor_id": "5107888355982026501",
+      "visitor_id_hex": "46e2dd65a2a9a705",
+      "relation": "U9"
+    },
+    {
+      "id": "U11",
+      "note": "Трёхбайтовые символы: усечение до 510 байт по границе символа",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "203.0.113.7",
+      "user_agent": "€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€",
+      "visitor_id": "13737683561817192533",
+      "visitor_id_hex": "bea60e6a02d63855",
+      "relation": null
+    },
+    {
+      "id": "U12",
+      "note": "170 символов = 510 байт — равно U11",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+      "ip": "203.0.113.7",
+      "user_agent": "€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€",
+      "visitor_id": "13737683561817192533",
+      "visitor_id_hex": "bea60e6a02d63855",
+      "relation": "U11"
+    },
+    {
+      "id": "U13",
+      "note": "Другая среда — другой visitor",
+      "environment_id": "0190f5c2-0000-7000-8000-000000000002",
+      "ip": "203.0.113.7",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "visitor_id": "8736607770875647138",
+      "visitor_id_hex": "793eaa7aa4f5d4a2",
+      "relation": "!U1"
+    }
+  ]
+}

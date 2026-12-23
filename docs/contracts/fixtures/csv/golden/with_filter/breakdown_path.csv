@@ -1,0 +1,6 @@
+﻿"dimension_value","is_other","metric","unit","value","numerator","denominator","estimate","reason"
+"/match",false,"visitors","visitor_days",1,,,true,
+"/match",false,"visits","count",1,,,true,
+"/match",false,"pageviews","count",2,,,false,
+"/match",false,"events","count",0,,,false,
+"/match",false,"bounce_rate","fraction",0.0,0,1,true,

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:reprocess_operator_audit*/ INSERT INTO public.operator_event (actor_kind,target_type,target_id,action,details) VALUES ('operator','system',$1,$2,$3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7cfd0373d7489d2b76d31e6f10ea396bd5a18f643f7aea4c8072bdbc6ebef9c1"
+}

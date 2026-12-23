@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:failover_ledger_rebase_operation*/ SELECT expected_dataset,expected_activation,expected_epoch,expected_txid,expected_seq,target_dataset,target_activation,target_epoch,target_txid,target_seq FROM public.ledger_rebase_operation WHERE operation_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "expected_dataset",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_rebase_operation",
+            "name": "expected_dataset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "expected_activation",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_rebase_operation",
+            "name": "expected_activation"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "expected_epoch",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ledger_rebase_operation",
+            "name": "expected_epoch"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "expected_txid",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_rebase_operation",
+            "name": "expected_txid"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "expected_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_rebase_operation",
+            "name": "expected_seq"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "target_dataset",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_rebase_operation",
+            "name": "target_dataset"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "target_activation",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_rebase_operation",
+            "name": "target_activation"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "target_epoch",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ledger_rebase_operation",
+            "name": "target_epoch"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "target_txid",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_rebase_operation",
+            "name": "target_txid"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "target_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_rebase_operation",
+            "name": "target_seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "d8777ee001b3cee9c01d04dda1c6236747caa125d952a62c9daa8229ea720389"
+}

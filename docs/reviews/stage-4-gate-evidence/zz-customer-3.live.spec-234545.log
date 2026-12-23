@@ -1,0 +1,12 @@
+start 2026-12-19T23:45:45Z e2e-live/zz-customer-3.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-customer-3.live.spec.ts:51:1 › customer 3: reports, a goal, a funnel, a team invitation
+[chromium-live] › e2e-live/zz-customer-3.live.spec.ts:51:1 › customer 3: reports, a goal, a funnel, a team invitation
+goals report on a fresh load: Отчёт по целям
+
+goal 2 signups, funnel [3,3,2], invitation to gate-teammate-5g8cc5@example.test
+
+  1 passed (2.5s)
+exit 0 end 2026-12-19T23:45:47Z

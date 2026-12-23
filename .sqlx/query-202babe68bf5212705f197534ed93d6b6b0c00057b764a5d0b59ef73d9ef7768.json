@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_invitation*/ DELETE FROM public.invitation WHERE organization_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "202babe68bf5212705f197534ed93d6b6b0c00057b764a5d0b59ef73d9ef7768"
+}

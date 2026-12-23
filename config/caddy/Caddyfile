@@ -1,0 +1,402 @@
+# Edge proxy for the dashboard host and the ingest. host (ADR-0009, ADR-0010).
+#
+# One file for every environment; the differences come from variables:
+#   METRILARK_ENV            local | staging | production. Required: it picks
+#                            TLS and HSTS, and a missing value fails start-up
+#                            instead of silently clearing HSTS in production
+#   METRILARK_APP_HOST, METRILARK_INGEST_HOST    host names
+#   METRILARK_API_UPSTREAM, METRILARK_WEB_UPSTREAM, METRILARK_INGEST_UPSTREAMS
+#   METRILARK_API_OPS_PORT, METRILARK_INGEST_OPS_PORT   health checks (/readyz)
+#   METRILARK_HTTPS_PORT_SUFFIX   ":8443" when HTTPS is not on 443 (dev)
+#   METRILARK_CADDY_METRICS_PORT, METRILARK_CADDY_METRICS_BIND
+#                            internal Prometheus endpoint, loopback by default
+#   METRILARK_DASHBOARD      on (default) | off: off leaves the dashboard host
+#                            out, for the node that serves ingest. only
+# Defaults below are for docker-compose.dev.yml.
+{
+	# No admin API: configuration changes go through a deploy, not a socket.
+	admin off
+
+	# Request counts per host, including preflights (ADR-0010 §2).
+	metrics {
+		per_host
+	}
+
+	servers {
+		# Go's HTTP/1 server otherwise drains the upload before sending an
+		# early Rust response, delaying its 8s body timeout until read_body's
+		# 10s deadline. Tested with caddy:2.11.9-alpine: the reply arrives in
+		# about 8s with duplex enabled. HTTP/2 and HTTP/3 are inherently duplex
+		# and unaffected. Early ingest JSON is <1KiB, so clients that finish
+		# uploading before reading have little risk of a bidirectional deadlock.
+		# A stalled upload need not log a timeout: log_skip and handle_errors
+		# can leave no ERROR record on caddy:2.11.9-alpine.
+		enable_full_duplex
+		timeouts {
+			read_header 5s
+			read_body 10s
+			# Go starts this deadline after request headers: allow the 10s body
+			# deadline + 40s upstream response + margin. The ticket that adds
+			# downloadExport must revisit it for that route.
+			write 55s
+			idle 60s
+		}
+		max_header_size 16KB
+	}
+
+	# Caddy's own error log carries the request; strip what privacy.md
+	# forbids (client IP, User-Agent, Referer, query string) before it is
+	# written, because Alloy ships stdout and stderr to Loki. Go network
+	# errors name both socket addresses in their text, so IP-like strings
+	# in `error` are masked too.
+	# The filter never reaches `msg` (caddy 2.11.9 encodes it apart from the
+	# fields), and two loggers put the client address where no field rule can
+	# mask it: http.stdlib writes Go's "TLS handshake error from <ip:port>"
+	# and HTTP/2 errors into `msg`, and events nests it in client_hello. Both
+	# are left out, so DEBUG is safe to enable in any environment (2-34,
+	# privacy-canary proves it on a DEBUG copy). Lost: Go's accept errors on
+	# fd exhaustion; watch process_open_fds on Caddy's /metrics instead.
+	log default {
+		output stderr
+		exclude http.stdlib events
+		format filter {
+			wrap json
+			fields {
+				# tls.handshake logs the peer as top-level fields at DEBUG.
+				remote_ip delete
+				remote_port delete
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>headers delete
+				request>uri regexp \?.*$ ""
+				resp_headers delete
+				error regexp (?:\[[0-9A-Fa-f:.]+\]|[0-9]{1,3}(?:\.[0-9]{1,3}){3})(?::[0-9]+)? "<addr>"
+			}
+		}
+	}
+}
+
+# Per-environment TLS and HSTS (ADR-0010 §6). Staging and production import
+# `tls_dns`, the DNS-01 snippet that ticket 4-09 adds with the DNS provider.
+(tls_local) {
+	tls internal
+}
+
+(tls_staging) {
+	import tls_dns
+}
+
+(tls_production) {
+	import tls_dns
+}
+
+(hsts_local) {
+	header Strict-Transport-Security "max-age=0"
+}
+
+(hsts_staging) {
+	header Strict-Transport-Security "max-age=300"
+}
+
+(hsts_production) {
+	header Strict-Transport-Security "max-age=63072000"
+}
+
+# Dashboard proxy limits. A hung process becomes a 504 with
+# our headers, not a socket closed by the write timeout (ADR-0010 §7).
+(proxy_timeouts) {
+	transport http {
+		dial_timeout 1s
+		response_header_timeout 25s
+	}
+}
+
+# Rust's maximum request deadline is 38s: give its own 503 time to arrive,
+# rather than replacing it with a proxy timeout (ADR-0009 HTTP).
+(ingest_proxy_timeouts) {
+	transport http {
+		dial_timeout 1s
+		response_header_timeout 40s
+	}
+}
+
+# Headers on every ingest. response except the tracker script (ADR-0010 §4).
+(ingest_headers) {
+	header {
+		X-Content-Type-Options nosniff
+		Cache-Control no-store
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; sandbox"
+		Referrer-Policy no-referrer
+		Access-Control-Allow-Origin *
+		Access-Control-Expose-Headers "Retry-After, X-Request-Id"
+		X-Request-Id {http.request.uuid}
+		-Server
+		-Set-Cookie
+		-Access-Control-Allow-Credentials
+		-Timing-Allow-Origin
+	}
+}
+
+# Caddy's own errors in the OpenAPI `Error` shape, so the SDK can read them.
+# Rust API upstream of the dashboard host.
+(api_upstream) {
+	# Deferred so these replace, not duplicate, what Rust sends.
+	header {
+		defer
+		X-Request-Id {http.request.uuid}
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; sandbox"
+		Cache-Control no-store
+	}
+	reverse_proxy {$METRILARK_API_UPSTREAM:host.docker.internal:8080} {
+		import proxy_timeouts
+		health_uri /readyz
+		health_port {$METRILARK_API_OPS_PORT:9180}
+		health_interval 5s
+		health_timeout 3s
+	}
+}
+
+(json_errors) {
+	handle_errors {
+		header Content-Type application/json
+		@not_found expression {err.status_code} == 404
+		respond @not_found `{"code":"not_found","message":"Not found.","request_id":"{http.request.uuid}"}` 404
+		@too_large expression {err.status_code} == 413
+		respond @too_large `{"code":"payload_too_large","message":"Request body is too large.","request_id":"{http.request.uuid}"}` 413
+		@timeout expression {err.status_code} == 408
+		respond @timeout `{"code":"request_timeout","message":"Request timed out.","request_id":"{http.request.uuid}"}` 408
+		@client_error expression {err.status_code} >= 400 && {err.status_code} <500
+		respond @client_error `{"code":"invalid_payload","message":"Request rejected.","request_id":"{http.request.uuid}"}` {err.status_code}
+		@unavailable expression {err.status_code} in [502, 503, 504]
+		respond @unavailable `{"code":"temporarily_unavailable","message":"Service is temporarily unavailable.","request_id":"{http.request.uuid}"}` {err.status_code}
+		respond `{"code":"internal_error","message":"Internal error.","request_id":"{http.request.uuid}"}` {err.status_code}
+	}
+}
+
+# Tracker script headers (ADR-0010 §3): cacheable, cross-origin, no CSP sandbox.
+(tracker_script) {
+	header {
+		Content-Type "text/javascript; charset=utf-8"
+		X-Content-Type-Options nosniff
+		Cross-Origin-Resource-Policy cross-origin
+		Access-Control-Allow-Origin *
+		-Server
+		-Set-Cookie
+	}
+	root * /srv/tracker
+	file_server
+}
+
+https://{$METRILARK_INGEST_HOST:ingest.metrilark.localhost} {
+	import tls_{$METRILARK_ENV}
+	import hsts_{$METRILARK_ENV}
+
+	# No access log on this host (ADR-0009), stated explicitly rather than
+	# relying on the dashboard's logger skipping it.
+	log_skip
+
+	# The request id is ours, never the client's; Cookie and Referer never
+	# reach Rust (ADR-0010 §2).
+	request_header X-Request-Id {http.request.uuid}
+	request_header -Cookie
+	request_header -Referer
+	request_body {
+		max_size 512KiB
+	}
+
+	@preflight {
+		method OPTIONS
+		path /v1/events
+	}
+	handle @preflight {
+		import ingest_headers
+		header Access-Control-Allow-Methods POST
+		header Access-Control-Allow-Headers "Content-Type, X-Metrilark-Project"
+		header Access-Control-Max-Age 7200
+		respond 204
+	}
+
+	@events {
+		method POST
+		path /v1/events
+	}
+	handle @events {
+		import ingest_headers
+		reverse_proxy {$METRILARK_INGEST_UPSTREAMS:host.docker.internal:8081} {
+			import ingest_proxy_timeouts
+			lb_policy round_robin
+			# A failed dial is retried on the other instance: no body has been
+			# sent yet, so a POST is safe to retry. Together with passive
+			# health this hides a dead instance from clients (ADR-0009).
+			# The try window outlasts one dial timeout, so a blackholed node
+			# (packets dropped, not refused) still gets a second attempt.
+			lb_try_duration 3s
+			lb_try_interval 250ms
+			# Three failures, not one: a single slow response under load must
+			# not take an instance out of rotation for the whole window.
+			fail_duration 10s
+			max_fails 3
+			# unhealthy_status stays unset: a Rust 503 is an application
+			# response, not evidence that this instance is unhealthy.
+			health_uri /readyz
+			health_port {$METRILARK_INGEST_OPS_PORT:9181}
+			health_interval 5s
+			health_timeout 3s
+		}
+	}
+
+	# Tracker script (ADR-0010 §3). The artefact arrives with 2-04; until then
+	# both paths answer 404.
+	@script_versioned {
+		method GET HEAD
+		path_regexp ^/js/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?/script\.js$
+	}
+	handle @script_versioned {
+		header Cache-Control "public, max-age=31536000, immutable"
+		import tracker_script
+	}
+	@script_alias {
+		method GET HEAD
+		path /js/script.js
+	}
+	handle @script_alias {
+		header Cache-Control "public, max-age=3600"
+		import tracker_script
+	}
+
+	# Any other method or path (ADR-0010 §4).
+	handle {
+		error 404
+	}
+
+	handle_errors {
+		import hsts_{$METRILARK_ENV}
+		import ingest_headers
+	}
+	import json_errors
+}
+
+# Plain HTTP on ingest.: an error, never a redirect, so a misconfigured SDK
+# fails loudly instead of having already sent its key in clear (ADR-0010 §2).
+http://{$METRILARK_INGEST_HOST:ingest.metrilark.localhost} {
+	log_skip
+	import ingest_headers
+	header Content-Type application/json
+	respond `{"code":"https_required","message":"Use HTTPS.","request_id":"{http.request.uuid}"}` 400
+}
+
+# Static headers on every dashboard response, errors included (ADR-0010 §5).
+(app_headers) {
+	header {
+		X-Content-Type-Options nosniff
+		# Next sets no-referrer on pages with tokens; keep it if present.
+		?Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), browsing-topics=()"
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Resource-Policy same-origin
+		X-Frame-Options DENY
+		-Server
+	}
+}
+
+# The dashboard host. Only the main node serves it (ADR-0009: Caddy runs on
+# both nodes, and the secondary carries ingest. only), so the deployed
+# secondary sets METRILARK_DASHBOARD=off; every other environment keeps
+# the default.
+(dashboard_sites) {
+	# Plain HTTP on the dashboard: a 308 to HTTPS (ADR-0010 §6). Written out
+	# instead of Caddy's automatic redirect so the dev port and headers are ours.
+	http://{$METRILARK_APP_HOST:app.metrilark.localhost} {
+		import app_headers
+		redir https://{host}{$METRILARK_HTTPS_PORT_SUFFIX:}{uri} 308
+	}
+
+	https://{$METRILARK_APP_HOST:app.metrilark.localhost} {
+		import tls_{$METRILARK_ENV}
+		import hsts_{$METRILARK_ENV}
+		import app_headers
+
+		# Access log without client IP, User-Agent, Referer, X-Forwarded-For and
+		# query string (ADR-0009, privacy.md).
+		log {
+			output stdout
+			format filter {
+				wrap json
+				fields {
+					request>remote_ip delete
+					request>remote_port delete
+					request>client_ip delete
+					request>headers delete
+					request>uri regexp \?.*$ ""
+					resp_headers delete
+				}
+			}
+		}
+
+		# Our request id for every request, never the client's (ADR-0010 §2).
+		request_header X-Request-Id {http.request.uuid}
+
+		# Payment provider webhooks (4-04 S6, ADR-0003): signed by the provider,
+		# never by a browser, so no session or bearer reaches Rust, and the 64 KiB
+		# budget is enforced here too. Listed before @api: the first match wins.
+		@billing_webhook path /api/v1/billing/webhooks/*
+		handle @billing_webhook {
+			request_header -Cookie
+			request_header -Authorization
+			request_body {
+				max_size 64KiB
+			}
+			import api_upstream
+		}
+
+		# Caddy, not Next, routes /api to Rust, so Next is never a way around
+		# Rust's permission checks (ADR-0009).
+		@api path /api /api/*
+		handle @api {
+			import api_upstream
+		}
+
+		# HTML pages: CSP with a nonce comes from Next's proxy.ts (ticket 1-07).
+		handle {
+			reverse_proxy {$METRILARK_WEB_UPSTREAM:host.docker.internal:3000} {
+				import proxy_timeouts
+			}
+		}
+
+		handle_errors {
+			import hsts_{$METRILARK_ENV}
+			import app_headers
+			header {
+				X-Request-Id {http.request.uuid}
+				Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; sandbox"
+				Cache-Control no-store
+			}
+		}
+		import json_errors
+	}
+}
+
+(dashboard_on) {
+	import dashboard_sites
+}
+
+(dashboard_off) {
+}
+
+import dashboard_{$METRILARK_DASHBOARD:on}
+
+# Any other host on plain HTTP: a bare 404 instead of Caddy's empty 200.
+http:// {
+	log_skip
+	header -Server
+	respond 404
+}
+
+# Prometheus endpoint on an internal port; never published or routed.
+# Loopback by default; 4-09 binds it to the private address Prometheus uses.
+http://:{$METRILARK_CADDY_METRICS_PORT:2020} {
+	bind {$METRILARK_CADDY_METRICS_BIND:127.0.0.1}
+	log_skip
+	metrics
+}

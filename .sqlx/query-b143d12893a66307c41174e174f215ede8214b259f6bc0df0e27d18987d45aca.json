@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_quota_states_delete*/ DELETE FROM public.quota_state WHERE organization_id=ANY($1) AND window_start<=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b143d12893a66307c41174e174f215ede8214b259f6bc0df0e27d18987d45aca"
+}

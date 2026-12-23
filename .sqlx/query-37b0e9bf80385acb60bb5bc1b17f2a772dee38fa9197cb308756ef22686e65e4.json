@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_verify_last*/ SELECT verification FROM public.deletion_job WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "verification",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "verification"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "37b0e9bf80385acb60bb5bc1b17f2a772dee38fa9197cb308756ef22686e65e4"
+}

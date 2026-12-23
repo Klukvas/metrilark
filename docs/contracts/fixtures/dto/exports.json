@@ -1,0 +1,575 @@
+{
+  "screen": "4-06",
+  "$comment": "ExportJob 4-06 S1: все состояния, каждый error_code, size_bytes = export.plaintext_size (размер расшифрованного zip). context.stored — строка export: enc_identity (есть ли ключ), plaintext_size, size_bytes (зашифрованный объект; наружу не отдаётся). У listExports stored — по id задания. Проверка — checks/dto_exports.py.",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h"
+  },
+  "cases": [
+    {
+      "id": "export-queued",
+      "title": "queued: ничего не завершено, размера и срока нет",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x011",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x011",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "queued",
+        "created_at": "2026-12-15T09:58:00Z",
+        "finished_at": null,
+        "expires_at": null,
+        "size_bytes": null,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": null
+      },
+      "context": {
+        "stored": {
+          "enc_identity": false,
+          "plaintext_size": null,
+          "size_bytes": null
+        }
+      }
+    },
+    {
+      "id": "export-running",
+      "title": "running: ключ уже записан, файла ещё нет",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x010",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x010",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "running",
+        "created_at": "2026-12-15T09:40:00Z",
+        "finished_at": null,
+        "expires_at": null,
+        "size_bytes": null,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": null
+      },
+      "context": {
+        "stored": {
+          "enc_identity": true,
+          "plaintext_size": null,
+          "size_bytes": null
+        }
+      }
+    },
+    {
+      "id": "export-ready",
+      "title": "ready: size_bytes — расшифрованный zip (plaintext_size), не размер объекта age",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x004",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x004",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "ready",
+        "created_at": "2026-12-14T09:00:00Z",
+        "finished_at": "2026-12-14T09:05:00Z",
+        "expires_at": "2026-12-21T09:05:00Z",
+        "size_bytes": 1048576,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": null
+      },
+      "context": {
+        "stored": {
+          "enc_identity": true,
+          "plaintext_size": 1048576,
+          "size_bytes": 1049123
+        }
+      }
+    },
+    {
+      "id": "export-expired-by-time",
+      "title": "expired: прошли 7 суток после готовности, ключ уничтожен",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x001",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x001",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "expired",
+        "created_at": "2026-12-01T09:00:00Z",
+        "finished_at": "2026-12-01T09:10:00Z",
+        "expires_at": "2026-12-08T09:10:00Z",
+        "size_bytes": 2048,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": null
+      },
+      "context": {
+        "stored": {
+          "enc_identity": false,
+          "plaintext_size": 2048,
+          "size_bytes": 2299
+        }
+      }
+    },
+    {
+      "id": "export-expired-key-shredded",
+      "title": "expired до срока: ключ уничтожило удаление ключа свойства (ready не отдал бы 410)",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x003",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x003",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "expired",
+        "created_at": "2026-12-14T08:00:00Z",
+        "finished_at": "2026-12-14T08:03:00Z",
+        "expires_at": "2026-12-21T08:03:00Z",
+        "size_bytes": 4096,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": null
+      },
+      "context": {
+        "stored": {
+          "enc_identity": false,
+          "plaintext_size": 4096,
+          "size_bytes": 4363
+        }
+      }
+    },
+    {
+      "id": "export-failed-timeout",
+      "title": "timeout: дольше 24 ч в queued или running, finished_at — момент перевода",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x002",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x002",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "failed",
+        "created_at": "2026-12-13T08:00:00Z",
+        "finished_at": "2026-12-14T08:30:00Z",
+        "expires_at": null,
+        "size_bytes": null,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": "timeout"
+      },
+      "context": {
+        "stored": {
+          "enc_identity": false,
+          "plaintext_size": null,
+          "size_bytes": null
+        }
+      }
+    },
+    {
+      "id": "export-failed-property-deleted",
+      "title": "property_deleted: удалён ключ свойства из набора breakdowns",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x009",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x009",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "failed",
+        "created_at": "2026-12-15T09:00:00Z",
+        "finished_at": "2026-12-15T09:02:00Z",
+        "expires_at": null,
+        "size_bytes": null,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": "property_deleted"
+      },
+      "context": {
+        "stored": {
+          "enc_identity": false,
+          "plaintext_size": null,
+          "size_bytes": null
+        }
+      }
+    },
+    {
+      "id": "export-failed-account-deleted",
+      "title": "account_deleted: форма DTO; создатель удалил аккаунт, видеть строку в API некому",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x008",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x008",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "failed",
+        "created_at": "2026-12-15T08:00:00Z",
+        "finished_at": "2026-12-15T08:01:00Z",
+        "expires_at": null,
+        "size_bytes": null,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": "account_deleted"
+      },
+      "context": {
+        "stored": {
+          "enc_identity": false,
+          "plaintext_size": null,
+          "size_bytes": null
+        }
+      }
+    },
+    {
+      "id": "export-failed-entity-deleted",
+      "title": "entity_deleted: exports_purge проекта",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x007",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x007",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "failed",
+        "created_at": "2026-12-15T07:00:00Z",
+        "finished_at": "2026-12-15T07:05:00Z",
+        "expires_at": null,
+        "size_bytes": null,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": "entity_deleted"
+      },
+      "context": {
+        "stored": {
+          "enc_identity": false,
+          "plaintext_size": null,
+          "size_bytes": null
+        }
+      }
+    },
+    {
+      "id": "export-failed-too-large",
+      "title": "too_large: расшифрованный zip больше 1 ГиБ, объект удалён, size_bytes null",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x006",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x006",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "failed",
+        "created_at": "2026-12-15T06:00:00Z",
+        "finished_at": "2026-12-15T06:40:00Z",
+        "expires_at": null,
+        "size_bytes": null,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": "too_large"
+      },
+      "context": {
+        "stored": {
+          "enc_identity": false,
+          "plaintext_size": 1073741825,
+          "size_bytes": null
+        }
+      }
+    },
+    {
+      "id": "export-failed-internal-error",
+      "title": "internal_error: прочий сбой задания",
+      "operation": "getExport",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01jfdc0000e00800000000x005",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x005",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "failed",
+        "created_at": "2026-12-15T05:00:00Z",
+        "finished_at": "2026-12-15T05:01:00Z",
+        "expires_at": null,
+        "size_bytes": null,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": "internal_error"
+      },
+      "context": {
+        "stored": {
+          "enc_identity": false,
+          "plaintext_size": null,
+          "size_bytes": null
+        }
+      }
+    },
+    {
+      "id": "exports-page",
+      "title": "listExports: новые сначала (keyset по id), последняя страница",
+      "operation": "listExports",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "limit": 2,
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "response": {
+        "items": [
+          {
+            "id": "exp_01jfdc0000e00800000000x011",
+            "project_id": "prj_01j3tw4000e00800000000006k",
+            "state": "queued",
+            "created_at": "2026-12-15T09:58:00Z",
+            "finished_at": null,
+            "expires_at": null,
+            "size_bytes": null,
+            "request": {
+              "environment": "production",
+              "from": "2026-11-01",
+              "to": "2026-11-30",
+              "timezone": "Europe/Kyiv",
+              "datasets": [
+                "overview",
+                "timeseries_day",
+                "breakdowns",
+                "goals"
+              ]
+            },
+            "error_code": null
+          },
+          {
+            "id": "exp_01jfdc0000e00800000000x004",
+            "project_id": "prj_01j3tw4000e00800000000006k",
+            "state": "ready",
+            "created_at": "2026-12-14T09:00:00Z",
+            "finished_at": "2026-12-14T09:05:00Z",
+            "expires_at": "2026-12-21T09:05:00Z",
+            "size_bytes": 1048576,
+            "request": {
+              "environment": "production",
+              "from": "2026-11-01",
+              "to": "2026-11-30",
+              "timezone": "Europe/Kyiv",
+              "datasets": [
+                "overview",
+                "timeseries_day",
+                "breakdowns",
+                "goals"
+              ]
+            },
+            "error_code": null
+          }
+        ],
+        "next_cursor": null
+      },
+      "context": {
+        "stored": {
+          "exp_01jfdc0000e00800000000x011": {
+            "enc_identity": false,
+            "plaintext_size": null,
+            "size_bytes": null
+          },
+          "exp_01jfdc0000e00800000000x004": {
+            "enc_identity": true,
+            "plaintext_size": 1048576,
+            "size_bytes": 1049123
+          }
+        }
+      }
+    },
+    {
+      "id": "export-created",
+      "title": "createExport: 202 и новое задание в queued; timezone в request — каноническое имя",
+      "operation": "createExport",
+      "status": 202,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "now": "2026-12-15T10:00:00Z",
+        "body": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        }
+      },
+      "response": {
+        "id": "exp_01jfdc0000e00800000000x013",
+        "project_id": "prj_01j3tw4000e00800000000006k",
+        "state": "queued",
+        "created_at": "2026-12-15T10:00:00Z",
+        "finished_at": null,
+        "expires_at": null,
+        "size_bytes": null,
+        "request": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "timezone": "Europe/Kyiv",
+          "datasets": [
+            "overview",
+            "timeseries_day",
+            "breakdowns",
+            "goals"
+          ]
+        },
+        "error_code": null
+      },
+      "context": {
+        "stored": {
+          "enc_identity": false,
+          "plaintext_size": null,
+          "size_bytes": null
+        }
+      }
+    }
+  ]
+}

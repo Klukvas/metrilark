@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_audit_insert*/ INSERT INTO public.audit_event (organization_id,actor_kind,actor_user_id,action,target_type,target_id,details) VALUES ($1,'user',$2,$3,$4,$5,$6)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "807e9fba18e2b65f6cc6a17583f97b25996f946157a4fd139f2c9939989bd607"
+}

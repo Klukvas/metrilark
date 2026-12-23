@@ -1,0 +1,45 @@
+[package]
+name = "metrilark-billing"
+description = "Billing domain (4-04): subscription rules, plan changes, dates, limits and the payment provider adapter trait. No SQL: queries live in metrilark-storage."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The `fake` adapter (4-04 S5). Never in a release build:
+# scripts/ci/release_features.py checks both sides.
+fake-providers = [
+    "dep:hmac",
+    "dep:sha2",
+    "dep:subtle",
+    "dep:secrecy",
+    "dep:hyper",
+    "dep:hyper-util",
+    "dep:http-body-util",
+    "dep:tokio",
+]
+
+[dependencies]
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+# `fake-providers` only.
+hmac = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+subtle = { workspace = true, optional = true }
+secrecy = { workspace = true, optional = true }
+hyper = { workspace = true, optional = true, features = ["client", "http1"] }
+hyper-util = { workspace = true, optional = true, features = ["client-legacy", "http1", "tokio"] }
+http-body-util = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

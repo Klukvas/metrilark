@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_membership*/ DELETE FROM public.membership WHERE organization_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "79c7b5bd65990e9f7c89094a77fa27ea9d21c33e25a393d5d217ac7615539188"
+}

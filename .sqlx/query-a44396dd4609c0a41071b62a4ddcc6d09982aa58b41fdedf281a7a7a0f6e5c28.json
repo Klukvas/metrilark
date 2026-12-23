@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_gap_progress*/ SELECT id,details FROM public.operator_event WHERE action='restore.run' AND details->>'step'='9' AND (id>$1 OR details->'result'->>'operation_id'=$2) ORDER BY id LIMIT 5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "details",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "details"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "a44396dd4609c0a41071b62a4ddcc6d09982aa58b41fdedf281a7a7a0f6e5c28"
+}

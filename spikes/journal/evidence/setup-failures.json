@@ -1,0 +1,35 @@
+{
+  "attempts": [
+    {
+      "id": 1,
+      "precondition": "replication connection",
+      "failure": "pg_hba replication absent",
+      "harness_fix": "owned network samenet replication fixture entry"
+    },
+    {
+      "id": 2,
+      "precondition": "standby recovery",
+      "failure": "standby max_locks_per_transaction 64 lower than primary 1024",
+      "harness_fix": "explicit matching 1024 standby setting"
+    },
+    {
+      "id": 3,
+      "precondition": "docker signal tool",
+      "failure": "kill executable absent exit126",
+      "harness_fix": "bash builtin kill with validated PID and signal arguments"
+    },
+    {
+      "id": 4,
+      "precondition": "independent SyncRep repeat",
+      "failure": "SyncRep precondition not observed; concurrent guard/sync case fixture access",
+      "harness_fix": "serialize all primary/standby fault cases; no outcome accepted from failed precondition"
+    },
+    {
+      "id": 5,
+      "precondition": "cold bootstrap standalone script execution",
+      "failure": "bindmount0644/test-x true; selectedexecbranch; bad interpreterPermissiondenied; TCPneverready",
+      "evidence": "fresh-bootstrap-failure.json",
+      "harness_fix": "explicitimagebashreadsnonexecfileoutsideinitdirectory, isolatedsubshell; SQLchecksHBA; correctedfreshstart+independentprivilegeauditPASS"
+    }
+  ]
+}

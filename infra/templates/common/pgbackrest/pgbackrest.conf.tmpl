@@ -1,0 +1,49 @@
+# pgBackRest of control-pg in ${METRILARK_ENVIRONMENT_NAME} (4-09 S15b; ADR-0008 п. 4).
+# The options of the stand's config/pgbackrest/pgbackrest.conf.tmpl, which
+# rule pg-archive compares option by option; only the places differ here.
+# The repository keys and cipher passwords are in conf.d/secrets.conf
+# (scripts/release_secrets.py, from the environment's SOPS bundle).
+
+[global]
+# repo1: the primary PITR repository, bucket pg of the backup project.
+repo1-type=s3
+repo1-s3-endpoint=${METRILARK_PGBACKREST_REPO1_HOST}
+repo1-s3-bucket=${METRILARK_BUCKETS_PG}
+repo1-s3-region=${METRILARK_PGBACKREST_REPO1_REGION}
+repo1-s3-uri-style=path
+repo1-storage-verify-tls=y
+repo1-path=/pg
+repo1-cipher-type=aes-256-cbc
+repo1-retention-full-type=time
+repo1-retention-full=14
+repo1-retention-history=14
+
+# repo2: the second provider (O-13), WAL and the weekly full.
+repo2-type=s3
+repo2-s3-endpoint=${METRILARK_PGBACKREST_REPO2_HOST}
+repo2-s3-bucket=${METRILARK_BUCKETS_REPO2}
+repo2-s3-region=${METRILARK_PGBACKREST_REPO2_REGION}
+repo2-s3-uri-style=path
+repo2-storage-verify-tls=y
+repo2-path=/pg
+repo2-cipher-type=aes-256-cbc
+repo2-retention-full-type=time
+repo2-retention-full=14
+
+archive-copy=y
+archive-async=y
+spool-path=/var/spool/pgbackrest
+archive-push-queue-max=8GiB
+compress-type=zst
+io-timeout=20
+process-max=2
+start-fast=y
+log-level-console=warn
+log-level-file=info
+
+[${METRILARK_PGBACKREST_STANZA}]
+pg1-path=/var/lib/postgresql/data
+pg1-socket-path=/var/run/postgresql
+# The standby copies once the replica exists (S9*, R-14) and main runs the
+# pgBackRest TLS server; until then the primary does (ADR-0008 п. 4 runbook).
+backup-standby=${METRILARK_PGBACKREST_BACKUP_STANDBY}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_webhook_checkout_expired*/ UPDATE public.checkout SET state='expired',url=NULL,terminal_at=now() WHERE id=$1 AND state='pending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ada9811f3ead403bf0293333ec265d2651d36406ecc14f03fec2e671ebefa3eb"
+}

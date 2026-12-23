@@ -1,0 +1,31 @@
+Gate 4-10, steps 19-21, ClickHouse window 2026-12-20 01:00-03:00 UTC (stand stand.final4, build fc7d5ba80)
+
+01:07:00 date -u: Sun Dec 20 01:07:00 UTC 2026
+01:07:12 python3 -I scripts/dev/live_stack.py deletion-run --state-dir <state>/live --project prj_01ma8b05aged5tywm2gbrz3m6y --request-ref gate-4-10
+         exit 0: "deletion fenced: registry_seq=6"
+01:07:16 python3 -I scripts/dev/live_stack.py deletion-run --state-dir <state>/live --organization org_01ma8b056zfp58v29t045g8cc5 --request-ref gate-4-10
+         exit 0: "deletion fenced: registry_seq=7"
+01:07:2x control-pg: SELECT rolname, rolpassword IS NULL, rolvaliduntil FROM pg_authid WHERE rolname='cp_operator_cli'
+         -> cp_operator_cli|t|infinity (password cleared)
+01:07:34 fenced-shots.cjs (customer session, no login): the organization is fenced too, so /o/<org>/projects shows
+         «Организация удаляется. Отменить удаление уже нельзя.» and «Отчёт сейчас недоступен / Не удалось загрузить данные.»;
+         no «Проекты в удалении» section. Shots deleting-fenced-{390,1440}-{light,dark}.png, fenced-shots.json.
+         GET .../projects/<prj>/deletion -> 409 organization_deleting; GET /orgs/<org>/deletion -> 200 deleting.purging.
+01:07:34 deletion_job: project and organization fence_acked_at 01:07:34.7
+01:10:36 control-pg log: ERROR update or delete on table "invitation" violates RESTRICT setting of foreign key constraint
+         "notification_outbox_invitation_id_fkey" (statement /*cp:runner_purge_invitation*/ DELETE FROM public.invitation WHERE organization_id=$1)
+         organization job: deleting.purging, attempts 1, last_error deletion_runner_database
+         invitation 01a290b2-827f-... has outbox row (state sent, terminal_at 2026-12-19 23:45:48) and one_time_token
+         (consumed_at 2026-12-19 23:46:47); janitor removes outbox rows 48 h after terminal_at and tokens 7 days after consumption
+         (crates/storage/src/janitor.rs:257-259); cp_purge returns InvitationsReferenced -> StepOutcome::Pending
+         (crates/storage/src/deletion_runner/cp_purge.rs:93-108, crates/processing/src/deletion/purge.rs:124).
+01:20:35 project job: deleted (13 min 23 s after the fence at 01:07:12). verification: clickhouse rows 0 in visits, agg_15m, agg_day,
+         diag_daily, diag_purge, dirty_days, events_raw, quarantine, agg_dim_daily, events_raw_staging; journal rows 0; exports 0;
+         control plane tables with rows: none; builder_cycle_at 01:19:34.
+01:2x    independent ClickHouse count for project uuid 01a290b0-1550-734b-af72-8282f1f1d0de: events_raw 0, events_raw_staging 0,
+         visits 0, agg_day 0, agg_15m 0, agg_dim_daily 0, dirty_days 0; control: demo project events_raw 26.
+01:2x    audit_event of the org: operator.break_glass_deletion + project.deletion_fenced (01:07:12, actor operator),
+         operator.break_glass_deletion + organization.deletion_fenced (01:07:16, actor operator), project.deleted (01:20:35, system).
+01:24    python3 -I scripts/ci/stand_gate_authz.py --state-dir <state> --output <state>/evidence/gate-authz-deleted.json --extra-org org_01ma8b056zfp58v29t045g8cc5
+         exit 0: pass 537, fail 0, inconclusive 0, skipped 63; logins 2, registration letters 1, invitations 2.
+         The organization was in deleting.purging (fenced), not deleted: see the invitation finding above.

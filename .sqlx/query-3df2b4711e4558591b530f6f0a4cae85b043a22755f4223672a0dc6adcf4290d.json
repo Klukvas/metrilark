@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_property_delete*/ SELECT deletion_job_id,registry_seq FROM public.property_keys_delete_request($1,$2,$3)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "deletion_job_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "registry_seq",
+        "type_info": "Int8Array",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "3df2b4711e4558591b530f6f0a4cae85b043a22755f4223672a0dc6adcf4290d"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_quota_notice*/ DELETE FROM public.quota_notice WHERE organization_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ad899e002581741c7101d09bc7c6483c7f2f14a0f049805bed712f985aeb2623"
+}

@@ -1,0 +1,4 @@
+# Clevis on main unlocks LUKS through Tang on the secondary (ADR-0009),
+# sourced by host/unlock.sh. The thumbprint is checked out of band (6-01).
+TANG_URL="http://${METRILARK_NODES_SECONDARY_PUBLIC_IPV4}:${METRILARK_HOST_TANG_PORT}"
+TANG_THUMBPRINT="${METRILARK_NODES_SECONDARY_TANG_THUMBPRINT}"

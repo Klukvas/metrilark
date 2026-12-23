@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_expire_aged_ledger*/ SELECT hour_utc FROM public.usage_ledger WHERE hour_utc<$1 LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "hour_utc",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "hour_utc"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1755da930f0c84ab823593cb704096302bcc5180ea9f55281c676400d6195014"
+}

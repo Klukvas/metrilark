@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_gap_adjustments*/ SELECT id,target_id,target_type,details FROM public.operator_event WHERE action='restore.run' AND details->>'helper'='ledger_restore_gap' AND id>$1 ORDER BY id LIMIT 512",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "target_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "target_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "target_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "target_type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "details",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "details"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "cdca8aff846cc86939f04e10c06b3a0fa6ff7d7f1e276a4b501b3b9d6de9165c"
+}

@@ -1,0 +1,136 @@
+{
+  "version": "180006",
+  "run_id": 1794505085443321000,
+  "precondition": [
+    [
+      [
+        "330",
+        "SyncRep",
+        "876",
+        null,
+        "2026-11-12 17:38:05.40923+00"
+      ]
+    ],
+    [
+      [
+        "331",
+        "SyncRep",
+        "877",
+        null,
+        "2026-11-12 17:38:05.412569+00"
+      ]
+    ],
+    [
+      [
+        "332",
+        "SyncRep",
+        "878",
+        null,
+        "2026-11-12 17:38:05.415685+00"
+      ]
+    ]
+  ],
+  "guard_observation": {
+    "rows": [
+      [
+        "330",
+        "SyncRep",
+        "2026-11-12 17:38:05.40923+00"
+      ],
+      [
+        "332",
+        "SyncRep",
+        "2026-11-12 17:38:05.415685+00"
+      ],
+      [
+        "331",
+        "SyncRep",
+        "2026-11-12 17:38:05.412569+00"
+      ]
+    ],
+    "commands": [
+      "SELECT 3"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "guard_change": {
+    "rows": [],
+    "commands": [
+      "ALTER SYSTEM"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "reload": {
+    "rows": [
+      [
+        "t"
+      ]
+    ],
+    "commands": [
+      "SELECT 1"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "wire": [
+    {
+      "rows": [],
+      "commands": [
+        "COMMIT"
+      ],
+      "notices": [],
+      "errors": []
+    },
+    {
+      "rows": [],
+      "commands": [
+        "COMMIT"
+      ],
+      "notices": [],
+      "errors": []
+    },
+    {
+      "rows": [],
+      "commands": [
+        "COMMIT"
+      ],
+      "notices": [],
+      "errors": []
+    }
+  ],
+  "after": [
+    {
+      "fresh_snapshot": [
+        [
+          "1",
+          "879",
+          "0/30A7270",
+          "0/30A6FD0"
+        ]
+      ]
+    },
+    {
+      "fresh_snapshot": [
+        [
+          "1",
+          "879",
+          "0/30A7270",
+          "0/30A6FD0"
+        ]
+      ]
+    },
+    {
+      "fresh_snapshot": [
+        [
+          "1",
+          "879",
+          "0/30A7270",
+          "0/30A6FD0"
+        ]
+      ]
+    }
+  ],
+  "outcome": "PASS"
+}

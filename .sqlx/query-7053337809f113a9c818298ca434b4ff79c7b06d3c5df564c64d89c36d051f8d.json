@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_data_gap_exclusions*/ SELECT project_id,environment_id,from_ts,to_ts FROM public.data_gaps WHERE id IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "environment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "environment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "from_ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "from_ts"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "to_ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "to_ts"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7053337809f113a9c818298ca434b4ff79c7b06d3c5df564c64d89c36d051f8d"
+}

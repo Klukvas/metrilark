@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_claim_release*/ UPDATE public.notification_outbox SET state='pending',attempts=attempts-1 WHERE id=$1 AND state='sending' AND attempts=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c7f511f34b6a017b5d2d341b0085fcec6d2b9d55b4c5abe67b56eb2cd0263080"
+}

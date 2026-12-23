@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_public_insert*/ INSERT INTO public.public_identifier (environment_id,value) VALUES ($1,$2) ON CONFLICT (value) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2b9cc617dc2b87cd06a00cf1c9da63a5a3d4da898aa4a7dd5a79fbe87630b3ae"
+}

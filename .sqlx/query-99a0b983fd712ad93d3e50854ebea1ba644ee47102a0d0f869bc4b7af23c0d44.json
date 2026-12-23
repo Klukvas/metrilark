@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ingest_backend*/ SELECT id,environment_id,suspended_at,revoke_reason,expires_at FROM public.backend_key WHERE secret_hash=$1 AND (revoked_at IS NULL OR revoke_reason IN ('project_deletion','organization_deletion')) AND (expires_at IS NULL OR expires_at>now())",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99a0b983fd712ad93d3e50854ebea1ba644ee47102a0d0f869bc4b7af23c0d44"
+}

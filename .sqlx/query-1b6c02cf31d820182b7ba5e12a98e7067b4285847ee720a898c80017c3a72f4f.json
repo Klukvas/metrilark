@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_anomaly_notified*/ UPDATE public.quota_anomaly SET notified_at=now() WHERE project_id=$1 AND hour_utc=$2 AND kind=$3 AND notified_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1b6c02cf31d820182b7ba5e12a98e7067b4285847ee720a898c80017c3a72f4f"
+}

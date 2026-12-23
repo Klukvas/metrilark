@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_inbox_processed*/ UPDATE public.webhook_inbox SET processed_at=now() WHERE provider=$1 AND provider_event_id=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7ce02abdb337a61600a840be13e14b41d1ca8702f6ef2d789f8d927b02f7d894"
+}

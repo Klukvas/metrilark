@@ -1,0 +1,147 @@
+{
+  "run_id": 1794508183480996000,
+  "version": "180006",
+  "topology": "4h",
+  "before": {
+    "docker_stats": {
+      "owned": [
+        {
+          "Name": "metrilark-spike-journal-200-standby-1",
+          "CPUPerc": "6.53%",
+          "MemUsage": "354.2MiB / 1GiB",
+          "MemPerc": "34.59%",
+          "PIDs": "8"
+        },
+        {
+          "Name": "metrilark-spike-journal-200-primary-1",
+          "CPUPerc": "12.09%",
+          "MemUsage": "1.665GiB / 3GiB",
+          "MemPerc": "55.49%",
+          "PIDs": "11"
+        },
+        {
+          "Name": "metrilark-spike-journal-200-control-1",
+          "CPUPerc": "0.00%",
+          "MemUsage": "16.65MiB / 256MiB",
+          "MemPerc": "6.50%",
+          "PIDs": "9"
+        }
+      ],
+      "competing_container_count": 9,
+      "competing_cpu_percent_sum": 0.49,
+      "note": "other project names, IDs, paths and data deliberately excluded"
+    },
+    "docker_info": {
+      "NCPU": 5,
+      "MemTotal": 10697711616,
+      "ServerVersion": "24.0.6",
+      "KernelVersion": "6.3.13-linuxkit",
+      "OperatingSystem": "Docker Desktop",
+      "Architecture": "aarch64"
+    },
+    "host_load": "20:19  up 17:11, 3 users, load averages: 4.16 4.72 5.18"
+  },
+  "after": {
+    "docker_stats": {
+      "owned": [
+        {
+          "Name": "metrilark-spike-journal-200-standby-1",
+          "CPUPerc": "0.00%",
+          "MemUsage": "621.1MiB / 1GiB",
+          "MemPerc": "60.66%",
+          "PIDs": "8"
+        },
+        {
+          "Name": "metrilark-spike-journal-200-primary-1",
+          "CPUPerc": "1.03%",
+          "MemUsage": "1.909GiB / 3GiB",
+          "MemPerc": "63.62%",
+          "PIDs": "10"
+        },
+        {
+          "Name": "metrilark-spike-journal-200-control-1",
+          "CPUPerc": "0.00%",
+          "MemUsage": "16.64MiB / 256MiB",
+          "MemPerc": "6.50%",
+          "PIDs": "9"
+        }
+      ],
+      "competing_container_count": 11,
+      "competing_cpu_percent_sum": 1.23,
+      "note": "other project names, IDs, paths and data deliberately excluded"
+    },
+    "host_load": "20:29  up 17:21, 3 users, load averages: 4.50 4.58 5.08"
+  },
+  "profiles": [
+    {
+      "batch": 1,
+      "measured": {
+        "lookup_p95_ms": 6.029666000000001,
+        "total_p95_ms": 16.6165,
+        "queue_growth_events": 6,
+        "material_window_variation": false,
+        "outcome": "PASS",
+        "hard_failure": false,
+        "repeat_affected": false,
+        "lost_arrivals": false,
+        "offered_eps": 1000,
+        "all_event_results_per_offered_window": 1000.0,
+        "successful_events": 60000,
+        "failed_events": 0,
+        "achieved_eps_including_drain": 999.9078209977519,
+        "successful_eps_within_window": 999.8666666666667,
+        "successful_ack_p95_ms": 16.6165,
+        "rejected_events": 0,
+        "unresolved_events": 0
+      },
+      "repeats": []
+    },
+    {
+      "batch": 10,
+      "measured": {
+        "lookup_p95_ms": 212.21124999999998,
+        "total_p95_ms": 339.972208,
+        "queue_growth_events": 220,
+        "material_window_variation": true,
+        "outcome": "CONTRADICTED",
+        "hard_failure": true,
+        "repeat_affected": false,
+        "lost_arrivals": false,
+        "offered_eps": 1000,
+        "all_event_results_per_offered_window": 1000.0,
+        "successful_events": 60000,
+        "failed_events": 0,
+        "achieved_eps_including_drain": 993.0081482511459,
+        "successful_eps_within_window": 991.8333333333334,
+        "successful_ack_p95_ms": 339.972208,
+        "rejected_events": 0,
+        "unresolved_events": 0
+      },
+      "repeats": []
+    },
+    {
+      "batch": 100,
+      "measured": {
+        "lookup_p95_ms": 32.563917,
+        "total_p95_ms": 43.185874999999996,
+        "queue_growth_events": 0,
+        "material_window_variation": false,
+        "outcome": "CONTRADICTED",
+        "hard_failure": true,
+        "repeat_affected": false,
+        "lost_arrivals": false,
+        "offered_eps": 1000,
+        "all_event_results_per_offered_window": 1000.0,
+        "successful_events": 300000,
+        "failed_events": 0,
+        "achieved_eps_including_drain": 1000.2118762720452,
+        "successful_eps_within_window": 1000.0,
+        "successful_ack_p95_ms": 43.185874999999996,
+        "rejected_events": 0,
+        "unresolved_events": 0
+      },
+      "repeats": []
+    }
+  ],
+  "outcome": "CONTRADICTED"
+}

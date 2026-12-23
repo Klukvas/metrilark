@@ -1,0 +1,34 @@
+start 2026-12-19T23:43:46Z e2e-live/zz-customer-3.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-customer-3.live.spec.ts:51:1 › customer 3: reports, a goal, a funnel, a team invitation
+  1) [chromium-live] › e2e-live/zz-customer-3.live.spec.ts:51:1 › customer 3: reports, a goal, a funnel, a team invitation 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('region', { name: 'Отчёт по целям' }).getByRole('table', { name: 'Браузерные цели' }).getByRole('row').filter({ has: getByRole('rowheader', { name: 'Регистрация', exact: true }) }).getByRole('cell').nth(1)
+    Expected pattern: /^2(?:\D|$)/u
+    Timeout: 60000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('region', { name: 'Отчёт по целям' }).getByRole('table', { name: 'Браузерные цели' }).getByRole('row').filter({ has: getByRole('rowheader', { name: 'Регистрация', exact: true }) }).getByRole('cell').nth(1) with timeout 60000ms
+      - waiting for getByRole('region', { name: 'Отчёт по целям' }).getByRole('table', { name: 'Браузерные цели' }).getByRole('row').filter({ has: getByRole('rowheader', { name: 'Регистрация', exact: true }) }).getByRole('cell').nth(1)
+
+
+      111 |       has: page.getByRole("rowheader", { name: "Регистрация", exact: true }),
+      112 |     });
+    > 113 |   await expect(row.getByRole("cell").nth(1)).toHaveText(/^2(?:\D|$)/u, {
+          |                                              ^
+      114 |     timeout: 60_000,
+      115 |   });
+      116 |   await page.screenshot({ path: `${SHOTS}/g1-07-goals.png`, fullPage: true });
+        at <wt>/frontend/e2e-live/zz-customer-3.live.spec.ts:113:46
+
+    Error Context: test-results/zz-customer-3.live-custome-ae850--a-funnel-a-team-invitation-chromium-live/error-context.md
+
+
+  1 failed
+    [chromium-live] › e2e-live/zz-customer-3.live.spec.ts:51:1 › customer 3: reports, a goal, a funnel, a team invitation 
+exit 1 end 2026-12-19T23:45:25Z

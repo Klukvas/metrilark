@@ -1,0 +1,45 @@
+[package]
+name = "metrilark-storage"
+description = "Connections to PostgreSQL and ClickHouse; the only crate that sees their client libraries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+metrics.workspace = true
+tracing.workspace = true
+clickhouse = { workspace = true, features = ["chrono", "uuid"] }
+metrilark-billing.workspace = true
+metrilark-control.workspace = true
+metrilark-core.workspace = true
+metrilark-metrics = { workspace = true }
+metrilark-metering = { path = "../metering" }
+secrecy.workspace = true
+sha2.workspace = true
+sqlx = { workspace = true, features = ["migrate", "macros", "uuid", "chrono", "json"] }
+uuid = { workspace = true, features = ["serde"] }
+thiserror.workspace = true
+
+metrilark-identity.workspace = true
+chrono = { workspace = true, features = ["serde"] }
+serde.workspace = true
+serde_json.workspace = true
+lettre.workspace = true
+aws-sdk-s3.workspace = true
+aws-smithy-http-client.workspace = true
+age.workspace = true
+zeroize.workspace = true
+tokio = { workspace = true, features = ["sync", "io-util", "time"] }
+
+[features]
+fake-providers = ["metrilark-core/fake-providers", "tokio/fs"]
+test-hooks = ["metrilark-core/test-hooks", "metrilark-identity/test-hooks"]
+
+[dev-dependencies]
+metrilark-testkit.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

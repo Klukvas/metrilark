@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_notify_users*/ SELECT public.restore_notify($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "restore_notify",
+        "type_info": "Void",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "25631d79e02d0d98b89ea45cafe3573eb9c2d1afb43c563b7cdf31ff6fbd5059"
+}

@@ -1,0 +1,7 @@
+# Separate privileged migration identity; never default to an application role.
+host = "127.0.0.1"
+port = 5432
+user = ""
+database = "metrilark"
+max_connections = 1
+acquire_timeout_ms = 5000

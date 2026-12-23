@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_sdk_version_seen*/ DELETE FROM public.sdk_version_seen WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "414fcaa2f88ee8ca35f9798935b6aacf880dd48e53b41d98dd71405c7d346d4f"
+}

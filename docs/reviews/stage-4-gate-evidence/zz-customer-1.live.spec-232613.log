@@ -1,0 +1,37 @@
+start 2026-12-19T23:26:13Z e2e-live/zz-customer-1.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-customer-1.live.spec.ts:17:1 › customer 1: registration → organization → project → connection screen
+  1) [chromium-live] › e2e-live/zz-customer-1.live.spec.ts:17:1 › customer 1: registration → organization → project → connection screen 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: 'Проверьте почту' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: 'Проверьте почту' }) with timeout 5000ms
+      - waiting for getByRole('status').filter({ hasText: 'Проверьте почту' })
+
+
+       at ../e2e-shared/billing-live-flow.ts:40
+
+      38 |   await page.getByLabel("Email", { exact: true }).fill(email);
+      39 |   await page.getByRole("button", { name: "Зарегистрироваться", exact: true }).click();
+    > 40 |   await expect(page.getByRole("status").filter({ hasText: "Проверьте почту" })).toBeVisible();
+         |                                                                                 ^
+      41 |   await page.goto(await mail(email, "/confirm-email"));
+      42 |   await page.getByLabel("Новый пароль", { exact: true }).fill(BILLING_PASSWORD);
+      43 |   await page.getByLabel("Повторите пароль", { exact: true }).fill(BILLING_PASSWORD);
+        at registerOwner (<wt>/frontend/e2e-shared/billing-live-flow.ts:40:81)
+        at <wt>/frontend/e2e-live/zz-customer-1.live.spec.ts:23:3
+
+    Error Context: test-results/zz-customer-1.live-custome-f07f2-project-→-connection-screen-chromium-live/error-context.md
+
+
+  1 failed
+    [chromium-live] › e2e-live/zz-customer-1.live.spec.ts:17:1 › customer 1: registration → organization → project → connection screen 
+exit 1 end 2026-12-19T23:26:19Z

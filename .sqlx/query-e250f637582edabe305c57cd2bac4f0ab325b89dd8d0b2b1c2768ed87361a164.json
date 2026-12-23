@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:sdk_seen_report*/ SELECT public.sdk_seen_report($1,$2::public.sdk_seen_input[])",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sdk_seen_report",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "SdkSeenInputArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e250f637582edabe305c57cd2bac4f0ab325b89dd8d0b2b1c2768ed87361a164"
+}

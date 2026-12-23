@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_maintenance_notice_now*/ SELECT now() AS server_now",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "edf2dc95f2432f122d749959bd9fdff74228b7f278fd6dda569eb71d0d56bd9f"
+}

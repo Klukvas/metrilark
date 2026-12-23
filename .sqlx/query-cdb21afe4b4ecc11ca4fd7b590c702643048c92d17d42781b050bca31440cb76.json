@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_member_delete*/ DELETE FROM public.membership WHERE organization_id=$1 AND user_id=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cdb21afe4b4ecc11ca4fd7b590c702643048c92d17d42781b050bca31440cb76"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_fence*/ SELECT public.lifecycle_fence($1) AS registry_seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "registry_seq",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0404de822f1f1a1d3da9c95397c3b899bf69af260f5ecc66d9d6fec6fbc021a6"
+}

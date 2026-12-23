@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_report_gaps*/ SELECT from_ts, to_ts, reason FROM public.data_gaps WHERE project_id=$1 AND environment_id=$2 ORDER BY from_ts, reason",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "from_ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "from_ts"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "to_ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "to_ts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "data_gaps",
+            "name": "reason"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e749a3b4486df1184d019a4e7464053901a9a978568119cf6f25c1da22a4ea06"
+}

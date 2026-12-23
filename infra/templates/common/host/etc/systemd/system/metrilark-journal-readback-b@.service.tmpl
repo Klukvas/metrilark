@@ -1,0 +1,43 @@
+# One request to the native readback actor (2-01 S5, ADR-0001 §5) for journal slot b,
+# on the socket's connection (4-09 S13). The request and the exit code
+# travel over the socket; that protocol is 4-08 S19's.
+[Unit]
+Description=Metrilark journal-readback, journal slot b
+CollectMode=inactive-or-failed
+
+[Service]
+Type=oneshot
+User=${METRILARK_JOURNAL_SLOT_B_ACCOUNT}
+Group=${METRILARK_JOURNAL_SLOT_B_ACCOUNT}
+# The slot's own config, fixed here and never chosen by the caller: the
+# binary accepts only the two slot paths (decision for 4-08 S19).
+ExecStart=/usr/local/lib/metrilark/bin/metrilark-journal-readback --config /etc/metrilark/slot_b/journal-readback.conf
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+# A request either finishes or is killed: no actor lingers.
+TimeoutStartSec=300
+# The slot's own directory only: PGDATA, its socket, receipts and seeds.
+# Its config directory is read-only like the rest (ProtectSystem=strict).
+ProtectSystem=strict
+ReadWritePaths=${METRILARK_JOURNAL_ROOT}/slot_b
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077

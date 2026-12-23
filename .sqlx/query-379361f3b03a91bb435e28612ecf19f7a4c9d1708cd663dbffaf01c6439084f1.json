@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_member_role_update*/ UPDATE public.membership SET role=$3 WHERE organization_id=$1 AND user_id=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "379361f3b03a91bb435e28612ecf19f7a4c9d1708cd663dbffaf01c6439084f1"
+}

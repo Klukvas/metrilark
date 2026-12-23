@@ -1,0 +1,3035 @@
+{
+  "case": 30,
+  "id": "rounding-ties",
+  "title": "Округление положительной и отрицательной середины",
+  "checks": "Округление положительной и отрицательной середины",
+  "why": "Ручной расчёт до модели: по 32 visitor-дня/визита и 32 pageview 10 и 11 ноября. Вчера 31 custom event, 1 отказ; сегодня 32 custom, 0 отказов. Сумма длительностей вчера 0.016 с, сегодня 0.008 с: средние 0.0005 и 0.00025 → 0.0003 (half-even дал бы 0.0002). Bounce вчера 1/32=0.03125 → 0.0313; change сегодня 0−1/32=−0.03125 → −0.0313 (half-even −0.0312). Длительность меняется по точным дробям на −0.5; events на 1/31 → 0.0323. Все знаменатели 32, low_sample=false, включая сравнение. По metrics.md «Формат значений», «Сравнение периодов».",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-11-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    }
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a001e-0000-7000-8000-000000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-10T10:00:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v0@10"
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-1",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000002",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T09:59:59.984Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ea",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.2",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1@10"
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-2",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000003",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003eb",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.3",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v2@10"
+    },
+    {
+      "seq": 4,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-3",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000004",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ec",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.4",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v3@10"
+    },
+    {
+      "seq": 5,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-4",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000005",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ed",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.5",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v4@10"
+    },
+    {
+      "seq": 6,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-5",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000006",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ee",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.6",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v5@10"
+    },
+    {
+      "seq": 7,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-6",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000007",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ef",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v6@10"
+    },
+    {
+      "seq": 8,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-7",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000008",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f0",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.8",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v7@10"
+    },
+    {
+      "seq": 9,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-8",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000009",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f1",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.9",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v8@10"
+    },
+    {
+      "seq": 10,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-9",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000000a",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f2",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.10",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v9@10"
+    },
+    {
+      "seq": 11,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-10",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000000b",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f3",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.11",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v10@10"
+    },
+    {
+      "seq": 12,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-11",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000000c",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f4",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.12",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v11@10"
+    },
+    {
+      "seq": 13,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-12",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000000d",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f5",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.13",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v12@10"
+    },
+    {
+      "seq": 14,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-13",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000000e",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f6",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.14",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v13@10"
+    },
+    {
+      "seq": 15,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-14",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000000f",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f7",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.15",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v14@10"
+    },
+    {
+      "seq": 16,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-15",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000010",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f8",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.16",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v15@10"
+    },
+    {
+      "seq": 17,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-16",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000011",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f9",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.17",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v16@10"
+    },
+    {
+      "seq": 18,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-17",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000012",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003fa",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.18",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v17@10"
+    },
+    {
+      "seq": 19,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-18",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000013",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003fb",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.19",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v18@10"
+    },
+    {
+      "seq": 20,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-19",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000014",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003fc",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.20",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v19@10"
+    },
+    {
+      "seq": 21,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-20",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000015",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003fd",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.21",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v20@10"
+    },
+    {
+      "seq": 22,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-21",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000016",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003fe",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.22",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v21@10"
+    },
+    {
+      "seq": 23,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-22",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000017",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ff",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.23",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v22@10"
+    },
+    {
+      "seq": 24,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-23",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000018",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000400",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.24",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v23@10"
+    },
+    {
+      "seq": 25,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-24",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000019",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000401",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.25",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v24@10"
+    },
+    {
+      "seq": 26,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-25",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000001a",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000402",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.26",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v25@10"
+    },
+    {
+      "seq": 27,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-26",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000001b",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000403",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.27",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v26@10"
+    },
+    {
+      "seq": 28,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-27",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000001c",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000404",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.28",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v27@10"
+    },
+    {
+      "seq": 29,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-28",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000001d",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000405",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.29",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v28@10"
+    },
+    {
+      "seq": 30,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-29",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000001e",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000406",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.30",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v29@10"
+    },
+    {
+      "seq": 31,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-30",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000001f",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000407",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.31",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v30@10"
+    },
+    {
+      "seq": 32,
+      "received_at": "2026-11-10T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-10-31",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000020",
+            "name": "pageview",
+            "occurred_at": "2026-11-10T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000408",
+            "name": "click",
+            "occurred_at": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.32",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v31@10"
+    },
+    {
+      "seq": 33,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-0",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000021",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000409",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v0@11"
+    },
+    {
+      "seq": 34,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-1",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000022",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T09:59:59.992Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040a",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.2",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1@11"
+    },
+    {
+      "seq": 35,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-2",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000023",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040b",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.3",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v2@11"
+    },
+    {
+      "seq": 36,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-3",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000024",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040c",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.4",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v3@11"
+    },
+    {
+      "seq": 37,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-4",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000025",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040d",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.5",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v4@11"
+    },
+    {
+      "seq": 38,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-5",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000026",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040e",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.6",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v5@11"
+    },
+    {
+      "seq": 39,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-6",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000027",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040f",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v6@11"
+    },
+    {
+      "seq": 40,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-7",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000028",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000410",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.8",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v7@11"
+    },
+    {
+      "seq": 41,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-8",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000029",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000411",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.9",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v8@11"
+    },
+    {
+      "seq": 42,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-9",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000002a",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000412",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.10",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v9@11"
+    },
+    {
+      "seq": 43,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-10",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000002b",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000413",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.11",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v10@11"
+    },
+    {
+      "seq": 44,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-11",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000002c",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000414",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.12",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v11@11"
+    },
+    {
+      "seq": 45,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-12",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000002d",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000415",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.13",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v12@11"
+    },
+    {
+      "seq": 46,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-13",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000002e",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000416",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.14",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v13@11"
+    },
+    {
+      "seq": 47,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-14",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000002f",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000417",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.15",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v14@11"
+    },
+    {
+      "seq": 48,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-15",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000030",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000418",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.16",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v15@11"
+    },
+    {
+      "seq": 49,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-16",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000031",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000419",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.17",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v16@11"
+    },
+    {
+      "seq": 50,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-17",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000032",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041a",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.18",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v17@11"
+    },
+    {
+      "seq": 51,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-18",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000033",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041b",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.19",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v18@11"
+    },
+    {
+      "seq": 52,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-19",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000034",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041c",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.20",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v19@11"
+    },
+    {
+      "seq": 53,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-20",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000035",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041d",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.21",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v20@11"
+    },
+    {
+      "seq": 54,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-21",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000036",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041e",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.22",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v21@11"
+    },
+    {
+      "seq": 55,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-22",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000037",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041f",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.23",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v22@11"
+    },
+    {
+      "seq": 56,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-23",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000038",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000420",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.24",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v23@11"
+    },
+    {
+      "seq": 57,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-24",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000039",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000421",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.25",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v24@11"
+    },
+    {
+      "seq": 58,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-25",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000003a",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000422",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.26",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v25@11"
+    },
+    {
+      "seq": 59,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-26",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000003b",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000423",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.27",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v26@11"
+    },
+    {
+      "seq": 60,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-27",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000003c",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000424",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.28",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v27@11"
+    },
+    {
+      "seq": 61,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-28",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000003d",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000425",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.29",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v28@11"
+    },
+    {
+      "seq": 62,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-29",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000003e",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000426",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.30",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v29@11"
+    },
+    {
+      "seq": 63,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-30",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000003f",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000427",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.31",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v30@11"
+    },
+    {
+      "seq": 64,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "batch_id": "round-11-31",
+        "events": [
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000040",
+            "name": "pageview",
+            "occurred_at": "2026-11-11T10:00:00Z",
+            "url": "https://example.com/"
+          },
+          {
+            "schema_version": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000428",
+            "name": "click",
+            "occurred_at": "2026-11-11T10:00:00Z"
+          }
+        ]
+      },
+      "client": {
+        "ip": "203.0.113.32",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v31@11"
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000002",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ea",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000003",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003eb",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000004",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ec",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 5,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000005",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ed",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 6,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000006",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ee",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 7,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000007",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ef",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 8,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000008",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f0",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 9,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000009",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f1",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 10,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000000a",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f2",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 11,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000000b",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f3",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 12,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000000c",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f4",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 13,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000000d",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f5",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 14,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000000e",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f6",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 15,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000000f",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f7",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 16,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000010",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f8",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 17,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000011",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003f9",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 18,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000012",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003fa",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 19,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000013",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003fb",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 20,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000014",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003fc",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 21,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000015",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003fd",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 22,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000016",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003fe",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 23,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000017",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-0000000003ff",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 24,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000018",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000400",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 25,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000019",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000401",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 26,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000001a",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000402",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 27,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000001b",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000403",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 28,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000001c",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000404",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 29,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000001d",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000405",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 30,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000001e",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000406",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 31,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000001f",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000407",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 32,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000020",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000408",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 33,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000021",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000409",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 34,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000022",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040a",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 35,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000023",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040b",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 36,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000024",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040c",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 37,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000025",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040d",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 38,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000026",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040e",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 39,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000027",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000040f",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 40,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000028",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000410",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 41,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000029",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000411",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 42,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000002a",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000412",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 43,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000002b",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000413",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 44,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000002c",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000414",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 45,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000002d",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000415",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 46,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000002e",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000416",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 47,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000002f",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000417",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 48,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000030",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000418",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 49,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000031",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000419",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 50,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000032",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041a",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 51,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000033",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041b",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 52,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000034",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041c",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 53,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000035",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041d",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 54,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000036",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041e",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 55,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000037",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-00000000041f",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 56,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000038",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000420",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 57,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000039",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000421",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 58,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000003a",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000422",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 59,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000003b",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000423",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 60,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000003c",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000424",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 61,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000003d",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000425",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 62,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000003e",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000426",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 63,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-00000000003f",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000427",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 64,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001e-0000-7000-8000-000000000040",
+            "status": "accepted"
+          },
+          {
+            "index": 1,
+            "event_id": "019a001e-0000-7000-8000-000000000428",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 127,
+        "billable": 127
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "compare": "previous_period"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 32,
+                "estimate": true,
+                "suppressed": false,
+                "basis": "daily_unique_sum",
+                "previous": 32,
+                "change_kind": "relative",
+                "change": 0.0
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 32,
+                "estimate": true,
+                "suppressed": false,
+                "previous": 32,
+                "change_kind": "relative",
+                "change": 0.0
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 32,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 32,
+                "change_kind": "relative",
+                "change": 0.0
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 32,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 31,
+                "change_kind": "relative",
+                "change": 0.0323
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false,
+                "previous": 0,
+                "change_kind": "relative",
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 1.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 32,
+                "denominator": 32,
+                "low_sample": false,
+                "previous": 1.0,
+                "previous_numerator": 32,
+                "previous_denominator": 32,
+                "change_kind": "relative",
+                "change": 0.0
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 0.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 0,
+                "denominator": 32,
+                "low_sample": false,
+                "previous": 0.0313,
+                "previous_numerator": 1,
+                "previous_denominator": 32,
+                "change_kind": "absolute",
+                "change": -0.0313
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 0.0003,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 0.008,
+                "denominator": 32,
+                "low_sample": false,
+                "previous": 0.0005,
+                "previous_numerator": 0.016,
+                "previous_denominator": 32,
+                "change_kind": "relative",
+                "change": -0.5
+              }
+            ],
+            "comparison": {
+              "from": "2026-11-10",
+              "to": "2026-11-10"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_diag_reports_pause*/ SELECT job FROM public.maintenance_pause WHERE job IN ('reports','all')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "job",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "maintenance_pause",
+            "name": "job"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9d3a017d56a53f11450c0eda3fbbc41bb03dd48f2c2b1a209b26c757c173f13d"
+}

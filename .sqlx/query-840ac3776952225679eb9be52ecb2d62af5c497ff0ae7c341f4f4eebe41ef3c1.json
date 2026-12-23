@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_live_checkout*/ SELECT plan_id FROM public.checkout WHERE organization_id=$1 AND state='pending' AND expires_at>now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "plan_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "checkout",
+            "name": "plan_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "840ac3776952225679eb9be52ecb2d62af5c497ff0ae7c341f4f4eebe41ef3c1"
+}

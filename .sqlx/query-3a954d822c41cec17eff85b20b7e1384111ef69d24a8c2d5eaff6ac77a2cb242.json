@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:probe_create_project*/ INSERT INTO public.project (organization_id,name,timezone,first_analytic_date) VALUES ($1,'Ingestion probe','UTC',$2) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3a954d822c41cec17eff85b20b7e1384111ef69d24a8c2d5eaff6ac77a2cb242"
+}

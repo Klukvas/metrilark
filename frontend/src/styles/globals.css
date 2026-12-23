@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+.management-skeleton { display: grid; gap: 0.75rem; min-height: 13.5rem; }
+
+/*
+ * Semantic tokens (plan, «Собственная дизайн система»; values for the added
+ * tokens from the 1-07 council, UI/UX). tests/unit/tokens.test.ts reads this
+ * file and checks every text and non-text pair against WCAG 2.2 AA, so a value
+ * changed here is re-checked without a copy in the test.
+ *
+ * Light is the default. `.dark` on <html> forces dark, `.light` forces light,
+ * no class follows the system (`prefers-color-scheme`). The class is set on
+ * the server from the theme cookie, so there is no flash and no inline script.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --canvas: #faf8f5;
+  --surface: #ffffff;
+  --surface-raised: #f3efe9;
+  --text-primary: #20201e;
+  --text-secondary: #666560;
+  --border: #e5e1db;
+  --control-border: #8a857d;
+  --primary: #efc3a4;
+  --on-primary: #20201e;
+  --selected: #d8cdf4;
+  --on-selected: #443368;
+  --selected-indicator: #443368;
+  --focus: #5b3fa6;
+  --positive: #1e7341;
+  --warning: #8a5300;
+  --danger: #b42318;
+  --on-danger: #ffffff;
+  --positive-subtle: #e5f3ea;
+  --warning-subtle: #fbefd9;
+  --danger-subtle: #fce9e7;
+  --chart-1: #7055b5;
+  --chart-2: #0e7c86;
+  --chart-3: #c2410c;
+  --chart-4: #b5367a;
+  --chart-5: #2f6bc4;
+  --chart-6: #5f7a12;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #111110;
+  --surface: #1a1a18;
+  --surface-raised: #22221f;
+  --text-primary: #f4f1eb;
+  --text-secondary: #b1ada5;
+  --border: #3b3935;
+  --control-border: #7a766e;
+  --primary: #edc4a7;
+  --on-primary: #20201e;
+  --selected: #342c46;
+  --on-selected: #e0d1ff;
+  --selected-indicator: #e0d1ff;
+  --focus: #b9a2ff;
+  --positive: #5cc58a;
+  --warning: #e3a93f;
+  --danger: #f28b80;
+  --on-danger: #20201e;
+  --positive-subtle: #15301f;
+  --warning-subtle: #3a2b10;
+  --danger-subtle: #3e1d1a;
+  --chart-1: #c5b0ff;
+  --chart-2: #4cc4cf;
+  --chart-3: #f59e5b;
+  --chart-4: #f08cc0;
+  --chart-5: #7eaeff;
+  --chart-6: #a8cc5a;
+}
+
+/* System theme: the same values as `.dark`; the token test asserts they match. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --canvas: #111110;
+    --surface: #1a1a18;
+    --surface-raised: #22221f;
+    --text-primary: #f4f1eb;
+    --text-secondary: #b1ada5;
+    --border: #3b3935;
+    --control-border: #7a766e;
+    --primary: #edc4a7;
+    --on-primary: #20201e;
+    --selected: #342c46;
+    --on-selected: #e0d1ff;
+    --selected-indicator: #e0d1ff;
+    --focus: #b9a2ff;
+    --positive: #5cc58a;
+    --warning: #e3a93f;
+    --danger: #f28b80;
+    --on-danger: #20201e;
+    --positive-subtle: #15301f;
+    --warning-subtle: #3a2b10;
+    --danger-subtle: #3e1d1a;
+    --chart-1: #c5b0ff;
+    --chart-2: #4cc4cf;
+    --chart-3: #f59e5b;
+    --chart-4: #f08cc0;
+    --chart-5: #7eaeff;
+    --chart-6: #a8cc5a;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-manrope-latin), var(--font-manrope-cyrillic), ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border);
+  --color-control-border: var(--control-border);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-selected: var(--selected);
+  --color-on-selected: var(--on-selected);
+  --color-selected-indicator: var(--selected-indicator);
+  --color-focus: var(--focus);
+  --color-positive: var(--positive);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-positive-subtle: var(--positive-subtle);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
+
+@layer base {
+  /* A fieldset keeps its content's minimum width by default: with enlarged text a row of checkboxes pushes the page wider than the screen. */
+  fieldset {
+    min-width: 0;
+  }
+
+  html {
+    background-color: var(--canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* Focus ring sits on the background, not on the control, so it stays
+     visible against the primary button in dark mode (council, UI/UX). */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* One «selected» colour for the native radios and checkboxes too, so a form
+     is not blue next to lilac tabs and periods (UI audit row 23). The browser
+     picks the mark's colour for contrast; the checked shape is the non-colour cue. */
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: var(--selected-indicator);
+  }
+
+  /* Figures in tables and KPIs keep their width (plan: tabular numbers). */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+}
+
+@layer components {
+  .report-panel { @apply min-w-0 rounded-card border border-border bg-surface p-4; }
+  .report-heading { @apply mb-4 text-lg font-semibold; }
+  .portfolio-table th, .portfolio-table td { @apply border-b border-border px-3 py-4 text-left align-top; }
+  .portfolio-table thead th { @apply text-xs font-medium text-text-secondary; }
+  .portfolio-table .project-name { width: 25%; overflow-wrap: anywhere; }
+  .portfolio-table tfoot { @apply bg-surface-raised; }
+  /* Edge shadows on a horizontally scrolling table: the covers scroll with the
+     content and hide the shadow once that edge is reached. */
+  .scroll-shadow {
+    background:
+      linear-gradient(to right, var(--surface) 30%, transparent) left center / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--surface) 30%, transparent) right center / 24px 100% no-repeat local,
+      linear-gradient(to right, color-mix(in srgb, var(--text-secondary) 35%, transparent), transparent) left center / 12px 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in srgb, var(--text-secondary) 35%, transparent), transparent) right center / 12px 100% no-repeat scroll;
+  }
+  .report-skeleton { display: grid; gap: 12px; }
+  .skeleton-cell { min-height: 32px; }
+  .skeleton-portfolio .skeleton-cell { min-height: 140px; }
+  .skeleton-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .skeleton-metrics .skeleton-cell { min-height: 110px; }
+  .skeleton-chart { min-height: 330px; grid-template-rows: 28px 220px 28px; }
+  .skeleton-diagnostics .skeleton-cell { min-height: 76px; }
+  .chart-current { fill: none; stroke: var(--chart-1); stroke-width: 3; }
+  .chart-previous { fill: none; stroke: var(--chart-2); stroke-width: 2; stroke-dasharray: 8 6; }
+  .chart-axis { fill: var(--text-secondary); font-size: 12px; }
+  .chart-grid { stroke: var(--border); }
+  .chart-point { fill: var(--chart-1); }
+  .chart-incomplete { fill: none; stroke: var(--chart-1); stroke-width: 3; stroke-dasharray: 3 5; }
+  .chart-gap-hatch { stroke: var(--text-secondary); stroke-width: 1.5; opacity: 0.5; }
+  .chart-legacy-point { fill: var(--surface); stroke: var(--chart-3); stroke-width: 2; }
+}
+@media (max-width: 1100px) {
+  .portfolio-table, .portfolio-table tbody, .portfolio-table tfoot { display: block; }
+  .portfolio-table thead { display: none; }
+  .portfolio-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .portfolio-table .project-name { grid-column: 1 / -1; width: auto; }
+  /* In a card the cells sit in two columns: a per-cell rule would stop halfway under an odd last cell. The name row keeps its rule. */
+  .portfolio-table td { border-bottom: 0; }
+  .portfolio-table td::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--text-secondary); font-size: 12px; }
+  .portfolio-table caption { display: block; }
+}
+@media (max-width: 480px) {
+  .skeleton-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portfolio-table td:nth-child(2) { grid-column: 1 / -1; }
+}
+.portfolio-table { table-layout: fixed; }
+.portfolio-table thead th:nth-child(2) { width: 20%; }
+.report-skeleton { visibility: hidden; animation: skeleton-reveal 0s 200ms forwards; }
+@keyframes skeleton-reveal { to { visibility: visible; } }
+@media (min-width: 768px) {
+  #content + div, [id][class*="md:sticky"] { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+}
+.metric-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+@media (min-width: 1024px) { .metric-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.portfolio-table thead th:first-child { width: 25%; }
+
+.chart-plot { position: relative; padding-left: 3.5rem; }
+.chart-y-labels { position: absolute; left: 0; top: 15%; bottom: 5%; width: 3.5rem; color: var(--text-secondary); }
+.chart-y-labels .chart-axis { position: absolute; left: 0; width: 100%; padding-right: 0.25rem; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; transform: translateY(-50%); font-size: 12px; line-height: 1; }
+.chart-x-labels { position: relative; height: 1.25rem; margin-left: 3.5rem; font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart-x-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.precise-value { display: inline-block; }
+.precise-value .exact-value { display: none; }
+.precise-value:focus .exact-value { display: block; }

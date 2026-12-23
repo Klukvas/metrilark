@@ -1,0 +1,29 @@
+{
+  "run_id": 1794505256518162000,
+  "version": "180006",
+  "prototype": "stdlib backend cache policy; no product cache implementation",
+  "delayed_query_sent_at": 58610.918144875,
+  "revocation_commit_bracket": [
+    58611.180933875,
+    58611.355258166
+  ],
+  "delayed_pre_revocation_response": "f|",
+  "expiry": 58670.918144875,
+  "preflight_at": 58670.143619,
+  "preflight_status": 200,
+  "received_at": 58671.051990916,
+  "after_body_status": 401,
+  "elapsed_received_since_commit": 59.69673275000241,
+  "negative_cases": {
+    "unknown": 401,
+    "query_error": 503,
+    "query_timeout": 503,
+    "expired_backend_during_outage": 503,
+    "cold_outage": 503
+  },
+  "actual_cp_container_stopped": "7969d49344a3869b06143cb0ff8ba44a6328004a0cdb7b79a0af8d9e5d590edc",
+  "journal_healthy_during_outage": true,
+  "outcome": "PASS",
+  "response_at_estimated": 58612.918144875,
+  "response_at_note": "configured delay estimate, not observed timestamp; corrected coordinator records observed completion on future justified runs"
+}

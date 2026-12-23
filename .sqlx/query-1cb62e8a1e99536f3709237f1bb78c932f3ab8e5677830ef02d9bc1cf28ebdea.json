@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_outbox_done*/ UPDATE public.provider_outbox SET state='done',done_at=now(),attempts=attempts+1,last_error_code=NULL WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1cb62e8a1e99536f3709237f1bb78c932f3ab8e5677830ef02d9bc1cf28ebdea"
+}

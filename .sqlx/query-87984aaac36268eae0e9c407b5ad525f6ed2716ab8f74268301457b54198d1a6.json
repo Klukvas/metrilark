@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_diag_token_insert*/ INSERT INTO public.diagnostic_token (project_id,environment_id,source_class,token_hash,expires_at,created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,expires_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "diagnostic_token",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "diagnostic_token",
+            "name": "expires_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Bytea",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "87984aaac36268eae0e9c407b5ad525f6ed2716ab8f74268301457b54198d1a6"
+}

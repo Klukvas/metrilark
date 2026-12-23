@@ -1,0 +1,3 @@
+-- Intentionally empty. Do not DELETE from journal.ledger_position on down:
+-- the row may be the product singleton from bootstrap (202612080103+) or from
+-- a live mirror write; removing it would reintroduce MissingSingleton.

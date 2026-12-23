@@ -1,0 +1,45 @@
+# Production values of the observability services (ADR-0009, 4-08 D-10),
+# applied by 4-09's deploy over its node compose file (`-f <node file> -f
+# this file`), which has the stand's images and configs and no published
+# ports of its own. The stand keeps smaller values in deploy/local-staging.yml;
+# the scrape targets of the two nodes are 4-09's.
+#
+# Prometheus keeps 13 months (the monthly SLO and «two months in a row»);
+# its duration units stop at days and weeks, so 13 months are 396d. Loki's
+# 14 days are in ops/observability/loki.yml for both.
+# Memory (ADR-0009 «Память второго узла»): Prometheus 1 GiB, Loki 1 GiB,
+# Grafana 256 MiB, Alloy and the exporters 384 MiB together. 4-08 R3 splits
+# postgres_exporter into one per cluster (control, journal), 32 MiB each, so
+# the second node's agents sum to 416 MiB (Alloy 160, node 32, cAdvisor 128,
+# blackbox 32, two PostgreSQL exporters 64): 32 MiB over the ADR line, taken
+# from the node's headroom by the owner's delegation of 2026-12-19.
+# Grafana and Prometheus listen on the node's WireGuard address only.
+services:
+  prometheus:
+    mem_limit: 1g
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus,
+              --storage.tsdb.retention.time=396d, --storage.tsdb.retention.size=15GB]
+    ports:
+      - "${METRILARK_WG_ADDRESS:?the node's WireGuard address}:9090:9090"
+  loki:
+    mem_limit: 1g
+    ports:
+      - "${METRILARK_WG_ADDRESS:?the node's WireGuard address}:3100:3100"
+  grafana:
+    mem_limit: 256m
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    ports:
+      - "${METRILARK_WG_ADDRESS:?the node's WireGuard address}:3000:3000"
+  alloy:
+    mem_limit: 160m
+  node-exporter:
+    mem_limit: 32m
+  postgres-exporter-control:
+    mem_limit: 32m
+  postgres-exporter-journal:
+    mem_limit: 32m
+  cadvisor:
+    mem_limit: 128m
+  blackbox-exporter:
+    mem_limit: 32m

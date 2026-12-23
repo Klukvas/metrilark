@@ -1,0 +1,13 @@
+# pg_hba of both journal slots on the single host (stage 6,
+# docs/plans/stage-6/single-host.md п. 3): the lines of common's journal-hba,
+# with replication only from journal-pg-b's fixed data-network address and the
+# failover and operator logins refused everywhere (no failover on one host).
+# No WireGuard network exists here, so no line names one. The first matching
+# line wins, so every reject precedes the broader line that would admit it.
+# TYPE  DATABASE                         USER                                  ADDRESS                                              METHOD
+local   all                              failover,journal_operator                                                                  reject
+local   all                              all                                                                                        trust
+host    replication                      replicator                            ${METRILARK_SINGLE_JOURNAL_STANDBY_ADDRESS}/32       scram-sha-256
+host    all                              failover,journal_operator,replicator  ${METRILARK_DATA_COMPOSE_CIDR}                       reject
+host    ${METRILARK_JOURNAL_DATABASE}    monitor                               ${METRILARK_DATA_COMPOSE_CIDR}                       scram-sha-256
+host    ${METRILARK_JOURNAL_DATABASE}    all                                   ${METRILARK_DATA_COMPOSE_CIDR}                       scram-sha-256

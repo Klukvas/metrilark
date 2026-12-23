@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_maintenance_notice_journal*/ INSERT INTO public.operator_event (actor_kind,target_type,action,details) VALUES ('operator','notification_outbox','email.maintenance_notice',$1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "76146d83fa4e55b3389c83182393e56edfa382461e7d6c8d4775b61df1944cc5"
+}

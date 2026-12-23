@@ -1,0 +1,617 @@
+{
+  "mapping_v": 1,
+  "records": [
+    {
+      "case": "01-basic-counters",
+      "shape": "class1 env1 bill1 late=false skew=false business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 1,
+        "event_id": "019a0001-0000-7000-8000-000000000001",
+        "accepted_micros": 1794391200000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 3326,
+        "journal_seq": 1,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 650,
+        "payload": "{\"name\":\"pageview\",\"occurred_at\":1794391198000,\"url\":{\"host\":\"example.com\",\"path\":\"/\",\"utm_source\":null,\"utm_medium\":null,\"utm_campaign\":null,\"utm_term\":null,\"utm_content\":null,\"ref\":null},\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":3119612465155648768,\"browser_family\":\"Safari\",\"browser_major\":\"18\",\"os_family\":\"Mac OS X\",\"os_major\":\"14\",\"device_type\":\"desktop\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000012430313961303030312d303030302d373030302d383030302d30303030303030303030303100681042fd5f060020510b4575726f70652f4b7969760000fe0c0000000000000100000000000000feffffffffffff7f0100010100010000000000ad7b3602174b2b08706167657669657730c90ccaa101000080e3f141fd5f060000000b6578616d706c652e636f6d012f000000000000000006536166617269084d6163204f53205812000e0001000000000001"
+        ]
+      }
+    },
+    {
+      "case": "01-basic-counters",
+      "shape": "class1 env1 bill1 late=false skew=false business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 1,
+        "event_id": "019a0001-0000-7000-8000-000000000002",
+        "accepted_micros": 1794391320000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 3332,
+        "journal_seq": 2,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 657,
+        "payload": "{\"name\":\"pageview\",\"occurred_at\":1794391318000,\"url\":{\"host\":\"example.com\",\"path\":\"/pricing\",\"utm_source\":null,\"utm_medium\":null,\"utm_campaign\":null,\"utm_term\":null,\"utm_content\":null,\"ref\":null},\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":3119612465155648768,\"browser_family\":\"Safari\",\"browser_major\":\"18\",\"os_family\":\"Mac OS X\",\"os_major\":\"14\",\"device_type\":\"desktop\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000012430313961303030312d303030302d373030302d383030302d30303030303030303030303200763749fd5f060020510b4575726f70652f4b7969760000040d0000000000000200000000000000fdffffffffffff7f0100010100010000000000ad7b3602174b2b087061676576696577f09d0ecaa101000080f11849fd5f060000000b6578616d706c652e636f6d082f70726963696e67000000000000000006536166617269084d6163204f53205812000e0001000000000001"
+        ]
+      }
+    },
+    {
+      "case": "15-ordering-and-time",
+      "shape": "class1 env1 bill1 late=false skew=true business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 1,
+        "event_id": "019a000f-0000-7000-8000-000000000004",
+        "accepted_micros": 1794393000000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 4269,
+        "journal_seq": 4,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": true,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 651,
+        "payload": "{\"name\":\"pageview\",\"occurred_at\":1794394200000,\"url\":{\"host\":\"example.com\",\"path\":\"/d\",\"utm_source\":null,\"utm_medium\":null,\"utm_campaign\":null,\"utm_term\":null,\"utm_content\":null,\"ref\":null},\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":3119612465155648768,\"browser_family\":\"Safari\",\"browser_major\":\"18\",\"os_family\":\"Mac OS X\",\"os_major\":\"14\",\"device_type\":\"desktop\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000012430313961303030662d303030302d373030302d383030302d303030303030303030303034003a5aadfd5f060020510b4575726f70652f4b7969760000ad100000000000000400000000000000fbffffffffffff7f0100010100010000000000ad7b3602174b2b087061676576696577c0973acaa1010000003a5aadfd5f060000010b6578616d706c652e636f6d022f64000000000000000006536166617269084d6163204f53205812000e0001000000000001"
+        ]
+      }
+    },
+    {
+      "case": "21-dedup-order",
+      "shape": "class1 env1 bill1 late=false skew=true business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 1,
+        "event_id": "019a0015-0000-7000-8000-0000000000b1",
+        "accepted_micros": 1794474000000000,
+        "analytic_date": "2026-11-12",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 4853,
+        "journal_seq": 4,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": true,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 650,
+        "payload": "{\"name\":\"pageview\",\"occurred_at\":1794560400000,\"url\":{\"host\":\"example.com\",\"path\":\"/\",\"utm_source\":null,\"utm_medium\":null,\"utm_campaign\":null,\"utm_term\":null,\"utm_content\":null,\"ref\":null},\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":9820061460782810288,\"browser_family\":\"Safari\",\"browser_major\":\"18\",\"os_family\":\"Mac OS X\",\"os_major\":\"14\",\"device_type\":\"desktop\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-11T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000012430313961303031352d303030302d373030302d383030302d303030303030303030306231002454891060060021510b4575726f70652f4b7969760000f5120000000000000400000000000000fbffffffffffff7f01000101000100000000b08476a2dedd4788087061676576696577809a22d4a1010000002454891060060000010b6578616d706c652e636f6d012f000000000000000006536166617269084d6163204f53205812000e0001000000000001"
+        ]
+      }
+    },
+    {
+      "case": "05-late-delivery",
+      "shape": "class1 env1 bill1 late=true skew=false business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 1,
+        "event_id": "019a0005-0000-7000-8000-000000000001",
+        "accepted_micros": 1794391200000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 3638,
+        "journal_seq": 1,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": true,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 657,
+        "payload": "{\"name\":\"pageview\",\"occurred_at\":1794384000000,\"url\":{\"host\":\"example.com\",\"path\":\"/pricing\",\"utm_source\":null,\"utm_medium\":null,\"utm_campaign\":null,\"utm_term\":null,\"utm_content\":null,\"ref\":null},\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":3119612465155648768,\"browser_family\":\"Safari\",\"browser_major\":\"18\",\"os_family\":\"Mac OS X\",\"os_major\":\"14\",\"device_type\":\"desktop\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000012430313961303030352d303030302d373030302d383030302d30303030303030303030303100681042fd5f060020510b4575726f70652f4b7969760000360e0000000000000100000000000000feffffffffffff7f0100010100010000000000ad7b3602174b2b08706167657669657700f49ec9a1010000007f6b0cfd5f060001000b6578616d706c652e636f6d082f70726963696e67000000000000000006536166617269084d6163204f53205812000e0001000000000001"
+        ]
+      }
+    },
+    {
+      "case": "15-ordering-and-time",
+      "shape": "class1 env1 bill1 late=true skew=false business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 1,
+        "event_id": "019a000f-0000-7000-8000-000000000001",
+        "accepted_micros": 1794392400000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 4267,
+        "journal_seq": 1,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": true,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 651,
+        "payload": "{\"name\":\"pageview\",\"occurred_at\":1794391200000,\"url\":{\"host\":\"example.com\",\"path\":\"/a\",\"utm_source\":null,\"utm_medium\":null,\"utm_campaign\":null,\"utm_term\":null,\"utm_content\":null,\"ref\":null},\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":3119612465155648768,\"browser_family\":\"Safari\",\"browser_major\":\"18\",\"os_family\":\"Mac OS X\",\"os_major\":\"14\",\"device_type\":\"desktop\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000012430313961303030662d303030302d373030302d383030302d30303030303030303030303100f49689fd5f060020510b4575726f70652f4b7969760000ab100000000000000100000000000000feffffffffffff7f0100010100010000000000ad7b3602174b2b08706167657669657700d10ccaa1010000000bf253fd5f060001000b6578616d706c652e636f6d022f61000000000000000006536166617269084d6163204f53205812000e0001000000000001"
+        ]
+      }
+    },
+    {
+      "case": "16-populations",
+      "shape": "class1 env1 bill2 late=false skew=false business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 1,
+        "event_id": "019a0010-0000-7000-8000-000000000002",
+        "accepted_micros": 1794391260000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 4346,
+        "journal_seq": 2,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 2,
+        "record_bytes": 642,
+        "payload": "{\"name\":\"pageview\",\"occurred_at\":1794391258000,\"url\":{\"host\":\"example.com\",\"path\":\"/\",\"utm_source\":null,\"utm_medium\":null,\"utm_campaign\":null,\"utm_term\":null,\"utm_content\":null,\"ref\":null},\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":9152591664345145560,\"browser_family\":\"Googlebot\",\"browser_major\":\"2\",\"os_family\":null,\"os_major\":null,\"device_type\":\"bot\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000012430313961303031302d303030302d373030302d383030302d30303030303030303030303200efa345fd5f060020510b4575726f70652f4b7969760000fa100000000000000200000000000000fdffffffffffff7f01000101000100000000d8607e4fa089047f08706167657669657790b30dcaa1010000806a8545fd5f060000000b6578616d706c652e636f6d012f000000000000000009476f6f676c65626f74000200000004000000000002"
+        ]
+      }
+    },
+    {
+      "case": "38-realtime-window",
+      "shape": "class1 env1 bill2 late=false skew=false business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-000000000026",
+        "environment_id": "0190f5c2-0000-7000-8000-00000001004c",
+        "generation": 1,
+        "source_class": 1,
+        "event_id": "golden_38_0000000011",
+        "accepted_micros": 1794484920000000,
+        "analytic_date": "2026-11-12",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 7741,
+        "journal_seq": 11,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 2,
+        "record_bytes": 642,
+        "payload": "{\"name\":\"pageview\",\"occurred_at\":1794484920000,\"url\":{\"host\":\"example.com\",\"path\":\"/bot\",\"utm_source\":null,\"utm_medium\":null,\"utm_campaign\":null,\"utm_term\":null,\"utm_content\":null,\"ref\":null},\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":15097731937745903642,\"browser_family\":\"Googlebot\",\"browser_major\":\"2\",\"os_family\":null,\"os_major\":null,\"device_type\":\"bot\",\"project_tz\":\"Etc/UTC\",\"day_start\":\"2026-11-12T00:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001260000000000008000700000c2f590014c0001000000008001000000000000000114676f6c64656e5f33385f30303030303030303131001e3614136006002151074574632f55544300003d1e0000000000000b00000000000000f4ffffffffffff7f010001010001000000001a206ac734eb85d1087061676576696577c0dea2cfa1010000001e36141360060000000b6578616d706c652e636f6d042f626f74000000000000000009476f6f676c65626f74000200000004000000000002"
+        ]
+      }
+    },
+    {
+      "case": "08-environments",
+      "shape": "class1 env2 bill1 late=false skew=false business_key=false schema1 payload1 cleaner1 events_raw_staging",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000002",
+        "generation": 1,
+        "source_class": 1,
+        "event_id": "019a0008-0000-7000-8000-000000000001",
+        "accepted_micros": 1794391201000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 3832,
+        "journal_seq": 2,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 2,
+        "bill_class": 1,
+        "record_bytes": 651,
+        "payload": "{\"name\":\"pageview\",\"occurred_at\":1794391198000,\"url\":{\"host\":\"example.com\",\"path\":\"/\",\"utm_source\":null,\"utm_medium\":null,\"utm_campaign\":null,\"utm_term\":null,\"utm_content\":null,\"ref\":null},\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":12795785843692441252,\"browser_family\":\"Safari\",\"browser_major\":\"18\",\"os_family\":\"Mac OS X\",\"os_major\":\"14\",\"device_type\":\"desktop\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw_staging",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900102000000000000800100000000000000012430313961303030382d303030302d373030302d383030302d30303030303030303030303140aa1f42fd5f060020510b4575726f70652f4b7969760000f80e0000000000000200000000000000fdffffffffffff7f01000101000100000000a48e420b6ec393b108706167657669657730c90ccaa101000080e3f141fd5f060000000b6578616d706c652e636f6d012f000000000000000006536166617269084d6163204f53205812000e0001000000000001"
+        ]
+      }
+    },
+    {
+      "case": "26-goal-matching",
+      "shape": "class1 env2 bill1 late=false skew=false business_key=false schema1 payload1 cleaner1 events_raw_staging",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000002",
+        "generation": 1,
+        "source_class": 1,
+        "event_id": "019a001a-0000-7000-8000-000000000008",
+        "accepted_micros": 1794391620000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 5614,
+        "journal_seq": 8,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 2,
+        "bill_class": 1,
+        "record_bytes": 654,
+        "payload": "{\"name\":\"pageview\",\"occurred_at\":1794391620000,\"url\":{\"host\":\"example.com\",\"path\":\"/Done\",\"utm_source\":null,\"utm_medium\":null,\"utm_campaign\":null,\"utm_term\":null,\"utm_content\":null,\"ref\":null},\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":9532056069116907760,\"browser_family\":\"Safari\",\"browser_major\":\"18\",\"os_family\":\"Mac OS X\",\"os_major\":\"14\",\"device_type\":\"desktop\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw_staging",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900102000000000000800100000000000000012430313961303031612d303030302d373030302d383030302d3030303030303030303030380019195bfd5f060020510b4575726f70652f4b7969760000ee150000000000000800000000000000f7ffffffffffff7f01000101000100000000f0d0d1ea7daa4884087061676576696577a03913caa10100000019195bfd5f060000000b6578616d706c652e636f6d052f446f6e65000000000000000006536166617269084d6163204f53205812000e0001000000000001"
+        ]
+      }
+    },
+    {
+      "case": "16-populations",
+      "shape": "class2 env1 bill1 late=false skew=false business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 2,
+        "event_id": "019a0010-0000-7000-8000-000000000004",
+        "accepted_micros": 1794391380000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 4350,
+        "journal_seq": 4,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 494,
+        "payload": "{\"name\":\"purchase\",\"occurred_at\":1794391378000,\"url\":null,\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":null,\"browser_family\":null,\"browser_major\":null,\"os_family\":null,\"os_major\":null,\"device_type\":\"unknown\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000022430313961303031302d303030302d373030302d383030302d30303030303030303030303400fdca4cfd5f060020510b4575726f70652f4b7969760000fe100000000000000400000000000000fbffffffffffff7f0100010100010000000108707572636861736550880fcaa10100008078ac4cfd5f060000000000000000000000000000000000000000000000000001"
+        ]
+      }
+    },
+    {
+      "case": "21-dedup-order",
+      "shape": "class2 env1 bill1 late=false skew=false business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 2,
+        "event_id": "019a0015-0000-7000-8000-000000000006",
+        "accepted_micros": 1794474000000000,
+        "analytic_date": "2026-11-12",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 4852,
+        "journal_seq": 3,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 492,
+        "payload": "{\"name\":\"signup\",\"occurred_at\":1794474900000,\"url\":null,\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":null,\"browser_family\":null,\"browser_major\":null,\"os_family\":null,\"os_major\":null,\"device_type\":\"unknown\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-11T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000022430313961303031352d303030302d373030302d383030302d303030303030303030303036002454891060060021510b4575726f70652f4b7969760000f4120000000000000300000000000000fcffffffffffff7f01000101000100000001067369676e757020fa09cfa1010000002454891060060000000000000000000000000000000000000000000000000001"
+        ]
+      }
+    },
+    {
+      "case": "07-conflict",
+      "shape": "class2 env1 bill1 late=false skew=false business_key=true schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 2,
+        "event_id": "019a0007-0000-7000-8000-000000000002",
+        "accepted_micros": 1794391260000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 3771,
+        "journal_seq": 2,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": true,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 494,
+        "payload": "{\"name\":\"purchase\",\"occurred_at\":1794391258000,\"url\":null,\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":null,\"browser_family\":null,\"browser_major\":null,\"os_family\":null,\"os_major\":null,\"device_type\":\"unknown\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000022430313961303030372d303030302d373030302d383030302d30303030303030303030303200efa345fd5f060020510b4575726f70652f4b7969760000bb0e0000000000000200000000000000fdffffffffffff7f0100010100010000000108707572636861736590b30dcaa1010000806a8545fd5f060000000000000000000000000000000000000000000000000101"
+        ]
+      }
+    },
+    {
+      "case": "21-dedup-order",
+      "shape": "class2 env1 bill1 late=false skew=false business_key=true schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 2,
+        "event_id": "019a0015-0000-7000-8000-000000000004",
+        "accepted_micros": 1794996001000000,
+        "analytic_date": "2026-11-18",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 4861,
+        "journal_seq": 5,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": true,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 494,
+        "payload": "{\"name\":\"purchase\",\"occurred_at\":1794996000000,\"url\":null,\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":null,\"browser_family\":null,\"browser_major\":null,\"os_family\":null,\"os_major\":null,\"device_type\":\"unknown\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-17T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000022430313961303031352d303030302d373030302d383030302d303030303030303030303034404a03138a60060027510b4575726f70652f4b7969760000fd120000000000000500000000000000faffffffffffff7f01000101000100000001087075726368617365005519eea10100000008f4128a60060000000000000000000000000000000000000000000000000101"
+        ]
+      }
+    },
+    {
+      "case": "05-late-delivery",
+      "shape": "class2 env1 bill1 late=true skew=false business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 2,
+        "event_id": "019a0005-0000-7000-8000-000000000003",
+        "accepted_micros": 1794391320000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 3641,
+        "journal_seq": 2,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": true,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 494,
+        "payload": "{\"name\":\"purchase\",\"occurred_at\":1794135720000,\"url\":null,\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":null,\"browser_family\":null,\"browser_major\":null,\"os_family\":null,\"os_major\":null,\"device_type\":\"unknown\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000022430313961303030352d303030302d373030302d383030302d30303030303030303030303300763749fd5f060020510b4575726f70652f4b7969760000390e0000000000000200000000000000fdffffffffffff7f010001010001000000010870757263686173654080d2baa1010000008d9213fd5f060001000000000000000000000000000000000000000000000001"
+        ]
+      }
+    },
+    {
+      "case": "05-late-delivery",
+      "shape": "class2 env1 bill1 late=true skew=false business_key=false schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 2,
+        "event_id": "019a0005-0000-7000-8000-000000000004",
+        "accepted_micros": 1794391380000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 3643,
+        "journal_seq": 3,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": true,
+        "clock_skew": false,
+        "has_business_key": false,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 494,
+        "payload": "{\"name\":\"purchase\",\"occurred_at\":1794132180000,\"url\":null,\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":null,\"browser_family\":null,\"browser_major\":null,\"os_family\":null,\"os_major\":null,\"device_type\":\"unknown\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000022430313961303030352d303030302d373030302d383030302d30303030303030303030303400fdca4cfd5f060020510b4575726f70652f4b79697600003b0e0000000000000300000000000000fcffffffffffff7f01000101000100000001087075726368617365207c9cbaa101000000142617fd5f060001000000000000000000000000000000000000000000000001"
+        ]
+      }
+    },
+    {
+      "case": "21-dedup-order",
+      "shape": "class2 env1 bill1 late=true skew=false business_key=true schema1 payload1 cleaner1 events_raw",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "generation": 1,
+        "source_class": 2,
+        "event_id": "019a0015-0000-7000-8000-000000000001",
+        "accepted_micros": 1794391200000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 4844,
+        "journal_seq": 1,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": true,
+        "clock_skew": false,
+        "has_business_key": true,
+        "env_kind": 1,
+        "bill_class": 1,
+        "record_bytes": 494,
+        "payload": "{\"name\":\"purchase\",\"occurred_at\":1794135600000,\"url\":null,\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":null,\"browser_family\":null,\"browser_major\":null,\"os_family\":null,\"os_major\":null,\"device_type\":\"unknown\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900101000000000000800100000000000000022430313961303031352d303030302d373030302d383030302d30303030303030303030303100681042fd5f060020510b4575726f70652f4b7969760000ec120000000000000100000000000000feffffffffffff7f0100010100010000000108707572636861736580abd0baa1010000007f6b0cfd5f060001000000000000000000000000000000000000000000000101"
+        ]
+      }
+    },
+    {
+      "case": "29-fingerprint-fields",
+      "shape": "class2 env2 bill1 late=false skew=false business_key=true schema1 payload1 cleaner1 events_raw_staging",
+      "record": {
+        "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+        "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+        "environment_id": "0190f5c2-0000-7000-8000-000000000002",
+        "generation": 1,
+        "source_class": 2,
+        "event_id": "019a001d-0000-7000-8000-000000000011",
+        "accepted_micros": 1794394800000000,
+        "analytic_date": "2026-11-11",
+        "batch_index": 0,
+        "journal_epoch": 1,
+        "journal_txid": 5901,
+        "journal_seq": 7,
+        "schema_version": 1,
+        "cleaner_version": 1,
+        "payload_format": 1,
+        "late": false,
+        "clock_skew": false,
+        "has_business_key": true,
+        "env_kind": 2,
+        "bill_class": 1,
+        "record_bytes": 494,
+        "payload": "{\"name\":\"purchase\",\"occurred_at\":1794394800000,\"url\":null,\"referrer_host\":null,\"referrer_source\":null,\"properties\":{},\"visitor_id\":null,\"browser_family\":null,\"browser_major\":null,\"os_family\":null,\"os_major\":null,\"device_type\":\"unknown\",\"project_tz\":\"Europe/Kyiv\",\"day_start\":\"2026-11-10T22:00:00Z\",\"config_version\":1,\"redacted_rules\":{},\"redacted_keys\":{},\"removed_keys\":[]}"
+      },
+      "mapped": {
+        "Ok": [
+          "events_raw_staging",
+          "00700000c2f59001b10000000000008000700000c2f59001a10000000000008000700000c2f5900102000000000000800100000000000000022430313961303031642d303030302d373030302d383030302d303030303030303030303131000ca418fe5f060020510b4575726f70652f4b79697600000d170000000000000700000000000000f8ffffffffffff7f0100010100010000000108707572636861736580bf43caa1010000000ca418fe5f060000000000000000000000000000000000000000000000000101"
+        ]
+      }
+    }
+  ]
+}

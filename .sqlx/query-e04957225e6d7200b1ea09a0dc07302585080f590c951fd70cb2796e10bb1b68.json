@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_suppression_delete*/ DELETE FROM public.email_suppression WHERE expires_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e04957225e6d7200b1ea09a0dc07302585080f590c951fd70cb2796e10bb1b68"
+}

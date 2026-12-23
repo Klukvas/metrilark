@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_deletion_letter*/ INSERT INTO public.notification_outbox (kind,user_id,organization_id,project_id,recipient_limit_hmac) VALUES ($1,$2,$3,$4,$5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "05ef59040c457694f746fdb9ca061a183f70650959424f5f97d9cabfcc374c48"
+}

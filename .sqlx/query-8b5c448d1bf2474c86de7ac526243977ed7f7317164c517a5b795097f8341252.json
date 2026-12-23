@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_invitation_scrub*/ UPDATE public.invitation SET email=NULL,email_canonical=NULL WHERE id=ANY($1) AND closed_at>=$2::timestamptz-interval '60 days' AND closed_at<=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8b5c448d1bf2474c86de7ac526243977ed7f7317164c517a5b795097f8341252"
+}

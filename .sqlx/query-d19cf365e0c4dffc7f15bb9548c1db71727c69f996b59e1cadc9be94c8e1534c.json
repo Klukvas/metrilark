@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_maintenance_notice_managers*/ SELECT organization_id,user_id FROM public.membership WHERE role IN ('owner','admin')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "membership",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "membership",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "d19cf365e0c4dffc7f15bb9548c1db71727c69f996b59e1cadc9be94c8e1534c"
+}

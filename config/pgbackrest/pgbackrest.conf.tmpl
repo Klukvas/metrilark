@@ -1,0 +1,73 @@
+# pgBackRest 2.60.0 of the control plane (ADR-0008 п. 4; 4-07 S7).
+# Rendered by scripts/backup/pgbackrest_conf.sh: every upper-case name between
+# two at-signs comes from the file of the same name in lower case in a 0700
+# directory (the stand's provisioning, SOPS on the nodes — 4-09). The rendered file holds the
+# cipher passwords and S3 keys: 0600, owned by postgres.
+#
+# PostgreSQL itself sets archive_mode=on, archive_command =
+# 'pgbackrest --stanza=@STANZA@ archive-push %p' and archive_timeout=60s
+# (RPO ≤ 2 min with asynchronous push).
+
+[global]
+# repo1: the primary PITR repository (stand: bucket backups, prefix pg/).
+repo1-type=s3
+repo1-s3-endpoint=@REPO1_ENDPOINT@
+repo1-s3-bucket=@REPO1_BUCKET@
+repo1-s3-region=@REGION@
+repo1-s3-uri-style=path
+repo1-s3-key=@REPO1_S3_KEY@
+repo1-s3-key-secret=@REPO1_S3_KEY_SECRET@
+repo1-storage-verify-tls=@VERIFY_TLS@
+repo1-path=/pg
+repo1-cipher-type=aes-256-cbc
+repo1-cipher-pass=@REPO1_CIPHER_PASS@
+# By age, not by count: PITR ≥ 14 days; expire runs after a backup, so the
+# oldest full lives ≤ 22 days (ADR-0008 п. 4).
+repo1-retention-full-type=time
+repo1-retention-full=14
+repo1-retention-history=14
+
+# repo2: the second provider, WAL and the weekly full (stand: bucket
+# backups-repo2 on the same Garage, D-5).
+repo2-type=s3
+repo2-s3-endpoint=@REPO2_ENDPOINT@
+repo2-s3-bucket=@REPO2_BUCKET@
+repo2-s3-region=@REGION@
+repo2-s3-uri-style=path
+repo2-s3-key=@REPO2_S3_KEY@
+repo2-s3-key-secret=@REPO2_S3_KEY_SECRET@
+repo2-storage-verify-tls=@VERIFY_TLS@
+repo2-path=/pg
+repo2-cipher-type=aes-256-cbc
+repo2-cipher-pass=@REPO2_CIPHER_PASS@
+repo2-retention-full-type=time
+repo2-retention-full=14
+
+# A full holds the WAL it needs and restores without the archive: what makes
+# repo2's weekly full usable on its own.
+archive-copy=y
+archive-async=y
+spool-path=/var/spool/pgbackrest
+# The hard budget of pg_wal while a repository is down (≈ 8 h at 16 MiB/min).
+# Beyond it pgBackRest drops the queue for every repository: a PITR gap in
+# repo1 as well, watched by pgbackrest_repo_archive_gap (1-12).
+archive-push-queue-max=8GiB
+compress-type=zst
+# 20 s, not the default 60: a repo2 that stops answering makes every push
+# wait this long before repo1 gets the segment. At 10 s 1-12 saw a silent
+# repo behave like a refused one, at 60 s it did not within the run; 20 s
+# keeps a push under a third of archive_timeout while leaving a live store
+# twice the 1-12 value between two bytes of one request. Checked on the
+# real storage in 6-01.
+io-timeout=20
+process-max=2
+start-fast=y
+log-level-console=warn
+log-level-file=info
+
+[@STANZA@]
+pg1-path=@PG_PATH@
+pg1-socket-path=/var/run/postgresql
+# Production copies from the standby (pg2 in conf.d, 4-09); the stand has
+# no replica of control-pg and copies from the primary (D-6, K-23).
+backup-standby=@BACKUP_STANDBY@

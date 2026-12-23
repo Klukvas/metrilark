@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_webhook_subscription_update*/ UPDATE public.subscription SET plan_id=$2,state=$3,provider=$4,provider_ref=$5,past_due_since=$6,current_period_end=$7,canceled_at=$8,cancel_at_period_end=$9,scheduled_plan_id=$10,updated_at=now() WHERE organization_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9c912076e829593dff882db34c60e186ada8d7543faed7febc03be033843ed0e"
+}

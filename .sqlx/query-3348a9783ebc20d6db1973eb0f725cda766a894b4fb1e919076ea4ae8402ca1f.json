@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_suppression_upsert*/ INSERT INTO public.email_suppression (address_hmac,reason) VALUES ($1,'hard_bounce') ON CONFLICT (address_hmac) DO UPDATE SET created_at=now(),expires_at=now()+interval '13 months',reason='hard_bounce'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3348a9783ebc20d6db1973eb0f725cda766a894b4fb1e919076ea4ae8402ca1f"
+}

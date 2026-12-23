@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_writable*/ SELECT pg_is_in_recovery() AS recovery,current_setting('transaction_read_only') AS read_only",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "recovery",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "read_only",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "787045339be53a49a4a3681d8f1ce8f3167e024a644f690e216521f49265e75f"
+}

@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_deletion_exclusions*/ SELECT kind,organization_id,project_id FROM public.deletion_registry WHERE registry_seq>=0",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "project_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "e3237a64de05f897ba9aee5efbebf14cb1fa6b97b203865d09fb875515a979b5"
+}

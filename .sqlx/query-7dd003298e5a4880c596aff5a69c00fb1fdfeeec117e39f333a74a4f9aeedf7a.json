@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ingest_environment*/ SELECT id,project_id,kind,hostname_filter_enabled,ingest_paused_at FROM public.ingest_environment WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7dd003298e5a4880c596aff5a69c00fb1fdfeeec117e39f333a74a4f9aeedf7a"
+}

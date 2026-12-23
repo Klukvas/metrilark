@@ -1,0 +1,25 @@
+# Alerting rules of the hosts, written as textfiles on the nodes (4-08 S5b).
+# Prometheus format: promtool tests them, scripts/ci/alert_rules_convert.py
+# turns them into Grafana rules. The alert name is the id of its row in
+# docs/operations/README.md «Алерты».
+groups:
+  - name: nodes
+    interval: 30s
+    rules:
+      # Without Tang an unplanned reboot of main waits for the operator's
+      # dropbear (ADR-0009), so this pages (decisions.md 4-08 S5b). Written
+      # every minute by infra/hosts/tang-check.sh on main. node_exporter keeps
+      # serving a textfile that nothing rewrites, so a dead timer is read from
+      # the file's mtime; a missing file or a node_exporter that is not
+      # scraped leaves no series and pages through absent().
+      - alert: tang_unreachable
+        expr: >-
+          max(metrilark_tang_up) == 0
+          or absent(metrilark_tang_up)
+          or time() - max(node_textfile_mtime_seconds{file=~"(.*/)?metrilark_tang\\.prom"}) > 300
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "Main cannot reach Tang, or its check has not written a result for 5 min"
+          runbook_url: docs/operations/runbooks/luks-tang-node-recovery.md#tang-недоступен-при-работающем-основном-узле

@@ -1,0 +1,568 @@
+{
+  "run_id": 1794509562803087000,
+  "version": "180006",
+  "requirements": [
+    {
+      "identifier": "SYNC_VISIBILITY",
+      "artifact": "first-sync",
+      "fact_kind": "postgres_fact",
+      "expectation": "SyncRep marker invisible in independent fresh snapshot",
+      "path": "evidence/first-sync.json",
+      "run_id": 1794504678382483000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "SYNC_XMIN",
+      "artifact": "first-sync",
+      "fact_kind": "postgres_fact",
+      "expectation": "xmin held by writer xid while later xid commits, advances on release",
+      "path": "evidence/first-sync.json",
+      "run_id": 1794504678382483000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "SYNC_STATEMENT_TIMEOUT",
+      "artifact": "sync-statement_timeout",
+      "fact_kind": "postgres_fact",
+      "expectation": "500ms statement_timeout produces successful COMMIT plus WARNING",
+      "path": "evidence/sync-statement_timeout.json",
+      "run_id": 1794505080940158000,
+      "outcome": "CONTRADICTED",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "SYNC_CANCEL",
+      "artifact": "sync-cancel",
+      "fact_kind": "postgres_fact",
+      "expectation": "cancel produces successful COMMIT plus WARNING",
+      "path": "evidence/sync-cancel.json",
+      "run_id": 1794505082746540000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "SYNC_TERMINATE",
+      "artifact": "sync-terminate",
+      "fact_kind": "postgres_fact",
+      "expectation": "terminate closes connection without ACK",
+      "path": "evidence/sync-terminate.json",
+      "run_id": 1794505083203380000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "SYNC_TRANSACTION_TIMEOUT",
+      "artifact": "sync-transaction_timeout",
+      "fact_kind": "postgres_fact",
+      "expectation": "wait remains or FATAL without false ACK",
+      "path": "evidence/sync-transaction_timeout.json",
+      "run_id": 1794505083596939000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "GUARD_RELOAD",
+      "artifact": "sync-reload",
+      "fact_kind": "postgres_fact",
+      "expectation": "real guard releases multiple waiters with standby behind",
+      "path": "evidence/sync-reload.json",
+      "run_id": 1794505085443321000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "GUARD_AUTO_RELOAD",
+      "artifact": "guard-auto-reload",
+      "fact_kind": "prototype_policy",
+      "expectation": "running real guard10s rule releases3 confirmedSyncRepwaiters whileflushbehind",
+      "path": "evidence/guard-auto-reload.json",
+      "run_id": 1794508323903293000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "SQLX_DROP_QUERY",
+      "artifact": "driver",
+      "fact_kind": "driver_fact",
+      "expectation": "polled query dropped and connection discarded, no CancelRequest",
+      "path": "evidence/driver.json",
+      "run_id": 1794508348208322000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "SQLX_TIMEOUT_QUERY",
+      "artifact": "driver",
+      "fact_kind": "driver_fact",
+      "expectation": "Tokio query timeout and connection discard, no CancelRequest",
+      "path": "evidence/driver.json",
+      "run_id": 1794508348208322000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "SQLX_DROP_COMMIT",
+      "artifact": "driver",
+      "fact_kind": "driver_fact",
+      "expectation": "SyncRep COMMIT future drop no CancelRequest",
+      "path": "evidence/driver.json",
+      "run_id": 1794508348208322000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "SQLX_TIMEOUT_COMMIT",
+      "artifact": "driver",
+      "fact_kind": "driver_fact",
+      "expectation": "Tokio COMMIT timeout no CancelRequest",
+      "path": "evidence/driver.json",
+      "run_id": 1794508348208322000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "SQLX_CANCEL_DETECTOR",
+      "artifact": "driver",
+      "fact_kind": "driver_fact",
+      "expectation": "deliberate wire cancel is detected positive control",
+      "path": "evidence/driver.json",
+      "run_id": 1794508348208322000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "PLAN_GENERIC",
+      "artifact": "partition-plans",
+      "fact_kind": "postgres_fact",
+      "expectation": "actual relation/index OIDs establish generic pruned-leaf locking",
+      "path": "evidence/partition-plans.json",
+      "run_id": 1794504929463319000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "PLAN_CUSTOM",
+      "artifact": "partition-plans",
+      "fact_kind": "postgres_fact",
+      "expectation": "actual relation/index OIDs establish force_custom pruning",
+      "path": "evidence/partition-plans.json",
+      "run_id": 1794504929463319000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "DDL_CREATE",
+      "artifact": "partition-ddl",
+      "fact_kind": "postgres_fact",
+      "expectation": "partition creation conflict bounded by lock_timeout then retry",
+      "path": "evidence/partition-ddl.json",
+      "run_id": 1794504929512900000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "DDL_ATTACH",
+      "artifact": "partition-ddl",
+      "fact_kind": "postgres_fact",
+      "expectation": "standalone creation and attach timings under active insert",
+      "path": "evidence/partition-ddl.json",
+      "run_id": 1794504929512900000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "DDL_DETACH",
+      "artifact": "partition-ddl",
+      "fact_kind": "postgres_fact",
+      "expectation": "ordinary and concurrent detach bounded failure/retry",
+      "path": "evidence/partition-ddl.json",
+      "run_id": 1794504929512900000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "DDL_ARRIVING_INSERT",
+      "artifact": "partition-arriving-inserts",
+      "fact_kind": "postgres_fact",
+      "expectation": "actual INSERT arriving during held/queued DDL completes bounded",
+      "path": "evidence/partition-arriving-inserts.json",
+      "run_id": 1794505771787649000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "DETACH_PHASE2",
+      "artifact": "partition-detach",
+      "fact_kind": "postgres_fact",
+      "expectation": "phase2 pending/wait observed without xid, independent xids generated",
+      "path": "evidence/partition-detach.json",
+      "run_id": 1794504932619361000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "DETACH_FINALIZE",
+      "artifact": "partition-detach",
+      "fact_kind": "postgres_fact",
+      "expectation": "interrupt after pending commit persists; FINALIZE retains data",
+      "path": "evidence/partition-detach.json",
+      "run_id": 1794504932619361000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "REAPER_MAINT",
+      "artifact": "guard-reaper",
+      "fact_kind": "prototype_policy",
+      "expectation": "real target maintenance xid >20s terminated by 1s poll, rollback and retry",
+      "path": "evidence/guard-reaper.json",
+      "run_id": 1794505018382425000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "REAPER_INGEST",
+      "artifact": "guard-reaper",
+      "fact_kind": "prototype_policy",
+      "expectation": "real ingest SyncRep waiter terminated >20s",
+      "path": "evidence/guard-reaper.json",
+      "run_id": 1794505018382425000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "REAPER_NEGATIVES",
+      "artifact": "guard-reaper",
+      "fact_kind": "prototype_policy",
+      "expectation": "young, unrelated and no-xid negative controls survive",
+      "path": "evidence/guard-reaper.json",
+      "run_id": 1794505018382425000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "GUARD_PRIVILEGES",
+      "artifact": "guard-permissions",
+      "fact_kind": "postgres_fact",
+      "expectation": "non-superuser monitor/signal/scoped ALTER SYSTEM and negative grants",
+      "path": "evidence/guard-permissions.json",
+      "run_id": 1794505018352572000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "GUARD_SIGNAL_RISK",
+      "artifact": "guard-permissions",
+      "fact_kind": "postgres_fact",
+      "expectation": "broad signaling unrelated non-superuser accepted risk measured",
+      "path": "evidence/guard-permissions.json",
+      "run_id": 1794505018352572000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "CACHE_COLD",
+      "artifact": "cache",
+      "fact_kind": "prototype_policy",
+      "expectation": "real unknown401, error/timeout cold miss503",
+      "path": "evidence/cache.json",
+      "run_id": 1794505256518162000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "CACHE_REVOCATION",
+      "artifact": "cache",
+      "fact_kind": "prototype_policy",
+      "expectation": "real60s boundary from query SEND with actual revoke COMMIT",
+      "path": "evidence/cache.json",
+      "run_id": 1794505256518162000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "CACHE_BODY_RECHECK",
+      "artifact": "cache",
+      "fact_kind": "prototype_policy",
+      "expectation": "preflight before expiry and received_at after expiry ->401",
+      "path": "evidence/cache.json",
+      "run_id": 1794505256518162000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "CACHE_OUTAGE",
+      "artifact": "cache",
+      "fact_kind": "prototype_policy",
+      "expectation": "separate CP stopped, expired backend and cold miss503, journal healthy",
+      "path": "evidence/cache.json",
+      "run_id": 1794505256518162000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "PROMOTE_FENCE",
+      "artifact": "promote",
+      "fact_kind": "postgres_fact",
+      "expectation": "own old primary fenced before real promote and resource restart",
+      "path": "evidence/promote.json",
+      "run_id": 1794508420654651000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "PROMOTE_SEQUENCE",
+      "artifact": "promote",
+      "fact_kind": "postgres_fact",
+      "expectation": "epoch and literal last_value+1e9 before new write, actual new timeline",
+      "path": "evidence/promote.json",
+      "run_id": 1794508420654651000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "PROMOTE_REPLAY",
+      "artifact": "promote",
+      "fact_kind": "prototype_policy",
+      "expectation": "lost tail, both checkpoint orderings and fake idempotent replay",
+      "path": "evidence/promote.json",
+      "run_id": 1794508420654651000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "PROMOTE_MISSING_CURSOR",
+      "artifact": "promote",
+      "fact_kind": "prototype_policy",
+      "expectation": "missing exact cursor row -> no first-cycle partition cutoff",
+      "path": "evidence/promote.json",
+      "run_id": 1794508420654651000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "LSN_DUPLICATE",
+      "artifact": "lsn-barriers",
+      "fact_kind": "prototype_policy",
+      "expectation": "actual flush<L ->2s503, release ->success",
+      "path": "evidence/lsn-barriers.json",
+      "run_id": 1794505498055989000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "LSN_WORKER",
+      "artifact": "lsn-barriers",
+      "fact_kind": "prototype_policy",
+      "expectation": "no fake sink write before actual flush catches L",
+      "path": "evidence/lsn-barriers.json",
+      "run_id": 1794505498055989000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "LSN_PRIVILEGES",
+      "artifact": "privilege-audit",
+      "fact_kind": "postgres_fact",
+      "expectation": "real LOGIN helper calls, restricted stats, DEFINER owner and TEMP",
+      "path": "evidence/privilege-audit.json",
+      "run_id": 1794509510823411000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "LSN_NULL",
+      "artifact": "lsn-barriers",
+      "fact_kind": "prototype_policy",
+      "expectation": "NULL standby does not satisfy barrier",
+      "path": "evidence/lsn-barriers.json",
+      "run_id": 1794505498055989000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "LSN_DEGRADED",
+      "artifact": "lsn-barriers",
+      "fact_kind": "prototype_policy",
+      "expectation": "executed explicit degraded branch bypasses lagged flush",
+      "path": "evidence/lsn-barriers.json",
+      "run_id": 1794505498055989000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "WORKER_WATERMARK",
+      "artifact": "watermark",
+      "fact_kind": "prototype_policy",
+      "expectation": "unrelated early xid stalls h/watermark, release processes all before advance",
+      "path": "evidence/watermark.json",
+      "run_id": 1794505153629561000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "GUARD_STOPPED",
+      "artifact": "guard-stopped",
+      "fact_kind": "prototype_policy",
+      "expectation": "actual stopped guard, healthy success, full pool deadlines503, no downgrade, recovery",
+      "path": "evidence/guard-stopped.json",
+      "run_id": 1794508336053432000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "STATS_INHERITANCE",
+      "artifact": "statistics",
+      "fact_kind": "postgres_fact",
+      "expectation": "inspect CREATE PARTITION OF and ATTACH attstattarget",
+      "path": "evidence/statistics.json",
+      "run_id": 1794504959879937000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "STATS_EXISTING",
+      "artifact": "statistics",
+      "fact_kind": "postgres_fact",
+      "expectation": "real pg_statistic canary before zero and after ANALYZE all stainherit variants",
+      "path": "evidence/statistics.json",
+      "run_id": 1794504959879937000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "STATS_FRESH",
+      "artifact": "statistics",
+      "fact_kind": "postgres_fact",
+      "expectation": "zero from creation leaf and parent recursive ANALYZE",
+      "path": "evidence/statistics.json",
+      "run_id": 1794504959879937000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "BENCH_SEED",
+      "artifact": "seed",
+      "fact_kind": "postgres_fact",
+      "expectation": "13.824M event+4.8384M business keys, real bytes<6GiB",
+      "path": "evidence/seed.json",
+      "run_id": 1794505406151895000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "BENCH_BATCH1",
+      "artifact": "benchmark-strict-hourly-b1-measured",
+      "fact_kind": "prototype_policy",
+      "expectation": "1000 offeredEPS batch1 warm60+measured60, no loss/error, lookup20ms/path200ms",
+      "path": "evidence/benchmark-strict-hourly-b1-measured.json",
+      "run_id": 1020000,
+      "outcome": "CONTRADICTED",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "BENCH_BATCH10",
+      "artifact": "benchmark-strict-hourly-b10-measured",
+      "fact_kind": "prototype_policy",
+      "expectation": "1000 offeredEPS batch10 warm60+measured60, no loss/error, lookup20ms/path200ms",
+      "path": "evidence/benchmark-strict-hourly-b10-measured.json",
+      "run_id": 1020001,
+      "outcome": "CONTRADICTED",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "BENCH_BATCH100",
+      "artifact": "benchmark-strict-hourly-b100-measured",
+      "fact_kind": "prototype_policy",
+      "expectation": "1000 offeredEPS batch100 warm60+measured300, no loss/error, lookup20ms/path200ms",
+      "path": "evidence/benchmark-strict-hourly-b100-measured.json",
+      "run_id": 1020002,
+      "outcome": "CONTRADICTED",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "BENCH_4H",
+      "artifact": "benchmark-strict-4h-summary",
+      "fact_kind": "prototype_policy",
+      "expectation": "comparable4h after hourly lookup failure, hourly failure preserved",
+      "path": "evidence/benchmark-strict-4h-summary.json",
+      "run_id": 1794508183480996000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "BENCH_4H_BATCH1",
+      "artifact": "benchmark-strict-4h-b1-measured",
+      "fact_kind": "prototype_policy",
+      "expectation": "same frozen strict binary/config batch1 comparison",
+      "path": "evidence/benchmark-strict-4h-b1-measured.json",
+      "run_id": 1020100,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "BENCH_4H_BATCH10",
+      "artifact": "benchmark-strict-4h-b10-measured",
+      "fact_kind": "prototype_policy",
+      "expectation": "same frozen strict binary/config batch10 comparison",
+      "path": "evidence/benchmark-strict-4h-b10-measured.json",
+      "run_id": 1020101,
+      "outcome": "CONTRADICTED",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "BENCH_4H_BATCH100",
+      "artifact": "benchmark-strict-4h-b100-measured",
+      "fact_kind": "prototype_policy",
+      "expectation": "same frozen strict binary/config batch100 comparison",
+      "path": "evidence/benchmark-strict-4h-b100-measured.json",
+      "run_id": 1020102,
+      "outcome": "CONTRADICTED",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "BENCH_SCHEMA",
+      "artifact": "benchmark-diagnosis",
+      "fact_kind": "postgres_fact",
+      "expectation": "all4h leafindexes valid andready, stats0, bounded exactshapeplans/IO audit",
+      "path": "evidence/benchmark-diagnosis.json",
+      "run_id": 1794508262929645000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "CLEANUP",
+      "artifact": "cleanup",
+      "fact_kind": "prototype_policy",
+      "expectation": "onlyowncontainers/network/volumes removed andnone remaining",
+      "path": "evidence/cleanup.json",
+      "run_id": 1794509511723870000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    },
+    {
+      "identifier": "BENCH_LOCK_CAPACITY",
+      "artifact": "lock-capacity",
+      "fact_kind": "postgres_fact",
+      "expectation": "48 overlapping real writers each100event+100businessx2kids and actual shared locks",
+      "path": "evidence/lock-capacity.json",
+      "run_id": 1794507514238781000,
+      "outcome": "PASS",
+      "predicate_checked": true
+    }
+  ],
+  "manifest_count": 55,
+  "harness_success": true,
+  "invalid_ids": [],
+  "contradicted_ids": [
+    "SYNC_STATEMENT_TIMEOUT",
+    "BENCH_BATCH1",
+    "BENCH_BATCH10",
+    "BENCH_BATCH100",
+    "BENCH_4H_BATCH10",
+    "BENCH_4H_BATCH100"
+  ],
+  "gate": "ADR_REVIEW_REQUIRED"
+}

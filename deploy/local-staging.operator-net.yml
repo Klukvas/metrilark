@@ -1,0 +1,11 @@
+# Opt-in override of deploy/local-staging.yml (4-08 S16): the stand's default
+# network on the subnet its caller declares. scripts/dev/stand_services.py adds
+# this file only when both STAND_SUBNET and STAND_JOURNAL_OPERATOR_IPV4 are
+# declared and the address is a host of the subnet; it reads no route and no
+# Docker network to find either. A stand that declares nothing never loads it
+# and keeps the subnet Docker picks.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${STAND_SUBNET:?compose.env declares the stand subnet}

@@ -1,0 +1,283 @@
+<clickhouse>
+  <profiles>
+    <default>
+      <async_insert>0</async_insert>
+      <log_formatted_queries>0</log_formatted_queries>
+      <use_query_cache>0</use_query_cache>
+      <do_not_merge_across_partitions_select_final>1</do_not_merge_across_partitions_select_final>
+      <optimize_move_to_prewhere_if_final>1</optimize_move_to_prewhere_if_final>
+    </default>
+
+    <worker>
+      <receive_timeout>60</receive_timeout>
+      <send_timeout>60</send_timeout>
+      <async_insert>0</async_insert>
+      <log_formatted_queries>0</log_formatted_queries>
+    </worker>
+
+    <builder>
+      <async_insert>0</async_insert>
+      <log_formatted_queries>0</log_formatted_queries>
+      <allow_replace_partition_from_empty_source>1</allow_replace_partition_from_empty_source>
+      <!-- Lightweight DELETE FROM is not the builder's path; ALTER DELETE grant
+           exists only because REPLACE PARTITION checks it (ADR-0006 Дополнение 3-01). -->
+      <enable_lightweight_delete>0</enable_lightweight_delete>
+      <constraints>
+        <enable_lightweight_delete>
+          <min>0</min>
+          <max>0</max>
+          <readonly/>
+        </enable_lightweight_delete>
+      </constraints>
+    </builder>
+
+    <query_ro>
+      <readonly>2</readonly>
+      <max_execution_time>10</max_execution_time>
+      <max_memory_usage>1073741824</max_memory_usage>
+      <max_memory_usage_for_user>6442450944</max_memory_usage_for_user>
+      <max_rows_to_read>30000000</max_rows_to_read>
+      <use_query_cache>0</use_query_cache>
+      <log_formatted_queries>0</log_formatted_queries>
+      <do_not_merge_across_partitions_select_final>1</do_not_merge_across_partitions_select_final>
+      <optimize_move_to_prewhere_if_final>1</optimize_move_to_prewhere_if_final>
+      <constraints>
+        <readonly>
+          <min>2</min>
+          <max>2</max>
+        </readonly>
+        <max_execution_time>
+          <min>0.001</min>
+          <max>10</max>
+        </max_execution_time>
+        <max_memory_usage>
+          <min>1</min>
+          <max>1073741824</max>
+        </max_memory_usage>
+        <max_memory_usage_for_user>
+          <min>6442450944</min>
+          <max>6442450944</max>
+        </max_memory_usage_for_user>
+        <max_rows_to_read>
+          <min>1</min>
+          <max>30000000</max>
+        </max_rows_to_read>
+        <use_query_cache>
+          <min>0</min>
+          <max>0</max>
+        </use_query_cache>
+      </constraints>
+    </query_ro>
+
+    <maint>
+      <async_insert>0</async_insert>
+      <log_formatted_queries>0</log_formatted_queries>
+    </maint>
+
+    <reprocess>
+      <async_insert>0</async_insert>
+      <log_formatted_queries>0</log_formatted_queries>
+    </reprocess>
+
+    <backup>
+      <async_insert>0</async_insert>
+      <log_formatted_queries>0</log_formatted_queries>
+    </backup>
+
+    <migration>
+      <async_insert>0</async_insert>
+      <log_formatted_queries>0</log_formatted_queries>
+    </migration>
+  </profiles>
+
+  <users>
+    <!--
+      CH requires users.default. Keep it unreachable: no_password would still
+      allow local clients, so bind the account to RFC 5737 documentation-only
+      addresses that neither the host nor the container route.
+    -->
+    <default>
+      <no_password/>
+      <networks>
+        <ip>192.0.2.1</ip>
+        <ip>2001:db8::1</ip>
+      </networks>
+      <profile>default</profile>
+      <quota>default</quota>
+    </default>
+
+    <!--
+      Migration / probe admin via <grants> only (CH 26.8 forbids mixing grants
+      with the XML privilege flags). Password shared with
+      METRILARK__CLICKHOUSE__PASSWORD in CI/compose.
+    -->
+    <metrilark>
+      <password from_env="METRILARK_DEV_CLICKHOUSE_MIGRATION_PASSWORD"/>
+      <networks>
+        <ip>::/0</ip>
+      </networks>
+      <profile>migration</profile>
+      <quota>default</quota>
+      <grants>
+        <query>GRANT ALL ON *.* WITH GRANT OPTION</query>
+      </grants>
+    </metrilark>
+
+    <worker>
+      <password from_env="METRILARK_DEV_CLICKHOUSE_WORKER_PASSWORD"/>
+      <networks>
+        <ip>::/0</ip>
+      </networks>
+      <profile>worker</profile>
+      <quota>default</quota>
+      <grants>
+        <query>GRANT INSERT ON metrilark.events_raw</query>
+        <query>GRANT INSERT ON metrilark.events_raw_staging</query>
+        <query>GRANT INSERT ON metrilark.quarantine</query>
+        <query>GRANT INSERT ON metrilark.dirty_days</query>
+        <query>GRANT INSERT ON metrilark.ingest_checkpoint</query>
+        <query>GRANT SELECT ON metrilark.ingest_checkpoint</query>
+        <query>GRANT SELECT ON metrilark.events_raw</query>
+        <query>GRANT SELECT ON metrilark.events_raw_staging</query>
+        <query>GRANT SELECT ON metrilark.quarantine</query>
+        <query>GRANT SELECT ON system.detached_parts</query>
+      </grants>
+    </worker>
+
+    <builder>
+      <password from_env="METRILARK_DEV_CLICKHOUSE_BUILDER_PASSWORD"/>
+      <networks>
+        <ip>::/0</ip>
+      </networks>
+      <profile>builder</profile>
+      <quota>default</quota>
+      <grants>
+        <query>GRANT SELECT ON metrilark.events_raw</query>
+        <query>GRANT SELECT ON metrilark.events_raw_staging</query>
+        <query>GRANT SELECT ON metrilark.dirty_days</query>
+        <query>GRANT SELECT ON metrilark.ingest_checkpoint</query>
+        <query>GRANT SELECT ON metrilark.agg_day</query>
+        <query>GRANT SELECT ON metrilark.diag_purge</query>
+        <query>GRANT SELECT ON metrilark.visits</query>
+        <query>GRANT SELECT ON metrilark.agg_15m</query>
+        <query>GRANT SELECT ON metrilark.agg_dim_daily</query>
+        <query>GRANT SELECT ON metrilark.diag_daily</query>
+        <query>GRANT CREATE TABLE, DROP TABLE, SELECT, INSERT ON build_tmp.*</query>
+        <!-- ADR-0006 «Дополнение 3-01 (консилиум 2026-12-07)»: CH 26.8 REPLACE
+             PARTITION requires ALTER DELETE|INSERT on the destination; grant is
+             only for replace, not trial-retention. No ALTER DELETE on raw /
+             staging / quarantine / dirty_days / ingest_checkpoint / diag_purge. -->
+        <query>GRANT INSERT, ALTER DELETE ON metrilark.visits</query>
+        <query>GRANT INSERT, ALTER DELETE ON metrilark.agg_day</query>
+        <query>GRANT INSERT, ALTER DELETE ON metrilark.agg_15m</query>
+        <query>GRANT INSERT, ALTER DELETE ON metrilark.agg_dim_daily</query>
+        <query>GRANT INSERT, ALTER DELETE ON metrilark.diag_daily</query>
+      </grants>
+    </builder>
+
+    <query_ro>
+      <password from_env="METRILARK_DEV_CLICKHOUSE_QUERY_RO_PASSWORD"/>
+      <networks>
+        <ip>::/0</ip>
+      </networks>
+      <profile>query_ro</profile>
+      <quota>default</quota>
+      <grants>
+        <query>GRANT SELECT ON metrilark.events_raw</query>
+        <query>GRANT SELECT ON metrilark.events_raw_staging</query>
+        <query>GRANT SELECT ON metrilark.visits</query>
+        <query>GRANT SELECT ON metrilark.agg_day</query>
+        <query>GRANT SELECT ON metrilark.agg_15m</query>
+        <query>GRANT SELECT ON metrilark.agg_dim_daily</query>
+        <query>GRANT SELECT ON metrilark.diag_daily</query>
+        <query>GRANT SELECT ON metrilark.diag_purge</query>
+        <query>GRANT SELECT ON metrilark.dirty_days</query>
+        <query>GRANT SELECT ON metrilark.ingest_checkpoint</query>
+        <query>GRANT SELECT(organization_id, project_id, environment_id, generation, source_class, event_id, accepted_at, analytic_date, journal_epoch, journal_txid, journal_seq, ver, mapping_v, error_code, bill_class, field_path, batch_index, schema_version, cleaner_version, payload_format, late, clock_skew, has_business_key, env_kind) ON metrilark.quarantine</query>
+        <!-- 4-07 S20: the staging raw floor (ADR-0006 S10c): TTL drops in
+             part_log, by these columns only, and the floors maint kept. -->
+        <query>GRANT SELECT(database, table, event_type, merge_reason, partition_id, event_time) ON system.part_log</query>
+        <query>GRANT SELECT ON metrilark.staging_raw_floor</query>
+      </grants>
+    </query_ro>
+
+    <maint>
+      <password from_env="METRILARK_DEV_CLICKHOUSE_MAINT_PASSWORD"/>
+      <networks>
+        <ip>::/0</ip>
+      </networks>
+      <profile>maint</profile>
+      <quota>default</quota>
+      <grants>
+        <query>GRANT SELECT, ALTER DELETE, ALTER UPDATE ON metrilark.events_raw</query>
+        <query>GRANT SELECT, ALTER DELETE, ALTER UPDATE ON metrilark.events_raw_staging</query>
+        <query>GRANT SELECT, ALTER DELETE, ALTER UPDATE ON metrilark.visits</query>
+        <query>GRANT SELECT, ALTER DELETE, ALTER UPDATE ON metrilark.agg_day</query>
+        <query>GRANT SELECT, ALTER DELETE, ALTER UPDATE ON metrilark.agg_15m</query>
+        <query>GRANT SELECT, ALTER DELETE, ALTER UPDATE ON metrilark.agg_dim_daily</query>
+        <query>GRANT SELECT, ALTER DELETE, ALTER UPDATE ON metrilark.diag_daily</query>
+        <query>GRANT SELECT, INSERT, ALTER DELETE, ALTER UPDATE ON metrilark.diag_purge</query>
+        <query>GRANT SELECT, ALTER DELETE, ALTER UPDATE ON metrilark.dirty_days</query>
+        <query>GRANT SELECT, ALTER DELETE, ALTER UPDATE ON metrilark.quarantine</query>
+        <query>GRANT SELECT ON system.mutations</query>
+        <query>GRANT SELECT ON system.parts</query>
+        <!-- 4-06 S16 (A-10): verifying checks for detached parts; before a
+             mutation the job waits out and kills the worker's zombie INSERTs
+             (ADR-0007 п. 5). SELECT system.processes alone shows other users'
+             queries on 26.8; KILL QUERY lets it stop them. -->
+        <query>GRANT SELECT ON system.detached_parts</query>
+        <query>GRANT SELECT ON system.processes</query>
+        <query>GRANT KILL QUERY ON *.*</query>
+        <query>GRANT OPTIMIZE ON metrilark.events_raw</query>
+        <query>GRANT OPTIMIZE ON metrilark.events_raw_staging</query>
+        <!-- 4-07 S20 (B2-8): the nightly move of the staging raw floor. -->
+        <query>GRANT SELECT(database, table, event_type, merge_reason, partition_id, event_time) ON system.part_log</query>
+        <query>GRANT INSERT ON metrilark.staging_raw_floor</query>
+      </grants>
+    </maint>
+
+    <reprocess>
+      <password from_env="METRILARK_DEV_CLICKHOUSE_REPROCESS_PASSWORD"/>
+      <networks>
+        <ip>::/0</ip>
+      </networks>
+      <profile>reprocess</profile>
+      <quota>default</quota>
+      <grants>
+        <query>GRANT SELECT ON metrilark.quarantine</query>
+        <query>GRANT INSERT ON metrilark.events_raw</query>
+        <query>GRANT INSERT ON metrilark.events_raw_staging</query>
+        <query>GRANT INSERT ON metrilark.dirty_days</query>
+        <query>GRANT ALTER DELETE ON metrilark.quarantine</query>
+      </grants>
+    </reprocess>
+
+    <backup>
+      <password from_env="METRILARK_DEV_CLICKHOUSE_BACKUP_PASSWORD"/>
+      <networks>
+        <ip>::/0</ip>
+      </networks>
+      <profile>backup</profile>
+      <quota>default</quota>
+      <grants>
+        <query>GRANT SELECT, ALTER FREEZE PARTITION ON metrilark.*</query>
+        <query>GRANT SELECT ON system.*</query>
+      </grants>
+    </backup>
+  </users>
+
+  <!-- Full replace of the image users.xml: users.d merge kept the stock
+       default admin flags, which CH 26.8 rejects next to <grants>. -->
+  <quotas>
+    <default>
+      <interval>
+        <duration>3600</duration>
+        <queries>0</queries>
+        <errors>0</errors>
+        <result_rows>0</result_rows>
+        <read_rows>0</read_rows>
+        <execution_time>0</execution_time>
+      </interval>
+    </default>
+  </quotas>
+</clickhouse>

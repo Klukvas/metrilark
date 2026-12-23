@@ -1,0 +1,266 @@
+{
+  "case": 28,
+  "id": "future-clamp",
+  "title": "Будущий occurred_at и строгий порог clock_skew",
+  "checks": "Будущий occurred_at и строгий порог clock_skew",
+  "why": "Ручной расчёт (ADR-0002 §2, metrics.md t_eff): входы приняты в 10:00, 10:01, 10:02, 10:03Z, occurred_at впереди на +5:00, +10:00, +10:00.001, +9:59.999. Флаг clock_skew есть только у входа 3, строго >10 мин. t_eff всех четырёх равен accepted_at: верхний clamp для входов 1,2,4, ветка clock_skew для 3. Один visitor/визит, 4 pageviews, 180 с, views=4, bounce=0. Изменение самого порога нельзя различить по t_eff: обе ветки для будущего времени тождественны; его проверяют raw-флаги.",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-11-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    }
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a001c-0000-7000-8000-000000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:05:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-11T10:01:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a001c-0000-7000-8000-000000000002",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:11:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "flags": [
+        []
+      ]
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-11T10:02:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a001c-0000-7000-8000-000000000003",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:12:00.001Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "flags": [
+        [
+          "clock_skew"
+        ]
+      ]
+    },
+    {
+      "seq": 4,
+      "received_at": "2026-11-11T10:03:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a001c-0000-7000-8000-000000000004",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:12:59.999Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "flags": [
+        []
+      ]
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001c-0000-7000-8000-000000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001c-0000-7000-8000-000000000002",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001c-0000-7000-8000-000000000003",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a001c-0000-7000-8000-000000000004",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 4,
+        "billable": 4
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "compare": "none"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false,
+                "basis": "daily_unique_sum"
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 4,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 4.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 4,
+                "denominator": 1,
+                "low_sample": true
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 0.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 0,
+                "denominator": 1,
+                "low_sample": true
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 180.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 180,
+                "denominator": 1,
+                "low_sample": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

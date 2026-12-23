@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:usage_open_sealable_hours*/ SELECT DISTINCT hour_utc FROM public.usage_open WHERE hour_utc+interval '1 hour'<=$1::timestamptz ORDER BY hour_utc",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "hour_utc",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "usage_open",
+            "name": "hour_utc"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "65b34bd0e75a5b783a5c4f143cc52ae5164ca76c4a74ce28e7d2e00be2dc8107"
+}

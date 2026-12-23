@@ -1,0 +1,57 @@
+[package]
+name = "metrilark-testkit"
+description = "Test helpers: run a Metrilark binary and talk to its ops listener"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The `fake-provider` process of tests and the local stand (4-04 S5, D-4):
+# an HTTP server, so off by default. The library without it stays as small as
+# before, and no release crate depends on testkit (dev-dependencies only).
+fake-provider = [
+    "dep:axum",
+    "dep:chrono",
+    "dep:http-body-util",
+    "dep:hyper",
+    "dep:hyper-util",
+    "dep:metrilark-billing",
+    "metrilark-billing/fake-providers",
+    "dep:metrilark-core",
+    "dep:secrecy",
+    "dep:serde",
+    "dep:tokio",
+    "dep:uuid",
+]
+
+[[bin]]
+name = "fake-provider"
+path = "src/bin/fake-provider.rs"
+required-features = ["fake-provider"]
+
+[[test]]
+name = "fake_provider"
+path = "tests/fake_provider.rs"
+required-features = ["fake-provider"]
+
+[dependencies]
+metrics.workspace = true
+serde_json.workspace = true
+
+# `fake-provider` only.
+axum = { workspace = true, optional = true }
+chrono = { workspace = true, optional = true }
+http-body-util = { workspace = true, optional = true }
+hyper = { workspace = true, optional = true, features = ["client", "http1"] }
+hyper-util = { workspace = true, optional = true, features = ["client-legacy", "http1", "tokio"] }
+metrilark-billing = { workspace = true, optional = true }
+metrilark-core = { workspace = true, optional = true }
+secrecy = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true, features = ["sync"] }
+uuid = { workspace = true, optional = true, features = ["serde", "v4"] }
+
+[lints]
+workspace = true

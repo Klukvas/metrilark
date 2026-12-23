@@ -1,0 +1,30 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { PortfolioTable } from "@/components/reports/portfolio-table";
+import { portfolioModel } from "@/lib/reports/portfolio";
+import { StatusView } from "@/components/integration/connection-status";
+import { diagnostics } from "../fixtures/dto/diagnostics";
+import { overview } from "../fixtures/dto/overview";
+import { overviewReference, overviewZero, overviewIncomplete, overviewGaps } from "../fixtures/dto/overview-reference";
+import { timeseriesZeroBaseline, timeseriesGaps } from "../fixtures/dto/timeseries-reference";
+import { timeseries } from "../fixtures/dto/timeseries";
+import { breakdownReference, breakdownGaps } from "../fixtures/dto/breakdown-reference";
+import { partial_error } from "../fixtures/dto/partial-error";
+import { portfolio } from "../fixtures/dto/portfolio";
+import { PRESET_NOW, tokyoAndLosAngeles } from "../fixtures/dto/portfolio-timezones";
+import { CompactBreakdown, OverviewChart, OverviewMetrics } from "./overview-parts";
+
+const meta = { title: "Reference/Reports", parameters: { docs: { description: { component: "Typed contract fixtures shared by the reference app and Storybook." } } } } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+const closedWeek = portfolio.cases[0]?.response;
+if (closedWeek === undefined) throw new Error("Portfolio fixture is missing");
+export const Portfolio: Story = { render: () => <PortfolioTable model={portfolioModel(closedWeek, null, new Date(closedWeek.generated_at))} compare hrefFor={(id) => `#${id}`} /> };
+export const PortfolioDayNotStarted: Story = { render: () => <PortfolioTable model={portfolioModel(tokyoAndLosAngeles, null, new Date(PRESET_NOW))} compare={false} hrefFor={(id) => `#${id}`} /> };
+export const Overview: Story = { render: () => <div className="flex flex-col gap-4"><section className="report-panel"><h1 className="report-heading">Обзор проекта</h1><OverviewMetrics report={overviewReference} context={overview.context} /></section><section className="report-panel"><OverviewChart report={timeseriesZeroBaseline} /></section><section className="report-panel"><CompactBreakdown report={breakdownReference} /></section></div> };
+export const ZeroBaseline: Story = { render: () => <OverviewMetrics report={overviewZero} context={overview.context} /> };
+export const IncompleteBaseline: Story = { render: () => <OverviewMetrics report={overviewIncomplete} context={overview.context} /> };
+export const DataGaps: Story = { render: () => <div className="flex flex-col gap-4"><OverviewMetrics report={overviewGaps} context={overview.context} />{timeseriesGaps ? <OverviewChart report={timeseriesGaps} /> : null}<CompactBreakdown report={breakdownGaps} /></div> };
+export const PartialError: Story = { render: () => <div>{partial_error.cases[0] ? <OverviewMetrics report={partial_error.cases[0].response} context={overview.context} /> : null}<p className="report-panel text-danger">Сравнение временно недоступно. Текущие показатели сохранены.</p></div> };
+export const SevenDiagnosticStates: Story = { render: () => <div className="flex flex-col gap-8">{diagnostics.cases.filter((item, index, items) => items.findIndex((other) => other.response.status === item.response.status) === index).map((item) => <StatusView key={item.id} data={item.response} polling={{ stopped: false, restart: () => undefined }} timezone={diagnostics.context.project_timezone} />)}</div> };
+
+export const RealComparisonSeries: Story = { render: () => timeseries.cases[0] ? <OverviewChart report={timeseries.cases[0].response} /> : <></> };

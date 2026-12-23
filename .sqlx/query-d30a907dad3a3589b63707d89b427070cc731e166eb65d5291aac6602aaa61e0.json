@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_failure_success_since*/ SELECT public_id FROM public.auth_session WHERE user_id=$1 AND (created_at>$2 OR reauth_at>$2) LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "public_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth_session",
+            "name": "public_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d30a907dad3a3589b63707d89b427070cc731e166eb65d5291aac6602aaa61e0"
+}

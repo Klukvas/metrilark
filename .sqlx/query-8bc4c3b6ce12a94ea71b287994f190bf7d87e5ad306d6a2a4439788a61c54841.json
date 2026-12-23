@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:retention_gaps_delete*/ DELETE FROM public.data_gaps WHERE project_id=$1 AND to_ts<$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8bc4c3b6ce12a94ea71b287994f190bf7d87e5ad306d6a2a4439788a61c54841"
+}

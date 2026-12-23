@@ -1,0 +1,733 @@
+# Release of the single host (stage 6, docs/plans/stage-6/single-host.md §4, §5, §7).
+# Builds the images with deploy/images/build.sh, pushes them to Docker Hub,
+# renders the `single` profile with the real names from Environment variables,
+# bundles it (scripts/deploy/bundle.sh), hands it to the host's deploy gate
+# over SSH and runs the smoke check. Manual dispatch with rollback_sha rolls
+# the host back instead.
+#
+# Who can reach a secret or a deploy: only `workflow_run` of a green `ci` run
+# for a push to main of this repository, or a manual dispatch on main by
+# someone with write access. A fork's pull request runs `ci` as event
+# `pull_request` from another repository, so the job condition skips it; every
+# job runs in Environment `production`, which the owner restricts to main, and
+# its secrets never reach pull requests. scripts/ci/workflow_lint.py holds all
+# of this (no pull_request triggers, environment on every job, the condition,
+# pinned actions, no expression in a script, StrictHostKeyChecking yes).
+#
+# The logs are public (public repository): every job first masks the server
+# address, the domains, the registry namespace and the bucket names; no step
+# prints images.lock or the gate's full status.
+#
+# Queueing: GitHub keeps one RUNNING and at most one PENDING run per
+# concurrency group. A newer run that queues replaces the pending one, which is
+# cancelled without running: a manual rollback_sha run waiting behind a deploy
+# is lost when the next ci-triggered run queues. Check that a manual rollback
+# actually ran; dispatch it again once the queue is empty if it did not.
+#
+# A dropped ssh session never declares a result it cannot know: the gate runs
+# host-deploy apart from the session, the workflow polls `status` (bounded) and
+# succeeds only when `current=` shows the target. Exit 75 means the gate's lock
+# is busy and nothing changed: that call alone is asked again later, bounded.
+# Every other exit, 2 included (a real refusal), is the gate's answer and is
+# never retried. `status` is read again right before each deploy or rollback.
+name: release
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      rollback_sha:
+        description: "Roll the host back to this earlier release (full sha). Empty: deploy main's HEAD if its ci run is green."
+        required: false
+        default: ""
+        type: string
+      restart_control_plane:
+        description: "Allow recreating control-pg (host-deploy.sh --restart-control-plane)."
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+# One deploy at a time; a running deploy is never cancelled half-way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository) ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    # Sum of the step limits below (tools 30, build 90, push 20, bundle 15,
+    # upload 30, issued 15, deploy 130 = 330) plus a few minutes for the short
+    # steps; under the hosted runner's 360.
+    timeout-minutes: 340
+    environment: production
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      sha: ${{ steps.plan.outputs.sha }}
+      previous: ${{ steps.deploy.outputs.previous }}
+    steps:
+      - name: Mask the server, the domains and the names in this public log
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DOMAIN_APP: ${{ vars.DOMAIN_APP }}
+          DOMAIN_INGEST: ${{ vars.DOMAIN_INGEST }}
+          DOCKERHUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+          BUCKET_PG: ${{ vars.BUCKET_PG }}
+          BUCKET_CH: ${{ vars.BUCKET_CH }}
+          BUCKET_EXPORTS: ${{ vars.BUCKET_EXPORTS }}
+          BUCKET_EVIDENCE: ${{ vars.BUCKET_EVIDENCE }}
+        run: |
+          for value in "$DEPLOY_HOST" "$DOMAIN_APP" "$DOMAIN_INGEST" "$DOCKERHUB_NAMESPACE" \
+            "$BUCKET_PG" "$BUCKET_CH" "$BUCKET_EXPORTS" "$BUCKET_EVIDENCE"; do
+            if [ -n "$value" ]; then echo "::add-mask::$value"; fi
+          done
+
+      - name: Plan
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          DISPATCH_REF: ${{ github.ref }}
+          DISPATCH_SHA: ${{ github.sha }}
+          ROLLBACK_SHA: ${{ inputs.rollback_sha }}
+          RESTART_CONTROL_PLANE: ${{ inputs.restart_control_plane }}
+          REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The token reaches curl on stdin (-K -), never on a command line.
+          api() {
+            printf 'header = "Authorization: Bearer %s"\nheader = "Accept: application/vnd.github+json"\n' "$GITHUB_TOKEN" \
+              | curl -fsS --proto '=https' --tlsv1.2 --retry 3 -K - "https://api.github.com/repos/$REPOSITORY/$1"
+          }
+          main_head() { api commits/main | python3 -I -c 'import json, sys; print(json.load(sys.stdin)["sha"])'; }
+          ci_green() {
+            api "actions/workflows/ci.yml/runs?head_sha=$1&event=push&status=success&per_page=1" \
+              | python3 -I -c 'import json, sys; sys.exit(0 if json.load(sys.stdin)["total_count"] > 0 else 1)'
+          }
+          mode=deploy
+          restart=""
+          if [ "$EVENT_NAME" = workflow_run ]; then
+            [ "$RUN_HEAD_BRANCH" = main ] || { echo "::error::ci ran on $RUN_HEAD_BRANCH, not main"; exit 1; }
+            sha="$RUN_HEAD_SHA"
+            head="$(main_head)"
+            if [ "$sha" != "$head" ]; then
+              echo "::notice::$sha is no longer main's HEAD ($head); its own ci run deploys it"
+              mode=skip
+            fi
+          else
+            [ "$DISPATCH_REF" = refs/heads/main ] || { echo "::error::dispatch only from main, not $DISPATCH_REF"; exit 1; }
+            if [ -n "$ROLLBACK_SHA" ]; then
+              [[ "$ROLLBACK_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::rollback_sha must be a full lowercase sha"; exit 1; }
+              mode=rollback
+              sha="$ROLLBACK_SHA"
+            else
+              sha="$DISPATCH_SHA"
+              ci_green "$sha" || { echo "::error::no green ci run for a push of $sha; nothing deployed"; exit 1; }
+            fi
+            if [ "$RESTART_CONTROL_PLANE" = true ]; then restart=" --restart-control-plane"; fi
+          fi
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::not a full sha: $sha"; exit 1; }
+          { echo "mode=$mode"; echo "sha=$sha"; echo "restart=$restart"; } >>"$GITHUB_OUTPUT"
+          echo "mode=$mode sha=$sha${restart}"
+
+      - name: Checkout the commit ci tested
+        if: steps.plan.outputs.mode == 'deploy'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: The checkout is the planned sha
+        if: steps.plan.outputs.mode == 'deploy'
+        env:
+          SHA: ${{ steps.plan.outputs.sha }}
+        run: |
+          set -euo pipefail
+          [ "$(git rev-parse HEAD)" = "$SHA" ] || { echo "::error::checked out $(git rev-parse HEAD), planned $SHA"; exit 1; }
+
+      - name: Free runner disk
+        if: steps.plan.outputs.mode == 'deploy'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - if: steps.plan.outputs.mode == 'deploy'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - if: steps.plan.outputs.mode == 'deploy'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Build tools
+        if: steps.plan.outputs.mode == 'deploy'
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          rustup toolchain install
+          corepack enable
+          scripts/deploy/install-build-tools.sh
+          # infra/render.py needs PyYAML: the pinned one of scripts/ci/requirements.txt.
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check --no-deps --only-binary :all: \
+            "$(grep '^PyYAML==' scripts/ci/requirements.txt)"
+          echo "$RUNNER_TEMP/venv/bin" >>"$GITHUB_PATH"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/docker-config" >>"$GITHUB_ENV"
+
+      - name: Render the single profile with the real names
+        if: steps.plan.outputs.mode == 'deploy'
+        env:
+          SHA: ${{ steps.plan.outputs.sha }}
+          METRILARK_OVERRIDE__DOMAINS_APP: ${{ vars.DOMAIN_APP }}
+          METRILARK_OVERRIDE__DOMAINS_INGEST: ${{ vars.DOMAIN_INGEST }}
+          METRILARK_OVERRIDE__APP_MAIL_FROM: ${{ vars.MAIL_FROM }}
+          METRILARK_OVERRIDE__APP_SMTP_HOST: ${{ vars.SMTP_HOST }}
+          METRILARK_OVERRIDE__BUCKETS_PG: ${{ vars.BUCKET_PG }}
+          METRILARK_OVERRIDE__BUCKETS_CH: ${{ vars.BUCKET_CH }}
+          METRILARK_OVERRIDE__BUCKETS_EXPORTS: ${{ vars.BUCKET_EXPORTS }}
+          METRILARK_OVERRIDE__BUCKETS_EVIDENCE: ${{ vars.BUCKET_EVIDENCE }}
+          METRILARK_OVERRIDE__SINGLE_REGISTRY_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+        run: |
+          set -euo pipefail
+          for pair in DOMAINS_APP:DOMAIN_APP DOMAINS_INGEST:DOMAIN_INGEST APP_MAIL_FROM:MAIL_FROM \
+            APP_SMTP_HOST:SMTP_HOST BUCKETS_PG:BUCKET_PG BUCKETS_CH:BUCKET_CH BUCKETS_EXPORTS:BUCKET_EXPORTS \
+            BUCKETS_EVIDENCE:BUCKET_EVIDENCE SINGLE_REGISTRY_NAMESPACE:DOCKERHUB_NAMESPACE; do
+            override="METRILARK_OVERRIDE__${pair%%:*}"
+            [ -n "${!override}" ] || { echo "::error::Environment production lacks the variable ${pair#*:}"; exit 1; }
+          done
+          python3 -I infra/render.py single --release "$SHA" --out "$RUNNER_TEMP/render" >/dev/null
+          : >"$RUNNER_TEMP/images.refs"
+          for key in app journal web caddy control_pg ch_backup; do
+            echo "$key $(python3 -I infra/render.py single --release "$SHA" --image "$key")" >>"$RUNNER_TEMP/images.refs"
+          done
+
+      - name: Build images
+        if: steps.plan.outputs.mode == 'deploy'
+        timeout-minutes: 90
+        env:
+          SHA: ${{ steps.plan.outputs.sha }}
+        run: |
+          set -euo pipefail
+          for set in rust web ch-backup; do
+            deploy/images/build.sh "$set" "$SHA"
+          done
+          # Content-tagged images are built and pushed only when Docker Hub lacks the tag (§4);
+          # the public repositories are read without a login.
+          while read -r key ref; do
+            case "$key" in caddy | control_pg) ;; *) continue ;; esac
+            if docker manifest inspect "$ref" >/dev/null 2>&1 </dev/null; then
+              echo "$ref is in Docker Hub already, pulled"
+              docker pull --quiet "$ref" >/dev/null </dev/null
+            else
+              deploy/images/build.sh "${key//_/-}" "${ref##*:}" </dev/null
+            fi
+          done <"$RUNNER_TEMP/images.refs"
+          (cd sdk/browser && pnpm install --frozen-lockfile && pnpm run build)
+
+      - name: Docker Hub login
+        # Only now: the build steps above run third-party code (pnpm, cargo build
+        # scripts, Dockerfiles) and must never see the token in $DOCKER_CONFIG.
+        if: steps.plan.outputs.mode == 'deploy'
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "$DOCKERHUB_USERNAME" ] || { echo "::error::Environment production lacks the variable DOCKERHUB_USERNAME"; exit 1; }
+          [ -n "$DOCKERHUB_TOKEN" ] || { echo "::error::Environment production lacks the secret DOCKERHUB_TOKEN"; exit 1; }
+          install -d -m 0700 "$DOCKER_CONFIG"
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+
+      - name: Push images and pin their digests
+        timeout-minutes: 20
+        if: steps.plan.outputs.mode == 'deploy'
+        env:
+          NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+        run: |
+          set -euo pipefail
+          lock="$RUNNER_TEMP/images.lock"
+          : >"$lock"
+          while read -r key ref; do
+            [[ "$ref" == "$NAMESPACE/"* ]] || { echo "::error::images.$key is not under the namespace: $ref"; exit 1; }
+            local_name="${ref#"$NAMESPACE"/}"
+            if docker image inspect "$local_name" >/dev/null 2>&1 </dev/null; then
+              docker tag "$local_name" "$ref"
+              docker push --quiet "$ref" >/dev/null </dev/null
+            fi
+            digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$ref" \
+              | grep -E "^${ref%:*}@sha256:[0-9a-f]{64}$" | head -1 || true)"
+            [ -n "$digest" ] || { echo "::error::no registry digest for $ref"; exit 1; }
+            echo "images.$key $ref@${digest#*@}" >>"$lock"
+          done <"$RUNNER_TEMP/images.refs"
+          echo "images.lock: $(grep -c . "$lock") images pinned by digest"
+          # The token is needed for nothing after this; the always() cleanup stays as a backstop.
+          docker logout >/dev/null
+          rm -f "$DOCKER_CONFIG/config.json"
+
+      - name: Bundle
+        timeout-minutes: 15
+        if: steps.plan.outputs.mode == 'deploy'
+        env:
+          SHA: ${{ steps.plan.outputs.sha }}
+        run: |
+          set -euo pipefail
+          scripts/deploy/bundle.sh --sha "$SHA" --render "$RUNNER_TEMP/render" \
+            --images-lock "$RUNNER_TEMP/images.lock" --out "$RUNNER_TEMP/bundle.tar.zst"
+
+      - name: SSH to the host
+        if: steps.plan.outputs.mode != 'skip'
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="$RUNNER_TEMP/deploy-ssh"
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9.:-]+$ ]] || { echo "::error::DEPLOY_HOST must be a host name or address"; exit 1; }
+          [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] || { echo "::error::DEPLOY_PORT must be a port number"; exit 1; }
+          [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || { echo "::error::DEPLOY_USER must be a user name"; exit 1; }
+          [ -n "$DEPLOY_SSH_KEY" ] || { echo "::error::Environment production lacks the secret DEPLOY_SSH_KEY"; exit 1; }
+          install -d -m 0700 "$dir"
+          printf '%s\n' "$DEPLOY_SSH_KEY" >"$dir/key"
+          ssh-keygen -y -f "$dir/key" | grep -q '^ssh-ed25519 ' \
+            || { echo "::error::DEPLOY_SSH_KEY must be an ed25519 private key without a passphrase"; exit 1; }
+          # The host's public key, pinned: never learnt on first use.
+          : >"$dir/known_hosts"
+          while IFS= read -r line; do
+            [ -n "$line" ] || continue
+            [[ "$line" =~ ^(ssh-ed25519|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521|ssh-rsa)\ ([A-Za-z0-9+/]+=*)(\ .*)?$ ]] \
+              || { echo "::error::DEPLOY_KNOWN_HOSTS lines must be '<key type> <base64 key>'"; exit 1; }
+            echo "metrilark-deploy-target ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}" >>"$dir/known_hosts"
+          done <<<"$DEPLOY_KNOWN_HOSTS"
+          [ -s "$dir/known_hosts" ] || { echo "::error::Environment production lacks the variable DEPLOY_KNOWN_HOSTS"; exit 1; }
+          {
+            echo "Host metrilark-deploy-target"
+            echo "  HostName $DEPLOY_HOST"
+            echo "  Port $DEPLOY_PORT"
+            echo "  User $DEPLOY_USER"
+            echo "  IdentityFile $dir/key"
+            echo "  IdentitiesOnly yes"
+            echo "  HostKeyAlias metrilark-deploy-target"
+            echo "  UserKnownHostsFile $dir/known_hosts"
+            echo "  GlobalKnownHostsFile /dev/null"
+            echo "  StrictHostKeyChecking yes"
+            echo "  CheckHostIP no"
+            echo "  BatchMode yes"
+            echo "  PasswordAuthentication no"
+            echo "  KbdInteractiveAuthentication no"
+            echo "  ForwardAgent no"
+            echo "  ClearAllForwardings yes"
+            echo "  RequestTTY no"
+            echo "  ConnectTimeout 30"
+            echo "  ServerAliveInterval 30"
+            echo "  ServerAliveCountMax 10"
+          } >"$dir/config"
+          echo "SSH_CONFIG=$dir/config" >>"$GITHUB_ENV"
+
+      - name: Current release on the host
+        id: status
+        if: steps.plan.outputs.mode != 'skip'
+        timeout-minutes: 2
+        env:
+          STATUS_LIMIT_S: "30"
+        run: |
+          set -uo pipefail
+          # A stalled gate must not hold the job; a cut or empty read ends red.
+          out="$(timeout "$STATUS_LIMIT_S" ssh -F "$SSH_CONFIG" metrilark-deploy-target status)" || {
+            echo "::error::the gate's status failed or timed out; the host's current release is unknown"; exit 1; }
+          previous="$(printf '%s\n' "$out" | grep -E '^current=([0-9a-f]{40}|none)$' | tail -1 | cut -d= -f2 || true)"
+          [ -n "$previous" ] || { echo "::error::the gate's status has no 'current=<sha|none>' line"; exit 1; }
+          echo "host runs: $previous"
+          echo "previous=$previous" >>"$GITHUB_OUTPUT"
+
+      - name: Upload the bundle
+        if: steps.plan.outputs.mode == 'deploy'
+        timeout-minutes: 30
+        env:
+          SHA: ${{ steps.plan.outputs.sha }}
+          BUSY_TRIES: "10"
+          BUSY_WAIT_S: "60"
+        run: |
+          set -uo pipefail
+          # Exit 75: the gate's lock is busy, nothing changed: ask again later, bounded
+          # ((BUSY_TRIES-1) x BUSY_WAIT_S = 9 min, inside the step's 30).
+          for attempt in $(seq 1 "$BUSY_TRIES"); do
+            ssh -F "$SSH_CONFIG" metrilark-deploy-target "upload $SHA" <"$RUNNER_TEMP/bundle.tar.zst"
+            code=$?
+            [ "$code" = 75 ] && [ "$attempt" -lt "$BUSY_TRIES" ] || break
+            echo "::warning::the gate is busy (exit 75); asking again in ${BUSY_WAIT_S}s"
+            sleep "$BUSY_WAIT_S"
+          done
+          [ "$code" = 0 ] || echo "::error::upload ended with exit $code"
+          exit "$code"
+
+      - name: Hand over the issued secrets
+        timeout-minutes: 15
+        if: steps.plan.outputs.mode == 'deploy'
+        env:
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          S3_EXPORTS_ACCESS_KEY_ID: ${{ secrets.S3_EXPORTS_ACCESS_KEY_ID }}
+          S3_EXPORTS_SECRET_KEY: ${{ secrets.S3_EXPORTS_SECRET_KEY }}
+          S3_EVIDENCE_ACCESS_KEY_ID: ${{ secrets.S3_EVIDENCE_ACCESS_KEY_ID }}
+          S3_EVIDENCE_SECRET_KEY: ${{ secrets.S3_EVIDENCE_SECRET_KEY }}
+          S3_BACKUP_ACCESS_KEY_ID: ${{ secrets.S3_BACKUP_ACCESS_KEY_ID }}
+          S3_BACKUP_SECRET_KEY: ${{ secrets.S3_BACKUP_SECRET_KEY }}
+          HETZNER_DNS_TOKEN: ${{ secrets.HETZNER_DNS_TOKEN }}
+          OWNER_RECOVERY_AGE_RECIPIENT: ${{ vars.OWNER_RECOVERY_AGE_RECIPIENT }}
+          BUSY_TRIES: "10"
+          BUSY_WAIT_S: "60"
+        run: |
+          set -euo pipefail
+          # GitHub name -> manifest name (§5): lower case, `_` -> `-`, two exceptions.
+          names="SMTP_USERNAME SMTP_PASSWORD S3_EXPORTS_ACCESS_KEY_ID S3_EXPORTS_SECRET_KEY S3_EVIDENCE_ACCESS_KEY_ID
+            S3_EVIDENCE_SECRET_KEY S3_BACKUP_ACCESS_KEY_ID S3_BACKUP_SECRET_KEY HETZNER_DNS_TOKEN OWNER_RECOVERY_AGE_RECIPIENT"
+          manifest_name() {
+            case "$1" in
+              HETZNER_DNS_TOKEN) echo dns-acme-token ;;
+              OWNER_RECOVERY_AGE_RECIPIENT) echo clickhouse-backup-age-recipient ;;
+              *) echo "$1" | tr 'A-Z_' 'a-z-' ;;
+            esac
+          }
+          for name in $names; do
+            [ -n "${!name}" ] || { echo "::error::Environment production lacks $name"; exit 1; }
+            case "${!name}" in *$'\n'* | *$'\r'*) echo "::error::$name holds a line break"; exit 1 ;; esac
+          done
+          # A classic age key, as the host's escrow pin requires (plugin and post-quantum refused).
+          [[ "$OWNER_RECOVERY_AGE_RECIPIENT" =~ ^age1[02-9ac-hj-np-z]{58}$ ]] \
+            || { echo "::error::OWNER_RECOVERY_AGE_RECIPIENT must be a classic age recipient (age1 and 58 characters)"; exit 1; }
+          # printf is a shell builtin: the values never appear in a process list.
+          dotenv() {
+            for name in $names; do
+              printf '%s=%s\n' "$(manifest_name "$name")" "${!name}"
+            done
+          }
+          set +e
+          for attempt in $(seq 1 "$BUSY_TRIES"); do
+            dotenv | ssh -F "$SSH_CONFIG" metrilark-deploy-target issued
+            code=$?
+            [ "$code" = 75 ] && [ "$attempt" -lt "$BUSY_TRIES" ] || break
+            echo "::warning::the gate is busy (exit 75); asking again in ${BUSY_WAIT_S}s"
+            sleep "$BUSY_WAIT_S"
+          done
+          [ "$code" = 0 ] || echo "::error::issued ended with exit $code"
+          exit "$code"
+
+      - name: Deploy or roll back
+        id: deploy
+        if: steps.plan.outputs.mode != 'skip'
+        timeout-minutes: 130
+        env:
+          MODE: ${{ steps.plan.outputs.mode }}
+          SHA: ${{ steps.plan.outputs.sha }}
+          RESTART: ${{ steps.plan.outputs.restart }}
+          BUSY_TRIES: "10"
+          BUSY_WAIT_S: "60"
+          GATE_LIMIT_S: "4500"
+          STATUS_LIMIT_S: "30"
+          STATUS_POLLS: "30"
+          STATUS_WAIT_S: "30"
+        run: |
+          set -uo pipefail
+          if [ "$MODE" = rollback ]; then command="rollback $SHA"; else command="deploy $SHA$RESTART"; fi
+          TARGET="$SHA"
+          EXPECT_BEFORE=""
+          # Budget, so the step timeout (130 min) never decides: busy waits
+          # (BUSY_TRIES-1) x BUSY_WAIT_S = 9 min; a status read before every try,
+          # BUSY_TRIES x STATUS_LIMIT_S = 5 min; the gate call itself is cut at
+          # GATE_LIMIT_S = 75 min; after a lost session STATUS_POLLS x (STATUS_WAIT_S
+          # + STATUS_LIMIT_S) = 30 min. 9 + 5 + 75 + 30 = 119 < 130.
+          # A status read cut by STATUS_LIMIT_S is "unknown", never a state.
+          # Exit 75: the gate's lock is busy, nothing changed: ask again later. Every
+          # other exit is the gate's answer. A lost session (255, or 124 when
+          # GATE_LIMIT_S cut it) leaves host-deploy running on the host, so the
+          # outcome comes from `status`, never from a guess.
+          current() {
+            timeout "$STATUS_LIMIT_S" ssh -F "$SSH_CONFIG" metrilark-deploy-target status 2>/dev/null \
+              | grep -E '^current=([0-9a-f]{40}|none)$' | tail -1 | cut -d= -f2
+          }
+          for attempt in $(seq 1 "$BUSY_TRIES"); do
+            BEFORE="$(current || true)"
+            [ -n "$BEFORE" ] || { echo "::error::the host's current release is unknown (status failed or timed out); nothing sent"; exit 1; }
+            if [ -n "$EXPECT_BEFORE" ] && [ "$BEFORE" != "$EXPECT_BEFORE" ]; then
+              echo "::error::the host runs $BEFORE, not $EXPECT_BEFORE; nothing sent, a person must look"
+              exit 1
+            fi
+            echo "previous=$BEFORE" >>"$GITHUB_OUTPUT"
+            echo "gate: $command (attempt $attempt; the host runs $BEFORE)"
+            timeout "$GATE_LIMIT_S" ssh -F "$SSH_CONFIG" metrilark-deploy-target "$command"
+            code=$?
+            [ "$code" = 75 ] && [ "$attempt" -lt "$BUSY_TRIES" ] || break
+            echo "::warning::the gate is busy (exit 75); asking again in ${BUSY_WAIT_S}s"
+            sleep "$BUSY_WAIT_S"
+          done
+          if [ "$code" = 255 ] || [ "$code" = 124 ]; then
+            now=""
+            if [ "$TARGET" = "$BEFORE" ]; then
+              echo "::error::the ssh session dropped while the host already ran $TARGET; status cannot tell the outcome, a person must look"
+            else
+              echo "::warning::the ssh session dropped; polling the gate's status"
+              for _poll in $(seq 1 "$STATUS_POLLS"); do
+                sleep "$STATUS_WAIT_S"
+                now="$(current || true)"
+                if [ "$now" = "$TARGET" ]; then code=0; break; fi
+              done
+              [ "$code" = 0 ] || echo "::error::the ssh session dropped and status still shows current=${now:-unknown}; the outcome is unknown, a person must look before any further deploy or rollback"
+            fi
+            if [ "$code" != 0 ]; then echo "exit=lost" >>"$GITHUB_OUTPUT"; exit 1; fi
+            echo "status: current=$TARGET"
+          fi
+          echo "exit=$code" >>"$GITHUB_OUTPUT"
+          case "$code" in
+            0) echo "host-deploy: release $SHA is live" ;;
+            1) echo "::error::the gate or host-deploy refused the request (exit 1); nothing changed on the host" ;;
+            2) echo "::error::the gate rejected the content or host-deploy refused it (exit 2); nothing changed, the host runs its previous release; no rollback is sent" ;;
+            75) echo "::error::the gate stayed busy (exit 75) through every try; nothing sent was run" ;;
+            3) echo "::error::failed before the apps were restarted (exit 3); host state may be partly prepared, the apps still run the previous release; no rollback is sent" ;;
+            4) echo "::error::gates failed after the restart (exit 4); the host rolled itself back, no second rollback" ;;
+            5) echo "::error::the automatic rollback failed (exit 5); a person is needed on the host now, nothing more is done" ;;
+            255 | 124) echo "::error::ssh to the deploy gate failed (exit $code)" ;;
+            *) echo "::error::unexpected exit $code from the deploy gate" ;;
+          esac
+          exit "$code"
+
+      - name: Remove credentials
+        if: always()
+        run: |
+          if [ -n "${DOCKER_CONFIG:-}" ]; then docker logout >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"; fi
+          rm -rf "$RUNNER_TEMP/deploy-ssh" "$RUNNER_TEMP/bundle.tar.zst" "$RUNNER_TEMP/render"
+
+  smoke:
+    needs: release
+    if: needs.release.result == 'success' && needs.release.outputs.mode != 'skip'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - name: Mask the server and the domains in this public log
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DOMAIN_APP: ${{ vars.DOMAIN_APP }}
+          DOMAIN_INGEST: ${{ vars.DOMAIN_INGEST }}
+        run: |
+          for value in "$DEPLOY_HOST" "$DOMAIN_APP" "$DOMAIN_INGEST"; do
+            if [ -n "$value" ]; then echo "::add-mask::$value"; fi
+          done
+
+      - name: Smoke check through Caddy
+        env:
+          DOMAIN_APP: ${{ vars.DOMAIN_APP }}
+          DOMAIN_INGEST: ${{ vars.DOMAIN_INGEST }}
+        run: |
+          set -euo pipefail
+          [[ "$DOMAIN_APP" =~ ^[a-z0-9.-]+$ && "$DOMAIN_INGEST" =~ ^[a-z0-9.-]+$ ]] \
+            || { echo "::error::DOMAIN_APP and DOMAIN_INGEST must be host names"; exit 1; }
+          body="$(mktemp)"
+          headers="$(mktemp)"
+          # The probes are called through check "$@".
+          # shellcheck disable=SC2329
+          {
+          request() { curl -sS --proto '=http,https' --max-time 20 -o "$body" -D "$headers" -w '%{http_code}' "$@" || echo 000; }
+          check() {
+            local name="$1" _attempt
+            shift
+            for _attempt in 1 2 3 4 5 6; do
+              if "$@"; then echo "ok: $name"; return 0; fi
+              sleep 10
+            done
+            echo "::error::smoke failed: $name"
+            return 1
+          }
+          login_ok() { [ "$(request "https://$DOMAIN_APP/login")" = 200 ]; }
+          redirects() {
+            [ "$(request "http://$DOMAIN_APP/")" = 308 ] && grep -qiE "^location: https://$DOMAIN_APP/" "$headers"
+          }
+          ingest_rejects_empty() {
+            local code
+            code="$(request -X POST -H 'Content-Type: application/json' --data-binary '' "https://$DOMAIN_INGEST/v1/events")"
+            [[ "$code" =~ ^4[0-9][0-9]$ ]] && python3 -I -c 'import json, sys; json.load(open(sys.argv[1]))["code"]' "$body" 2>/dev/null
+          }
+          tracker_served() { [ "$(request "https://$DOMAIN_INGEST/js/script.js")" = 200 ]; }
+          hsts() {
+            [ "$(request "https://$DOMAIN_APP/login")" = 200 ] \
+              && grep -qiE '^strict-transport-security: max-age=63072000' "$headers" \
+              && ! grep -iE '^strict-transport-security:' "$headers" | grep -qi includesubdomains
+          }
+          }
+          failed=0
+          check "https://app/login is 200" login_ok || failed=1
+          check "http://app/ redirects with 308 to https" redirects || failed=1
+          check "POST ingest /v1/events with an empty body is 4xx with a JSON code" ingest_rejects_empty || failed=1
+          check "ingest /js/script.js is 200" tracker_served || failed=1
+          check "HSTS max-age=63072000 without includeSubDomains" hsts || failed=1
+          rm -f "$body" "$headers"
+          exit "$failed"
+
+  rollback:
+    # host-deploy exited 0 but the smoke check is red: one rollback to the release
+    # the host ran before (§7). Exits 2-5 never get here: the release job is red.
+    needs: [release, smoke]
+    if: always() && needs.release.result == 'success' && needs.release.outputs.mode == 'deploy' && needs.smoke.result == 'failure'
+    runs-on: ubuntu-24.04
+    # The rollback step's 130 plus the short steps.
+    timeout-minutes: 140
+    environment: production
+    steps:
+      - name: Mask the server and the domains in this public log
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DOMAIN_APP: ${{ vars.DOMAIN_APP }}
+          DOMAIN_INGEST: ${{ vars.DOMAIN_INGEST }}
+        run: |
+          for value in "$DEPLOY_HOST" "$DOMAIN_APP" "$DOMAIN_INGEST"; do
+            if [ -n "$value" ]; then echo "::add-mask::$value"; fi
+          done
+
+      - name: SSH to the host
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="$RUNNER_TEMP/deploy-ssh"
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9.:-]+$ ]] || { echo "::error::DEPLOY_HOST must be a host name or address"; exit 1; }
+          [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] || { echo "::error::DEPLOY_PORT must be a port number"; exit 1; }
+          [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || { echo "::error::DEPLOY_USER must be a user name"; exit 1; }
+          [ -n "$DEPLOY_SSH_KEY" ] || { echo "::error::Environment production lacks the secret DEPLOY_SSH_KEY"; exit 1; }
+          install -d -m 0700 "$dir"
+          printf '%s\n' "$DEPLOY_SSH_KEY" >"$dir/key"
+          ssh-keygen -y -f "$dir/key" | grep -q '^ssh-ed25519 ' \
+            || { echo "::error::DEPLOY_SSH_KEY must be an ed25519 private key without a passphrase"; exit 1; }
+          : >"$dir/known_hosts"
+          while IFS= read -r line; do
+            [ -n "$line" ] || continue
+            [[ "$line" =~ ^(ssh-ed25519|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521|ssh-rsa)\ ([A-Za-z0-9+/]+=*)(\ .*)?$ ]] \
+              || { echo "::error::DEPLOY_KNOWN_HOSTS lines must be '<key type> <base64 key>'"; exit 1; }
+            echo "metrilark-deploy-target ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}" >>"$dir/known_hosts"
+          done <<<"$DEPLOY_KNOWN_HOSTS"
+          [ -s "$dir/known_hosts" ] || { echo "::error::Environment production lacks the variable DEPLOY_KNOWN_HOSTS"; exit 1; }
+          {
+            echo "Host metrilark-deploy-target"
+            echo "  HostName $DEPLOY_HOST"
+            echo "  Port $DEPLOY_PORT"
+            echo "  User $DEPLOY_USER"
+            echo "  IdentityFile $dir/key"
+            echo "  IdentitiesOnly yes"
+            echo "  HostKeyAlias metrilark-deploy-target"
+            echo "  UserKnownHostsFile $dir/known_hosts"
+            echo "  GlobalKnownHostsFile /dev/null"
+            echo "  StrictHostKeyChecking yes"
+            echo "  CheckHostIP no"
+            echo "  BatchMode yes"
+            echo "  PasswordAuthentication no"
+            echo "  KbdInteractiveAuthentication no"
+            echo "  ForwardAgent no"
+            echo "  ClearAllForwardings yes"
+            echo "  RequestTTY no"
+            echo "  ConnectTimeout 30"
+            echo "  ServerAliveInterval 30"
+            echo "  ServerAliveCountMax 10"
+          } >"$dir/config"
+          echo "SSH_CONFIG=$dir/config" >>"$GITHUB_ENV"
+
+      - name: Roll back once to the previous release
+        timeout-minutes: 130
+        env:
+          PREVIOUS: ${{ needs.release.outputs.previous }}
+          SHA: ${{ needs.release.outputs.sha }}
+          BUSY_TRIES: "10"
+          BUSY_WAIT_S: "60"
+          GATE_LIMIT_S: "4500"
+          STATUS_LIMIT_S: "30"
+          STATUS_POLLS: "30"
+          STATUS_WAIT_S: "30"
+        run: |
+          set -uo pipefail
+          if ! [[ "$PREVIOUS" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::smoke is red on $SHA and the host had no earlier release; a person must look"
+            exit 1
+          fi
+          if [ "$PREVIOUS" = "$SHA" ]; then
+            echo "::error::smoke is red on $SHA, which the host already ran before this deploy; nothing to roll back to, a person must look"
+            exit 1
+          fi
+          command="rollback $PREVIOUS"
+          TARGET="$PREVIOUS"
+          # Roll back only while the host still runs the release whose smoke is red.
+          EXPECT_BEFORE="$SHA"
+          # Budget, so the step timeout (130 min) never decides: busy waits
+          # (BUSY_TRIES-1) x BUSY_WAIT_S = 9 min; a status read before every try,
+          # BUSY_TRIES x STATUS_LIMIT_S = 5 min; the gate call itself is cut at
+          # GATE_LIMIT_S = 75 min; after a lost session STATUS_POLLS x (STATUS_WAIT_S
+          # + STATUS_LIMIT_S) = 30 min. 9 + 5 + 75 + 30 = 119 < 130.
+          # A status read cut by STATUS_LIMIT_S is "unknown", never a state.
+          # Exit 75: the gate's lock is busy, nothing changed: ask again later. Every
+          # other exit is the gate's answer. A lost session (255, or 124 when
+          # GATE_LIMIT_S cut it) leaves host-deploy running on the host, so the
+          # outcome comes from `status`, never from a guess.
+          current() {
+            timeout "$STATUS_LIMIT_S" ssh -F "$SSH_CONFIG" metrilark-deploy-target status 2>/dev/null \
+              | grep -E '^current=([0-9a-f]{40}|none)$' | tail -1 | cut -d= -f2
+          }
+          for attempt in $(seq 1 "$BUSY_TRIES"); do
+            BEFORE="$(current || true)"
+            [ -n "$BEFORE" ] || { echo "::error::the host's current release is unknown (status failed or timed out); nothing sent"; exit 1; }
+            if [ -n "$EXPECT_BEFORE" ] && [ "$BEFORE" != "$EXPECT_BEFORE" ]; then
+              echo "::error::the host runs $BEFORE, not $EXPECT_BEFORE; nothing sent, a person must look"
+              exit 1
+            fi
+            echo "previous=$BEFORE" >>"$GITHUB_OUTPUT"
+            echo "gate: $command (attempt $attempt; the host runs $BEFORE)"
+            timeout "$GATE_LIMIT_S" ssh -F "$SSH_CONFIG" metrilark-deploy-target "$command"
+            code=$?
+            [ "$code" = 75 ] && [ "$attempt" -lt "$BUSY_TRIES" ] || break
+            echo "::warning::the gate is busy (exit 75); asking again in ${BUSY_WAIT_S}s"
+            sleep "$BUSY_WAIT_S"
+          done
+          if [ "$code" = 255 ] || [ "$code" = 124 ]; then
+            now=""
+            if [ "$TARGET" = "$BEFORE" ]; then
+              echo "::error::the ssh session dropped while the host already ran $TARGET; status cannot tell the outcome, a person must look"
+            else
+              echo "::warning::the ssh session dropped; polling the gate's status"
+              for _poll in $(seq 1 "$STATUS_POLLS"); do
+                sleep "$STATUS_WAIT_S"
+                now="$(current || true)"
+                if [ "$now" = "$TARGET" ]; then code=0; break; fi
+              done
+              [ "$code" = 0 ] || echo "::error::the ssh session dropped and status still shows current=${now:-unknown}; the outcome is unknown, a person must look before any further deploy or rollback"
+            fi
+            if [ "$code" != 0 ]; then echo "exit=lost" >>"$GITHUB_OUTPUT"; exit 1; fi
+            echo "status: current=$TARGET"
+          fi
+          if [ "$code" -eq 0 ]; then
+            echo "::error::smoke was red on $SHA; the host is back on $PREVIOUS"
+          else
+            echo "::error::smoke was red on $SHA and the rollback to $PREVIOUS exited $code; a person is needed"
+          fi
+          exit 1
+
+      - name: Remove credentials
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/deploy-ssh"

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_public_expire_previous*/ UPDATE public.public_identifier SET valid_until=LEAST(valid_until,now()) WHERE environment_id=$1 AND rotated_at IS NOT NULL AND valid_until>now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "db0e0b3d7108e1ef48a44e80c4b4af2a5220d433a5193ba169cf9bd49f2316b4"
+}

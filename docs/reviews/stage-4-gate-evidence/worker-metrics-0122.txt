@@ -1,0 +1,134 @@
+# TYPE journal_task_events_total counter
+journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_leaf_created",level="info"} 225
+journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_started",level="info"} 1
+journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_rounds_disabled",level="warn"} 1
+journal_task_events_total{task="journal_lifecycle",event="journal_lifecycle_partition_margin_low",level="warn"} 72
+journal_task_events_total{task="journal_cleanup",event="journal_cleanup_forward_partition",level="info"} 157
+journal_task_events_total{task="journal_cleanup",event="journal_cleanup_denied",level="warn"} 25
+
+# TYPE ledger_reconcile_breaches_total counter
+ledger_reconcile_breaches_total{side="hourly"} 0
+ledger_reconcile_breaches_total{side="ch"} 0
+
+# TYPE journal_cleanup_byte_cap_drops_total counter
+journal_cleanup_byte_cap_drops_total 0
+
+# TYPE processing_worker_restart_single_row_total counter
+processing_worker_restart_single_row_total 0
+
+# TYPE processing_quarantine_breaker_single_project_total counter
+processing_quarantine_breaker_single_project_total 0
+
+# TYPE quota_window_close_missing_total counter
+quota_window_close_missing_total 0
+
+# TYPE processing_unknown_project_rows_total counter
+processing_unknown_project_rows_total 11
+
+# TYPE deletion_observe_failures_total counter
+deletion_observe_failures_total 0
+
+# TYPE processing_quarantined_rows_total counter
+processing_quarantined_rows_total 0
+
+# TYPE ledger_late_events_total counter
+ledger_late_events_total 0
+
+# TYPE ledger_observe_failures_total counter
+ledger_observe_failures_total{part="expire_call"} 0
+ledger_observe_failures_total{part="expire_horizon"} 0
+ledger_observe_failures_total{part="reconcile_pass"} 0
+ledger_observe_failures_total{part="expire_check"} 0
+
+# TYPE processing_quarantine_rows gauge
+processing_quarantine_rows 0
+
+# TYPE ledger_cycle_last_success_timestamp_seconds gauge
+ledger_cycle_last_success_timestamp_seconds 1797729550
+
+# TYPE day_builder_caught_up_timestamp_seconds gauge
+day_builder_caught_up_timestamp_seconds 1797729514
+
+# TYPE ledger_expire_check_last_success_timestamp_seconds gauge
+ledger_expire_check_last_success_timestamp_seconds 1797720094
+
+# TYPE registry_copy_outbox_oldest_seconds gauge
+registry_copy_outbox_oldest_seconds 0
+
+# TYPE registry_holds_unconfirmed gauge
+registry_holds_unconfirmed{scope="project_org"} 0
+registry_holds_unconfirmed{scope="user_key"} 0
+
+# TYPE exports_stored_bytes gauge
+exports_stored_bytes 115482
+
+# TYPE journal_task_leader gauge
+journal_task_leader{task="journal_lifecycle"} 1
+
+# TYPE maintenance_pause_oldest_seconds gauge
+maintenance_pause_oldest_seconds 0
+
+# TYPE deletion_fence_overdue_seconds gauge
+deletion_fence_overdue_seconds 0
+
+# TYPE journal_maint_pause_age_seconds gauge
+journal_maint_pause_age_seconds 0
+
+# TYPE deletion_acked_unfinished_seconds gauge
+deletion_acked_unfinished_seconds 659.942
+
+# TYPE journal_cleanup_detach_pending_seconds gauge
+journal_cleanup_detach_pending_seconds 0
+
+# TYPE exports_keyless_object_oldest_seconds gauge
+exports_keyless_object_oldest_seconds 8017
+
+# TYPE ledger_expire_overdue gauge
+ledger_expire_overdue 0
+
+# TYPE deletion_mutations_unfinished gauge
+deletion_mutations_unfinished 0
+
+# TYPE ledger_stopped gauge
+ledger_stopped{reason="cursor_missing"} 0
+ledger_stopped{reason="epoch_mismatch"} 0
+
+# TYPE registry_hold_oldest_seconds gauge
+registry_hold_oldest_seconds{scope="project_org"} 0
+registry_hold_oldest_seconds{scope="user_key"} 0
+
+# TYPE deletion_runner_last_success_timestamp_seconds gauge
+deletion_runner_last_success_timestamp_seconds 1797729515
+
+# TYPE processing_stop_reason gauge
+processing_stop_reason{reason="clickhouse_bisect_unlocalized"} 0
+processing_stop_reason{reason="registry_unavailable"} 0
+processing_stop_reason{reason="registry_seq_regress"} 0
+processing_stop_reason{reason="safeguard"} 0
+processing_stop_reason{reason="system_invariant"} 0
+
+# TYPE journal_task_last_success_timestamp_seconds gauge
+journal_task_last_success_timestamp_seconds{task="journal_lifecycle"} 1797729550
+journal_task_last_success_timestamp_seconds{task="journal_cleanup"} 1797729545
+
+# TYPE processing_processed_until_timestamp_seconds gauge
+processing_processed_until_timestamp_seconds 1797729519
+
+# TYPE processing_quarantine_oldest_accepted_timestamp_seconds gauge
+processing_quarantine_oldest_accepted_timestamp_seconds 0
+
+# TYPE processing_registry_snapshot_timestamp_seconds gauge
+processing_registry_snapshot_timestamp_seconds 1797729550
+
+# TYPE deletion_windows_missed_consecutive gauge
+deletion_windows_missed_consecutive 0
+
+# TYPE deletion_fence_ack_missing_seconds gauge
+deletion_fence_ack_missing_seconds 0
+
+# TYPE ledger_lag_seconds gauge
+ledger_lag_seconds 0
+
+# TYPE processing_single_row_mode gauge
+processing_single_row_mode 0
+

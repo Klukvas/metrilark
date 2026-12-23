@@ -1,0 +1,12 @@
+packages:
+  - .
+verifyDepsBeforeRun: false
+allowBuilds:
+  esbuild: false
+overrides:
+  # GHSA-g3hv-75wg-m249 in the minimatch 10 line used by eslint; dev-only, the
+  # tracker bundle does not include it.
+  minimatch: 11.0.9
+  # GHSA-ghv9-86vm-4v8m (critical) in cross-spawn <7.1.0, reached through
+  # ESLint; dev-only, the tracker bundle does not include it.
+  cross-spawn: 7.1.2

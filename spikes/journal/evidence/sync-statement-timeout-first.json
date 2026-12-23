@@ -1,0 +1,1 @@
+{"run_id":"first_statement_timeout","precondition":"pid142 SyncRep observed","outcome":"CONTRADICTED","observed":"no wire message during 35s socket deadline; receiver CONT in finally","expected":"successful COMMIT with WARNING after 500ms statement_timeout","state":"retained for diagnosis; repeat records exact setting"}

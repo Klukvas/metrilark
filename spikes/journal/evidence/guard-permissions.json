@@ -1,0 +1,108 @@
+{
+  "run_id": 1794505018352572000,
+  "version": "180006",
+  "positive_observation": {
+    "rows": [
+      [
+        "267",
+        "unrelated",
+        "ClientRead",
+        null
+      ]
+    ],
+    "commands": [
+      "SELECT 1"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "negative_signal": {
+    "rows": [],
+    "commands": [],
+    "notices": [],
+    "errors": [
+      {
+        "S": "ERROR",
+        "V": "ERROR",
+        "C": "42501",
+        "M": "permission denied to terminate process",
+        "D": "Only roles with privileges of the role whose process is being terminated or with privileges of the \"pg_signal_backend\" role may terminate this process.",
+        "F": "signalfuncs.c",
+        "L": "268",
+        "R": "pg_terminate_backend"
+      }
+    ]
+  },
+  "negative_other_parameter": {
+    "rows": [],
+    "commands": [],
+    "notices": [],
+    "errors": [
+      {
+        "S": "ERROR",
+        "V": "ERROR",
+        "C": "42501",
+        "M": "permission denied to set parameter \"log_statement\"",
+        "F": "guc.c",
+        "L": "4666",
+        "R": "AlterSystemSetConfigFile"
+      }
+    ]
+  },
+  "negative_reload": {
+    "rows": [],
+    "commands": [],
+    "notices": [],
+    "errors": [
+      {
+        "S": "ERROR",
+        "V": "ERROR",
+        "C": "42501",
+        "M": "permission denied for function pg_reload_conf",
+        "F": "aclchk.c",
+        "L": "2793",
+        "R": "aclcheck_error"
+      }
+    ]
+  },
+  "accepted_broad_non_superuser_signal": {
+    "rows": [
+      [
+        "t"
+      ]
+    ],
+    "commands": [
+      "SELECT 1"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "roles": {
+    "rows": [
+      [
+        "ingest_writer",
+        "f",
+        "f",
+        "f"
+      ],
+      [
+        "worker_reader",
+        "f",
+        "f",
+        "f"
+      ],
+      [
+        "journal_guard",
+        "f",
+        "t",
+        "t"
+      ]
+    ],
+    "commands": [
+      "SELECT 3"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "outcome": "PASS"
+}

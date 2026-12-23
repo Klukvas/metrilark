@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:salt_vacuum*/ VACUUM public.visitor_salt",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "7d694261e2c415b0211cc21e090077b72dfe6dccbed26447876c1aad714dfde2"
+}

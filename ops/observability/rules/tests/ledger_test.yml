@@ -1,0 +1,646 @@
+rule_files:
+  - ../alerting/ledger.yml
+evaluation_interval: 30s
+tests:
+  # The stamp equals the test clock (0+60 per minute), so a series with it is a
+  # cycle that succeeded a moment ago.
+  - name: lag above 15 min fires after the wait
+    interval: 1m
+    input_series:
+      - series: 'ledger_lag_seconds{job="worker",instance="w1"}'
+        values: '901x60'
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0+60x60'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ledger_lag_alert
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ledger_lag_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The usage ledger is more than 15 min behind the journal, or no ledger cycle has succeeded for 15 min"
+              description: "Fires on a measured lag above 15 min, or when no worker has finished a cycle for 15 min (a failing cycle measures nothing). Stops of the job have their own alerts."
+  - name: lag at 15 min and lag 0 stay quiet
+    interval: 1m
+    input_series:
+      - series: 'ledger_lag_seconds{job="worker",instance="w1"}'
+        values: '900x60'
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0+60x60'
+      - series: 'ledger_lag_seconds{job="worker",instance="w2"}'
+        values: '0x60'
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w2"}'
+        values: '0+60x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ledger_lag_alert
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: ledger_lag_alert
+        exp_alerts: []
+  - name: lag kept by an instance that no longer cycles does not alert
+    interval: 1m
+    input_series:
+      - series: 'ledger_lag_seconds{job="worker",instance="w1"}'
+        values: '5000x60'
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0x60'
+      - series: 'ledger_lag_seconds{job="worker",instance="w2"}'
+        values: '0x60'
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w2"}'
+        values: '0+60x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ledger_lag_alert
+        exp_alerts: []
+  - name: no successful cycle for 15 min fires after the wait
+    interval: 1m
+    input_series:
+      - series: 'ledger_lag_seconds{job="worker",instance="w1"}'
+        values: '0x60'
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ledger_lag_alert
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: ledger_lag_alert
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ledger_lag_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The usage ledger is more than 15 min behind the journal, or no ledger cycle has succeeded for 15 min"
+              description: "Fires on a measured lag above 15 min, or when no worker has finished a cycle for 15 min (a failing cycle measures nothing). Stops of the job have their own alerts."
+  - name: a stamp that starts at the start time and is refreshed does not alert
+    interval: 1m
+    input_series:
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '_x100 6000 6060+60x30'
+    alert_rule_test:
+      - eval_time: 100m30s
+        alertname: ledger_lag_alert
+        exp_alerts: []
+      - eval_time: 105m
+        alertname: ledger_lag_alert
+        exp_alerts: []
+  - name: no ledger series at all stays quiet
+    interval: 1m
+    input_series:
+      - series: 'up{job="worker",instance="w1"}'
+        values: '1x60'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: ledger_lag_alert
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: ledger_lag_page
+        exp_alerts: []
+  - name: lag above 24 h pages after the wait
+    interval: 1m
+    input_series:
+      - series: 'ledger_lag_seconds{job="worker",instance="w1"}'
+        values: '86401x60'
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0+60x60'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ledger_lag_page
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ledger_lag_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The usage ledger is more than 24 h behind the journal, or no ledger cycle has succeeded for 24 h"
+              description: "Usage is not being counted. A process that crashes before it publishes is only partly visible to this metric."
+              runbook_url: docs/operations/runbooks/ledger-restore-gap.md
+  - name: lag of exactly 24 h does not page
+    interval: 1m
+    input_series:
+      - series: 'ledger_lag_seconds{job="worker",instance="w1"}'
+        values: '86400x60'
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0+60x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ledger_lag_page
+        exp_alerts: []
+  - name: no successful cycle for 24 h pages
+    interval: 4m
+    input_series:
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0x420'
+    alert_rule_test:
+      - eval_time: 23h
+        alertname: ledger_lag_page
+        exp_alerts: []
+      - eval_time: 25h
+        alertname: ledger_lag_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The usage ledger is more than 24 h behind the journal, or no ledger cycle has succeeded for 24 h"
+              description: "Usage is not being counted. A process that crashes before it publishes is only partly visible to this metric."
+              runbook_url: docs/operations/runbooks/ledger-restore-gap.md
+  - name: epoch mismatch stops at once and clears with the gauge
+    interval: 1m
+    input_series:
+      - series: 'ledger_stopped{job="worker",instance="w1",reason="epoch_mismatch"}'
+        values: '0x4 1x5 0x30'
+      - series: 'ledger_stopped{job="worker",instance="w1",reason="cursor_missing"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ledger_epoch_mismatch
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: ledger_epoch_mismatch
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Стоп: the ledger job is stopped, its epoch differs from the journal epoch"
+              description: "Стоп. Every cycle fails until the control-plane cursor and the journal agree again."
+              runbook_url: docs/operations/runbooks/ledger-restore-gap.md
+      - eval_time: 20m
+        alertname: ledger_epoch_mismatch
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: ledger_cursor_lost_on_promote
+        exp_alerts: []
+  - name: no ledger_stopped series stays quiet
+    interval: 1m
+    input_series:
+      - series: 'up{job="worker",instance="w1"}'
+        values: '1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ledger_epoch_mismatch
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ledger_cursor_lost_on_promote
+        exp_alerts: []
+  - name: missing cursor pages after 2 min only
+    interval: 1m
+    input_series:
+      - series: 'ledger_stopped{job="worker",instance="w1",reason="cursor_missing"}'
+        values: '0x2 1x30'
+      - series: 'ledger_stopped{job="worker",instance="w1",reason="epoch_mismatch"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ledger_cursor_lost_on_promote
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ledger_cursor_lost_on_promote
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The ledger cursor row is missing: the ledger job cannot count usage"
+              description: "Every cycle fails with a missing cursor until the cursor is bootstrapped or restored."
+              runbook_url: docs/operations/runbooks/ledger-restore-gap.md
+      - eval_time: 10m
+        alertname: ledger_epoch_mismatch
+        exp_alerts: []
+  - name: a missing cursor that is bootstrapped within a minute stays quiet
+    interval: 1m
+    input_series:
+      - series: 'ledger_stopped{job="worker",instance="w1",reason="cursor_missing"}'
+        values: '0x2 1 0x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ledger_cursor_lost_on_promote
+        exp_alerts: []
+  # --- reconcile drift: 26 h window --------------------------------------
+  - name: a reconcile breach counted after a quiet start fires and then resolves
+    interval: 4m
+    input_series:
+      - series: 'ledger_reconcile_breaches_total{job="worker",instance="w1",side="ch"}'
+        values: '0x10 2x420'
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: ledger_reconcile_drift
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: w1, side: ch}
+            exp_annotations:
+              summary: "The daily ledger reconcile found a breach in the last 26 h"
+              description: "Counted per breached organisation-hour, either side of the reconcile; a daily pass that finds nothing leaves the alert to resolve after 26 h."
+      - eval_time: 28h
+        alertname: ledger_reconcile_drift
+        exp_alerts: []
+  - name: a reconcile counter that stays at zero stays quiet
+    interval: 4m
+    input_series:
+      - series: 'ledger_reconcile_breaches_total{job="worker",instance="w1",side="hourly"}'
+        values: '0x420'
+      - series: 'ledger_reconcile_breaches_total{job="worker",instance="w1",side="ch"}'
+        values: '0x420'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ledger_reconcile_drift
+        exp_alerts: []
+      - eval_time: 27h
+        alertname: ledger_reconcile_drift
+        exp_alerts: []
+  - name: a reconcile counter born above zero fires and does not outlive the window
+    interval: 4m
+    input_series:
+      - series: 'ledger_reconcile_breaches_total{job="worker",instance="w2",side="hourly"}'
+        values: '3x420'
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: ledger_reconcile_drift
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: w2, side: hourly}
+            exp_annotations:
+              summary: "The daily ledger reconcile found a breach in the last 26 h"
+              description: "Counted per breached organisation-hour, either side of the reconcile; a daily pass that finds nothing leaves the alert to resolve after 26 h."
+      - eval_time: 27h
+        alertname: ledger_reconcile_drift
+        exp_alerts: []
+  - name: no reconcile series stays quiet
+    interval: 4m
+    input_series:
+      - series: 'up{job="worker",instance="w1"}'
+        values: '1x60'
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: ledger_reconcile_drift
+        exp_alerts: []
+  # --- late events: 1 h window -------------------------------------------
+  - name: a late event after a quiet start fires and resolves after the hour
+    interval: 1m
+    input_series:
+      - series: 'ledger_late_events_total{job="worker",instance="w1"}'
+        values: '0x5 1x200'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ledger_late_closed_interval
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: w1}
+            exp_annotations:
+              summary: "Events landed in a closed ledger interval in the last hour"
+              description: "A cycle that rolls back and runs again counts the same events again; the alert only needs the first."
+      - eval_time: 90m
+        alertname: ledger_late_closed_interval
+        exp_alerts: []
+  - name: a late counter at zero stays quiet
+    interval: 1m
+    input_series:
+      - series: 'ledger_late_events_total{job="worker",instance="w1"}'
+        values: '0x200'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ledger_late_closed_interval
+        exp_alerts: []
+      - eval_time: 150m
+        alertname: ledger_late_closed_interval
+        exp_alerts: []
+  - name: a late counter born above zero fires
+    interval: 1m
+    input_series:
+      - series: 'ledger_late_events_total{job="worker",instance="w2"}'
+        values: '4x200'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ledger_late_closed_interval
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: w2}
+            exp_annotations:
+              summary: "Events landed in a closed ledger interval in the last hour"
+              description: "A cycle that rolls back and runs again counts the same events again; the alert only needs the first."
+      - eval_time: 150m
+        alertname: ledger_late_closed_interval
+        exp_alerts: []
+  - name: no late series stays quiet
+    interval: 1m
+    input_series:
+      - series: 'up{job="worker",instance="w1"}'
+        values: '1x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ledger_late_closed_interval
+        exp_alerts: []
+  # --- window close missing: 26 h window ---------------------------------
+  - name: a missing window close after a quiet start fires and resolves
+    interval: 4m
+    input_series:
+      - series: 'quota_window_close_missing_total{job="worker",instance="w1"}'
+        values: '0x10 1x420'
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: quota_window_close_missing
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: w1}
+            exp_annotations:
+              summary: "A paid quota window closed more than 48 h ago without its quota_window_close snapshot"
+              description: "Fires when the daily pass finds the row missing; a pass that does not run (see ledger_observe_failures_total) finds nothing."
+      - eval_time: 28h
+        alertname: quota_window_close_missing
+        exp_alerts: []
+  - name: a window-close counter at zero stays quiet
+    interval: 4m
+    input_series:
+      - series: 'quota_window_close_missing_total{job="worker",instance="w1"}'
+        values: '0x420'
+    alert_rule_test:
+      - eval_time: 27h
+        alertname: quota_window_close_missing
+        exp_alerts: []
+  - name: a window-close counter born above zero fires
+    interval: 4m
+    input_series:
+      - series: 'quota_window_close_missing_total{job="worker",instance="w2"}'
+        values: '2x420'
+    alert_rule_test:
+      - eval_time: 2h
+        alertname: quota_window_close_missing
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: w2}
+            exp_annotations:
+              summary: "A paid quota window closed more than 48 h ago without its quota_window_close snapshot"
+              description: "Fires when the daily pass finds the row missing; a pass that does not run (see ledger_observe_failures_total) finds nothing."
+      - eval_time: 27h
+        alertname: quota_window_close_missing
+        exp_alerts: []
+  - name: no window-close series stays quiet
+    interval: 4m
+    input_series:
+      - series: 'up{job="worker",instance="w1"}'
+        values: '1x60'
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: quota_window_close_missing
+        exp_alerts: []
+  # --- expire --------------------------------------------------------------
+  - name: overdue rows fire after 3 h
+    interval: 4m
+    input_series:
+      - series: 'ledger_expire_overdue{job="worker",instance="w1"}'
+        values: '0x5 1x200'
+      - series: 'ledger_expire_check_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0+240x205'
+    alert_rule_test:
+      - eval_time: 2h
+        alertname: ledger_expire_overdue
+        exp_alerts: []
+      - eval_time: 4h
+        alertname: ledger_expire_overdue
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Ledger rows outlive their retention by more than 30 days, or the monthly expire has not completed for 35 days"
+              description: "The call runs daily and does work about monthly; the overdue check reads four tables once a day."
+  - name: rows that clear within the wait stay quiet
+    interval: 4m
+    input_series:
+      - series: 'ledger_expire_overdue{job="worker",instance="w1"}'
+        values: '0x5 1x20 0x180'
+      - series: 'ledger_expire_check_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0+240x205'
+    alert_rule_test:
+      - eval_time: 2h
+        alertname: ledger_expire_overdue
+        exp_alerts: []
+      - eval_time: 4h
+        alertname: ledger_expire_overdue
+        exp_alerts: []
+  - name: no overdue rows and a fresh check stay quiet
+    interval: 4m
+    input_series:
+      - series: 'ledger_expire_overdue{job="worker",instance="w1"}'
+        values: '0x205'
+      - series: 'ledger_expire_check_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0+240x205'
+    alert_rule_test:
+      - eval_time: 4h
+        alertname: ledger_expire_overdue
+        exp_alerts: []
+  - name: a check stamp older than 35 days fires after the wait
+    interval: 4m
+    input_series:
+      - series: 'ledger_expire_overdue{job="worker",instance="w1"}'
+        values: '0x13400'
+      - series: 'ledger_expire_check_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '240x13400'
+    alert_rule_test:
+      - eval_time: 35d4m
+        alertname: ledger_expire_overdue
+        exp_alerts: []
+      - eval_time: 35d1h
+        alertname: ledger_expire_overdue
+        exp_alerts: []
+      - eval_time: 35d4h
+        alertname: ledger_expire_overdue
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Ledger rows outlive their retention by more than 30 days, or the monthly expire has not completed for 35 days"
+              description: "The call runs daily and does work about monthly; the overdue check reads four tables once a day."
+  - name: a check that never succeeded since start fires once the stamp is older than 35 days
+    interval: 4m
+    input_series:
+      - series: 'ledger_expire_check_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0x13400'
+    alert_rule_test:
+      - eval_time: 34d
+        alertname: ledger_expire_overdue
+        exp_alerts: []
+      - eval_time: 36d
+        alertname: ledger_expire_overdue
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Ledger rows outlive their retention by more than 30 days, or the monthly expire has not completed for 35 days"
+              description: "The call runs daily and does work about monthly; the overdue check reads four tables once a day."
+  - name: no expire series stays quiet
+    interval: 4m
+    input_series:
+      - series: 'up{job="worker",instance="w1"}'
+        values: '1x300'
+    alert_rule_test:
+      - eval_time: 5h
+        alertname: ledger_expire_overdue
+        exp_alerts: []
+  # --- realistic clock: the stamps start at the job's start time -----------
+  # The series appear at 30 h (a fresh start); a stamp of 0 would read as a
+  # cycle that never succeeded and fire at once.
+  - name: a fresh start with no successful cycle yet does not alert or page
+    interval: 4m
+    input_series:
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '_x450 108000x400'
+    alert_rule_test:
+      - eval_time: 30h5m
+        alertname: ledger_lag_alert
+        exp_alerts: []
+      - eval_time: 30h10m
+        alertname: ledger_lag_page
+        exp_alerts: []
+  - name: no cycle for 15 min after a start alerts and for 24 h pages
+    interval: 4m
+    input_series:
+      - series: 'ledger_cycle_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '_x450 108000x400'
+    alert_rule_test:
+      - eval_time: 30h20m
+        alertname: ledger_lag_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The usage ledger is more than 15 min behind the journal, or no ledger cycle has succeeded for 15 min"
+              description: "Fires on a measured lag above 15 min, or when no worker has finished a cycle for 15 min (a failing cycle measures nothing). Stops of the job have their own alerts."
+      - eval_time: 53h
+        alertname: ledger_lag_page
+        exp_alerts: []
+      - eval_time: 55h
+        alertname: ledger_lag_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The usage ledger is more than 24 h behind the journal, or no ledger cycle has succeeded for 24 h"
+              description: "Usage is not being counted. A process that crashes before it publishes is only partly visible to this metric."
+              runbook_url: docs/operations/runbooks/ledger-restore-gap.md
+  - name: a restart with failing expire steps stays quiet for 4 h after the start
+    interval: 4m
+    input_series:
+      - series: 'ledger_expire_check_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '_x12960 3110400x200'
+    alert_rule_test:
+      - eval_time: 36d4h
+        alertname: ledger_expire_overdue
+        exp_alerts: []
+  # --- reconcile failing ---------------------------------------------------
+  - name: a failing leader fires although a non-leader never stamps
+    interval: 4m
+    input_series:
+      - series: 'ledger_reconcile_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '240x450'
+      - series: 'ledger_observe_failures_total{job="worker",instance="w1",part="reconcile_pass"}'
+        values: '0+1x450'
+      - series: 'ledger_observe_failures_total{job="worker",instance="w2",part="reconcile_pass"}'
+        values: '0x450'
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: ledger_reconcile_failing
+        exp_alerts: []
+      - eval_time: 28h
+        alertname: ledger_reconcile_failing
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The daily ledger reconcile has not completed for more than 26 h and its passes fail"
+              description: "ledger_reconcile_drift and quota_window_close_missing see nothing while no pass runs to the end; see the worker log code ledger_reconcile_failed."
+  - name: a restart shortly after a real success stays quiet
+    interval: 4m
+    input_series:
+      - series: 'ledger_reconcile_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0+240x300'
+      - series: 'ledger_observe_failures_total{job="worker",instance="w1b",part="reconcile_pass"}'
+        values: '_x300 0+1x150'
+    alert_rule_test:
+      - eval_time: 22h
+        alertname: ledger_reconcile_failing
+        exp_alerts: []
+      - eval_time: 28h
+        alertname: ledger_reconcile_failing
+        exp_alerts: []
+  - name: failures with a fresh success stamp stay quiet
+    interval: 4m
+    input_series:
+      - series: 'ledger_reconcile_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '0+240x450'
+      - series: 'ledger_observe_failures_total{job="worker",instance="w1",part="reconcile_pass"}'
+        values: '0+1x450'
+    alert_rule_test:
+      - eval_time: 28h
+        alertname: ledger_reconcile_failing
+        exp_alerts: []
+  - name: an old stamp without any failure stays quiet
+    interval: 4m
+    input_series:
+      - series: 'ledger_reconcile_last_success_timestamp_seconds{job="worker",instance="w1"}'
+        values: '240x450'
+      - series: 'ledger_observe_failures_total{job="worker",instance="w1",part="reconcile_pass"}'
+        values: '0x450'
+    alert_rule_test:
+      - eval_time: 28h
+        alertname: ledger_reconcile_failing
+        exp_alerts: []
+  - name: a fresh install with no pass and no failure stays quiet
+    interval: 4m
+    input_series:
+      - series: 'ledger_observe_failures_total{job="worker",instance="w1",part="reconcile_pass"}'
+        values: '0x450'
+    alert_rule_test:
+      - eval_time: 28h
+        alertname: ledger_reconcile_failing
+        exp_alerts: []
+  - name: no success ever with passes failing for more than 26 h fires without any stamp series
+    interval: 4m
+    input_series:
+      - series: 'ledger_observe_failures_total{job="worker",instance="w1",part="reconcile_pass"}'
+        values: '0+1x450'
+    alert_rule_test:
+      - eval_time: 10h
+        alertname: ledger_reconcile_failing
+        exp_alerts: []
+      - eval_time: 28h
+        alertname: ledger_reconcile_failing
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The daily ledger reconcile has not completed for more than 26 h and its passes fail"
+              description: "ledger_reconcile_drift and quota_window_close_missing see nothing while no pass runs to the end; see the worker log code ledger_reconcile_failed."
+  - name: no reconcile series stays quiet
+    interval: 4m
+    input_series:
+      - series: 'up{job="worker",instance="w1"}'
+        values: '1x450'
+    alert_rule_test:
+      - eval_time: 28h
+        alertname: ledger_reconcile_failing
+        exp_alerts: []
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-1598, 5 from 1599.
+  # At 1605 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 3170 m t-W = 1610 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'ledger_reconcile_drift: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'ledger_reconcile_breaches_total{job="worker",instance="w1"}'
+        values: '5x30 _x1568 5x1580'
+    alert_rule_test:
+      - {eval_time: 1605m, alertname: ledger_reconcile_drift, exp_alerts: []}
+      - {eval_time: 3170m, alertname: ledger_reconcile_drift, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'ledger_late_closed_interval: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'ledger_late_events_total{job="worker",instance="w1"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: ledger_late_closed_interval, exp_alerts: []}
+      - {eval_time: 170m, alertname: ledger_late_closed_interval, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-1598, 5 from 1599.
+  # At 1605 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 3170 m t-W = 1610 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'quota_window_close_missing: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'quota_window_close_missing_total{job="worker",instance="w1"}'
+        values: '5x30 _x1568 5x1580'
+    alert_rule_test:
+      - {eval_time: 1605m, alertname: quota_window_close_missing, exp_alerts: []}
+      - {eval_time: 3170m, alertname: quota_window_close_missing, exp_alerts: []}

@@ -1,0 +1,7 @@
+<clickhouse>
+  <users>
+    <default remove="1"/>
+    <spike_admin><no_password/><networks><ip>::/0</ip></networks><profile>default</profile><quota>default</quota><access_management>1</access_management></spike_admin>
+  </users>
+  <profiles><default><max_threads>2</max_threads><max_ast_depth>173</max_ast_depth><async_insert>0</async_insert><log_formatted_queries>0</log_formatted_queries><use_query_cache>0</use_query_cache></default></profiles>
+</clickhouse>

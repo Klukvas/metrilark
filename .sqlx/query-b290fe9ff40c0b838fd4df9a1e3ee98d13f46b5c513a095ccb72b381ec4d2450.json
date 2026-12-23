@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_environment_update*/ UPDATE public.environment SET hostname_filter_enabled=$2 WHERE id=$1 AND hostname_filter_enabled IS DISTINCT FROM $2 RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "environment",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b290fe9ff40c0b838fd4df9a1e3ee98d13f46b5c513a095ccb72b381ec4d2450"
+}

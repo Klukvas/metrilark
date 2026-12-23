@@ -1,0 +1,3 @@
+﻿"goal_id","goal_name","source_class","metric","unit","value","numerator","denominator","estimate","reason"
+"goal_01j3tw4000e0080000000000v2","Signup","public_browser","goal_events","count",0,,,false,
+"goal_01j3tw4000e0080000000000v2","Signup","public_browser","conversion_rate","fraction",1.0,1,1,true,

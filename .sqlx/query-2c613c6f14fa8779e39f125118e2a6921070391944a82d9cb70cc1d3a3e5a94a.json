@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_usage_window_credit*/ INSERT INTO public.plan_window_credit (organization_id,window_start,units,actor) VALUES ($1,$2,$3,$4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2c613c6f14fa8779e39f125118e2a6921070391944a82d9cb70cc1d3a3e5a94a"
+}

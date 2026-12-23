@@ -1,0 +1,393 @@
+{
+  "case": 41,
+  "id": "timezone-floor-history",
+  "title": "Нижняя граница аналитической даты переживает две смены timezone",
+  "checks": "Консилиум 3-09, 2:1: Kiritimati → Pago_Pago → UTC, перенос нижней границы по всей истории",
+  "why": "Ручной расчёт ДО запуска модели. S1=11.11.2026 10:00Z: в Kiritimati (+14) уже 12.11 00:00, D_floor=12.11; в Pago_Pago (−11) ещё 10.11 23:00. S2=11.11 11:00Z: в старой Pago_Pago 11.11 00:00, поэтому D_floor=max(12.11,11.11)=12.11; в новой UTC 11.11 11:00. День 11.11=[10.11 10Z,11.11 10Z), день 12.11=[11.11 10Z,13.11 00Z)=38 ч. Событие 10:01Z использует (Pago_Pago,12.11), события 11:01Z/11:03Z — (UTC,12.11): один IP/UA, но две соли дают visitors=2. У первой соли один pageview, у второй два с перерывом 120 с: visits=2, pageviews=3, views_per_visit=3/2=1.5, bounce_rate=1/2=0.5, visit_duration=120/2=60 с, events=server_events=0. Отчёт 0: now=11.11 11:03:31Z, processed_until=11:03Z, 11.11 уже закрыт, все счётчики 0. Отчёт 1: now=12.11 00:00:31Z, watermark=12.11 00Z ещё раньше конца 12.11=13.11 00Z: incomplete=true, complete=false, все три события включены. Отчёт 2: одна day-точка visitors=2, [11.11 10Z,13.11 00Z), watermark=13.11 00Z, complete=true. Мутация с нижней границей только от последней смены относит два UTC-события к 11.11 и должна уронить отчёты.",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "UTC",
+    "first_analytic_date": "2026-11-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    },
+    "timezone_history": [
+      {
+        "timezone": "Pacific/Kiritimati",
+        "until": "2026-11-11T10:00:00Z"
+      },
+      {
+        "timezone": "Pacific/Pago_Pago",
+        "until": "2026-11-11T11:00:00Z"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T10:01:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_41_0000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:01:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "pago12"
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-11T11:01:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_41_0000000002",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T11:01:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "utc12"
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-11T11:03:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_41_0000000003",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T11:03:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "utc12"
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_41_0000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_41_0000000002",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_41_0000000003",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 3,
+        "billable": 3
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "UTC",
+            "compare": "none"
+          },
+          "now": "2026-11-11T11:03:31Z"
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-11-11T11:03:31Z",
+          "freshness": {
+            "processed_until": "2026-11-11T11:03:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 0,
+                "estimate": true,
+                "suppressed": false,
+                "basis": "daily_unique_sum"
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 0,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": null,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 0,
+                "denominator": 0,
+                "low_sample": true,
+                "reason": "no_denominator"
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": null,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 0,
+                "denominator": 0,
+                "low_sample": true,
+                "reason": "no_denominator"
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": null,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 0,
+                "denominator": 0,
+                "low_sample": true,
+                "reason": "no_denominator"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "UTC",
+            "compare": "none"
+          },
+          "now": "2026-11-12T00:00:31Z"
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": true
+          },
+          "generated_at": "2026-11-12T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-11-12T00:00:00Z",
+            "is_complete": false
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 2,
+                "estimate": true,
+                "suppressed": false,
+                "basis": "daily_unique_sum"
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 2,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 3,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 1.5,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 3,
+                "denominator": 2,
+                "low_sample": true
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 0.5,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 1,
+                "denominator": 2,
+                "low_sample": true
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 60,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 120,
+                "denominator": 2,
+                "low_sample": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "UTC",
+            "metric": "visitors",
+            "interval": "day"
+          },
+          "now": "2026-11-13T00:00:31Z"
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-12",
+            "to": "2026-11-12",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-11-13T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-11-13T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "visitors",
+              "interval": "day",
+              "unit": "visitor_days",
+              "estimate": true,
+              "basis": "daily_unique_sum",
+              "points": [
+                {
+                  "start": "2026-11-11T10:00:00Z",
+                  "end": "2026-11-13T00:00:00Z",
+                  "value": 2,
+                  "incomplete": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

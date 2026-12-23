@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_cancel_recovery_statement_timeout*/ SET LOCAL statement_timeout = '5s'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "122a673dfa59919e1f053207e5ca4b3e01351e7211de1b8a45bce793ca7a532d"
+}

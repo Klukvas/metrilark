@@ -1,0 +1,216 @@
+# SLO recording rules (4-08 S8), evaluated by Prometheus (rule_files of
+# ops/observability/prometheus.yml). Grafana never converts this directory:
+# the alerts of ops/observability/rules/alerting/slo.yml read these series,
+# and the monthly SLO report (S17) reads them through the Prometheus API.
+# Methods: docs/operations/README.md «Методика доступности ingestion» and
+# «Соответствие SLO за период».
+#
+# Response classes of the availability method, per minute and per service
+# (all instances summed). Source: ingest_responses_total{status, reason}; Caddy
+# (caddy_http_request_duration_seconds_count, per_host, one count per request
+# under the top-level handler) only for what Rust never answers itself:
+#
+#   good      2xx (a batch with per-event rejected/conflict included), 409
+#   excluded  400 401 403 404 408 410 413 415; every 429; Caddy 499 (a body
+#             the client stopped sending, same as 408); 503 reason
+#             global_ceiling in a minute whose input averages >= 600 EPS
+#   bad       Caddy 502 and 504 (any 504 of the ingest. host); 503 of any
+#             other reason, global_ceiling below 600 EPS included; any other
+#             status ingest_responses_total carries (500 would land here)
+#
+# A minute is bad when (1) the probe got no 202 from any address in the whole
+# minute, or (2) it has >= 20 counted requests and more than 5 % of them are
+# bad, or (3) there is neither probe nor server data. Without server data the
+# probe alone judges; without probe data the server alone judges.
+#
+# Not here, no series exists yet: announced maintenance windows (exclusion
+# from availability and from the period windows) — the announcement lives in
+# the status page (S17), not in Prometheus.
+#
+# 503 reasons, the closed list of UnavailableReason::code()
+# (crates/ingestion/src/journal/unavailable.rs, 54 values), grouped for the
+# SLO dashboard; the group is the label reason_group of
+# slo:ingest_unavailable_responses:increase1m:
+#
+#   race                event_id_race business_key_race lsn_barrier
+#   overload            global_ceiling load_shed body_budget admission_grant_missing
+#   journal_write       crash_recovery no_primary replica_wait pool_exhausted
+#                       begin_deadline ack_deadline commit_unknown role_timeout
+#                       ddl_lock_timeout session_invariant invalid_write_input
+#   stores              salt_store dedup_key_store
+#   control_plane       backend_key_ttl_expired plan_cache_missing
+#                       stale_if_error_public_id stale_if_error_plan
+#                       cache_miss_timeout cache_miss_error project_snapshot
+#                       diagnostic_lookup diagnostic_reserve failed_lookup_limit
+#                       public_id_lookup_limit plan_version_missing
+#                       cp_snapshot_inconsistent registry_reconcile
+#   journal_budget      journal_full key_budget volume_low budget_snapshot_stale
+#                       budget_snapshot_missing seed_pending partition_missing
+#   organization_share  organization_journal_share side_staging_pool
+#                       organization_side_share
+#   horizon             horizon_stalled_quota_stop horizon_stalled_all
+#   admission_closed    admission_closed restore_incomplete seq_range_exhausted
+#                       cloned_slot_id unknown_lineage standby_ahead
+#                       receipt_mismatch authority_inconsistent
+#   unlisted            any other reason: a code() added in Rust but not here,
+#                       or the contract fallback `other`
+groups:
+  - name: slo_ingest_minute
+    interval: 1m
+    rules:
+      - record: slo:ingest_input_events:rate1m
+        expr: sum(rate(ingest_input_events_total[1m]))
+      - record: slo:ingest_responses:good1m
+        expr: sum(increase(ingest_responses_total{status=~"2..|409"}[1m])) or vector(0)
+      - record: slo:ingest_responses:excluded1m
+        expr: >-
+          (sum(increase(ingest_responses_total{status=~"400|401|403|404|408|410|413|415|429"}[1m])) or vector(0))
+          + (sum(increase(caddy_http_request_duration_seconds_count{host=~"ingest\\..+",code="499"}[1m])) or vector(0))
+          + ((sum(increase(ingest_responses_total{status="503",reason="global_ceiling"}[1m]))
+              and on () (slo:ingest_input_events:rate1m >= 600)) or vector(0))
+      - record: slo:ingest_responses:bad1m
+        expr: >-
+          (sum(increase(ingest_responses_total{status!~"2..|409|400|401|403|404|408|410|413|415|429",reason!="global_ceiling"}[1m])) or vector(0))
+          + ((sum(increase(ingest_responses_total{status="503",reason="global_ceiling"}[1m]))
+              unless on () (slo:ingest_input_events:rate1m >= 600)) or vector(0))
+          + (sum(increase(caddy_http_request_duration_seconds_count{host=~"ingest\\..+",code=~"502|504"}[1m])) or vector(0))
+      # 1 while ingest or Caddy reported anything about the ingest. host in the
+      # last minute; absent otherwise (the probe then judges alone).
+      - record: slo:ingest_server_data:present1m
+        expr: >-
+          vector(1) and on () (
+            count(count_over_time(ingest_responses_total[1m]))
+            or count(count_over_time(caddy_http_request_duration_seconds_count{host=~"ingest\\..+"}[1m]))
+          )
+      - record: slo:ingest_minute:server_bad
+        expr: >-
+          (
+            (slo:ingest_responses:good1m + slo:ingest_responses:bad1m >= bool 20)
+            * (slo:ingest_responses:bad1m / (slo:ingest_responses:good1m + slo:ingest_responses:bad1m) > bool 0.05)
+          )
+          and on () slo:ingest_server_data:present1m
+      # Every address and every probe point failed every attempt of the minute.
+      - record: slo:ingest_minute:probe_bad
+        expr: max(max_over_time(probe_ingest_success[1m])) == bool 0
+      - record: slo:ingest_minute:bad
+        expr: >-
+          (
+            clamp_max((slo:ingest_minute:probe_bad or vector(0)) + (slo:ingest_minute:server_bad or vector(0)), 1)
+            and on () (slo:ingest_minute:probe_bad or slo:ingest_server_data:present1m)
+          )
+          or vector(1)
+      # Shares of bad minutes for the burn-rate alerts (budget of the internal
+      # 99.9 %): one sample per minute, so the average is the share.
+      - record: slo:ingest_minute_bad:ratio5m
+        expr: avg_over_time(slo:ingest_minute:bad[5m])
+      - record: slo:ingest_minute_bad:ratio30m
+        expr: avg_over_time(slo:ingest_minute:bad[30m])
+      - record: slo:ingest_minute_bad:ratio1h
+        expr: avg_over_time(slo:ingest_minute:bad[1h])
+      - record: slo:ingest_minute_bad:ratio6h
+        expr: avg_over_time(slo:ingest_minute:bad[6h])
+
+  - name: slo_ingest_unavailable
+    interval: 1m
+    rules:
+      - record: slo:ingest_unavailable_responses:increase1m
+        labels: {reason_group: race}
+        expr: sum by (reason) (increase(ingest_responses_total{status="503",reason=~"event_id_race|business_key_race|lsn_barrier"}[1m]))
+      - record: slo:ingest_unavailable_responses:increase1m
+        labels: {reason_group: overload}
+        expr: sum by (reason) (increase(ingest_responses_total{status="503",reason=~"global_ceiling|load_shed|body_budget|admission_grant_missing"}[1m]))
+      - record: slo:ingest_unavailable_responses:increase1m
+        labels: {reason_group: journal_write}
+        expr: >-
+          sum by (reason) (increase(ingest_responses_total{status="503",reason=~"crash_recovery|no_primary|replica_wait|pool_exhausted|begin_deadline|ack_deadline|commit_unknown|role_timeout|ddl_lock_timeout|session_invariant|invalid_write_input"}[1m]))
+      - record: slo:ingest_unavailable_responses:increase1m
+        labels: {reason_group: stores}
+        expr: sum by (reason) (increase(ingest_responses_total{status="503",reason=~"salt_store|dedup_key_store"}[1m]))
+      - record: slo:ingest_unavailable_responses:increase1m
+        labels: {reason_group: control_plane}
+        expr: >-
+          sum by (reason) (increase(ingest_responses_total{status="503",reason=~"backend_key_ttl_expired|plan_cache_missing|stale_if_error_public_id|stale_if_error_plan|cache_miss_timeout|cache_miss_error|project_snapshot|diagnostic_lookup|diagnostic_reserve|failed_lookup_limit|public_id_lookup_limit|plan_version_missing|cp_snapshot_inconsistent|registry_reconcile"}[1m]))
+      - record: slo:ingest_unavailable_responses:increase1m
+        labels: {reason_group: journal_budget}
+        expr: >-
+          sum by (reason) (increase(ingest_responses_total{status="503",reason=~"journal_full|key_budget|volume_low|budget_snapshot_stale|budget_snapshot_missing|seed_pending|partition_missing"}[1m]))
+      - record: slo:ingest_unavailable_responses:increase1m
+        labels: {reason_group: organization_share}
+        expr: sum by (reason) (increase(ingest_responses_total{status="503",reason=~"organization_journal_share|side_staging_pool|organization_side_share"}[1m]))
+      - record: slo:ingest_unavailable_responses:increase1m
+        labels: {reason_group: horizon}
+        expr: sum by (reason) (increase(ingest_responses_total{status="503",reason=~"horizon_stalled_quota_stop|horizon_stalled_all"}[1m]))
+      - record: slo:ingest_unavailable_responses:increase1m
+        labels: {reason_group: admission_closed}
+        expr: >-
+          sum by (reason) (increase(ingest_responses_total{status="503",reason=~"admission_closed|restore_incomplete|seq_range_exhausted|cloned_slot_id|unknown_lineage|standby_ahead|receipt_mismatch|authority_inconsistent"}[1m]))
+      - record: slo:ingest_unavailable_responses:increase1m
+        labels: {reason_group: unlisted}
+        expr: >-
+          sum by (reason) (increase(ingest_responses_total{status="503",reason!~"event_id_race|business_key_race|lsn_barrier|global_ceiling|load_shed|body_budget|admission_grant_missing|crash_recovery|no_primary|replica_wait|pool_exhausted|begin_deadline|ack_deadline|commit_unknown|role_timeout|ddl_lock_timeout|session_invariant|invalid_write_input|salt_store|dedup_key_store|backend_key_ttl_expired|plan_cache_missing|stale_if_error_public_id|stale_if_error_plan|cache_miss_timeout|cache_miss_error|project_snapshot|diagnostic_lookup|diagnostic_reserve|failed_lookup_limit|public_id_lookup_limit|plan_version_missing|cp_snapshot_inconsistent|registry_reconcile|journal_full|key_budget|volume_low|budget_snapshot_stale|budget_snapshot_missing|seed_pending|partition_missing|organization_journal_share|side_staging_pool|organization_side_share|horizon_stalled_quota_stop|horizon_stalled_all|admission_closed|restore_incomplete|seq_range_exhausted|cloned_slot_id|unknown_lineage|standby_ahead|receipt_mismatch|authority_inconsistent"}[1m]))
+
+  # Compliance for a period: 5-minute windows. Each sample here describes the
+  # window that ends at its evaluation; the alerts and the monthly report read
+  # them with 5m subquery steps, which Prometheus aligns to UTC multiples of
+  # 5 minutes. The «мало данных» mark (< 50 % of latency windows counted) is a
+  # line of the monthly report: counted windows are the samples of
+  # slo:ingest_ack_window:bad.
+  - name: slo_compliance
+    interval: 1m
+    rules:
+      # ACK latency: the histogram records good responses only (2xx and 409).
+      - record: slo:ingest_ack_good:increase5m
+        expr: sum(increase(ingest_ack_duration_seconds_count[5m]))
+      - record: slo:ingest_ack_fast:increase5m
+        expr: sum(increase(ingest_ack_duration_seconds_bucket{le="0.2"}[5m]))
+      - record: slo:ingest_input_events:rate5m
+        expr: sum(rate(ingest_input_events_total[5m]))
+      # Counted window (>= 100 good responses, <= 500 EPS): 1 bad, 0 good.
+      - record: slo:ingest_ack_window:bad
+        expr: >-
+          (slo:ingest_ack_fast:increase5m / slo:ingest_ack_good:increase5m < bool 0.95)
+          and on () (slo:ingest_ack_good:increase5m >= 100)
+          and on () (slo:ingest_input_events:rate5m <= 500)
+      # Small window (< 100 good responses, <= 500 EPS): pooled for the period.
+      - record: slo:ingest_ack_pooled:good5m
+        expr: >-
+          (slo:ingest_ack_good:increase5m < 100)
+          and on () (slo:ingest_input_events:rate5m <= 500)
+      - record: slo:ingest_ack_pooled:fast5m
+        expr: >-
+          slo:ingest_ack_fast:increase5m
+          and on () (slo:ingest_ack_good:increase5m < 100)
+          and on () (slo:ingest_input_events:rate5m <= 500)
+      # Freshness: a measurement every 15 s of time() - processed_until. The
+      # gauge is not zero-initialised and a follower without the processing
+      # lead has none, so the newest instance counts (max); with no instance
+      # at all the measurement is bad.
+      - record: slo:processing_freshness_window:bad
+        expr: >-
+          avg_over_time(((time() - max(processing_processed_until_timestamp_seconds) > bool 60) or vector(1))[5m:15s])
+          > bool 0.05
+      # 1 when every measurement of the window is older than 5 minutes.
+      - record: slo:processing_freshness_window:all_over_5m
+        expr: >-
+          min_over_time(((time() - max(processing_processed_until_timestamp_seconds) > bool 300) or vector(1))[5m:15s])
+      # Reports: one sample per class over the period, no windows. Each class
+      # target is a bucket bound (1, 3, 5 s); Prometheus 3 stores it as "1.0".
+      - record: slo:report_requests:increase1h
+        expr: sum by (report_class) (increase(report_request_duration_seconds_count[1h]))
+      - record: slo:report_requests_within_target:increase1h
+        expr: >-
+          sum by (report_class) (increase(report_request_duration_seconds_bucket{report_class="aggregates_short",le=~"1(\\.0)?"}[1h]))
+          or sum by (report_class) (increase(report_request_duration_seconds_bucket{report_class="aggregates_long",le=~"3(\\.0)?"}[1h]))
+          or sum by (report_class) (increase(report_request_duration_seconds_bucket{report_class="raw",le=~"5(\\.0)?"}[1h]))
+      # Queue refusals (429) among all report requests of the hour.
+      - record: slo:report_queue_rejected:ratio1h
+        expr: >-
+          sum(increase(report_queue_rejected_total[1h]))
+          / (sum(increase(report_request_duration_seconds_count[1h])) + sum(increase(report_queue_rejected_total[1h])))
+
+  - name: slo_long_windows
+    interval: 5m
+    rules:
+      # Share of bad minutes over the rolling 28 days of the burn-rate budget.
+      - record: slo:ingest_minute_bad:ratio28d
+        expr: avg_over_time(slo:ingest_minute:bad[28d])

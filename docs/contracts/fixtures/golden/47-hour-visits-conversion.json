@@ -1,0 +1,2710 @@
+{
+  "case": 47,
+  "id": "hour-visits-conversion",
+  "title": "Консилиум 3-14: hour-visits-conversion",
+  "checks": [
+    "3-14/6"
+  ],
+  "why": "Ручной расчёт до сверки с моделью. A pv accepted10:02/occurred09:55, pv10:55 (новый визит, перерыв60мин), signup11:05 и pv11:10 в этом втором визите. B pv10:10. Час09:visits0;10:visits3,views4/3,bounce2/3,duration900/3=300;11:visits0 и средние0/0, хотя события есть. visits дня3=0+3+0. В10 visitors A,B, конверсия0/2;11 visitors A, конверсия1/1; день1/2, не среднее часов. Первый визит по accepted10:02, не t_eff09:55. Фильтр name signup выбирает весь второй визит (первое событие10:55): visits10=1,views2/1,bounce0/1,duration900/1, visits11=0. Дневной overview pv4,events1,visitors2,visits3,views4/3,bounce2/3,duration900/3,conversion1/2.",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "UTC",
+    "first_analytic_date": "2026-01-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    },
+    "goals": [
+      {
+        "id": "goal_01j3tw4000e0080000000000v2",
+        "name": "Signup",
+        "match": {
+          "type": "event",
+          "name": "signup"
+        }
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T10:02:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_47_0000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T09:55:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "a"
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-11T10:10:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_47_0000000002",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:10:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.2",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "b"
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-11T10:55:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_47_0000000003",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:55:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "a"
+    },
+    {
+      "seq": 4,
+      "received_at": "2026-11-11T11:05:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_47_0000000004",
+        "name": "signup",
+        "occurred_at": "2026-11-11T11:05:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "a"
+    },
+    {
+      "seq": 5,
+      "received_at": "2026-11-11T11:10:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_47_0000000005",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T11:10:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "a"
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_47_0000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_47_0000000002",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_47_0000000003",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_47_0000000004",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 5,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_47_0000000005",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 5,
+        "billable": 5
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "visits",
+            "interval": "hour"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "visits",
+              "interval": "hour",
+              "unit": "count",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-11T01:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T01:00:00Z",
+                  "end": "2026-11-11T02:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T02:00:00Z",
+                  "end": "2026-11-11T03:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T03:00:00Z",
+                  "end": "2026-11-11T04:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T04:00:00Z",
+                  "end": "2026-11-11T05:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T05:00:00Z",
+                  "end": "2026-11-11T06:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T06:00:00Z",
+                  "end": "2026-11-11T07:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T07:00:00Z",
+                  "end": "2026-11-11T08:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T08:00:00Z",
+                  "end": "2026-11-11T09:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T09:00:00Z",
+                  "end": "2026-11-11T10:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T10:00:00Z",
+                  "end": "2026-11-11T11:00:00Z",
+                  "value": 3,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T11:00:00Z",
+                  "end": "2026-11-11T12:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T12:00:00Z",
+                  "end": "2026-11-11T13:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T13:00:00Z",
+                  "end": "2026-11-11T14:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T14:00:00Z",
+                  "end": "2026-11-11T15:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T15:00:00Z",
+                  "end": "2026-11-11T16:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T16:00:00Z",
+                  "end": "2026-11-11T17:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T17:00:00Z",
+                  "end": "2026-11-11T18:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T18:00:00Z",
+                  "end": "2026-11-11T19:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T19:00:00Z",
+                  "end": "2026-11-11T20:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T20:00:00Z",
+                  "end": "2026-11-11T21:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T21:00:00Z",
+                  "end": "2026-11-11T22:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T22:00:00Z",
+                  "end": "2026-11-11T23:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T23:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "views_per_visit",
+            "interval": "hour"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "views_per_visit",
+              "interval": "hour",
+              "unit": "ratio",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-11T01:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T01:00:00Z",
+                  "end": "2026-11-11T02:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T02:00:00Z",
+                  "end": "2026-11-11T03:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T03:00:00Z",
+                  "end": "2026-11-11T04:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T04:00:00Z",
+                  "end": "2026-11-11T05:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T05:00:00Z",
+                  "end": "2026-11-11T06:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T06:00:00Z",
+                  "end": "2026-11-11T07:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T07:00:00Z",
+                  "end": "2026-11-11T08:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T08:00:00Z",
+                  "end": "2026-11-11T09:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T09:00:00Z",
+                  "end": "2026-11-11T10:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T10:00:00Z",
+                  "end": "2026-11-11T11:00:00Z",
+                  "value": 1.3333,
+                  "incomplete": false,
+                  "numerator": 4,
+                  "denominator": 3,
+                  "low_sample": true
+                },
+                {
+                  "start": "2026-11-11T11:00:00Z",
+                  "end": "2026-11-11T12:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T12:00:00Z",
+                  "end": "2026-11-11T13:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T13:00:00Z",
+                  "end": "2026-11-11T14:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T14:00:00Z",
+                  "end": "2026-11-11T15:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T15:00:00Z",
+                  "end": "2026-11-11T16:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T16:00:00Z",
+                  "end": "2026-11-11T17:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T17:00:00Z",
+                  "end": "2026-11-11T18:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T18:00:00Z",
+                  "end": "2026-11-11T19:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T19:00:00Z",
+                  "end": "2026-11-11T20:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T20:00:00Z",
+                  "end": "2026-11-11T21:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T21:00:00Z",
+                  "end": "2026-11-11T22:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T22:00:00Z",
+                  "end": "2026-11-11T23:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T23:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "bounce_rate",
+            "interval": "hour"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "bounce_rate",
+              "interval": "hour",
+              "unit": "fraction",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-11T01:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T01:00:00Z",
+                  "end": "2026-11-11T02:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T02:00:00Z",
+                  "end": "2026-11-11T03:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T03:00:00Z",
+                  "end": "2026-11-11T04:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T04:00:00Z",
+                  "end": "2026-11-11T05:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T05:00:00Z",
+                  "end": "2026-11-11T06:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T06:00:00Z",
+                  "end": "2026-11-11T07:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T07:00:00Z",
+                  "end": "2026-11-11T08:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T08:00:00Z",
+                  "end": "2026-11-11T09:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T09:00:00Z",
+                  "end": "2026-11-11T10:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T10:00:00Z",
+                  "end": "2026-11-11T11:00:00Z",
+                  "value": 0.6667,
+                  "incomplete": false,
+                  "numerator": 2,
+                  "denominator": 3,
+                  "low_sample": true
+                },
+                {
+                  "start": "2026-11-11T11:00:00Z",
+                  "end": "2026-11-11T12:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T12:00:00Z",
+                  "end": "2026-11-11T13:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T13:00:00Z",
+                  "end": "2026-11-11T14:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T14:00:00Z",
+                  "end": "2026-11-11T15:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T15:00:00Z",
+                  "end": "2026-11-11T16:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T16:00:00Z",
+                  "end": "2026-11-11T17:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T17:00:00Z",
+                  "end": "2026-11-11T18:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T18:00:00Z",
+                  "end": "2026-11-11T19:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T19:00:00Z",
+                  "end": "2026-11-11T20:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T20:00:00Z",
+                  "end": "2026-11-11T21:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T21:00:00Z",
+                  "end": "2026-11-11T22:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T22:00:00Z",
+                  "end": "2026-11-11T23:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T23:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "visit_duration",
+            "interval": "hour"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "visit_duration",
+              "interval": "hour",
+              "unit": "seconds",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-11T01:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T01:00:00Z",
+                  "end": "2026-11-11T02:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T02:00:00Z",
+                  "end": "2026-11-11T03:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T03:00:00Z",
+                  "end": "2026-11-11T04:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T04:00:00Z",
+                  "end": "2026-11-11T05:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T05:00:00Z",
+                  "end": "2026-11-11T06:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T06:00:00Z",
+                  "end": "2026-11-11T07:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T07:00:00Z",
+                  "end": "2026-11-11T08:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T08:00:00Z",
+                  "end": "2026-11-11T09:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T09:00:00Z",
+                  "end": "2026-11-11T10:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T10:00:00Z",
+                  "end": "2026-11-11T11:00:00Z",
+                  "value": 300.0,
+                  "incomplete": false,
+                  "numerator": 900,
+                  "denominator": 3,
+                  "low_sample": true
+                },
+                {
+                  "start": "2026-11-11T11:00:00Z",
+                  "end": "2026-11-11T12:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T12:00:00Z",
+                  "end": "2026-11-11T13:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T13:00:00Z",
+                  "end": "2026-11-11T14:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T14:00:00Z",
+                  "end": "2026-11-11T15:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T15:00:00Z",
+                  "end": "2026-11-11T16:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T16:00:00Z",
+                  "end": "2026-11-11T17:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T17:00:00Z",
+                  "end": "2026-11-11T18:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T18:00:00Z",
+                  "end": "2026-11-11T19:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T19:00:00Z",
+                  "end": "2026-11-11T20:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T20:00:00Z",
+                  "end": "2026-11-11T21:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T21:00:00Z",
+                  "end": "2026-11-11T22:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T22:00:00Z",
+                  "end": "2026-11-11T23:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T23:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "conversion_rate",
+            "interval": "hour",
+            "goal_id": "goal_01j3tw4000e0080000000000v2"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "conversion_rate",
+              "interval": "hour",
+              "unit": "fraction",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-11T01:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T01:00:00Z",
+                  "end": "2026-11-11T02:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T02:00:00Z",
+                  "end": "2026-11-11T03:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T03:00:00Z",
+                  "end": "2026-11-11T04:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T04:00:00Z",
+                  "end": "2026-11-11T05:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T05:00:00Z",
+                  "end": "2026-11-11T06:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T06:00:00Z",
+                  "end": "2026-11-11T07:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T07:00:00Z",
+                  "end": "2026-11-11T08:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T08:00:00Z",
+                  "end": "2026-11-11T09:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T09:00:00Z",
+                  "end": "2026-11-11T10:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T10:00:00Z",
+                  "end": "2026-11-11T11:00:00Z",
+                  "value": 0.0,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 2,
+                  "low_sample": true
+                },
+                {
+                  "start": "2026-11-11T11:00:00Z",
+                  "end": "2026-11-11T12:00:00Z",
+                  "value": 1.0,
+                  "incomplete": false,
+                  "numerator": 1,
+                  "denominator": 1,
+                  "low_sample": true
+                },
+                {
+                  "start": "2026-11-11T12:00:00Z",
+                  "end": "2026-11-11T13:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T13:00:00Z",
+                  "end": "2026-11-11T14:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T14:00:00Z",
+                  "end": "2026-11-11T15:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T15:00:00Z",
+                  "end": "2026-11-11T16:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T16:00:00Z",
+                  "end": "2026-11-11T17:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T17:00:00Z",
+                  "end": "2026-11-11T18:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T18:00:00Z",
+                  "end": "2026-11-11T19:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T19:00:00Z",
+                  "end": "2026-11-11T20:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T20:00:00Z",
+                  "end": "2026-11-11T21:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T21:00:00Z",
+                  "end": "2026-11-11T22:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T22:00:00Z",
+                  "end": "2026-11-11T23:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T23:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                }
+              ],
+              "basis": "hourly_unique"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "goal_id": "goal_01j3tw4000e0080000000000v2"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 2,
+                "estimate": true,
+                "suppressed": false,
+                "basis": "daily_unique_sum"
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 3,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 4,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 1,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 1.3333,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 4,
+                "denominator": 3,
+                "low_sample": true
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 0.6667,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 2,
+                "denominator": 3,
+                "low_sample": true
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 300.0,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 900,
+                "denominator": 3,
+                "low_sample": true
+              },
+              {
+                "key": "conversion_rate",
+                "unit": "fraction",
+                "value": 0.5,
+                "estimate": true,
+                "suppressed": false,
+                "numerator": 1,
+                "denominator": 2,
+                "low_sample": true
+              },
+              {
+                "key": "goal_events",
+                "unit": "count",
+                "value": 1,
+                "estimate": false,
+                "suppressed": false
+              }
+            ]
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "visits",
+            "interval": "hour",
+            "filter": [
+              "name:is:signup"
+            ]
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "visits",
+              "interval": "hour",
+              "unit": "count",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-11T01:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T01:00:00Z",
+                  "end": "2026-11-11T02:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T02:00:00Z",
+                  "end": "2026-11-11T03:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T03:00:00Z",
+                  "end": "2026-11-11T04:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T04:00:00Z",
+                  "end": "2026-11-11T05:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T05:00:00Z",
+                  "end": "2026-11-11T06:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T06:00:00Z",
+                  "end": "2026-11-11T07:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T07:00:00Z",
+                  "end": "2026-11-11T08:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T08:00:00Z",
+                  "end": "2026-11-11T09:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T09:00:00Z",
+                  "end": "2026-11-11T10:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T10:00:00Z",
+                  "end": "2026-11-11T11:00:00Z",
+                  "value": 1,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T11:00:00Z",
+                  "end": "2026-11-11T12:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T12:00:00Z",
+                  "end": "2026-11-11T13:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T13:00:00Z",
+                  "end": "2026-11-11T14:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T14:00:00Z",
+                  "end": "2026-11-11T15:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T15:00:00Z",
+                  "end": "2026-11-11T16:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T16:00:00Z",
+                  "end": "2026-11-11T17:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T17:00:00Z",
+                  "end": "2026-11-11T18:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T18:00:00Z",
+                  "end": "2026-11-11T19:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T19:00:00Z",
+                  "end": "2026-11-11T20:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T20:00:00Z",
+                  "end": "2026-11-11T21:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T21:00:00Z",
+                  "end": "2026-11-11T22:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T22:00:00Z",
+                  "end": "2026-11-11T23:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-11-11T23:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                }
+              ]
+            },
+            "filters": [
+              {
+                "dimension": "name",
+                "op": "is",
+                "values": [
+                  "signup"
+                ],
+                "scope": "event"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "views_per_visit",
+            "interval": "hour",
+            "filter": [
+              "name:is:signup"
+            ]
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "views_per_visit",
+              "interval": "hour",
+              "unit": "ratio",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-11T01:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T01:00:00Z",
+                  "end": "2026-11-11T02:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T02:00:00Z",
+                  "end": "2026-11-11T03:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T03:00:00Z",
+                  "end": "2026-11-11T04:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T04:00:00Z",
+                  "end": "2026-11-11T05:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T05:00:00Z",
+                  "end": "2026-11-11T06:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T06:00:00Z",
+                  "end": "2026-11-11T07:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T07:00:00Z",
+                  "end": "2026-11-11T08:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T08:00:00Z",
+                  "end": "2026-11-11T09:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T09:00:00Z",
+                  "end": "2026-11-11T10:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T10:00:00Z",
+                  "end": "2026-11-11T11:00:00Z",
+                  "value": 2.0,
+                  "incomplete": false,
+                  "numerator": 2,
+                  "denominator": 1,
+                  "low_sample": true
+                },
+                {
+                  "start": "2026-11-11T11:00:00Z",
+                  "end": "2026-11-11T12:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T12:00:00Z",
+                  "end": "2026-11-11T13:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T13:00:00Z",
+                  "end": "2026-11-11T14:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T14:00:00Z",
+                  "end": "2026-11-11T15:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T15:00:00Z",
+                  "end": "2026-11-11T16:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T16:00:00Z",
+                  "end": "2026-11-11T17:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T17:00:00Z",
+                  "end": "2026-11-11T18:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T18:00:00Z",
+                  "end": "2026-11-11T19:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T19:00:00Z",
+                  "end": "2026-11-11T20:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T20:00:00Z",
+                  "end": "2026-11-11T21:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T21:00:00Z",
+                  "end": "2026-11-11T22:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T22:00:00Z",
+                  "end": "2026-11-11T23:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T23:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                }
+              ]
+            },
+            "filters": [
+              {
+                "dimension": "name",
+                "op": "is",
+                "values": [
+                  "signup"
+                ],
+                "scope": "event"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "bounce_rate",
+            "interval": "hour",
+            "filter": [
+              "name:is:signup"
+            ]
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "bounce_rate",
+              "interval": "hour",
+              "unit": "fraction",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-11T01:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T01:00:00Z",
+                  "end": "2026-11-11T02:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T02:00:00Z",
+                  "end": "2026-11-11T03:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T03:00:00Z",
+                  "end": "2026-11-11T04:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T04:00:00Z",
+                  "end": "2026-11-11T05:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T05:00:00Z",
+                  "end": "2026-11-11T06:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T06:00:00Z",
+                  "end": "2026-11-11T07:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T07:00:00Z",
+                  "end": "2026-11-11T08:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T08:00:00Z",
+                  "end": "2026-11-11T09:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T09:00:00Z",
+                  "end": "2026-11-11T10:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T10:00:00Z",
+                  "end": "2026-11-11T11:00:00Z",
+                  "value": 0.0,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 1,
+                  "low_sample": true
+                },
+                {
+                  "start": "2026-11-11T11:00:00Z",
+                  "end": "2026-11-11T12:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T12:00:00Z",
+                  "end": "2026-11-11T13:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T13:00:00Z",
+                  "end": "2026-11-11T14:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T14:00:00Z",
+                  "end": "2026-11-11T15:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T15:00:00Z",
+                  "end": "2026-11-11T16:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T16:00:00Z",
+                  "end": "2026-11-11T17:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T17:00:00Z",
+                  "end": "2026-11-11T18:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T18:00:00Z",
+                  "end": "2026-11-11T19:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T19:00:00Z",
+                  "end": "2026-11-11T20:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T20:00:00Z",
+                  "end": "2026-11-11T21:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T21:00:00Z",
+                  "end": "2026-11-11T22:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T22:00:00Z",
+                  "end": "2026-11-11T23:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T23:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                }
+              ]
+            },
+            "filters": [
+              {
+                "dimension": "name",
+                "op": "is",
+                "values": [
+                  "signup"
+                ],
+                "scope": "event"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "metric": "visit_duration",
+            "interval": "hour",
+            "filter": [
+              "name:is:signup"
+            ]
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Etc/UTC",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "visit_duration",
+              "interval": "hour",
+              "unit": "seconds",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-11-11T00:00:00Z",
+                  "end": "2026-11-11T01:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T01:00:00Z",
+                  "end": "2026-11-11T02:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T02:00:00Z",
+                  "end": "2026-11-11T03:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T03:00:00Z",
+                  "end": "2026-11-11T04:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T04:00:00Z",
+                  "end": "2026-11-11T05:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T05:00:00Z",
+                  "end": "2026-11-11T06:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T06:00:00Z",
+                  "end": "2026-11-11T07:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T07:00:00Z",
+                  "end": "2026-11-11T08:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T08:00:00Z",
+                  "end": "2026-11-11T09:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T09:00:00Z",
+                  "end": "2026-11-11T10:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T10:00:00Z",
+                  "end": "2026-11-11T11:00:00Z",
+                  "value": 900.0,
+                  "incomplete": false,
+                  "numerator": 900,
+                  "denominator": 1,
+                  "low_sample": true
+                },
+                {
+                  "start": "2026-11-11T11:00:00Z",
+                  "end": "2026-11-11T12:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T12:00:00Z",
+                  "end": "2026-11-11T13:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T13:00:00Z",
+                  "end": "2026-11-11T14:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T14:00:00Z",
+                  "end": "2026-11-11T15:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T15:00:00Z",
+                  "end": "2026-11-11T16:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T16:00:00Z",
+                  "end": "2026-11-11T17:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T17:00:00Z",
+                  "end": "2026-11-11T18:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T18:00:00Z",
+                  "end": "2026-11-11T19:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T19:00:00Z",
+                  "end": "2026-11-11T20:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T20:00:00Z",
+                  "end": "2026-11-11T21:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T21:00:00Z",
+                  "end": "2026-11-11T22:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T22:00:00Z",
+                  "end": "2026-11-11T23:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                },
+                {
+                  "start": "2026-11-11T23:00:00Z",
+                  "end": "2026-11-12T00:00:00Z",
+                  "value": null,
+                  "incomplete": false,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "low_sample": true,
+                  "reason": "no_denominator"
+                }
+              ]
+            },
+            "filters": [
+              {
+                "dimension": "name",
+                "op": "is",
+                "values": [
+                  "signup"
+                ],
+                "scope": "event"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

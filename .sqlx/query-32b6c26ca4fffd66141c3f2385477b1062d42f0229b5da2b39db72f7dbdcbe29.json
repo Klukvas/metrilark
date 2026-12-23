@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_verify_key_evidence*/ SELECT export_id,key_present FROM public.export_keys_left($1,$2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "export_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "key_present",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "32b6c26ca4fffd66141c3f2385477b1062d42f0229b5da2b39db72f7dbdcbe29"
+}

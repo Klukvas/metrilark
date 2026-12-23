@@ -1,0 +1,161 @@
+{
+  "run_id": 1794505018382425000,
+  "version": "180006",
+  "precondition_ingest": [
+    [
+      "276",
+      "SyncRep",
+      "864",
+      null,
+      "2026-11-12 17:36:58.599495+00"
+    ]
+  ],
+  "target_pid": 272,
+  "target_xid": "862",
+  "negative_controls": {
+    "rows": [
+      [
+        "280",
+        "journal_maint",
+        "865",
+        "idle in transaction"
+      ],
+      [
+        "274",
+        "journal_maint",
+        null,
+        "idle in transaction"
+      ],
+      [
+        "273",
+        "unrelated",
+        "863",
+        "idle in transaction"
+      ]
+    ],
+    "commands": [
+      "SELECT 3"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "guard_ticks": [
+    {
+      "at": 58435.850689916,
+      "victims": []
+    },
+    {
+      "at": 58436.858336125,
+      "victims": []
+    },
+    {
+      "at": 58437.870042875,
+      "victims": []
+    },
+    {
+      "at": 58438.882401583,
+      "victims": []
+    },
+    {
+      "at": 58439.894772958,
+      "victims": []
+    },
+    {
+      "at": 58440.8965175,
+      "victims": []
+    },
+    {
+      "at": 58441.90365575,
+      "victims": []
+    },
+    {
+      "at": 58442.905946125,
+      "victims": []
+    },
+    {
+      "at": 58443.914047583,
+      "victims": []
+    },
+    {
+      "at": 58444.922269333,
+      "victims": []
+    },
+    {
+      "at": 58445.928862583,
+      "victims": []
+    },
+    {
+      "at": 58446.937903041,
+      "victims": []
+    },
+    {
+      "at": 58447.950655958,
+      "victims": []
+    },
+    {
+      "at": 58448.958396666,
+      "victims": []
+    },
+    {
+      "at": 58449.968273958,
+      "victims": []
+    },
+    {
+      "at": 58450.976616833,
+      "victims": []
+    },
+    {
+      "at": 58451.987020291,
+      "victims": []
+    },
+    {
+      "at": 58452.99446125,
+      "victims": []
+    },
+    {
+      "at": 58454.005724625,
+      "victims": []
+    },
+    {
+      "at": 58455.012189375,
+      "victims": []
+    },
+    {
+      "at": 58456.020187708,
+      "victims": [
+        [
+          "272",
+          "journal_maint",
+          "862",
+          "20.169285",
+          "ClientRead"
+        ]
+      ]
+    },
+    {
+      "at": 58457.028420583,
+      "victims": [
+        [
+          "276",
+          "ingest_writer",
+          "864",
+          "21.001218",
+          "SyncRep"
+        ]
+      ]
+    }
+  ],
+  "guard_stderr": "",
+  "rolled_back_count": "0",
+  "ingest_locally_visible_after_reap": "1",
+  "horizon_after_release": "866",
+  "retry": {
+    "rows": [],
+    "commands": [
+      "INSERT 0 1"
+    ],
+    "notices": [],
+    "errors": []
+  },
+  "outcome": "PASS"
+}

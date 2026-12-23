@@ -1,0 +1,155 @@
+# Alerting rules of the usage ledger (4-08, package M): the ids of
+# docs/operations/README.md «Учёт и ledger». Prometheus format: promtool tests
+# them, scripts/ci/alert_rules_convert.py turns them into Grafana rules.
+# The series come from crates/metering/src/series.rs; every instance of the
+# worker runs the ledger cycle, the daily reconcile and the daily expire step,
+# so gauges are read with max over instances.
+#
+# Counters are published at 0 from the start of the job, so increase() sees
+# their first event. A series that appears already above 0 (an event before the
+# first scrape, a new instance) is caught by the second arm:
+# `x > 0 unless (x <= last_over_time(x[1d] offset <window>))` (see
+# processing.yml for what it does).
+groups:
+  - name: ledger
+    interval: 30s
+    rules:
+      # Lag definition: 0 while the ledger cursor C equals the journal cursor J.
+      # Otherwise the age of the newest event the cycle has just applied while
+      # more wait (the oldest unapplied one is no older), or, when C differs
+      # from J and nothing is readable (a gap, e.g. after a restore), the time
+      # since C was first seen stuck at its position. It is not the age of J.
+      # After a worker restart the count starts from a readable event's age,
+      # else from the restart. An instance whose last successful cycle is older
+      # than 5 min keeps its last lag value, so only instances that cycle
+      # count in the first arm; when no cycle succeeds for 15 min the second
+      # arm fires. The stamp starts at the start time of the job, so the 15 min
+      # count from the start. The 2 min wait keeps a one-cycle batch boundary
+      # from alerting.
+      - alert: ledger_lag_alert
+        expr: >-
+          max(ledger_lag_seconds and on(job, instance)
+            (time() - ledger_cycle_last_success_timestamp_seconds < 300)) > 900
+          or (time() - max(ledger_cycle_last_success_timestamp_seconds) > 900)
+        for: 2m
+        labels:
+          severity: alert
+        annotations:
+          summary: "The usage ledger is more than 15 min behind the journal, or no ledger cycle has succeeded for 15 min"
+          description: "Fires on a measured lag above 15 min, or when no worker has finished a cycle for 15 min (a failing cycle measures nothing). Stops of the job have their own alerts."
+      # Same reading with the 24 h threshold. A cycle that has not succeeded
+      # for 24 h also means a lag of at least 24 h, so the stamp arm pages too
+      # (the stamp starts at the job's start time, so a fresh start does not).
+      - alert: ledger_lag_page
+        expr: >-
+          max(ledger_lag_seconds and on(job, instance)
+            (time() - ledger_cycle_last_success_timestamp_seconds < 300)) > 86400
+          or (time() - max(ledger_cycle_last_success_timestamp_seconds) > 86400)
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "The usage ledger is more than 24 h behind the journal, or no ledger cycle has succeeded for 24 h"
+          description: "Usage is not being counted. A process that crashes before it publishes is only partly visible to this metric."
+          runbook_url: docs/operations/runbooks/ledger-restore-gap.md
+      # 1 from the cycle that met a foreign epoch until the next successful
+      # cycle (0 from the start). A cycle that fails for another reason leaves
+      # the last value. A stop condition, routed as a page.
+      - alert: ledger_epoch_mismatch
+        expr: max(ledger_stopped{reason="epoch_mismatch"}) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "Стоп: the ledger job is stopped, its epoch differs from the journal epoch"
+          description: "Стоп. Every cycle fails until the control-plane cursor and the journal agree again."
+          runbook_url: docs/operations/runbooks/ledger-restore-gap.md
+      # 1 while the ledger cursor row is missing (a promote without a bootstrap,
+      # README «Первый запуск ledger»); a worker that starts before the
+      # bootstrap pages after 2 min by design.
+      - alert: ledger_cursor_lost_on_promote
+        expr: max(ledger_stopped{reason="cursor_missing"}) > 0
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "The ledger cursor row is missing: the ledger job cannot count usage"
+          description: "Every cycle fails with a missing cursor until the cursor is bootstrapped or restored."
+          runbook_url: docs/operations/runbooks/ledger-restore-gap.md
+      # One increment per breach of the daily reconcile (05 UTC, previous day):
+      # side hourly = ledger against the journal's hourly evidence, ch =
+      # against ClickHouse plus quarantine. A failed pass counts nothing here
+      # (see ledger_observe_failures_total), so a drift is seen after the pass
+      # that does run.
+      - alert: ledger_reconcile_drift
+        expr: >-
+          increase(ledger_reconcile_breaches_total[26h]) > 0
+          or (ledger_reconcile_breaches_total > 0 unless (ledger_reconcile_breaches_total <= last_over_time(ledger_reconcile_breaches_total[1d] offset 26h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "The daily ledger reconcile found a breach in the last 26 h"
+          description: "Counted per breached organisation-hour, either side of the reconcile; a daily pass that finds nothing leaves the alert to resolve after 26 h."
+      # An event whose hour was already sealed; every environment and billing
+      # class is counted, the ledger books it as late.
+      - alert: ledger_late_closed_interval
+        expr: >-
+          increase(ledger_late_events_total[1h]) > 0
+          or (ledger_late_events_total > 0 unless (ledger_late_events_total <= last_over_time(ledger_late_events_total[1d] offset 1h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "Events landed in a closed ledger interval in the last hour"
+          description: "A cycle that rolls back and runs again counts the same events again; the alert only needs the first."
+      # Counted on every daily pass for each paid window that closed more than
+      # 48 h ago without a quota_window_close row, so it repeats while the row
+      # is missing and the pass has not backfilled it.
+      - alert: quota_window_close_missing
+        expr: >-
+          increase(quota_window_close_missing_total[26h]) > 0
+          or (quota_window_close_missing_total > 0 unless (quota_window_close_missing_total <= last_over_time(quota_window_close_missing_total[1d] offset 26h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "A paid quota window closed more than 48 h ago without its quota_window_close snapshot"
+          description: "Fires when the daily pass finds the row missing; a pass that does not run (see ledger_observe_failures_total) finds nothing."
+      # The daily reconcile pass failing: ledger_reconcile_drift sees nothing
+      # while no pass runs to the end. The stamp is set only by a pass that ran
+      # to the end (a non-leader or an empty ledger does not stamp), and, as
+      # the one exception to "stamps start at the start time", it is NOT
+      # published before the first such pass: the failure term below keeps a
+      # fresh install quiet. max_over_time keeps the success from before a
+      # restart. First arm: the last success is older than 26 h. Second arm: no
+      # stamp at all in 26 h while a failure counter already existed 26 h ago
+      # (a worker that has failed for more than a day, not a new one). Both
+      # need a failed pass in the last 26 h, so a worker that has just not
+      # reached 05 UTC stays quiet. A worker whose process labels change on
+      # every deploy may hide the second arm.
+      - alert: ledger_reconcile_failing
+        expr: >-
+          (
+            (time() - max(max_over_time(ledger_reconcile_last_success_timestamp_seconds[26h])) > 26 * 3600)
+            or (absent_over_time(ledger_reconcile_last_success_timestamp_seconds[26h])
+                and on() (count(ledger_observe_failures_total{part="reconcile_pass"} offset 26h) > 0))
+          )
+          and on() (sum(increase(ledger_observe_failures_total{part="reconcile_pass"}[26h])) > 0)
+        for: 1h
+        labels:
+          severity: alert
+        annotations:
+          summary: "The daily ledger reconcile has not completed for more than 26 h and its passes fail"
+          description: "ledger_reconcile_drift and quota_window_close_missing see nothing while no pass runs to the end; see the worker log code ledger_reconcile_failed."
+      # ledger_expire_overdue is 1 when a table that ledger_expire cleans still
+      # holds a row older than ten years plus 30 days, 0 when the daily check
+      # found none; a failed check leaves the last value. The stamp is the last
+      # daily step whose call and check both worked, the start time of the task
+      # until the first one; the 3 h wait gives that first daily step room.
+      - alert: ledger_expire_overdue
+        expr: >-
+          max(ledger_expire_overdue) > 0
+          or (time() - max(ledger_expire_check_last_success_timestamp_seconds) > 35 * 86400)
+        for: 3h
+        labels:
+          severity: alert
+        annotations:
+          summary: "Ledger rows outlive their retention by more than 30 days, or the monthly expire has not completed for 35 days"
+          description: "The call runs daily and does work about monthly; the overdue check reads four tables once a day."

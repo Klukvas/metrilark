@@ -1,0 +1,6 @@
+start ~2026-12-19T23:08Z python3 -I scripts/ci/stand_billing.py --state-dir <stand.final4>
+billing_upgrade_at_stop_point_accepts_within_60s: the new trial is admitted after 4.7s
+billing_upgrade_at_stop_point_accepts_within_60s: the organization is at its stop point after 41.1s
+billing_upgrade_at_stop_point_accepts_within_60s: 202 45.2s after «Оплатить» (45.2s of polling), paid_100k active
+billing_upgrade_at_stop_point_accepts_within_60s: PASS
+exit 0

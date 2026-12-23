@@ -1,0 +1,65 @@
+[package]
+name = "metrilark-api"
+description = "Control and query API for the dashboard."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "api"
+path = "src/main.rs"
+
+[features]
+# Test hooks for integration tests (ticket 1-11). A build with it refuses to
+# start with METRILARK__ENV=production and never ships: see
+# scripts/ci/release_features.py.
+test-hooks = ["metrilark-core/test-hooks", "metrilark-query/test-hooks", "metrilark-identity/test-hooks", "metrilark-storage/test-hooks", "metrilark-ingestion/test-hooks", "metrilark-metering/test-hooks"]
+# The `fake` payment provider (4-04). A build with it starts only with
+# METRILARK__ENV = test or staging-local and a signing key, and never ships:
+# see scripts/ci/release_features.py.
+fake-providers = ["metrilark-storage/fake-providers", "metrilark-billing/fake-providers", "metrilark-core/fake-providers"]
+
+[dependencies]
+axum.workspace = true
+http-body.workspace = true
+http-body-util.workspace = true
+metrics.workspace = true
+metrilark-billing.workspace = true
+metrilark-control.workspace = true
+metrilark-core.workspace = true
+metrilark-ingestion.workspace = true
+metrilark-metering.workspace = true
+metrilark-metrics.workspace = true
+metrilark-query.workspace = true
+metrilark-server.workspace = true
+metrilark-storage.workspace = true
+tokio.workspace = true
+
+metrilark-identity.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid = { workspace = true, features = ["serde", "v4"] }
+base64.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+url.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+# Paused clock for the report queue's wait tests; dev-only, as in metering and processing.
+tokio = { workspace = true, features = ["test-util"] }
+tower = { workspace = true, features = ["util"] }
+metrilark-testkit.workspace = true
+metrilark-processing = { path = "../processing", features = ["test-hooks"] }
+metrilark-metering = { workspace = true, features = ["test-hooks"] }
+clickhouse = { workspace = true }
+# 3-07 e2e-golden: per-case databases and fixture bodies kept as written.
+sqlx = { workspace = true, features = ["uuid", "chrono", "json"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+
+[lints]
+workspace = true

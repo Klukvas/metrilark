@@ -1,0 +1,848 @@
+{
+  "screen": "1-08",
+  "schema": "Diagnostics",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "project_id": "prj_01j3tw4000e008000000000051",
+    "project_timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-03-01"
+  },
+  "cases": [
+    {
+      "id": "diag-not-checked",
+      "title": "Проверок не было, событий нет: not_checked, следующий шаг — запустить проверку",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": null,
+          "accepted_after_last_check": false,
+          "accepted_24h": 0,
+          "accepted_1h": 0,
+          "rejected_1h": 0,
+          "ever_accepted": false,
+          "last_accepted_at": null,
+          "processed_until": null,
+          "counters": {
+            "rejected_by_code": {},
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "not_checked",
+        "checked_at": null,
+        "last_accepted_at": null,
+        "processed_until": null,
+        "reason_code": null,
+        "active_checks": [],
+        "next_steps": [
+          "retry_check"
+        ],
+        "counters": {
+          "rejected_by_code": {},
+          "bots": 0,
+          "events_without_visitor": 0,
+          "quarantined": 0,
+          "privacy_redactions": {}
+        },
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-not-detected-server",
+      "title": "Серверная проверка: токен истёк без событий — not_detected; шаги только серверные (без CSP, adblock, SPA)",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": {
+            "source_class": "trusted_server",
+            "issued_at": "2026-11-11T09:20:00Z",
+            "expires_at": "2026-11-11T09:35:00Z",
+            "outcome": "expired",
+            "reason_code": null
+          },
+          "accepted_after_last_check": false,
+          "accepted_24h": 0,
+          "accepted_1h": 0,
+          "rejected_1h": 0,
+          "ever_accepted": false,
+          "last_accepted_at": null,
+          "processed_until": null,
+          "counters": {
+            "rejected_by_code": {},
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "not_detected",
+        "checked_at": "2026-11-11T09:20:00Z",
+        "last_accepted_at": null,
+        "processed_until": null,
+        "reason_code": null,
+        "active_checks": [],
+        "next_steps": [
+          "check_backend_key",
+          "check_environment",
+          "retry_check"
+        ],
+        "counters": {
+          "rejected_by_code": {},
+          "bots": 0,
+          "events_without_visitor": 0,
+          "quarantined": 0,
+          "privacy_redactions": {}
+        },
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-accepted-with-active-checks",
+      "title": "Браузерная проверка принята, обычный трафик идёт; после неё выдан серверный токен без результата — статус не меняется, обе проверки активны",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": {
+            "source_class": "trusted_server",
+            "issued_at": "2026-11-11T09:59:00Z",
+            "expires_at": "2026-11-11T10:14:00Z",
+            "outcome": "pending",
+            "reason_code": null
+          },
+          "accepted_after_last_check": true,
+          "accepted_24h": 1520,
+          "accepted_1h": 88,
+          "rejected_1h": 0,
+          "ever_accepted": true,
+          "last_accepted_at": "2026-11-11T09:59:41Z",
+          "processed_until": "2026-11-11T09:59:20Z",
+          "counters": {
+            "rejected_by_code": {
+              "hostname_not_allowed": 3
+            },
+            "bots": 41,
+            "events_without_visitor": 6,
+            "quarantined": 0,
+            "privacy_redactions": {
+              "email_in_url": 2
+            }
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "accepted",
+        "checked_at": "2026-11-11T09:59:00Z",
+        "last_accepted_at": "2026-11-11T09:59:41Z",
+        "processed_until": "2026-11-11T09:59:20Z",
+        "reason_code": null,
+        "active_checks": [
+          {
+            "source_class": "public_browser",
+            "expires_at": "2026-11-11T10:10:00Z"
+          },
+          {
+            "source_class": "trusted_server",
+            "expires_at": "2026-11-11T10:14:00Z"
+          }
+        ],
+        "next_steps": [],
+        "counters": {
+          "rejected_by_code": {
+            "hostname_not_allowed": 3
+          },
+          "bots": 41,
+          "events_without_visitor": 6,
+          "quarantined": 0,
+          "privacy_redactions": {
+            "email_in_url": 2
+          }
+        },
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-processing-delayed",
+      "title": "События принимаются, но обработка отстаёт больше чем на 120 с: processing_delayed важнее accepted",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": null,
+          "accepted_after_last_check": false,
+          "accepted_24h": 1430,
+          "accepted_1h": 75,
+          "rejected_1h": 0,
+          "ever_accepted": true,
+          "last_accepted_at": "2026-11-11T09:59:58Z",
+          "processed_until": "2026-11-11T09:51:00Z",
+          "counters": {
+            "rejected_by_code": {},
+            "bots": 12,
+            "events_without_visitor": 1,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "processing_delayed",
+        "checked_at": null,
+        "last_accepted_at": "2026-11-11T09:59:58Z",
+        "processed_until": "2026-11-11T09:51:00Z",
+        "reason_code": null,
+        "active_checks": [],
+        "next_steps": [
+          "wait_processing"
+        ],
+        "counters": {
+          "rejected_by_code": {},
+          "bots": 12,
+          "events_without_visitor": 1,
+          "quarantined": 0,
+          "privacy_redactions": {}
+        },
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-rejected-browser",
+      "title": "Браузерная проверка отклонена (домен не в списке), принятых событий после неё нет: rejected с reason_code",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": {
+            "source_class": "public_browser",
+            "issued_at": "2026-11-11T09:50:00Z",
+            "expires_at": "2026-11-11T10:05:00Z",
+            "outcome": "rejected",
+            "reason_code": "hostname_not_allowed"
+          },
+          "accepted_after_last_check": false,
+          "accepted_24h": 0,
+          "accepted_1h": 0,
+          "rejected_1h": 4,
+          "ever_accepted": false,
+          "last_accepted_at": null,
+          "processed_until": null,
+          "counters": {
+            "rejected_by_code": {
+              "hostname_not_allowed": 4
+            },
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "rejected",
+        "checked_at": "2026-11-11T09:50:00Z",
+        "last_accepted_at": null,
+        "processed_until": null,
+        "reason_code": "hostname_not_allowed",
+        "active_checks": [
+          {
+            "source_class": "public_browser",
+            "expires_at": "2026-11-11T10:05:00Z"
+          }
+        ],
+        "next_steps": [
+          "check_domain",
+          "retry_check"
+        ],
+        "counters": {
+          "rejected_by_code": {
+            "hostname_not_allowed": 4
+          },
+          "bots": 0,
+          "events_without_visitor": 0,
+          "quarantined": 0,
+          "privacy_redactions": {}
+        },
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-no-traffic",
+      "title": "События принимались раньше, за 24 ч — ни одного: no_traffic, скрипт не считается сломанным",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:57:00Z",
+          "last_check": null,
+          "accepted_after_last_check": false,
+          "accepted_24h": 0,
+          "accepted_1h": 0,
+          "rejected_1h": 0,
+          "ever_accepted": true,
+          "last_accepted_at": "2026-11-08T17:02:11Z",
+          "processed_until": "2026-11-11T09:59:20Z",
+          "counters": {
+            "rejected_by_code": {},
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "no_traffic",
+        "checked_at": null,
+        "last_accepted_at": "2026-11-08T17:02:11Z",
+        "processed_until": "2026-11-11T09:59:20Z",
+        "reason_code": null,
+        "active_checks": [],
+        "next_steps": [
+          "check_environment",
+          "retry_check"
+        ],
+        "counters": {
+          "rejected_by_code": {},
+          "bots": 0,
+          "events_without_visitor": 0,
+          "quarantined": 0,
+          "privacy_redactions": {}
+        },
+        "sdk_versions": []
+      },
+      "note": "исход приёма сброшен ровно 180 с назад: граница не устаревшая, условие check_unavailable строгое"
+    },
+    {
+      "id": "diag-no-traffic-after-check",
+      "title": "Браузерная проверка была принята 3 дня назад, за 24 ч событий нет: принятая проверка старше 24 ч статус не держит — no_traffic",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": {
+            "source_class": "public_browser",
+            "issued_at": "2026-11-08T17:00:00Z",
+            "expires_at": "2026-11-08T17:15:00Z",
+            "outcome": "accepted",
+            "reason_code": null
+          },
+          "accepted_after_last_check": true,
+          "accepted_24h": 0,
+          "accepted_1h": 0,
+          "rejected_1h": 0,
+          "ever_accepted": true,
+          "last_accepted_at": "2026-11-08T17:02:11Z",
+          "processed_until": "2026-11-11T09:59:20Z",
+          "counters": {
+            "rejected_by_code": {},
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "no_traffic",
+        "checked_at": "2026-11-08T17:00:00Z",
+        "last_accepted_at": "2026-11-08T17:02:11Z",
+        "processed_until": "2026-11-11T09:59:20Z",
+        "reason_code": null,
+        "active_checks": [],
+        "next_steps": [
+          "check_environment",
+          "retry_check"
+        ],
+        "counters": {
+          "rejected_by_code": {},
+          "bots": 0,
+          "events_without_visitor": 0,
+          "quarantined": 0,
+          "privacy_redactions": {}
+        },
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-check-unavailable",
+      "title": "Запись диагностики не прочитана за 2 с: check_unavailable важнее принятых событий, остальные поля неизвестны",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 2400,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": null,
+          "accepted_after_last_check": false,
+          "accepted_24h": 900,
+          "accepted_1h": 40,
+          "rejected_1h": 0,
+          "ever_accepted": true,
+          "last_accepted_at": "2026-11-11T09:58:00Z",
+          "processed_until": "2026-11-11T09:57:50Z",
+          "counters": {
+            "rejected_by_code": {},
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "check_unavailable",
+        "checked_at": null,
+        "last_accepted_at": null,
+        "processed_until": null,
+        "reason_code": null,
+        "active_checks": [],
+        "next_steps": [],
+        "counters": {},
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-outcome-flush-stale",
+      "title": "Исход приёма не сбрасывался ни одним экземпляром 181 с (max(ingest_outcome_flush.flushed_at) < now − 180 с): check_unavailable, остальные поля неизвестны",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:56:59Z",
+          "last_check": null,
+          "accepted_after_last_check": false,
+          "accepted_24h": 900,
+          "accepted_1h": 40,
+          "rejected_1h": 0,
+          "ever_accepted": true,
+          "last_accepted_at": "2026-11-11T09:58:00Z",
+          "processed_until": "2026-11-11T09:57:50Z",
+          "counters": {
+            "rejected_by_code": {},
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "check_unavailable",
+        "checked_at": null,
+        "last_accepted_at": null,
+        "processed_until": null,
+        "reason_code": null,
+        "active_checks": [],
+        "next_steps": [],
+        "counters": {},
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-processing-delayed-new-project",
+      "title": "Свежий проект: первое событие принято 150 с назад, watermark ещё не появился (processed_until = null) — processing_delayed (m-25)",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": null,
+          "accepted_after_last_check": false,
+          "accepted_24h": 1,
+          "accepted_1h": 1,
+          "rejected_1h": 0,
+          "ever_accepted": true,
+          "last_accepted_at": "2026-11-11T09:57:30Z",
+          "processed_until": null,
+          "counters": {
+            "rejected_by_code": {},
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "processing_delayed",
+        "checked_at": null,
+        "last_accepted_at": "2026-11-11T09:57:30Z",
+        "processed_until": null,
+        "reason_code": null,
+        "active_checks": [],
+        "next_steps": [
+          "wait_processing"
+        ],
+        "counters": {
+          "rejected_by_code": {},
+          "bots": 0,
+          "events_without_visitor": 0,
+          "quarantined": 0,
+          "privacy_redactions": {}
+        },
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-rejected-hourly-no-check",
+      "title": "Без проверки: за 1 ч есть отказы и нет принятых — rejected; reason_code из самого частого кода за 1 ч (не за 24 ч)",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": null,
+          "accepted_after_last_check": false,
+          "accepted_24h": 0,
+          "accepted_1h": 0,
+          "rejected_1h": 5,
+          "ever_accepted": false,
+          "last_accepted_at": null,
+          "processed_until": null,
+          "rejected_by_code_1h": {
+            "hostname_not_allowed": 5
+          },
+          "counters": {
+            "rejected_by_code": {
+              "invalid_payload": 100,
+              "hostname_not_allowed": 5
+            },
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "rejected",
+        "checked_at": null,
+        "last_accepted_at": null,
+        "processed_until": null,
+        "reason_code": "hostname_not_allowed",
+        "active_checks": [],
+        "next_steps": [
+          "check_domain",
+          "retry_check"
+        ],
+        "counters": {
+          "rejected_by_code": {
+            "invalid_payload": 100,
+            "hostname_not_allowed": 5
+          },
+          "bots": 0,
+          "events_without_visitor": 0,
+          "quarantined": 0,
+          "privacy_redactions": {}
+        },
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-accepted-with-sdk-versions",
+      "title": "Принятый трафик и экран SDK: hours_seen, public_browser_unchecked, support_ends_at и outdated по окну 6 мес",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": null,
+          "accepted_after_last_check": false,
+          "accepted_24h": 12,
+          "accepted_1h": 2,
+          "rejected_1h": 0,
+          "ever_accepted": true,
+          "last_accepted_at": "2026-11-11T09:58:00Z",
+          "processed_until": "2026-11-11T09:58:10Z",
+          "sdk_versions": [
+            {
+              "source_class": "public_browser",
+              "name": "browser",
+              "version": "1.4.2",
+              "hours_seen": 30,
+              "last_seen_at": "2026-11-11T09:00:00Z",
+              "support_ends_at": "2027-02-01T00:00:00Z",
+              "public_browser_unchecked": true,
+              "outdated": true
+            },
+            {
+              "source_class": "trusted_server",
+              "name": "node",
+              "version": "2.0.0",
+              "hours_seen": 8,
+              "last_seen_at": "2026-11-10T12:00:00Z",
+              "support_ends_at": null,
+              "public_browser_unchecked": false,
+              "outdated": false
+            }
+          ],
+          "counters": {
+            "rejected_by_code": {},
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {
+              "email_in_url": 1,
+              "user_email": 4
+            }
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "accepted",
+        "checked_at": null,
+        "last_accepted_at": "2026-11-11T09:58:00Z",
+        "processed_until": "2026-11-11T09:58:10Z",
+        "reason_code": null,
+        "active_checks": [],
+        "next_steps": [],
+        "counters": {
+          "rejected_by_code": {},
+          "bots": 0,
+          "events_without_visitor": 0,
+          "quarantined": 0,
+          "privacy_redactions": {
+            "email_in_url": 1,
+            "user_email": 4
+          }
+        },
+        "sdk_versions": [
+          {
+            "source_class": "public_browser",
+            "name": "browser",
+            "version": "1.4.2",
+            "hours_seen": 30,
+            "last_seen_at": "2026-11-11T09:00:00Z",
+            "support_ends_at": "2027-02-01T00:00:00Z",
+            "public_browser_unchecked": true,
+            "outdated": true
+          },
+          {
+            "source_class": "trusted_server",
+            "name": "node",
+            "version": "2.0.0",
+            "hours_seen": 8,
+            "last_seen_at": "2026-11-10T12:00:00Z",
+            "support_ends_at": null,
+            "public_browser_unchecked": false,
+            "outdated": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diag-rejected-token-expired",
+      "title": "Ссылку проверки открыли после истечения токена (09:45): событие с истёкшим токеном — отказ diagnostic_token_expired (ingestion отвечает diagnostic_token_invalid), принятых нет — rejected, next_steps [retry_check], кнопка «Выдать новый»; активных проверок нет",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": {
+            "source_class": "public_browser",
+            "issued_at": "2026-11-11T09:30:00Z",
+            "expires_at": "2026-11-11T09:45:00Z",
+            "outcome": "rejected",
+            "reason_code": "diagnostic_token_expired"
+          },
+          "accepted_after_last_check": false,
+          "accepted_24h": 0,
+          "accepted_1h": 0,
+          "rejected_1h": 1,
+          "ever_accepted": false,
+          "last_accepted_at": null,
+          "processed_until": null,
+          "counters": {
+            "rejected_by_code": {
+              "diagnostic_token_invalid": 1
+            },
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "rejected",
+        "checked_at": "2026-11-11T09:30:00Z",
+        "last_accepted_at": null,
+        "processed_until": null,
+        "reason_code": "diagnostic_token_expired",
+        "active_checks": [],
+        "next_steps": [
+          "retry_check"
+        ],
+        "counters": {
+          "rejected_by_code": {
+            "diagnostic_token_invalid": 1
+          },
+          "bots": 0,
+          "events_without_visitor": 0,
+          "quarantined": 0,
+          "privacy_redactions": {}
+        },
+        "sdk_versions": []
+      }
+    },
+    {
+      "id": "diag-rejected-token-exhausted",
+      "title": "Серверная проверка: 10 событий с разными event_id зарезервировали токен, но не записались (503), 11-е — отказ diagnostic_token_exhausted; принятых после выдачи нет — rejected, next_steps [retry_check]; токен ещё жив и остаётся в active_checks. Если 10 событий приняты, статус — accepted, причина не показывается",
+      "operation": "getDiagnostics",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "state": {
+          "storage_read_ms": 35,
+          "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z",
+          "last_check": {
+            "source_class": "trusted_server",
+            "issued_at": "2026-11-11T09:50:00Z",
+            "expires_at": "2026-11-11T10:05:00Z",
+            "outcome": "rejected",
+            "reason_code": "diagnostic_token_exhausted"
+          },
+          "accepted_after_last_check": false,
+          "accepted_24h": 0,
+          "accepted_1h": 0,
+          "rejected_1h": 11,
+          "ever_accepted": false,
+          "last_accepted_at": null,
+          "processed_until": null,
+          "counters": {
+            "rejected_by_code": {
+              "temporarily_unavailable": 10,
+              "diagnostic_token_invalid": 1
+            },
+            "bots": 0,
+            "events_without_visitor": 0,
+            "quarantined": 0,
+            "privacy_redactions": {}
+          }
+        }
+      },
+      "response": {
+        "environment": "production",
+        "status": "rejected",
+        "checked_at": "2026-11-11T09:50:00Z",
+        "last_accepted_at": null,
+        "processed_until": null,
+        "reason_code": "diagnostic_token_exhausted",
+        "active_checks": [
+          {
+            "source_class": "trusted_server",
+            "expires_at": "2026-11-11T10:05:00Z"
+          }
+        ],
+        "next_steps": [
+          "retry_check"
+        ],
+        "counters": {
+          "rejected_by_code": {
+            "temporarily_unavailable": 10,
+            "diagnostic_token_invalid": 1
+          },
+          "bots": 0,
+          "events_without_visitor": 0,
+          "quarantined": 0,
+          "privacy_redactions": {}
+        },
+        "sdk_versions": []
+      }
+    }
+  ]
+}

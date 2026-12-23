@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "schema": "journal",
+  "migration_version": 202611160001,
+  "tables": {
+    "event": {
+      "owner": "journal_maint",
+      "kind": "partitioned",
+      "columns": {
+        "txid": {"type": "xid8"},
+        "seq": {"type": "bigint"},
+        "accepted_at": {"type": "timestamp with time zone"},
+        "organization_id": {"type": "uuid"},
+        "project_id": {"type": "uuid"},
+        "environment_id": {"type": "uuid"},
+        "env_kind": {"type": "smallint"},
+        "source_class": {"type": "smallint"},
+        "bill_class": {"type": "smallint"},
+        "event_id": {"type": "text"},
+        "generation": {"type": "bigint"},
+        "analytic_date": {"type": "date"},
+        "tariff_rules_version": {"type": "integer"},
+        "schema_version": {"type": "smallint"},
+        "cleaner_version": {"type": "smallint"},
+        "payload_format": {"type": "smallint"},
+        "batch_index": {"type": "smallint"},
+        "record_bytes": {"type": "integer"},
+        "late": {"type": "boolean"},
+        "clock_skew": {"type": "boolean"},
+        "has_business_key": {"type": "boolean"},
+        "payload": {"type": "bytea"}
+      }
+    },
+    "dedup_event_key": {
+      "owner": "journal_maint",
+      "kind": "partitioned",
+      "columns": {
+        "environment_id": {"type": "uuid"},
+        "source_class": {"type": "smallint"},
+        "event_id": {"type": "text"},
+        "accepted_at": {"type": "timestamp with time zone"},
+        "organization_id": {"type": "uuid"},
+        "fp_tag": {"type": "bytea"},
+        "kid": {"type": "smallint"},
+        "fp_v": {"type": "smallint"},
+        "cleaner_version": {"type": "smallint"}
+      }
+    },
+    "dedup_business_key": {
+      "owner": "journal_maint",
+      "kind": "partitioned",
+      "columns": {
+        "environment_id": {"type": "uuid"},
+        "name": {"type": "text"},
+        "bk_tag": {"type": "bytea"},
+        "kid": {"type": "smallint"},
+        "accepted_at": {"type": "timestamp with time zone"},
+        "organization_id": {"type": "uuid"},
+        "original_event_id": {"type": "text"}
+      }
+    },
+    "journal_meta": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "singleton": {"type": "boolean"},
+        "dataset_id": {"type": "uuid"},
+        "generation": {"type": "integer"},
+        "epoch": {"type": "integer"},
+        "activation_id": {"type": "uuid"},
+        "phase": {"type": "text"},
+        "active_slot": {"type": "text"},
+        "incarnation": {"type": "uuid"},
+        "designated_target": {"type": "text"},
+        "target_incarnation": {"type": "uuid"},
+        "assignment_id": {"type": "uuid"},
+        "operation_id": {"type": "uuid"},
+        "maint_paused_at": {"type": "timestamp with time zone"},
+        "maint_pause_reason": {"type": "text"},
+        "privacy_closed_at": {"type": "timestamp with time zone"},
+        "privacy_close_reason": {"type": "text"}
+      }
+    },
+    "generation_lineage": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "dataset_id": {"type": "uuid"},
+        "parent_activation_id": {"type": "uuid"},
+        "child_activation_id": {"type": "uuid"},
+        "assignment_id": {"type": "uuid"},
+        "operation_id": {"type": "uuid"},
+        "target_slot": {"type": "text"},
+        "target_incarnation": {"type": "uuid"},
+        "coverage_kind": {"type": "text"},
+        "certificate_kind": {"type": "text"},
+        "closed_h": {"type": "xid8"},
+        "parent_generation": {"type": "integer"},
+        "child_generation": {"type": "integer"},
+        "system_identifier": {"type": "numeric(20,0)"},
+        "parent_timeline": {"type": "bigint"},
+        "child_timeline": {"type": "bigint"},
+        "fork_lsn": {"type": "pg_lsn"},
+        "surviving_bottom": {"type": "boolean"},
+        "surviving_txid": {"type": "xid8"},
+        "surviving_seq": {"type": "bigint"},
+        "receipt_id": {"type": "uuid"},
+        "coverage_id": {"type": "uuid"},
+        "coverage_bytes": {"type": "bigint"},
+        "coverage_rows": {"type": "bigint"},
+        "receipt_sha256": {"type": "bytea"},
+        "coverage_sha256": {"type": "bytea"}
+      }
+    },
+    "journal_cursor": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "singleton": {"type": "boolean"},
+        "dataset_id": {"type": "uuid"},
+        "activation_id": {"type": "uuid"},
+        "epoch": {"type": "integer"},
+        "txid": {"type": "xid8"},
+        "seq": {"type": "bigint"},
+        "certificate_kind": {"type": "text"},
+        "closed_h": {"type": "xid8"},
+        "prefix_receipt_id": {"type": "uuid"},
+        "timestamp_state": {"type": "text"},
+        "accepted_at": {"type": "timestamp with time zone"},
+        "processed_until": {"type": "timestamp with time zone"},
+        "registry_seq": {"type": "bigint"},
+        "last_cycle_id": {"type": "uuid"},
+        "input_sha256": {"type": "bytea"}
+      }
+    },
+    "processing_highwater": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "singleton": {"type": "boolean"},
+        "dataset_id": {"type": "uuid"},
+        "origin_activation_id": {"type": "uuid"},
+        "epoch": {"type": "integer"},
+        "txid": {"type": "xid8"},
+        "seq": {"type": "bigint"},
+        "closed_h": {"type": "xid8"},
+        "cycle_id": {"type": "uuid"},
+        "ancestry_receipt_id": {"type": "uuid"},
+        "exposure_state": {"type": "text"},
+        "exposure_dataset_id": {"type": "uuid"},
+        "exposure_activation_id": {"type": "uuid"},
+        "exposure_epoch": {"type": "integer"},
+        "exposure_txid": {"type": "xid8"},
+        "exposure_seq": {"type": "bigint"},
+        "qualified_floor_p": {"type": "timestamp with time zone"},
+        "exposure_continuity_id": {"type": "uuid"},
+        "exposure_continuity_sha256": {"type": "bytea"}
+      }
+    },
+    "worker_restart": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "dataset_id": {"type": "uuid"},
+        "activation_id": {"type": "uuid"},
+        "epoch": {"type": "integer"},
+        "txid": {"type": "xid8"},
+        "seq": {"type": "bigint"},
+        "restarts": {"type": "smallint"},
+        "updated_at": {"type": "timestamp with time zone"}
+      }
+    },
+    "org_processed_bytes": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "organization_id": {"type": "uuid"},
+        "lane": {"type": "smallint"},
+        "bytes": {"type": "bigint"}
+      }
+    },
+    "ledger_position": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "singleton": {"type": "boolean"},
+        "dataset_id": {"type": "uuid"},
+        "activation_id": {"type": "uuid"},
+        "epoch": {"type": "integer"},
+        "txid": {"type": "xid8"},
+        "seq": {"type": "bigint"},
+        "at": {"type": "timestamp with time zone"}
+      }
+    },
+    "ledger_position_history": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "dataset_id": {"type": "uuid"},
+        "activation_id": {"type": "uuid"},
+        "epoch": {"type": "integer"},
+        "txid": {"type": "xid8"},
+        "seq": {"type": "bigint"},
+        "at": {"type": "timestamp with time zone"}
+      }
+    },
+    "sampler_cursor": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "singleton": {"type": "boolean"},
+        "dataset_id": {"type": "uuid"},
+        "activation_id": {"type": "uuid"},
+        "epoch": {"type": "integer"},
+        "txid": {"type": "xid8"},
+        "seq": {"type": "bigint"}
+      }
+    },
+    "durability_log": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "mode": {"type": "text"},
+        "at": {"type": "timestamp with time zone"},
+        "from_lsn": {"type": "pg_lsn"},
+        "to_lsn": {"type": "pg_lsn"},
+        "caught_up_lsn": {"type": "pg_lsn"}
+      }
+    },
+    "guard_disk": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "singleton": {"type": "boolean"},
+        "free_bytes": {"type": "bigint"},
+        "at": {"type": "timestamp with time zone"}
+      }
+    },
+    "budget_snapshot": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "counted_epoch": {"type": "integer"},
+        "counted_txid": {"type": "xid8"},
+        "scope": {"type": "text"},
+        "organization_id": {"type": "uuid"},
+        "env_kind": {"type": "smallint"},
+        "source_class": {"type": "smallint"},
+        "bill_class": {"type": "smallint"},
+        "window_count": {"type": "bigint"},
+        "window_start": {"type": "timestamp with time zone"},
+        "unprocessed_bytes": {"type": "bigint"},
+        "organization_unprocessed_bytes": {"type": "bigint"},
+        "side_pool_bytes": {"type": "bigint"},
+        "organization_side_bytes": {"type": "bigint"},
+        "key_bytes": {"type": "bigint"},
+        "organization_key_bytes": {"type": "bigint"},
+        "free_bytes": {"type": "bigint"},
+        "mode": {"type": "text"},
+        "n_live": {"type": "bigint"},
+        "horizon_lag_ms": {"type": "bigint"},
+        "seeded_epoch": {"type": "integer"},
+        "written_at": {"type": "timestamp with time zone"},
+        "seed_op_id": {"type": "uuid"},
+        "seed_phase": {"type": "text"},
+        "seed_target_dataset_id": {"type": "uuid"},
+        "seed_target_activation_id": {"type": "uuid"},
+        "seed_target_epoch": {"type": "integer"},
+        "seed_old_source_sha256": {"type": "bytea"},
+        "seed_input_sha256": {"type": "bytea"},
+        "seed_cut_dataset_id": {"type": "uuid"},
+        "seed_cut_activation_id": {"type": "uuid"},
+        "seed_cut_epoch": {"type": "integer"},
+        "seed_cut_txid": {"type": "xid8"},
+        "seed_cut_seq": {"type": "bigint"},
+        "ledger_final_receipt_id": {"type": "uuid"}
+      }
+    },
+    "org_accepted_bytes": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "organization_id": {"type": "uuid"},
+        "lane": {"type": "smallint"},
+        "bytes": {"type": "bigint"}
+      }
+    },
+    "key_usage": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "organization_id": {"type": "uuid"},
+        "hour": {"type": "timestamp with time zone"},
+        "kind": {"type": "smallint"},
+        "keys": {"type": "bigint"}
+      }
+    },
+    "quota_usage": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "organization_id": {"type": "uuid"},
+        "project_id": {"type": "uuid"},
+        "env_kind": {"type": "smallint"},
+        "source_class": {"type": "smallint"},
+        "bill_class": {"type": "smallint"},
+        "hour_utc": {"type": "timestamp with time zone"},
+        "count": {"type": "bigint"},
+        "seeded": {"type": "boolean"}
+      }
+    },
+    "ingest_heartbeat": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "instance_id": {"type": "text"},
+        "seen_at": {"type": "timestamp with time zone"}
+      }
+    },
+    "readback_manifest": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "operation_id": {"type": "uuid"},
+        "dataset_id": {"type": "uuid"},
+        "activation_id": {"type": "uuid"},
+        "event_key_leaf_oid": {"type": "oid"},
+        "business_key_leaf_oid": {"type": "oid"},
+        "inventory_count": {"type": "bigint"},
+        "manifest_sha256": {"type": "bytea"},
+        "captured_at": {"type": "timestamp with time zone"},
+        "event_key_deadline": {"type": "timestamp with time zone"},
+        "business_key_deadline": {"type": "timestamp with time zone"}
+      }
+    },
+    "readback_inventory": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "operation_id": {"type": "uuid"},
+        "item_no": {"type": "bigint"},
+        "leaf_oid": {"type": "oid"},
+        "relation_oid": {"type": "oid"},
+        "relation_kind": {"type": "text"},
+        "tablespace_oid": {"type": "oid"},
+        "relfilenode": {"type": "oid"},
+        "fork": {"type": "text"},
+        "segment": {"type": "bigint"},
+        "size_bytes": {"type": "bigint"},
+        "allocated_bytes": {"type": "bigint"}
+      }
+    },
+    "readback_phase": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "record_id": {"type": "uuid"},
+        "operation_id": {"type": "uuid"},
+        "manifest_sha256": {"type": "bytea"},
+        "phase": {"type": "text"},
+        "node_slot": {"type": "text"},
+        "node_incarnation": {"type": "uuid"},
+        "result": {"type": "text"},
+        "receipt_id": {"type": "uuid"},
+        "receipt_sha256": {"type": "bytea"},
+        "fence_lsn": {"type": "pg_lsn"},
+        "replay_lsn": {"type": "pg_lsn"},
+        "at": {"type": "timestamp with time zone"}
+      }
+    },
+    "dataset_bootstrap_receipt": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "dataset_id": {"type": "uuid"},
+        "receipt_id": {"type": "uuid"},
+        "receipt_sha256": {"type": "bytea"},
+        "receipt_body": {"type": "jsonb"},
+        "created_at": {"type": "timestamp with time zone"}
+      }
+    },
+    "privacy_incident": {
+      "owner": "journal_owner",
+      "kind": "table",
+      "columns": {
+        "incident_seq": {"type": "bigint"},
+        "recorded_at": {"type": "timestamp with time zone"},
+        "action": {"type": "text"},
+        "reason": {"type": "text"},
+        "session_user_name": {"type": "text"}
+      }
+    }
+  }
+}

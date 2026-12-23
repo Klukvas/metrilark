@@ -1,0 +1,9 @@
+start 2026-12-19T23:01:46Z e2e-live/exports.live.spec.ts
+
+Running 3 tests using 1 worker
+
+[1/3] [chromium-live] › e2e-live/exports.live.spec.ts:66:1 › live export: queued|running → ready → the file downloads whole; the journal has export.downloaded; axe
+[2/3] [chromium-live] › e2e-live/exports.live.spec.ts:92:1 › live export: past its week (B4) the file answers 410 export_expired and the row says the file is gone
+[3/3] [chromium-live] › e2e-live/exports.live.spec.ts:108:1 › live export: two jobs held in flight by the stand (B3), a third answers 429 with Retry-After and the button waits; axe
+  3 passed (23.4s)
+exit 0 end 2026-12-19T23:02:10Z

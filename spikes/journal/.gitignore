@@ -1,0 +1,6 @@
+/target/
+/.scratch/
+/.tools/
+__pycache__/
+*.pyc
+/.private-evidence/

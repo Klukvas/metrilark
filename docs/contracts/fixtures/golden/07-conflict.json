@@ -1,0 +1,255 @@
+{
+  "case": 7,
+  "id": "conflict",
+  "title": "Тот же event_id с другим payload",
+  "checks": "Конфликт не меняет исходное событие и счёт",
+  "why": "Второй запрос получает 409, отчёт и usage — как после первого",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-11-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    }
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T10:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0007-0000-7000-8000-000000000001",
+        "name": "signup",
+        "occurred_at": "2026-11-11T09:59:58Z",
+        "properties": {
+          "plan": "pro"
+        }
+      }
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-11T10:00:30Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "note": "тот же event_id, другое значение свойства",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0007-0000-7000-8000-000000000001",
+        "name": "signup",
+        "occurred_at": "2026-11-11T09:59:58Z",
+        "properties": {
+          "plan": "team"
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-11T10:01:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "note": "серверная покупка с business_key",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0007-0000-7000-8000-000000000002",
+        "name": "purchase",
+        "occurred_at": "2026-11-11T10:00:58Z",
+        "business_key": "order-1001"
+      }
+    },
+    {
+      "seq": 4,
+      "received_at": "2026-11-11T10:02:00Z",
+      "environment": "production",
+      "source_class": "trusted_server",
+      "note": "повтор webhook с новым event_id и тем же business_key — business_key_duplicate",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019a0007-0000-7000-8000-000000000003",
+        "name": "purchase",
+        "occurred_at": "2026-11-11T10:01:58Z",
+        "business_key": "order-1001"
+      }
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0007-0000-7000-8000-000000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 409,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0007-0000-7000-8000-000000000001",
+            "status": "conflict",
+            "code": "event_conflict"
+          }
+        ],
+        "error_code": "event_conflict"
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0007-0000-7000-8000-000000000002",
+            "status": "accepted",
+            "accepted_at": "2026-11-11T10:01:00Z"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019a0007-0000-7000-8000-000000000003",
+            "status": "duplicate",
+            "code": "business_key_duplicate",
+            "accepted_at": "2026-11-11T10:01:00Z",
+            "original_event_id": "019a0007-0000-7000-8000-000000000002"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 2,
+        "billable": 2
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getOverviewReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "compare": "none"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-11-11",
+            "to": "2026-11-11",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:00Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 1,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "visits",
+                "unit": "count",
+                "value": 1,
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 1,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 1,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "views_per_visit",
+                "unit": "ratio",
+                "value": 0,
+                "numerator": 0,
+                "denominator": 1,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              },
+              {
+                "key": "bounce_rate",
+                "unit": "fraction",
+                "value": 0,
+                "numerator": 0,
+                "denominator": 1,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              },
+              {
+                "key": "visit_duration",
+                "unit": "seconds",
+                "value": 0,
+                "numerator": 0,
+                "denominator": 1,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

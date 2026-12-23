@@ -1,0 +1,22 @@
+# Delivery without Alertmanager (ADR-0009): Grafana sends the mail itself.
+# «Пейджинг» and «стоп» go to the pager address, «алерт» to the working-hours
+# address. The pager channel of production is the owner's choice (owner-actions);
+# on the stand both addresses end in Mailpit.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: oncall-mail
+    receivers:
+      - uid: oncall-mail
+        type: email
+        settings:
+          addresses: ${METRILARK_ALERT_EMAIL}
+          singleEmail: true
+  - orgId: 1
+    name: pager
+    receivers:
+      - uid: pager
+        type: email
+        settings:
+          addresses: ${METRILARK_PAGER_EMAIL}
+          singleEmail: true

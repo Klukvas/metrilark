@@ -1,0 +1,89 @@
+# Alerting rules of the ingestion admission budgets (4-08 package I). Alert names
+# are the ids of docs/operations/README.md «Журнал и приём».
+#
+# Conventions of this file:
+# - The four journal_* gauges are written by every ingest instance on each fresh
+#   2 s re-read of the budget snapshot (admission::observe_global_budget); all
+#   instances read the same global row, so rules take max() across instances.
+#   The budget gauges are the constants of budget_sampler::limits(), so no
+#   byte figure is copied here.
+# - The byte gauges are refreshed only by re-reads that requests trigger, so an
+#   instance without traffic keeps its last value. Each value is therefore
+#   joined with ingest_key_share_snapshot_valid_until_timestamp_seconds, written
+#   by the same call with the same job and instance labels, and counts only
+#   while its snapshot is still fresh (the same filter as ingest_org_key_share_high),
+#   numerator and denominator alike. When every instance is stale the rule is
+#   quiet: with traffic that state is budget_snapshot_stale (journal.yml, a 503
+#   from a snapshot older than 30 s, page after 1 m); without traffic the fill
+#   does not grow either.
+# - Alerts here have severity alert: the README «Алерт → runbook» table names no
+#   runbook for them and the checker requires runbook_url only for page and stop.
+groups:
+  - name: ingest_budget
+    interval: 30s
+    rules:
+      - alert: journal_unprocessed_budget_high
+        # Fill of the global unprocessed-journal budget (limits().journal_bytes)
+        # at 25 %, held for 5 minutes (README: "заполнен на 25 %"; capacity §3).
+        # Quiet while no instance has published a fresh snapshot (no series);
+        # that case is budget_snapshot_stale.
+        expr: >-
+          max(journal_unprocessed_bytes
+            and (time() <= ingest_key_share_snapshot_valid_until_timestamp_seconds))
+            / max(journal_unprocessed_budget_bytes
+            and (time() <= ingest_key_share_snapshot_valid_until_timestamp_seconds))
+            >= 0.25
+        for: 5m
+        labels:
+          severity: alert
+        annotations:
+          summary: "The unprocessed journal holds at least 25 % of its budget"
+
+      - alert: dedup_key_budget_high
+        # Fill of the global dedup key budget (limits().key_bytes) at 80 %: the
+        # README leaves the threshold to 2-01, which sets none, so it is the
+        # 80 % of the organization-share hysteresis (decisions.md, 4-08 I).
+        expr: >-
+          max(journal_dedup_key_bytes
+            and (time() <= ingest_key_share_snapshot_valid_until_timestamp_seconds))
+            / max(journal_dedup_key_budget_bytes
+            and (time() <= ingest_key_share_snapshot_valid_until_timestamp_seconds))
+            >= 0.80
+        labels:
+          severity: alert
+        annotations:
+          summary: "The dedup keys hold at least 80 % of their budget"
+
+      - alert: ingest_trusted_server_share_high
+        # Organizations whose trusted_server production-billable count is more
+        # than 50 % of Q (included events) in the current window (README, ADR-0004
+        # п. 9), counted per sampler mirror pass. Only the sampler leader runs the
+        # mirror; it sets 0 when it loses leadership or a reporting step fails, so
+        # a follower holds no stale value. max_over_time over 3 m rides over those
+        # short resets and delays clearing by the same 3 m. No organization id is
+        # published. An organization whose plan window is not current or whose
+        # plan is invalid is not counted.
+        expr: >-
+          max(max_over_time(ingest_organizations_trusted_server_share_high[3m])) > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "An organization has more than 50 % of its quota from trusted_server"
+
+      - alert: tz_allow_list_dropped
+        # ingest_project_timezone_unsupported_total counts each load of a project
+        # record whose timezone or timezone_next is off config/timezones.allow
+        # (a zone dropped after a tzdata update still works). It exists only
+        # after the first such load, so a series that did not exist one hour ago
+        # fires too. It is a proxy, not a project count: a record reloads every
+        # 60 s (CACHE_TTL) while its project has traffic, so one project with an
+        # off-list zone keeps the alert up as long as it sends events and clears
+        # one hour after its traffic stops; an idle project is never seen.
+        expr: >-
+          (increase(ingest_project_timezone_unsupported_total[1h]) > 0)
+          or (ingest_project_timezone_unsupported_total
+            unless (ingest_project_timezone_unsupported_total <= last_over_time(ingest_project_timezone_unsupported_total[1d] offset 1h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "A project record loaded with a timezone off the allow-list (a signal per load, not a count of projects)"

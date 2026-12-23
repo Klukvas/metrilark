@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:retention_floor_update*/ UPDATE public.project SET raw_floor_date=$2,agg_floor_date=$3 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "61559c3ea7b72233c39db129275d12b3905496473716b23f7a1552fd23fed16a"
+}

@@ -1,0 +1,18 @@
+start 2026-12-19T23:45:59Z e2e-live/zz-customer-4.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-customer-4.live.spec.ts:57:1 › customer 4: fake subscription, plan-change dialog under a slow preview, export
+[chromium-live] › e2e-live/zz-customer-4.live.spec.ts:57:1 › customer 4: fake subscription, plan-change dialog under a slow preview, export
+plan dialog 390 light: reserved rows 20 (text before 5 s: [""]), after the hint 40
+
+plan dialog 390 dark: reserved rows 20 (text before 5 s: [""]), after the hint 40
+
+plan dialog 1440 light: reserved rows 20 (text before 5 s: [""]), after the hint 40
+
+plan dialog 1440 dark: reserved rows 20 (text before 5 s: [""]), after the hint 40
+
+export metrilark-export-exp_01ma8b63s6eqq92j39d4dxnyfk.zip 23276 bytes
+
+  1 passed (34.1s)
+exit 0 end 2026-12-19T23:46:34Z

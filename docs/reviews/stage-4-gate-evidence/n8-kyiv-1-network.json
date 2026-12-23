@@ -1,0 +1,119 @@
+{
+  "attempt": "1",
+  "startedAt": "2026-12-19T23:59:10.793Z",
+  "timezone": "Europe/Kyiv",
+  "project": "prj_01ma8bxhb3ermaxc949feg2z65",
+  "events": [
+    {
+      "at": 38537,
+      "kind": "request",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma8bxhb3ermaxc949feg2z65/reports/goals",
+      "query": "?environment=production&from=2026-11-20&to=2026-12-20&compare=none"
+    },
+    {
+      "at": 38732,
+      "kind": "response",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma8bxhb3ermaxc949feg2z65/reports/goals",
+      "query": "?environment=production&from=2026-11-20&to=2026-12-20&compare=none",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "rows": null,
+      "rowNames": null,
+      "freshness": {
+        "is_complete": false,
+        "processed_until": "2026-12-19T23:59:17.686203Z"
+      },
+      "period": {
+        "from": "2026-11-20",
+        "is_current_interval_incomplete": true,
+        "timezone": "Europe/Kyiv",
+        "to": "2026-12-20"
+      },
+      "dataGaps": [],
+      "bodyAt": 38733
+    },
+    {
+      "at": 40904,
+      "kind": "request",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma8bxhb3ermaxc949feg2z65/goals",
+      "query": ""
+    },
+    {
+      "at": 40921,
+      "kind": "response",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma8bxhb3ermaxc949feg2z65/goals",
+      "query": "",
+      "status": 201,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "keys": [
+        "created_at",
+        "id",
+        "match",
+        "name"
+      ],
+      "id": "goal_01ma8byrwyfbmsy7ancsqpmemk",
+      "bodyAt": 40922
+    },
+    {
+      "at": 40922,
+      "kind": "request",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma8bxhb3ermaxc949feg2z65/reports/goals",
+      "query": "?environment=production&from=2026-11-20&to=2026-12-20&compare=none"
+    },
+    {
+      "at": 41361,
+      "kind": "response",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma8bxhb3ermaxc949feg2z65/reports/goals",
+      "query": "?environment=production&from=2026-11-20&to=2026-12-20&compare=none",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "rows": null,
+      "rowNames": null,
+      "freshness": {
+        "is_complete": false,
+        "processed_until": "2026-12-19T23:59:17.686203Z"
+      },
+      "period": {
+        "from": "2026-11-20",
+        "is_current_interval_incomplete": true,
+        "timezone": "Europe/Kyiv",
+        "to": "2026-12-20"
+      },
+      "dataGaps": [],
+      "bodyAt": 41367
+    }
+  ],
+  "screen": [
+    {
+      "at": 41692,
+      "sinceCreate": 822,
+      "empty": false,
+      "row": true,
+      "text": "Отчёт по целям |  | 2026-11-20 — 2026-12-20 · Europe/Kyiv · Период ещё не закрыт |  | Обработано до 20.12.2026, 01:59:17 |  | Браузерные цели |  | Конверсия — доля visitor-дней, в которых цель достигнута. |  | Цель\tУсловие\tДостижения цели\tКонверсия | N8 Kyiv 1\tСобытие signup · браузер\t | 2 | \t | 66,7 % | Мало данных: меньше 30 в знаменателе | 2 из 3 visitor-дней"
+    }
+  ],
+  "notes": [
+    "+285 ms logged in (the one login of this diagnostic)",
+    "+529 ms project prj_01ma8bxhb3ermaxc949feg2z65 «N8 Kyiv 1 mxv2wfd5», timezone Europe/Kyiv, public id mlk_prod_pk_bdm1s3r2bzdn8661yhkfyxb0t8583bp68",
+    "+1542 ms visits accepted: 11 events of 11",
+    "+38449 ms processed past the visits (freshness {\"is_complete\":false,\"processed_until\":\"2026-12-19T23:59:17.686203Z\"})",
+    "+38810 ms goals screen shows «В проекте пока нет целей.»; period line: Период: 2026-11-20 — 2026-12-20",
+    "+40870 ms create clicked",
+    "+41689 ms dialog closed",
+    "+116110 ms goal row appeared 822 ms after the click"
+  ],
+  "reproduced": false,
+  "finishedAt": "2026-12-20T00:01:07.002Z"
+}

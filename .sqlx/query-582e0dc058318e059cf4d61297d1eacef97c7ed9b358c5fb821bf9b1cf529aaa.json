@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_trial_start*/ UPDATE public.organization SET trial_started_at=date_trunc('hour',now()) WHERE id=$1 AND trial_eligible AND trial_started_at IS NULL AND created_at>=now()-interval '30 days'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "582e0dc058318e059cf4d61297d1eacef97c7ed9b358c5fb821bf9b1cf529aaa"
+}

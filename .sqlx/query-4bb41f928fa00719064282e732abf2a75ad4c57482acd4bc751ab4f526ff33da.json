@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_notice_insert*/ INSERT INTO public.notification_outbox (kind,user_id,recipient_limit_hmac) VALUES ($1,$2,$3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4bb41f928fa00719064282e732abf2a75ad4c57482acd4bc751ab4f526ff33da"
+}

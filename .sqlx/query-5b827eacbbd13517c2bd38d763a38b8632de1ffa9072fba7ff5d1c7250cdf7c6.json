@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:diagnostic_token_reserve*/ SELECT public.diagnostic_token_reserve($1,$2,$3,$4,$5)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "diagnostic_token_reserve",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5b827eacbbd13517c2bd38d763a38b8632de1ffa9072fba7ff5d1c7250cdf7c6"
+}

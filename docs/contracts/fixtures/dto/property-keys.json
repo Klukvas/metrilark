@@ -1,0 +1,204 @@
+{
+  "screen": "1-08",
+  "schema": "PropertyKeyList",
+  "cases": [
+    {
+      "id": "property-keys-registry",
+      "title": "Реестр ключей свойств: все статусы и флаги, по убыванию events_7d, при равенстве — по ключу; удалённый ключ виден со статусом deleted, ключ на удержании после restore скрыт, а property_key_hold несёт самое раннее held_at открытых удержаний ключей проекта; лимит проекта не превышен; время прогона задания реестра не хранится — registry_updated_at null",
+      "operation": "listPropertyKeys",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "response": {
+        "items": [
+          {
+            "key": "plan",
+            "status": "allowed",
+            "value_types": [],
+            "events_7d": 18450,
+            "max_daily_cardinality": 4,
+            "flags": {
+              "probable_identifier": false,
+              "high_cardinality": false
+            },
+            "redacted_values_7d": 0,
+            "first_seen_on": "2026-10-20",
+            "last_seen_on": "2026-11-10"
+          },
+          {
+            "key": "session_hash",
+            "status": "allowed",
+            "value_types": [],
+            "events_7d": 18450,
+            "max_daily_cardinality": 8120,
+            "flags": {
+              "probable_identifier": true,
+              "high_cardinality": false
+            },
+            "redacted_values_7d": 3,
+            "first_seen_on": "2026-10-20",
+            "last_seen_on": "2026-11-10"
+          },
+          {
+            "key": "utm_variant",
+            "status": "excluded",
+            "value_types": [],
+            "events_7d": 9200,
+            "max_daily_cardinality": 142000,
+            "flags": {
+              "probable_identifier": true,
+              "high_cardinality": true
+            },
+            "redacted_values_7d": 0,
+            "first_seen_on": "2026-10-20",
+            "last_seen_on": "2026-11-10"
+          },
+          {
+            "key": "coupon",
+            "status": "denied",
+            "value_types": [],
+            "events_7d": 311,
+            "max_daily_cardinality": 57,
+            "flags": {
+              "probable_identifier": false,
+              "high_cardinality": false
+            },
+            "redacted_values_7d": 0,
+            "first_seen_on": "2026-10-20",
+            "last_seen_on": "2026-11-10"
+          },
+          {
+            "key": "customer_email",
+            "status": "deleted",
+            "value_types": [],
+            "events_7d": 120,
+            "max_daily_cardinality": 95,
+            "flags": {
+              "probable_identifier": false,
+              "high_cardinality": false
+            },
+            "redacted_values_7d": 0,
+            "first_seen_on": "2026-10-20",
+            "last_seen_on": "2026-11-02"
+          },
+          {
+            "key": "ab_bucket",
+            "status": "auto_denied",
+            "value_types": [],
+            "events_7d": 44,
+            "max_daily_cardinality": 2,
+            "flags": {
+              "probable_identifier": false,
+              "high_cardinality": false
+            },
+            "redacted_values_7d": 0,
+            "first_seen_on": "2026-11-09",
+            "last_seen_on": "2026-11-10"
+          },
+          {
+            "key": "referral_code",
+            "status": "pending_approval",
+            "value_types": [],
+            "events_7d": 7,
+            "max_daily_cardinality": 7,
+            "flags": {
+              "probable_identifier": false,
+              "high_cardinality": false
+            },
+            "redacted_values_7d": 0,
+            "first_seen_on": "2026-11-10",
+            "last_seen_on": "2026-11-10"
+          }
+        ],
+        "registry_updated_at": null,
+        "over_project_limit": false,
+        "property_key_hold": {
+          "held_at": "2026-11-10T22:15:00Z"
+        }
+      }
+    },
+    {
+      "id": "property-keys-empty",
+      "title": "Реестр ещё пуст: задание реестров не видело ни одного ключа свойства, ключей на удержании нет — property_key_hold null",
+      "operation": "listPropertyKeys",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "environment": "staging",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "response": {
+        "items": [],
+        "registry_updated_at": null,
+        "over_project_limit": false,
+        "property_key_hold": null
+      }
+    },
+    {
+      "id": "property-keys-held",
+      "title": "Ключ свойства на удержании после restore (hold property_key): самого ключа в списке нет, property_key_hold несёт только held_at — кабинет показывает баннер без имени ключа",
+      "operation": "listPropertyKeys",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "environment": "production",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "response": {
+        "items": [
+          {
+            "key": "plan",
+            "status": "allowed",
+            "value_types": [],
+            "events_7d": 18450,
+            "max_daily_cardinality": 4,
+            "flags": {
+              "probable_identifier": false,
+              "high_cardinality": false
+            },
+            "redacted_values_7d": 0,
+            "first_seen_on": "2026-10-20",
+            "last_seen_on": "2026-11-10"
+          },
+          {
+            "key": "session_hash",
+            "status": "allowed",
+            "value_types": [],
+            "events_7d": 18450,
+            "max_daily_cardinality": 8120,
+            "flags": {
+              "probable_identifier": true,
+              "high_cardinality": false
+            },
+            "redacted_values_7d": 3,
+            "first_seen_on": "2026-10-20",
+            "last_seen_on": "2026-11-10"
+          }
+        ],
+        "registry_updated_at": null,
+        "over_project_limit": false,
+        "property_key_hold": {
+          "held_at": "2026-11-11T07:30:00Z"
+        }
+      }
+    }
+  ]
+}

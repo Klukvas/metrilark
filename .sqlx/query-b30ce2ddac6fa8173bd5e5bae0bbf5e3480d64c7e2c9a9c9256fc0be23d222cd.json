@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_maintenance_letter*/ INSERT INTO public.notification_outbox (kind,user_id,recipient_limit_hmac) VALUES ('maintenance.planned',$1,$2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b30ce2ddac6fa8173bd5e5bae0bbf5e3480d64c7e2c9a9c9256fc0be23d222cd"
+}

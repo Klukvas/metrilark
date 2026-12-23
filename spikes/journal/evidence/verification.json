@@ -1,0 +1,161 @@
+{
+  "checked_at_utc": "2026-11-12T18:57:46.302923+00:00",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        "spikes/journal/Cargo.toml",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "observed": ""
+    },
+    {
+      "command": [
+        "cargo",
+        "clippy",
+        "--manifest-path",
+        "spikes/journal/Cargo.toml",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "observed": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s\n"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "spikes/journal/Cargo.toml",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "observed": "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s\n     Running unittests src/main.rs (spikes/journal/target/debug/deps/journal_spike-3fe0a32ddad7e13a)\n"
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--manifest-path",
+        "spikes/journal/Cargo.toml",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "observed": "    Finished `release` profile [optimized] target(s) in 0.03s\n"
+    },
+    {
+      "command": [
+        "spikes/journal/.tools/bin/ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "spikes/journal/coordinator"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "observed": "43 files already formatted\n"
+    },
+    {
+      "command": [
+        "spikes/journal/.tools/bin/ruff",
+        "check",
+        "--no-cache",
+        "spikes/journal/coordinator"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "observed": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "spikes/journal/coordinator",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "observed": "_never_passes (test_review_guards.EvidenceGuardTests.test_empty_or_partial_ddl_inventory_never_passes) ... ok\ntest_idle_backend_successful_commit_is_not_timeout_pass (test_review_guards.EvidenceGuardTests.test_idle_backend_successful_commit_is_not_timeout_pass) ... ok\ntest_post_release_warning_is_not_statement_timeout_success (test_review_guards.EvidenceGuardTests.test_post_release_warning_is_not_statement_timeout_success) ... ok\ntest_real_closed_wire_without_ack_is_allowed_timeout_outcome (test_review_guards.EvidenceGuardTests.test_real_closed_wire_without_ack_is_allowed_timeout_outcome) ... ok\ntest_unknown_outcome_and_nonpositive_identity_are_rejected (test_review_guards.EvidenceGuardTests.test_unknown_outcome_and_nonpositive_identity_are_rejected) ... ok\ntest_wrong_driver_version_substring_is_rejected (test_review_guards.EvidenceGuardTests.test_wrong_driver_version_substring_is_rejected) ... ok\ntest_full_preserves_validator_exit_after_cleanup (test_run.FullExitTests.test_full_preserves_validator_exit_after_cleanup) ... ok\ntest_main_returns_full_status_for_system_exit (test_run.FullExitTests.test_main_returns_full_status_for_system_exit) ... ok\ntest_asserted_pass_cannot_override_contradiction (test_validator.ValidatorTests.test_asserted_pass_cannot_override_contradiction) ... ok\ntest_check_mode_does_not_write_evidence (test_validator.ValidatorTests.test_check_mode_does_not_write_evidence) ... ok\ntest_gap_only_cli_uses_gate_without_any_contradiction (test_validator.ValidatorTests.test_gap_only_cli_uses_gate_without_any_contradiction) ... ok\ntest_inventory_unique_and_complete (test_validator.ValidatorTests.test_inventory_unique_and_complete) ... ok\ntest_missing_precondition_is_invalid (test_validator.ValidatorTests.test_missing_precondition_is_invalid) ... ok\ntest_missing_run_identity_fails (test_validator.ValidatorTests.test_missing_run_identity_fails) ... ok\ntest_skip_never_passes (test_validator.ValidatorTests.test_skip_never_passes) ... ok\ntest_wrong_version_fails_before_predicate (test_validator.ValidatorTests.test_wrong_version_fails_before_predicate) ... ok\n\n----------------------------------------------------------------------\nRan 35 tests in 0.110s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "spikes/journal/coordinator/validate.py",
+        "--check"
+      ],
+      "exit_code": 2,
+      "expected_exit": 2,
+      "observed": "{\"manifest_count\": 55, \"harness_success\": true, \"invalid_ids\": [], \"contradicted_ids\": [\"SYNC_STATEMENT_TIMEOUT\", \"BENCH_BATCH1\", \"BENCH_BATCH10\", \"BENCH_BATCH100\", \"BENCH_4H_BATCH10\", \"BENCH_4H_BATCH100\"], \"coverage_gaps\": [{\"promise\": \"actual downstream restore/dedup with accepted identity\", \"status\": \"NOT_TESTED\", \"owner\": \"3-07\", \"basis\": \"ADR-0001 promise is broader than fake policy; prototype only\"}], \"gate\": \"ADR_REVIEW_REQUIRED\"}"
+    },
+    {
+      "command": "compile43Pythonmoduleswithoutbytecode",
+      "exit_code": 0
+    }
+  ],
+  "runtime_inventory": "55validobservations,49PASS6CONTRADICTED,noinvalid/SKIP",
+  "fresh_bootstrap_audit": "PASS aftercorrectedexplicitinterpreter; exactHBAandschemaseparatedEXECUTEdenial",
+  "full_run_claim": "run.py full was NOT executed asonefreshmonolithicinvocation; phases individually executed",
+  "cleanup": "onlyownprojectcontainers/volumes/networkremoved; latestfixturecleaned",
+  "local_markdown_links": "PASS",
+  "python_modules": 43,
+  "python_unit_tests": 35,
+  "preservation": "exact oldJSON/stderr andoriginalmatchingfreeze archivedbeforeoverwrite; purefiletestsPASS",
+  "coordination": "futurefreezes labelhistoricalreference, currentcoordinationnotinferred; referencefreezeunchanged",
+  "frozen_binary_sha256_verified": "d916aefb44cdbfaa45649dc5be0d38190793613cd3b99c9c7f93a092ddcf771a",
+  "staged_scope": "only spikes/journal/** and docs/reviews/spike-journal.md",
+  "diff_whitespace": "full gitdiff--check PASS without exclusions; raw log bytes losslessly escaped in JSON",
+  "lossless_log_wrappers": [
+    {
+      "path": "spikes/journal/evidence/fresh-bootstrap-failure.json",
+      "original_sha256": "771bc10b714bb153533c82aa851a7f6d27ab490eeb468fc3e5ed394cbd8799c2",
+      "round_trip_against_git9b4bbd8": "PASS"
+    },
+    {
+      "path": "spikes/journal/evidence/fresh-bootstrap-success.json",
+      "original_sha256": "384c7006855e34b48dbf72adf412cf6fafa74fa56fa5c4b768134b3230ce5b30",
+      "round_trip_against_git9b4bbd8": "PASS"
+    }
+  ],
+  "review_checked_at_utc": "2026-11-12T19:19:49.615419+00:00",
+  "post_review_execution": "offline and pure only; no Docker/DB/performance rerun; Cargo/Rust unchanged and prior locked checks retained",
+  "coverage_gap": {
+    "promise": "actual downstream restore/dedup by accepted identity",
+    "status": "NOT_TESTED",
+    "owner": "3-07"
+  },
+  "finding_map": {
+    "finding1": "CLI0/1/2 propagation and cleanup-before-validate puretests",
+    "finding2": "shared full recipe ordering plus README exact complete boundary",
+    "finding3": "offline capturedPGsuffix independentCH/ledgermaps, synthetic acceptedidentity, sourceSHA, actualintegrationNOT_TESTED",
+    "finding4": "independent instability/repeat acceptance, exact topology/phase/warmup/freeze, negativepuretests",
+    "finding5": "confirmedSyncRep/no-wiredeadline orEOFnoACK; falseACK/idle counterexample tests",
+    "finding6": "archive rawbytes beforeparse; future exactfreezeSHA/runid; legacysamebinaryambiguousarchives; unavailablefailclosed",
+    "finding7": "exact versions, positiveintegerIDs, supportedoutcomes and nonvacuousDDLcases",
+    "Parent": "losslessJSONlogwrappers and separate actualdownstream NOT_TESTEDgap"
+  },
+  "historical_immutable_artifacts_verified": 24,
+  "closeout_checked_at_utc": "2026-11-12T19:25:50.883252+00:00",
+  "final_targeted_fixes": {
+    "gap_only_CLI": "exit determined solely by gate; all55PASS+coveragegap+no contradictions still exit2; pure CLI test",
+    "distinct_checkpoint_orders": "two distinct exact swapped2/4 checkpointpairs required; duplicate-first-case pure rejection test",
+    "execution": "offline only; no Docker/database/performance or historical artifact changes"
+  }
+}

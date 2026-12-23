@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_checkout_plan*/ SELECT id,included_events,self_serve FROM public.plan WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "included_events",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "included_events"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "self_serve",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "self_serve"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "01108e9a2889f6068a007aa552063bb69a50e36ad4fb20f66ad77ea0e6275dab"
+}

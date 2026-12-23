@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_login_rotate*/ UPDATE public.auth_session SET revoked_at=now(),revoke_reason='login' WHERE id_hash=$1 AND user_id=$2 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a7a1c2628260abcba88fbdca4349bad7bfae7b92527d042f0e6a5e32875088b7"
+}

@@ -1,0 +1,316 @@
+rule_files:
+  - ../alerting/backup_host.yml
+evaluation_interval: 30s
+tests:
+  - name: a queue at half of the cap alerts
+    interval: 5m
+    input_series:
+      - series: 'pgbackrest_archive_push_queue_bytes{job="node-textfile",instance="main"}'
+        values: '0 1073741824 4294967296 5368709120 5368709120'
+      - series: 'pgbackrest_archive_push_queue_max_bytes{job="node-textfile",instance="main"}'
+        values: '8589934592x4'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: pgbackrest_archive_queue_half
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: pgbackrest_archive_queue_half
+        exp_alerts:
+          - exp_labels: {severity: page, job: node-textfile, instance: main}
+            exp_annotations:
+              summary: "The pgBackRest archive-push queue is at least half of archive-push-queue-max, or its metrics file is older than 15 min"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+      - eval_time: 20m
+        alertname: pgbackrest_archive_queue_half
+        exp_alerts:
+          - exp_labels: {severity: page, job: node-textfile, instance: main}
+            exp_annotations:
+              summary: "The pgBackRest archive-push queue is at least half of archive-push-queue-max, or its metrics file is older than 15 min"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+  - name: a small queue and a drained queue stay quiet
+    interval: 5m
+    input_series:
+      - series: 'pgbackrest_archive_push_queue_bytes{job="node-textfile",instance="main"}'
+        values: '4096 4096 1000000000 4096 4096'
+      - series: 'pgbackrest_archive_push_queue_max_bytes{job="node-textfile",instance="main"}'
+        values: '8589934592x4'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: pgbackrest_archive_queue_half
+        exp_alerts: []
+  - name: a lower cap in the config moves the threshold
+    interval: 5m
+    input_series:
+      - series: 'pgbackrest_archive_push_queue_bytes{job="node-textfile",instance="main"}'
+        values: '1073741824x4'
+      - series: 'pgbackrest_archive_push_queue_max_bytes{job="node-textfile",instance="main"}'
+        values: '1073741824x4'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: pgbackrest_archive_queue_half
+        exp_alerts:
+          - exp_labels: {severity: page, job: node-textfile, instance: main}
+            exp_annotations:
+              summary: "The pgBackRest archive-push queue is at least half of archive-push-queue-max, or its metrics file is older than 15 min"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+  - name: no series stays quiet
+    interval: 5m
+    input_series:
+      - series: 'up{job="node-textfile",instance="main"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: pgbackrest_archive_queue_half
+        exp_alerts: []
+  - name: a metrics file nobody rewrites fires, a fresh one is quiet
+    interval: 1m
+    input_series:
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/pgbackrest_archive_queue.prom"}'
+        values: '0x10 600x60'
+      - series: 'pgbackrest_archive_push_queue_bytes{job="node-textfile",instance="main"}'
+        values: '4096x70'
+      - series: 'pgbackrest_archive_push_queue_max_bytes{job="node-textfile",instance="main"}'
+        values: '8589934592x70'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: pgbackrest_archive_queue_half
+        exp_alerts: []
+      - eval_time: 55m
+        alertname: pgbackrest_archive_queue_half
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "The pgBackRest archive-push queue is at least half of archive-push-queue-max, or its metrics file is older than 15 min"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+  - name: another textfile going stale does not fire this rule
+    interval: 1m
+    input_series:
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/backup_copies.prom"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 55m
+        alertname: pgbackrest_archive_queue_half
+        exp_alerts: []
+  - name: a pgbackrest.prom nobody rewrites fires after 20 min, not before
+    interval: 1m
+    input_series:
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/pgbackrest.prom"}'
+        values: '0x70'
+    alert_rule_test:
+      - {eval_time: 15m, alertname: pgbackrest_metrics_stale, exp_alerts: []}
+      - {eval_time: 20m, alertname: pgbackrest_metrics_stale, exp_alerts: []}
+      - eval_time: 25m
+        alertname: pgbackrest_metrics_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The pgBackRest archive gap metrics file has not been rewritten for 20 min"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#файл-метрик-pgbackrestprom-устарел
+  - name: a fresh pgbackrest.prom stays quiet
+    interval: 1m
+    input_series:
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/pgbackrest.prom"}'
+        values: '0+60x70'
+    alert_rule_test:
+      - {eval_time: 60m, alertname: pgbackrest_metrics_stale, exp_alerts: []}
+  - name: a pgbackrest.prom 19 min old, just under the 20 min limit, stays quiet
+    interval: 1m
+    input_series:
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/pgbackrest.prom"}'
+        values: '-1140+60x70'
+    alert_rule_test:
+      - {eval_time: 60m, alertname: pgbackrest_metrics_stale, exp_alerts: []}
+  - name: pgbackrest.prom fires, then clears when the file is rewritten
+    interval: 1m
+    input_series:
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/pgbackrest.prom"}'
+        values: '0x29 1800+60x40'
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: pgbackrest_metrics_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The pgBackRest archive gap metrics file has not been rewritten for 20 min"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#файл-метрик-pgbackrestprom-устарел
+      - {eval_time: 45m, alertname: pgbackrest_metrics_stale, exp_alerts: []}
+  - name: a short scrape gap of a fresh pgbackrest.prom does not fire
+    interval: 1m
+    input_series:
+      # Samples 31-33 are missing (inside the 5 min lookback); the file keeps being rewritten.
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/pgbackrest.prom"}'
+        values: '0+60x30 _ _ _ 2040+60x40'
+    alert_rule_test:
+      - {eval_time: 32m, alertname: pgbackrest_metrics_stale, exp_alerts: []}
+      - {eval_time: 60m, alertname: pgbackrest_metrics_stale, exp_alerts: []}
+  - name: no pgbackrest.prom series and other stale files stay quiet for the pgbackrest rule
+    interval: 1m
+    input_series:
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/pgbackrest_archive_queue.prom"}'
+        values: '0x70'
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/backup_copies.prom"}'
+        values: '0x70'
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/clickhouse_backup.prom"}'
+        values: '0x70'
+    alert_rule_test:
+      - {eval_time: 60m, alertname: pgbackrest_metrics_stale, exp_alerts: []}
+  - name: a clickhouse_backup.prom older than 26 h fires, a younger one is quiet
+    interval: 1m
+    input_series:
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/clickhouse_backup.prom"}'
+        values: '0x1690'
+    alert_rule_test:
+      - {eval_time: 25h, alertname: clickhouse_backup_metrics_stale, exp_alerts: []}
+      - eval_time: 27h
+        alertname: clickhouse_backup_metrics_stale
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "The ClickHouse backup metrics file has not been rewritten for 26 h"
+              runbook_url: docs/operations/runbooks/backup-rotation-failure.md#файл-метрик-clickhouse_backupprom-устарел
+  - name: a fresh clickhouse_backup.prom stays quiet, also with a stale pgbackrest.prom beside it
+    interval: 1m
+    input_series:
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/clickhouse_backup.prom"}'
+        values: '0+60x1690'
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/pgbackrest.prom"}'
+        values: '0x1690'
+    alert_rule_test:
+      - {eval_time: 27h, alertname: clickhouse_backup_metrics_stale, exp_alerts: []}
+  - name: a short scrape gap of a fresh clickhouse_backup.prom does not fire
+    interval: 1m
+    input_series:
+      - series: 'node_textfile_mtime_seconds{job="node",instance="main",file="/var/lib/node_exporter/textfile/clickhouse_backup.prom"}'
+        values: '0+60x600 _ _ _ 36240+60x1000'
+    alert_rule_test:
+      - {eval_time: 602m, alertname: clickhouse_backup_metrics_stale, exp_alerts: []}
+      - {eval_time: 900m, alertname: clickhouse_backup_metrics_stale, exp_alerts: []}
+  - name: no clickhouse_backup.prom series (a node before its first copy) stays quiet
+    interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="main"}'
+        values: '1x1690'
+    alert_rule_test:
+      - {eval_time: 27h, alertname: clickhouse_backup_metrics_stale, exp_alerts: []}
+  # Tail lag (5-03). The file is rewritten every 5 min, the samples here are
+  # every minute: the value changes at minute 5 and stays.
+  - name: repo1 more than 10 min behind pages, the same lag on repo2 does not
+    interval: 1m
+    input_series:
+      - series: 'pgbackrest_repo_archive_lag_seconds{job="node",instance="main",repo="1"}'
+        values: '0x4 700x30'
+      - series: 'pgbackrest_repo_archive_lag_seconds{job="node",instance="main",repo="2"}'
+        values: '0x34'
+    alert_rule_test:
+      - {eval_time: 4m, alertname: pgbackrest_repo1_lag_page, exp_alerts: []}
+      - eval_time: 10m
+        alertname: pgbackrest_repo1_lag_page
+        exp_alerts:
+          - exp_labels: {severity: page, job: node, instance: main, repo: "1"}
+            exp_annotations:
+              summary: "pgBackRest repo1 is more than 10 min behind the WAL PostgreSQL has due: PITR is at risk"
+              description: "A silent repo2 stops WAL to repo1 as well; WAL still waits in pg_wal until the 8 GiB queue overflows"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+      - {eval_time: 10m, alertname: pgbackrest_repo2_lag_alert, exp_alerts: []}
+  - name: repo2 more than 10 min behind alerts, repo1 level stays quiet
+    interval: 1m
+    input_series:
+      - series: 'pgbackrest_repo_archive_lag_seconds{job="node",instance="main",repo="1"}'
+        values: '0x34'
+      - series: 'pgbackrest_repo_archive_lag_seconds{job="node",instance="main",repo="2"}'
+        values: '0x4 700x30'
+    alert_rule_test:
+      - {eval_time: 4m, alertname: pgbackrest_repo2_lag_alert, exp_alerts: []}
+      - eval_time: 10m
+        alertname: pgbackrest_repo2_lag_alert
+        exp_alerts:
+          - exp_labels: {severity: alert, job: node, instance: main, repo: "2"}
+            exp_annotations:
+              summary: "pgBackRest repo2 is more than 10 min behind the WAL PostgreSQL has due"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#недоступен-repo2
+      - {eval_time: 10m, alertname: pgbackrest_repo1_lag_page, exp_alerts: []}
+  - name: a normal archive cycle and exactly 10 min stay quiet
+    interval: 1m
+    input_series:
+      # Snapshots of a healthy cycle: nothing due, a fresh segment, the worst
+      # 100 s of the arithmetic in the rule comment, nothing again.
+      - series: 'pgbackrest_repo_archive_lag_seconds{job="node",instance="main",repo="1"}'
+        values: '0 20 100 0 45 100 0x10 600x20'
+      - series: 'pgbackrest_repo_archive_lag_seconds{job="node",instance="main",repo="2"}'
+        values: '0 20 100 0 45 100 0x10 600x20'
+    alert_rule_test:
+      - {eval_time: 3m, alertname: pgbackrest_repo1_lag_page, exp_alerts: []}
+      - {eval_time: 30m, alertname: pgbackrest_repo1_lag_page, exp_alerts: []}
+      - {eval_time: 30m, alertname: pgbackrest_repo2_lag_alert, exp_alerts: []}
+  - name: a repo1 lag that recovers clears
+    interval: 1m
+    input_series:
+      - series: 'pgbackrest_repo_archive_lag_seconds{job="node",instance="main",repo="1"}'
+        values: '700x10 0x30'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: pgbackrest_repo1_lag_page
+        exp_alerts:
+          - exp_labels: {severity: page, job: node, instance: main, repo: "1"}
+            exp_annotations:
+              summary: "pgBackRest repo1 is more than 10 min behind the WAL PostgreSQL has due: PITR is at risk"
+              description: "A silent repo2 stops WAL to repo1 as well; WAL still waits in pg_wal until the 8 GiB queue overflows"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+      - {eval_time: 20m, alertname: pgbackrest_repo1_lag_page, exp_alerts: []}
+  - name: a scrape gap of a healthy lag series does not page
+    interval: 1m
+    input_series:
+      # Samples 11-13 are missing (3 min, inside the 5 min lookback).
+      - series: 'pgbackrest_repo_archive_lag_seconds{job="node",instance="main",repo="1"}'
+        values: '100x10 _ _ _ 100x30'
+    alert_rule_test:
+      - {eval_time: 12m, alertname: pgbackrest_repo1_lag_page, exp_alerts: []}
+      - {eval_time: 30m, alertname: pgbackrest_repo1_lag_page, exp_alerts: []}
+  - name: no lag series (the file was never written) stays quiet
+    interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="main"}'
+        values: '1x40'
+    alert_rule_test:
+      - {eval_time: 30m, alertname: pgbackrest_repo1_lag_page, exp_alerts: []}
+      - {eval_time: 30m, alertname: pgbackrest_repo2_lag_alert, exp_alerts: []}
+      - {eval_time: 30m, alertname: pgbackrest_repo_detached_alert, exp_alerts: []}
+      - {eval_time: 30m, alertname: pgbackrest_repo_detached_over_24h_alert, exp_alerts: []}
+  # Detached repository (5-03). Test time starts at Unix 0, so a detach at
+  # second 600 is 24 h old at 24h10m.
+  - name: a detached repo2 alerts at once, and again after 24 h; repo1 in use stays quiet
+    interval: 10m
+    input_series:
+      - series: 'pgbackrest_repo_detached{job="node",instance="main",repo="1"}'
+        values: '0x160'
+      - series: 'pgbackrest_repo_detached{job="node",instance="main",repo="2"}'
+        values: '0 1x159'
+      - series: 'pgbackrest_repo_detached_since_timestamp_seconds{job="node",instance="main",repo="2"}'
+        values: '_ 600x159'
+    alert_rule_test:
+      - {eval_time: 5m, alertname: pgbackrest_repo_detached_alert, exp_alerts: []}
+      - eval_time: 10m
+        alertname: pgbackrest_repo_detached_alert
+        exp_alerts:
+          - exp_labels: {severity: alert, job: node, instance: main, repo: "2"}
+            exp_annotations:
+              summary: "A pgBackRest repository is detached from WAL archiving (host/backup.sh repo-detach)"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#хранилище-выведено-из-архива
+      - {eval_time: 24h, alertname: pgbackrest_repo_detached_over_24h_alert, exp_alerts: []}
+      - eval_time: 24h20m
+        alertname: pgbackrest_repo_detached_over_24h_alert
+        exp_alerts:
+          - exp_labels: {severity: alert, job: node, instance: main, repo: "2"}
+            exp_annotations:
+              summary: "A pgBackRest repository has been detached from WAL archiving for more than 24 h"
+              runbook_url: docs/operations/runbooks/wal-archiving-failing.md#хранилище-выведено-из-архива
+  - name: an attached repository clears both detach alerts
+    interval: 10m
+    input_series:
+      - series: 'pgbackrest_repo_detached{job="node",instance="main",repo="2"}'
+        values: '1x150 0x20'
+      - series: 'pgbackrest_repo_detached_since_timestamp_seconds{job="node",instance="main",repo="2"}'
+        values: '0x150'
+    alert_rule_test:
+      - {eval_time: 26h, alertname: pgbackrest_repo_detached_alert, exp_alerts: []}
+      - {eval_time: 26h, alertname: pgbackrest_repo_detached_over_24h_alert, exp_alerts: []}

@@ -1,0 +1,68 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_billable_rows*/ SELECT organization_id,environment_id,hour_utc,units FROM public.usage_ledger WHERE organization_id=$1 AND hour_utc>=$2 AND hour_utc<$3 AND env_kind=$4 AND bill_class=$5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "environment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "environment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "hour_utc",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "hour_utc"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "units",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "usage_ledger",
+            "name": "units"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ce13298d2a32ce250b6b531ca94e110aa975f69fb4ad89ef9ec16bdb1b7c50e0"
+}

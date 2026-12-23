@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_bounce_error*/ UPDATE public.email_bounce_cursor SET last_error=$2 WHERE provider=$1 AND cursor=$3 AND polled_at IS NOT DISTINCT FROM $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "23639c5722fe21cae91be9d9f3d4a7bb4a8979addcbcc1fcbecc49f1bcb0a7a3"
+}

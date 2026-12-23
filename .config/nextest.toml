@@ -1,0 +1,22 @@
+# cargo-nextest 0.9.151 (ADR-0009). scripts/ci.sh runs `--profile ci`.
+
+[profile.default]
+slow-timeout = { period = "30s", terminate-after = 4 }
+
+[profile.ci]
+# Report every failure in one run instead of stopping at the first.
+fail-fast = false
+# A flaky test is a bug to fix, not to retry away.
+retries = 0
+slow-timeout = { period = "30s", terminate-after = 4 }
+final-status-level = "slow"
+
+# Day builder live tests share fixed ClickHouse `build_tmp.build_*` scratch
+# tables (one build at a time under the product maintenance lock). Serialize
+# them so parallel #[ignore] runs do not DROP/CREATE over each other.
+[test-groups.builder-ch-scratch]
+max-threads = 1
+
+[[profile.ci.overrides]]
+filter = 'binary(builder_live)'
+test-group = 'builder-ch-scratch'

@@ -1,0 +1,4 @@
+# ClickHouse migration identity defaults (overridden by METRILARK__CLICKHOUSE__*).
+url = "http://127.0.0.1:8123"
+user = "metrilark"
+database = "metrilark"

@@ -1,0 +1,12 @@
+# pg_hba of control-pg on the single host (stage 6,
+# docs/plans/stage-6/single-host.md п. 3): common's control-hba without a
+# replica, failover or restore login (cp_replicator, cp_failover and
+# cp_restore match no line, so they are refused everywhere). The operator's
+# CLI login comes only from a one-shot container in control-pg's own network
+# namespace, hence from the loopback. No WireGuard network exists here.
+# TYPE  DATABASE     USER                                              ADDRESS                                              METHOD
+local   all          postgres                                                                                                 peer
+host    metrilark    cp_operator_cli                                   127.0.0.1/32                                         scram-sha-256
+host    all          cp_failover,cp_restore,cp_operator_cli,cp_replicator  ${METRILARK_DATA_COMPOSE_CIDR}                     reject
+host    metrilark    cp_monitor                                        ${METRILARK_DATA_COMPOSE_CIDR}                       scram-sha-256
+host    metrilark    all                                               ${METRILARK_DATA_COMPOSE_CIDR}                       scram-sha-256

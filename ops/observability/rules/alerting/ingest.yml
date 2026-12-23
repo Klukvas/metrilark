@@ -1,0 +1,102 @@
+# Alerting rules of ingestion, Prometheus format (4-08 D-1): promtool checks and
+# tests them, scripts/ci/alert_rules_convert.py turns them into Grafana-managed
+# rules. The alert name is the id of its row in docs/operations/README.md
+# «Алерты». Group intervals are multiples of 10 s, the Grafana scheduler tick.
+groups:
+  - name: ingest
+    interval: 30s
+    rules:
+      - alert: ingest_report_flush_stale
+        # Same 180 s threshold as check_unavailable of the diagnostics screen and
+        # the portfolio; only a live instance counts (a stopped one is another alert).
+        expr: >-
+          (time() - ingest_report_last_success_timestamp > 180)
+          and on (instance) (up{job="ingest"} == 1)
+        for: 1m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Ingest outcome flush has not succeeded for more than 180 s"
+
+      - alert: ingest_control_plane_read_failing
+        # The three record sources of ADR-0001 §13; `budget` belongs to the
+        # budget snapshot rules. Two evaluations 30 s apart must both see
+        # failures, so one failed read does not page.
+        expr: >-
+          sum by (instance) (increase(ingest_cp_read_failures_total{source=~"record|record_queue|record_background"}[30s])) > 0
+        for: 15s
+        labels:
+          severity: page
+        annotations:
+          summary: "Ingestion keeps failing to read the control plane"
+          runbook_url: docs/operations/runbooks/promote-control-plane-journal.md#ingestion-не-читает-control-plane
+
+      - alert: ingest_org_key_share_high
+        # Formula of docs/operations/README.md: only a fresh sampler snapshot
+        # counts, no tenant labels.
+        expr: >-
+          max(ingest_organizations_key_share_warning
+            and (time() <= ingest_key_share_snapshot_valid_until_timestamp_seconds)) > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "An organization holds at least 50 % of the dedup keys"
+
+      - alert: ingest_traffic_anomaly
+        # The sampler's hourly detector (ADR-0004 п. 9: over 10 × p95 and
+        # 50 000, bots over 3 × p95) counts each anomaly it delivers to the
+        # control plane. The counter appears with its first anomaly.
+        expr: >-
+          (increase(budget_sampler_quota_anomalies_delivered_total[1h]) > 0)
+          or (budget_sampler_quota_anomalies_delivered_total
+            unless (budget_sampler_quota_anomalies_delivered_total <= last_over_time(budget_sampler_quota_anomalies_delivered_total[1d] offset 1h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "Traffic anomaly reported for a project: operator review"
+
+      - alert: ingest_4xx_regression
+        # Share of 400 and 401 in the last hour against the share over the
+        # week. At least 20 of them in the hour, the minimum of the SLO
+        # method, so a week without any does not turn one 401 into an alert.
+        expr: >-
+          (
+            sum(rate(ingest_responses_total{status=~"400|401"}[1h]))
+              / sum(rate(ingest_responses_total[1h]))
+            > 3 * (
+              sum(rate(ingest_responses_total{status=~"400|401"}[1w]))
+                / sum(rate(ingest_responses_total[1w]))
+            )
+          )
+          and (sum(increase(ingest_responses_total{status=~"400|401"}[1h])) >= 20)
+        for: 10m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Share of 400 and 401 is more than 3 times the weekly baseline"
+
+      - alert: sdk_seen_flush_stale
+        # As ingest_report_flush_stale, with the 3 h threshold of
+        # sdk_seen/flush.rs ALERT_STALE. The gauge appears with the first
+        # success, so an instance up for the whole 3 h (it was up 3 h ago
+        # too, not just since it started) without it fires as well.
+        expr: >-
+          ((time() - sdk_seen_last_success_timestamp > 10800)
+            and on (instance) (up{job="ingest"} == 1))
+          or ((min_over_time(up{job="ingest"}[3h]) == 1)
+            and on (instance) (up{job="ingest"} offset 3h == 1)
+            unless on (instance) sdk_seen_last_success_timestamp)
+        labels:
+          severity: alert
+        annotations:
+          summary: "SDK version flush has not succeeded for more than 3 h"
+
+      - alert: visitor_salt_destruction_overdue
+        # Every instance that read visitor_salt publishes the gauge and a
+        # standby publishes 0, so the maximum decides (2-27).
+        expr: max(visitor_salt_overdue_seconds) > 900
+        labels:
+          severity: page
+        annotations:
+          summary: "A visitor salt past its destruction time has not been deleted for more than 15 min"
+          runbook_url: docs/operations/runbooks/privacy-reopen.md#ротатор-соли

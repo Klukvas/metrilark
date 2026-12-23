@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_event_insert*/ INSERT INTO public.account_event (user_id,action,hour_utc) VALUES ($1,$2,date_trunc('hour',now()))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cee9977c192a3be4a96c5a1fd639028acef58b76cbf3f7ee19ce04426dcea98d"
+}

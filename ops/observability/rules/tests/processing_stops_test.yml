@@ -1,0 +1,1198 @@
+# Rules of processing_stops.yml (4-08): every alert has a case where it fires
+# and one where it stays quiet. The stop-reason gauges and the event counters
+# also have the case of a series that first appears already non-zero.
+# promtool evaluates at evaluation_interval and starts at time 0, so a stamp of
+# 0 reads as a lag of the whole elapsed time.
+rule_files:
+- ../alerting/processing_stops.yml
+evaluation_interval: 30s
+tests:
+- name: registry snapshot stamped every cycle stays quiet
+  interval: 1m
+  input_series:
+  - series: processing_registry_snapshot_timestamp_seconds{job="worker",instance="worker-1"}
+    values: 0+60x30
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: registry_snapshot_stale
+    exp_alerts: []
+- name: registry snapshot 30 s old is under the limit
+  interval: 1m
+  input_series:
+  - series: processing_registry_snapshot_timestamp_seconds{job="worker",instance="worker-1"}
+    values: -30+60x30
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: registry_snapshot_stale
+    exp_alerts: []
+- name: registry snapshot stamp that stays at 0 since the start fires (worker cannot read the registry)
+  interval: 1m
+  input_series:
+  - series: processing_registry_snapshot_timestamp_seconds{job="worker",instance="worker-1"}
+    values: '0x60'
+  alert_rule_test:
+  - eval_time: 30s
+    alertname: registry_snapshot_stale
+    exp_alerts: []
+  - eval_time: 10m
+    alertname: registry_snapshot_stale
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The deletion registry snapshot in the worker is older than 60 s
+        description: No worker has refreshed the registry snapshot for more than 60 s; the write filter would run on a stale registry. A worker that crashed shows only as a stamp that stops growing.
+- name: 'registry snapshot stamp stops: fires after the limit and the confirmation'
+  interval: 1m
+  input_series:
+  - series: processing_registry_snapshot_timestamp_seconds{job="worker",instance="worker-1"}
+    values: 0+60x5 300x30
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: registry_snapshot_stale
+    exp_alerts: []
+  - eval_time: 9m
+    alertname: registry_snapshot_stale
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The deletion registry snapshot in the worker is older than 60 s
+        description: No worker has refreshed the registry snapshot for more than 60 s; the write filter would run on a stale registry. A worker that crashed shows only as a stamp that stops growing.
+- name: worker that never refreshed (0 from the start) fires
+  interval: 1m
+  input_series:
+  - series: processing_registry_snapshot_timestamp_seconds{job="worker",instance="worker-1"}
+    values: '0x30'
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: registry_snapshot_stale
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The deletion registry snapshot in the worker is older than 60 s
+        description: No worker has refreshed the registry snapshot for more than 60 s; the write filter would run on a stale registry. A worker that crashed shows only as a stamp that stops growing.
+- name: one worker with a fresh stamp keeps the rule quiet while another is stale
+  interval: 1m
+  input_series:
+  - series: processing_registry_snapshot_timestamp_seconds{job="worker",instance="worker-1"}
+    values: '0x30'
+  - series: processing_registry_snapshot_timestamp_seconds{job="worker",instance="worker-2"}
+    values: 0+60x30
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: registry_snapshot_stale
+    exp_alerts: []
+- name: no registry snapshot series at all stays quiet
+  interval: 1m
+  input_series:
+  - series: up{job="worker"}
+    values: 1x30
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: registry_snapshot_stale
+    exp_alerts: []
+- name: 'registry_seq_regression: reasons at 0 from a clean start stay quiet'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="registry_seq_regress"}
+    values: '0x40'
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="safeguard"}
+    values: '0x40'
+  alert_rule_test:
+  - eval_time: 30m
+    alertname: registry_seq_regression
+    exp_alerts: []
+- name: 'registry_seq_regression: reason set to 1 fires and clears 10 min after the process is gone'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="registry_seq_regress"}
+    values: 0x5 1x2 _x40
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="safeguard"}
+    values: 0x5 0x2 _x40
+  alert_rule_test:
+  - eval_time: 4m
+    alertname: registry_seq_regression
+    exp_alerts: []
+  - eval_time: 8m
+    alertname: registry_seq_regression
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: 'The worker stopped: registry_seq of the cursor is ahead of the registry'
+        description: The cursor has acknowledged a registry_seq the control plane no longer has. The worker holds the reason for 35 s and exits, so the alert reads the last 10 min of the series; a process that crashed before it set the gauge is not seen.
+  - eval_time: 15m
+    alertname: registry_seq_regression
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: 'The worker stopped: registry_seq of the cursor is ahead of the registry'
+        description: The cursor has acknowledged a registry_seq the control plane no longer has. The worker holds the reason for 35 s and exits, so the alert reads the last 10 min of the series; a process that crashed before it set the gauge is not seen.
+  - eval_time: 25m
+    alertname: registry_seq_regression
+    exp_alerts: []
+- name: 'registry_seq_regression: series that first appears at 1 (process died after setting it) fires'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="registry_seq_regress"}
+    values: 1x2 _x40
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: registry_seq_regression
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: 'The worker stopped: registry_seq of the cursor is ahead of the registry'
+        description: The cursor has acknowledged a registry_seq the control plane no longer has. The worker holds the reason for 35 s and exits, so the alert reads the last 10 min of the series; a process that crashed before it set the gauge is not seen.
+  - eval_time: 9m
+    alertname: registry_seq_regression
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: 'The worker stopped: registry_seq of the cursor is ahead of the registry'
+        description: The cursor has acknowledged a registry_seq the control plane no longer has. The worker holds the reason for 35 s and exits, so the alert reads the last 10 min of the series; a process that crashed before it set the gauge is not seen.
+  - eval_time: 20m
+    alertname: registry_seq_regression
+    exp_alerts: []
+- name: 'registry_seq_regression: another reason at 1 does not fire it'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="registry_seq_regress"}
+    values: '0x40'
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="safeguard"}
+    values: 0x5 1x2 0x40
+  alert_rule_test:
+  - eval_time: 8m
+    alertname: registry_seq_regression
+    exp_alerts: []
+- name: 'registry_seq_regression: no stop series at all stays quiet'
+  interval: 1m
+  input_series:
+  - series: processing_processed_until_timestamp_seconds{job="worker",instance="worker-1"}
+    values: 0+30x40
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: registry_seq_regression
+    exp_alerts: []
+- name: 'processing_system_invariant: reasons at 0 from a clean start stay quiet'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="system_invariant"}
+    values: '0x40'
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="safeguard"}
+    values: '0x40'
+  alert_rule_test:
+  - eval_time: 30m
+    alertname: processing_system_invariant
+    exp_alerts: []
+- name: 'processing_system_invariant: reason set to 1 fires and clears 10 min after the process is gone'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="system_invariant"}
+    values: 0x5 1x2 _x40
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="safeguard"}
+    values: 0x5 0x2 _x40
+  alert_rule_test:
+  - eval_time: 4m
+    alertname: processing_system_invariant
+    exp_alerts: []
+  - eval_time: 8m
+    alertname: processing_system_invariant
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The worker stopped on a system invariant
+        description: Processing stopped without moving the cursor because versions, epoch or registry disagree. The reason is held for 35 s before the exit and read from the last 10 min; a process that crashed before it set the gauge is not seen. A refused start (mapping_v newer than the worker, unclean ClickHouse, bad checkpoint) sets the same reason before the process exits.
+        runbook_url: docs/operations/runbooks/clickhouse-restore.md
+  - eval_time: 15m
+    alertname: processing_system_invariant
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The worker stopped on a system invariant
+        description: Processing stopped without moving the cursor because versions, epoch or registry disagree. The reason is held for 35 s before the exit and read from the last 10 min; a process that crashed before it set the gauge is not seen. A refused start (mapping_v newer than the worker, unclean ClickHouse, bad checkpoint) sets the same reason before the process exits.
+        runbook_url: docs/operations/runbooks/clickhouse-restore.md
+  - eval_time: 25m
+    alertname: processing_system_invariant
+    exp_alerts: []
+- name: 'processing_system_invariant: series that first appears at 1 (process died after setting it) fires'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="system_invariant"}
+    values: 1x2 _x40
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: processing_system_invariant
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The worker stopped on a system invariant
+        description: Processing stopped without moving the cursor because versions, epoch or registry disagree. The reason is held for 35 s before the exit and read from the last 10 min; a process that crashed before it set the gauge is not seen. A refused start (mapping_v newer than the worker, unclean ClickHouse, bad checkpoint) sets the same reason before the process exits.
+        runbook_url: docs/operations/runbooks/clickhouse-restore.md
+  - eval_time: 9m
+    alertname: processing_system_invariant
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The worker stopped on a system invariant
+        description: Processing stopped without moving the cursor because versions, epoch or registry disagree. The reason is held for 35 s before the exit and read from the last 10 min; a process that crashed before it set the gauge is not seen. A refused start (mapping_v newer than the worker, unclean ClickHouse, bad checkpoint) sets the same reason before the process exits.
+        runbook_url: docs/operations/runbooks/clickhouse-restore.md
+  - eval_time: 20m
+    alertname: processing_system_invariant
+    exp_alerts: []
+- name: 'processing_system_invariant: another reason at 1 does not fire it'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="system_invariant"}
+    values: '0x40'
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="safeguard"}
+    values: 0x5 1x2 0x40
+  alert_rule_test:
+  - eval_time: 8m
+    alertname: processing_system_invariant
+    exp_alerts: []
+- name: 'processing_system_invariant: no stop series at all stays quiet'
+  interval: 1m
+  input_series:
+  - series: processing_processed_until_timestamp_seconds{job="worker",instance="worker-1"}
+    values: 0+30x40
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: processing_system_invariant
+    exp_alerts: []
+- name: 'quarantine_breaker: reasons at 0 from a clean start stay quiet'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="safeguard"}
+    values: '0x40'
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="system_invariant"}
+    values: '0x40'
+  alert_rule_test:
+  - eval_time: 30m
+    alertname: quarantine_breaker
+    exp_alerts: []
+- name: 'quarantine_breaker: reason set to 1 fires and clears 10 min after the process is gone'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="safeguard"}
+    values: 0x5 1x2 _x40
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="system_invariant"}
+    values: 0x5 0x2 _x40
+  alert_rule_test:
+  - eval_time: 4m
+    alertname: quarantine_breaker
+    exp_alerts: []
+  - eval_time: 8m
+    alertname: quarantine_breaker
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The quarantine safeguard stopped the worker
+        description: Too many rows went to quarantine from several projects, so the worker stopped before moving the cursor. The reason is held for 35 s before the exit and read from the last 10 min; a process that crashed before it set the gauge is not seen.
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 15m
+    alertname: quarantine_breaker
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The quarantine safeguard stopped the worker
+        description: Too many rows went to quarantine from several projects, so the worker stopped before moving the cursor. The reason is held for 35 s before the exit and read from the last 10 min; a process that crashed before it set the gauge is not seen.
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 25m
+    alertname: quarantine_breaker
+    exp_alerts: []
+- name: 'quarantine_breaker: series that first appears at 1 (process died after setting it) fires'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="safeguard"}
+    values: 1x2 _x40
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: quarantine_breaker
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The quarantine safeguard stopped the worker
+        description: Too many rows went to quarantine from several projects, so the worker stopped before moving the cursor. The reason is held for 35 s before the exit and read from the last 10 min; a process that crashed before it set the gauge is not seen.
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 9m
+    alertname: quarantine_breaker
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The quarantine safeguard stopped the worker
+        description: Too many rows went to quarantine from several projects, so the worker stopped before moving the cursor. The reason is held for 35 s before the exit and read from the last 10 min; a process that crashed before it set the gauge is not seen.
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 20m
+    alertname: quarantine_breaker
+    exp_alerts: []
+- name: 'quarantine_breaker: another reason at 1 does not fire it'
+  interval: 1m
+  input_series:
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="safeguard"}
+    values: '0x40'
+  - series: processing_stop_reason{job="worker",instance="worker-1",reason="system_invariant"}
+    values: 0x5 1x2 0x40
+  alert_rule_test:
+  - eval_time: 8m
+    alertname: quarantine_breaker
+    exp_alerts: []
+- name: 'quarantine_breaker: no stop series at all stays quiet'
+  interval: 1m
+  input_series:
+  - series: processing_processed_until_timestamp_seconds{job="worker",instance="worker-1"}
+    values: 0+30x40
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: quarantine_breaker
+    exp_alerts: []
+- name: 'quarantine_breaker_one_project: no counter series stays quiet'
+  interval: 1m
+  input_series:
+  - series: up{job="worker"}
+    values: 1x70
+  alert_rule_test:
+  - eval_time: 35m
+    alertname: quarantine_breaker_one_project
+    exp_alerts: []
+- name: 'quarantine_breaker_one_project: counter flat for longer than the window stays quiet'
+  interval: 1m
+  input_series:
+  - series: processing_quarantine_breaker_single_project_total{job="worker",instance="worker-1"}
+    values: 5x70
+  alert_rule_test:
+  - eval_time: 50m
+    alertname: quarantine_breaker_one_project
+    exp_alerts: []
+- name: 'quarantine_breaker_one_project: counter growing inside the window fires'
+  interval: 1m
+  input_series:
+  - series: processing_quarantine_breaker_single_project_total{job="worker",instance="worker-1"}
+    values: 0+1x70
+  alert_rule_test:
+  - eval_time: 35m
+    alertname: quarantine_breaker_one_project
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The quarantine safeguard limit was passed by one project; the worker went on
+        description: At least 90 % of the quarantined rows over the limit come from one project, so the worker did not stop. Counted per packet; a worker that crashed in between is not seen.
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+- name: 'quarantine_breaker_one_project: a single increment fires and clears after the window'
+  interval: 1m
+  input_series:
+  - series: processing_quarantine_breaker_single_project_total{job="worker",instance="worker-1"}
+    values: 0x10 1x70
+  alert_rule_test:
+  - eval_time: 15m
+    alertname: quarantine_breaker_one_project
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The quarantine safeguard limit was passed by one project; the worker went on
+        description: At least 90 % of the quarantined rows over the limit come from one project, so the worker did not stop. Counted per packet; a worker that crashed in between is not seen.
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 33m
+    alertname: quarantine_breaker_one_project
+    exp_alerts: []
+- name: 'quarantine_breaker_one_project: counter born already non-zero fires and clears after the window'
+  interval: 1m
+  input_series:
+  - series: processing_quarantine_breaker_single_project_total{job="worker",instance="worker-1"}
+    values: _x10 7x70
+  alert_rule_test:
+  - eval_time: 12m
+    alertname: quarantine_breaker_one_project
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The quarantine safeguard limit was passed by one project; the worker went on
+        description: At least 90 % of the quarantined rows over the limit come from one project, so the worker did not stop. Counted per packet; a worker that crashed in between is not seen.
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 33m
+    alertname: quarantine_breaker_one_project
+    exp_alerts: []
+- name: 'quarantine_breaker_one_project: a scrape gap on a flat non-zero counter does not make it born again'
+  interval: 1m
+  input_series:
+  - series: processing_quarantine_breaker_single_project_total{job="worker",instance="worker-1"}
+    values: 5x30 _x20 5x100
+  alert_rule_test:
+  - eval_time: 56m
+    alertname: quarantine_breaker_one_project
+    exp_alerts: []
+  - eval_time: 62m
+    alertname: quarantine_breaker_one_project
+    exp_alerts: []
+  - eval_time: 100m
+    alertname: quarantine_breaker_one_project
+    exp_alerts: []
+- name: 'quarantine_breaker_one_project: counter at 0 before a gap and non-zero after it counts as born'
+  interval: 1m
+  input_series:
+  - series: processing_quarantine_breaker_single_project_total{job="worker",instance="worker-1"}
+    values: 0x10 _x40 6x100
+  alert_rule_test:
+  - eval_time: 56m
+    alertname: quarantine_breaker_one_project
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The quarantine safeguard limit was passed by one project; the worker went on
+        description: At least 90 % of the quarantined rows over the limit come from one project, so the worker did not stop. Counted per packet; a worker that crashed in between is not seen.
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 90m
+    alertname: quarantine_breaker_one_project
+    exp_alerts: []
+# Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-50, 8 from 51.
+# At 56 m: the increase window (41, 56] holds only 8s, so increase = 0; the
+# value seen at t-W = 41 m is the last one before it, 5 (minute 30), and
+# 8 > 5, so the born term fires. It clears once t-W reaches 51 (L = 8): 80 m is quiet.
+- name: 'quarantine_breaker_one_project: counter that grew during a gap longer than the window fires, then clears'
+  interval: 1m
+  input_series:
+  - series: processing_quarantine_breaker_single_project_total{job="worker",instance="worker-1"}
+    values: 5x30 _x20 8x100
+  alert_rule_test:
+  - eval_time: 56m
+    alertname: quarantine_breaker_one_project
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The quarantine safeguard limit was passed by one project; the worker went on
+        description: At least 90 % of the quarantined rows over the limit come from one project, so the worker did not stop. Counted per packet; a worker that crashed in between is not seen.
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 80m
+    alertname: quarantine_breaker_one_project
+    exp_alerts: []
+- name: 'registry_unknown_project: no counter series stays quiet'
+  interval: 1m
+  input_series:
+  - series: up{job="worker"}
+    values: 1x160
+  alert_rule_test:
+  - eval_time: 80m
+    alertname: registry_unknown_project
+    exp_alerts: []
+- name: 'registry_unknown_project: counter flat for longer than the window stays quiet'
+  interval: 1m
+  input_series:
+  - series: processing_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 5x160
+  alert_rule_test:
+  - eval_time: 140m
+    alertname: registry_unknown_project
+    exp_alerts: []
+- name: 'registry_unknown_project: counter growing inside the window fires'
+  interval: 1m
+  input_series:
+  - series: processing_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 0+1x160
+  alert_rule_test:
+  - eval_time: 80m
+    alertname: registry_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: Rows arrived for a project_id the control plane does not know
+        description: The worker counts every row of an unknown project_id; after 7 days the id needs a registry entry (ADR-0007 п. 4).
+- name: 'registry_unknown_project: a single increment fires and clears after the window'
+  interval: 1m
+  input_series:
+  - series: processing_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 0x10 1x160
+  alert_rule_test:
+  - eval_time: 15m
+    alertname: registry_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: Rows arrived for a project_id the control plane does not know
+        description: The worker counts every row of an unknown project_id; after 7 days the id needs a registry entry (ADR-0007 п. 4).
+  - eval_time: 78m
+    alertname: registry_unknown_project
+    exp_alerts: []
+- name: 'registry_unknown_project: counter born already non-zero fires and clears after the window'
+  interval: 1m
+  input_series:
+  - series: processing_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: _x10 7x160
+  alert_rule_test:
+  - eval_time: 12m
+    alertname: registry_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: Rows arrived for a project_id the control plane does not know
+        description: The worker counts every row of an unknown project_id; after 7 days the id needs a registry entry (ADR-0007 п. 4).
+  - eval_time: 78m
+    alertname: registry_unknown_project
+    exp_alerts: []
+- name: 'registry_unknown_project: a scrape gap on a flat non-zero counter does not make it born again'
+  interval: 1m
+  input_series:
+  - series: processing_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 5x30 _x80 5x200
+  alert_rule_test:
+  - eval_time: 130m
+    alertname: registry_unknown_project
+    exp_alerts: []
+  - eval_time: 160m
+    alertname: registry_unknown_project
+    exp_alerts: []
+  - eval_time: 220m
+    alertname: registry_unknown_project
+    exp_alerts: []
+- name: 'registry_unknown_project: counter at 0 before a gap and non-zero after it counts as born'
+  interval: 1m
+  input_series:
+  - series: processing_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 0x30 _x80 6x200
+  alert_rule_test:
+  - eval_time: 130m
+    alertname: registry_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: Rows arrived for a project_id the control plane does not know
+        description: The worker counts every row of an unknown project_id; after 7 days the id needs a registry entry (ADR-0007 п. 4).
+  - eval_time: 220m
+    alertname: registry_unknown_project
+    exp_alerts: []
+# Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-110, 8 from 111.
+# At 130 m: the increase window (70, 130] holds only 8s, so increase = 0; the
+# value seen at t-W = 70 m is the last one before it, 5 (minute 30), and
+# 8 > 5, so the born term fires. It clears once t-W reaches 111 (L = 8): 220 m is quiet.
+- name: 'registry_unknown_project: counter that grew during a gap longer than the window fires, then clears'
+  interval: 1m
+  input_series:
+  - series: processing_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 5x30 _x80 8x200
+  alert_rule_test:
+  - eval_time: 130m
+    alertname: registry_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: Rows arrived for a project_id the control plane does not know
+        description: The worker counts every row of an unknown project_id; after 7 days the id needs a registry entry (ADR-0007 п. 4).
+  - eval_time: 220m
+    alertname: registry_unknown_project
+    exp_alerts: []
+# Two instances. worker-1 stops at minute 30 for good with a high value of 500
+# (its last value stays inside the one-day lookup); worker-2 has 5 at minutes
+# 0-30, gap at 31-110, 8 from minute 111 (`_x80` is 80 missing samples). At 130 m: increase sees only worker-2's flat 8s, so it is 0;
+# worker-1 has been stale since minute 36. Per series, worker-2: 8 > 5 (the
+# value seen at t-W = 70 m), so it is born and the rule fires. A sum over both
+# series would compare 8 with 500 + 5 and stay quiet. It clears once t-W
+# reaches 111 (t = 171): 220 m is quiet.
+- name: 'registry_unknown_project: a vanished series with a high value does not hide a rise on the other instance'
+  interval: 1m
+  input_series:
+  - series: processing_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 500x30
+  - series: processing_unknown_project_rows_total{job="worker",instance="worker-2"}
+    values: 5x30 _x80 8x200
+  alert_rule_test:
+  - eval_time: 130m
+    alertname: registry_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: Rows arrived for a project_id the control plane does not know
+        description: The worker counts every row of an unknown project_id; after 7 days the id needs a registry entry (ADR-0007 п. 4).
+  - eval_time: 220m
+    alertname: registry_unknown_project
+    exp_alerts: []
+# Timeline (1 sample per minute): 5 at minutes 0-20, gap at 21-170, 8 from 171.
+# At 200 m: the increase window (80, 200] holds only 8s, so increase = 0; the
+# value seen at t-W = 80 m is the last one before it, 5 (minute 20), and
+# 8 > 5, so the born term is true from 171 m on; `for: 10m` is met at 181 m.
+# It turns false once t-W reaches 171 (t = 291, L = 8): 330 m is quiet.
+- name: 'registry_job_unknown_project: counter that grew during a gap longer than the window fires, then clears'
+  interval: 1m
+  input_series:
+  - series: processing_registry_job_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 5x20 _x150 8x300
+  alert_rule_test:
+  - eval_time: 200m
+    alertname: registry_job_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The registry job skipped rows of a project the control plane does not know
+        description: ClickHouse holds rows of a project_id with no control-plane row, so the registry job drops them for each pass (the other projects are learned as usual). Expected for up to 7 days after a restore from an older control-plane backup; otherwise unexpected.
+        runbook_url: docs/operations/runbooks/registry-job-unknown-project.md
+  - eval_time: 330m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+- name: 'registry_job_unknown_project: counter at 0 since the start stays quiet'
+  interval: 1m
+  input_series:
+  - series: processing_registry_job_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 0x300
+  alert_rule_test:
+  - eval_time: 200m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+- name: 'registry_job_unknown_project: rows dropped by every hourly pass fire after the confirmation'
+  interval: 1m
+  input_series:
+  - series: processing_registry_job_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 0x59 2x59 4x59 6x59 8x59
+  alert_rule_test:
+  - eval_time: 30m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+  - eval_time: 65m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+  - eval_time: 75m
+    alertname: registry_job_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The registry job skipped rows of a project the control plane does not know
+        description: ClickHouse holds rows of a project_id with no control-plane row, so the registry job drops them for each pass (the other projects are learned as usual). Expected for up to 7 days after a restore from an older control-plane backup; otherwise unexpected.
+        runbook_url: docs/operations/runbooks/registry-job-unknown-project.md
+  - eval_time: 200m
+    alertname: registry_job_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The registry job skipped rows of a project the control plane does not know
+        description: ClickHouse holds rows of a project_id with no control-plane row, so the registry job drops them for each pass (the other projects are learned as usual). Expected for up to 7 days after a restore from an older control-plane backup; otherwise unexpected.
+        runbook_url: docs/operations/runbooks/registry-job-unknown-project.md
+- name: 'registry_job_unknown_project: a single pass fires and clears two hours after it'
+  interval: 1m
+  input_series:
+  - series: processing_registry_job_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 0x59 2x300
+  alert_rule_test:
+  - eval_time: 170m
+    alertname: registry_job_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The registry job skipped rows of a project the control plane does not know
+        description: ClickHouse holds rows of a project_id with no control-plane row, so the registry job drops them for each pass (the other projects are learned as usual). Expected for up to 7 days after a restore from an older control-plane backup; otherwise unexpected.
+        runbook_url: docs/operations/runbooks/registry-job-unknown-project.md
+  - eval_time: 190m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+- name: 'registry_job_unknown_project: counter born already non-zero fires and clears after the window'
+  interval: 1m
+  input_series:
+  - series: processing_registry_job_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: _x10 7x300
+  alert_rule_test:
+  - eval_time: 15m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+  - eval_time: 25m
+    alertname: registry_job_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The registry job skipped rows of a project the control plane does not know
+        description: ClickHouse holds rows of a project_id with no control-plane row, so the registry job drops them for each pass (the other projects are learned as usual). Expected for up to 7 days after a restore from an older control-plane backup; otherwise unexpected.
+        runbook_url: docs/operations/runbooks/registry-job-unknown-project.md
+  - eval_time: 100m
+    alertname: registry_job_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The registry job skipped rows of a project the control plane does not know
+        description: ClickHouse holds rows of a project_id with no control-plane row, so the registry job drops them for each pass (the other projects are learned as usual). Expected for up to 7 days after a restore from an older control-plane backup; otherwise unexpected.
+        runbook_url: docs/operations/runbooks/registry-job-unknown-project.md
+  - eval_time: 150m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+- name: 'registry_job_unknown_project: a scrape gap on a flat non-zero counter does not make it born again'
+  interval: 1m
+  input_series:
+  - series: processing_registry_job_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 5x129 _x39 5x300
+  alert_rule_test:
+  - eval_time: 200m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+  - eval_time: 280m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+  - eval_time: 300m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+- name: 'registry_job_unknown_project: counter at 0 before a long outage and non-zero after it counts as born'
+  interval: 1m
+  input_series:
+  - series: processing_registry_job_unknown_project_rows_total{job="worker",instance="worker-1"}
+    values: 0x59 _x179 6x300
+  alert_rule_test:
+  - eval_time: 235m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+  - eval_time: 245m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+  - eval_time: 255m
+    alertname: registry_job_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The registry job skipped rows of a project the control plane does not know
+        description: ClickHouse holds rows of a project_id with no control-plane row, so the registry job drops them for each pass (the other projects are learned as usual). Expected for up to 7 days after a restore from an older control-plane backup; otherwise unexpected.
+        runbook_url: docs/operations/runbooks/registry-job-unknown-project.md
+  - eval_time: 350m
+    alertname: registry_job_unknown_project
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The registry job skipped rows of a project the control plane does not know
+        description: ClickHouse holds rows of a project_id with no control-plane row, so the registry job drops them for each pass (the other projects are learned as usual). Expected for up to 7 days after a restore from an older control-plane backup; otherwise unexpected.
+        runbook_url: docs/operations/runbooks/registry-job-unknown-project.md
+  - eval_time: 365m
+    alertname: registry_job_unknown_project
+    exp_alerts: []
+- name: 'quarantine_rate_high: no counter series stays quiet'
+  interval: 1m
+  input_series:
+  - series: up{job="worker"}
+    values: 1x120
+  alert_rule_test:
+  - eval_time: 90m
+    alertname: quarantine_rate_high
+    exp_alerts: []
+- name: 'quarantine_rate_high: 50 rows born inside the hour stays quiet'
+  interval: 1m
+  input_series:
+  - series: processing_quarantined_rows_total{job="worker",instance="worker-1"}
+    values: 0+10x5 50x120
+  alert_rule_test:
+  - eval_time: 30m
+    alertname: quarantine_rate_high
+    exp_alerts: []
+- name: 'quarantine_rate_high: counter born already above 100 fires (increase alone sees nothing)'
+  interval: 1m
+  input_series:
+  - series: processing_quarantined_rows_total{job="worker",instance="worker-1"}
+    values: _x5 150x120
+  alert_rule_test:
+  - eval_time: 8m
+    alertname: quarantine_rate_high
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: More than 100 rows went to quarantine in the last hour
+        description: 'Rows are counted when their packet''s checkpoint is written, so a packet retried after a ClickHouse failure may count twice. A series born inside the hour counts whole: increase() alone would drop its first jump.'
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+- name: 'quarantine_rate_high: born at 150 then growing by 1 still counts the first jump'
+  interval: 1m
+  input_series:
+  - series: processing_quarantined_rows_total{job="worker",instance="worker-1"}
+    values: _x5 150 151 152x120
+  alert_rule_test:
+  - eval_time: 10m
+    alertname: quarantine_rate_high
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: More than 100 rows went to quarantine in the last hour
+        description: 'Rows are counted when their packet''s checkpoint is written, so a packet retried after a ClickHouse failure may count twice. A series born inside the hour counts whole: increase() alone would drop its first jump.'
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+- name: 'quarantine_rate_high: old counter growing by 150 in the hour fires'
+  interval: 1m
+  input_series:
+  - series: processing_quarantined_rows_total{job="worker",instance="worker-1"}
+    values: 1000x80 1000+30x5 1150x40
+  alert_rule_test:
+  - eval_time: 90m
+    alertname: quarantine_rate_high
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: More than 100 rows went to quarantine in the last hour
+        description: 'Rows are counted when their packet''s checkpoint is written, so a packet retried after a ClickHouse failure may count twice. A series born inside the hour counts whole: increase() alone would drop its first jump.'
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+- name: 'quarantine_rate_high: old counter growing by 50 in the hour stays quiet'
+  interval: 1m
+  input_series:
+  - series: processing_quarantined_rows_total{job="worker",instance="worker-1"}
+    values: 1000x80 1000+10x5 1050x40
+  alert_rule_test:
+  - eval_time: 90m
+    alertname: quarantine_rate_high
+    exp_alerts: []
+- name: 'quarantine_rate_high: old counter growth leaves the hour and clears'
+  interval: 1m
+  input_series:
+  - series: processing_quarantined_rows_total{job="worker",instance="worker-1"}
+    values: 1000x80 1000+30x5 1150x120
+  alert_rule_test:
+  - eval_time: 90m
+    alertname: quarantine_rate_high
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: More than 100 rows went to quarantine in the last hour
+        description: 'Rows are counted when their packet''s checkpoint is written, so a packet retried after a ClickHouse failure may count twice. A series born inside the hour counts whole: increase() alone would drop its first jump.'
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 150m
+    alertname: quarantine_rate_high
+    exp_alerts: []
+- name: 'quarantine_rate_high: two workers add up'
+  interval: 1m
+  input_series:
+  - series: processing_quarantined_rows_total{job="worker",instance="worker-1"}
+    values: 1000x80 1000+30x5 1090x60
+  - series: processing_quarantined_rows_total{job="worker",instance="worker-2"}
+    values: 500x80 500+10x5 550x60
+  alert_rule_test:
+  - eval_time: 90m
+    alertname: quarantine_rate_high
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: More than 100 rows went to quarantine in the last hour
+        description: 'Rows are counted when their packet''s checkpoint is written, so a packet retried after a ClickHouse failure may count twice. A series born inside the hour counts whole: increase() alone would drop its first jump.'
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+- name: 'quarantine_nonempty: empty quarantine stays quiet'
+  interval: 1m
+  input_series:
+  - series: processing_quarantine_rows{job="worker",instance="worker-1"}
+    values: '0x30'
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: quarantine_nonempty
+    exp_alerts: []
+- name: 'quarantine_nonempty: any row fires'
+  interval: 1m
+  input_series:
+  - series: processing_quarantine_rows{job="worker",instance="worker-1"}
+    values: 0x5 3x30
+  alert_rule_test:
+  - eval_time: 4m
+    alertname: quarantine_nonempty
+    exp_alerts: []
+  - eval_time: 10m
+    alertname: quarantine_nonempty
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The quarantine table is not empty
+        description: At least one row sits in quarantine (read every 5 min). Rows leave by the 14-day TTL or by reprocessing.
+- name: 'quarantine_nonempty: one worker with a row is enough'
+  interval: 1m
+  input_series:
+  - series: processing_quarantine_rows{job="worker",instance="worker-1"}
+    values: '0x30'
+  - series: processing_quarantine_rows{job="worker",instance="worker-2"}
+    values: 2x30
+  alert_rule_test:
+  - eval_time: 10m
+    alertname: quarantine_nonempty
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The quarantine table is not empty
+        description: At least one row sits in quarantine (read every 5 min). Rows leave by the 14-day TTL or by reprocessing.
+- name: 'quarantine_nonempty: no state series yet stays quiet'
+  interval: 1m
+  input_series:
+  - series: up{job="worker"}
+    values: 1x30
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: quarantine_nonempty
+    exp_alerts: []
+- name: 'quarantine_oldest_7d: oldest row 8 days old fires'
+  interval: 1h
+  input_series:
+  - series: processing_quarantine_oldest_accepted_timestamp_seconds{job="worker",instance="worker-1"}
+    values: 100x200
+  alert_rule_test:
+  - eval_time: 191h
+    alertname: quarantine_oldest_7d
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The oldest quarantine row was accepted more than 7 days ago
+        description: Age is counted from accepted_at, not from the insert into quarantine, so the alert may fire earlier than the row has been waiting. The stamp is 0 when the table is empty and is then ignored.
+- name: 'quarantine_oldest_7d: oldest row 6.8 days old stays quiet'
+  interval: 1h
+  input_series:
+  - series: processing_quarantine_oldest_accepted_timestamp_seconds{job="worker",instance="worker-1"}
+    values: 100000x200
+  alert_rule_test:
+  - eval_time: 163h
+    alertname: quarantine_oldest_7d
+    exp_alerts: []
+- name: 'quarantine_oldest_7d: empty quarantine (0) is ignored'
+  interval: 1h
+  input_series:
+  - series: processing_quarantine_oldest_accepted_timestamp_seconds{job="worker",instance="worker-1"}
+    values: '0x200'
+  alert_rule_test:
+  - eval_time: 191h
+    alertname: quarantine_oldest_7d
+    exp_alerts: []
+- name: 'quarantine_oldest_7d: an old row on one worker fires although another reads empty'
+  interval: 1h
+  input_series:
+  - series: processing_quarantine_oldest_accepted_timestamp_seconds{job="worker",instance="worker-1"}
+    values: '0x200'
+  - series: processing_quarantine_oldest_accepted_timestamp_seconds{job="worker",instance="worker-2"}
+    values: 100x200
+  alert_rule_test:
+  - eval_time: 191h
+    alertname: quarantine_oldest_7d
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The oldest quarantine row was accepted more than 7 days ago
+        description: Age is counted from accepted_at, not from the insert into quarantine, so the alert may fire earlier than the row has been waiting. The stamp is 0 when the table is empty and is then ignored.
+- name: 'quarantine_oldest_7d: no stamp series stays quiet'
+  interval: 1h
+  input_series:
+  - series: up{job="worker"}
+    values: 1x200
+  alert_rule_test:
+  - eval_time: 191h
+    alertname: quarantine_oldest_7d
+    exp_alerts: []
+- name: 'worker_crash_restarts: mode 0 and no entries stays quiet'
+  interval: 1m
+  input_series:
+  - series: processing_single_row_mode{job="worker",instance="worker-1"}
+    values: '0x60'
+  alert_rule_test:
+  - eval_time: 40m
+    alertname: worker_crash_restarts
+    exp_alerts: []
+- name: 'worker_crash_restarts: no series at all stays quiet'
+  interval: 1m
+  input_series:
+  - series: up{job="worker"}
+    values: 1x60
+  alert_rule_test:
+  - eval_time: 40m
+    alertname: worker_crash_restarts
+    exp_alerts: []
+- name: 'worker_crash_restarts: mode 1 fires and clears 15 min after it ends'
+  interval: 1m
+  input_series:
+  - series: processing_single_row_mode{job="worker",instance="worker-1"}
+    values: 0x3 1x5 0x60
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: worker_crash_restarts
+    exp_alerts: []
+  - eval_time: 10m
+    alertname: worker_crash_restarts
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The worker crashed three times at one position and went to single-row mode
+        description: 'A crashing process is only partly visible to a metric: the mode is read back from the journal after the restart, so the alert fires once a process has survived to the next packet, and a worker that dies before reaching the next packet is not seen by this rule. Second runbook: docs/operations/runbooks/clickhouse-unavailable.md (a worker that restarts because ClickHouse is down).'
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 20m
+    alertname: worker_crash_restarts
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The worker crashed three times at one position and went to single-row mode
+        description: 'A crashing process is only partly visible to a metric: the mode is read back from the journal after the restart, so the alert fires once a process has survived to the next packet, and a worker that dies before reaching the next packet is not seen by this rule. Second runbook: docs/operations/runbooks/clickhouse-unavailable.md (a worker that restarts because ClickHouse is down).'
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 30m
+    alertname: worker_crash_restarts
+    exp_alerts: []
+- name: 'worker_crash_restarts: gauge that first appears at 1 fires'
+  interval: 1m
+  input_series:
+  - series: processing_single_row_mode{job="worker",instance="worker-1"}
+    values: 1x5 _x60
+  alert_rule_test:
+  - eval_time: 3m
+    alertname: worker_crash_restarts
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The worker crashed three times at one position and went to single-row mode
+        description: 'A crashing process is only partly visible to a metric: the mode is read back from the journal after the restart, so the alert fires once a process has survived to the next packet, and a worker that dies before reaching the next packet is not seen by this rule. Second runbook: docs/operations/runbooks/clickhouse-unavailable.md (a worker that restarts because ClickHouse is down).'
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+- name: 'worker_crash_restarts: entry counter born inside the window fires while the gauge is still 0'
+  interval: 1m
+  input_series:
+  - series: processing_single_row_mode{job="worker",instance="worker-1"}
+    values: '0x60'
+  - series: processing_worker_restart_single_row_total{job="worker",instance="worker-1"}
+    values: _x5 1x60
+  alert_rule_test:
+  - eval_time: 8m
+    alertname: worker_crash_restarts
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The worker crashed three times at one position and went to single-row mode
+        description: 'A crashing process is only partly visible to a metric: the mode is read back from the journal after the restart, so the alert fires once a process has survived to the next packet, and a worker that dies before reaching the next packet is not seen by this rule. Second runbook: docs/operations/runbooks/clickhouse-unavailable.md (a worker that restarts because ClickHouse is down).'
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+  - eval_time: 40m
+    alertname: worker_crash_restarts
+    exp_alerts: []
+- name: 'worker_crash_restarts: entry counter growing from an old value fires'
+  interval: 1m
+  input_series:
+  - series: processing_single_row_mode{job="worker",instance="worker-1"}
+    values: '0x80'
+  - series: processing_worker_restart_single_row_total{job="worker",instance="worker-1"}
+    values: 2x40 3x40
+  alert_rule_test:
+  - eval_time: 30m
+    alertname: worker_crash_restarts
+    exp_alerts: []
+  - eval_time: 45m
+    alertname: worker_crash_restarts
+    exp_alerts:
+    - exp_labels:
+        severity: page
+      exp_annotations:
+        summary: The worker crashed three times at one position and went to single-row mode
+        description: 'A crashing process is only partly visible to a metric: the mode is read back from the journal after the restart, so the alert fires once a process has survived to the next packet, and a worker that dies before reaching the next packet is not seen by this rule. Second runbook: docs/operations/runbooks/clickhouse-unavailable.md (a worker that restarts because ClickHouse is down).'
+        runbook_url: docs/operations/runbooks/quarantine-reprocess.md
+- name: 'day_builder_lag: stamped every minute stays quiet'
+  interval: 1m
+  input_series:
+  - series: day_builder_caught_up_timestamp_seconds{job="worker",instance="worker-1"}
+    values: 0+60x200
+  alert_rule_test:
+  - eval_time: 120m
+    alertname: day_builder_lag
+    exp_alerts: []
+- name: 'day_builder_lag: stamp stops: fires after an hour and the confirmation'
+  interval: 1m
+  input_series:
+  - series: day_builder_caught_up_timestamp_seconds{job="worker",instance="worker-1"}
+    values: 0+60x80 4800x200
+  alert_rule_test:
+  - eval_time: 100m
+    alertname: day_builder_lag
+    exp_alerts: []
+  - eval_time: 155m
+    alertname: day_builder_lag
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The day builder has not caught up for more than 1 h
+        description: 'No ordinary pass has finished with nothing left over for more than an hour: the builder is paused (deletion runner, maintenance), another process holds the leader, the per-run cap leaves days behind, or the passes fail (ADR-0006 п. 6).'
+- name: 'day_builder_lag: builder that never catches up after a start fires after the full threshold, not before'
+  interval: 1m
+  input_series:
+  - series: day_builder_caught_up_timestamp_seconds{job="worker",instance="worker-1"}
+    values: _x50 3000x200
+  alert_rule_test:
+  - eval_time: 100m
+    alertname: day_builder_lag
+    exp_alerts: []
+  - eval_time: 115m
+    alertname: day_builder_lag
+    exp_alerts: []
+  - eval_time: 125m
+    alertname: day_builder_lag
+    exp_alerts:
+    - exp_labels:
+        severity: alert
+      exp_annotations:
+        summary: The day builder has not caught up for more than 1 h
+        description: 'No ordinary pass has finished with nothing left over for more than an hour: the builder is paused (deletion runner, maintenance), another process holds the leader, the per-run cap leaves days behind, or the passes fail (ADR-0006 п. 6).'
+- name: 'day_builder_lag: one worker caught up keeps it quiet while another is stuck'
+  interval: 1m
+  input_series:
+  - series: day_builder_caught_up_timestamp_seconds{job="worker",instance="worker-1"}
+    values: '0x200'
+  - series: day_builder_caught_up_timestamp_seconds{job="worker",instance="worker-2"}
+    values: 0+60x200
+  alert_rule_test:
+  - eval_time: 120m
+    alertname: day_builder_lag
+    exp_alerts: []
+- name: 'day_builder_lag: no stamp series stays quiet'
+  interval: 1m
+  input_series:
+  - series: up{job="worker"}
+    values: 1x200
+  alert_rule_test:
+  - eval_time: 120m
+    alertname: day_builder_lag
+    exp_alerts: []
+# Timeline (1 sample per minute): 500 at minutes 0-30, gap at 31-98, 500 from 99.
+# At 105 m: the last value before t-W = 45 m is 500 (minute 30), and 500 <= 500,
+# so the born term is false; the increase window holds only 500s, increase = 0.
+# At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+# fell into the gap and called the flat counter born again.
+- name: 'quarantine_rate_high: a scrape gap on a flat series stays quiet'
+  interval: 1m
+  input_series:
+  - series: 'processing_quarantined_rows_total{job="worker",instance="worker-1"}'
+    values: '500x30 _x68 500x80'
+  alert_rule_test:
+  - {eval_time: 105m, alertname: quarantine_rate_high, exp_alerts: []}
+  - {eval_time: 170m, alertname: quarantine_rate_high, exp_alerts: []}
+# Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-53, 5 from 54.
+# At 60 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+# so the born term is false; the increase window holds only 5s, increase = 0.
+# At 80 m t-W = 65 m is past the gap: same answer. The old instant lookup at 45 m
+# fell into the gap and called the flat counter born again.
+- name: 'worker_crash_restarts: a scrape gap on a flat series stays quiet'
+  interval: 1m
+  input_series:
+  - series: 'processing_worker_restart_single_row_total{job="worker",instance="worker-1"}'
+    values: '5x30 _x23 5x35'
+  alert_rule_test:
+  - {eval_time: 60m, alertname: worker_crash_restarts, exp_alerts: []}
+  - {eval_time: 80m, alertname: worker_crash_restarts, exp_alerts: []}

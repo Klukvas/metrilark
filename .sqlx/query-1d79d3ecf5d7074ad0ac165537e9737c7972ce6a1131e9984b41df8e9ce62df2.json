@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:reconcile_registry_present*/ SELECT registry_seq,id FROM public.deletion_registry WHERE registry_seq>=1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "registry_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "registry_seq"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "1d79d3ecf5d7074ad0ac165537e9737c7972ce6a1131e9984b41df8e9ce62df2"
+}

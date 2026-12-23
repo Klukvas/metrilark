@@ -1,0 +1,1 @@
+TRUNCATE TABLE agg_day

@@ -1,0 +1,7 @@
+start 2026-12-19T23:13:24Z e2e-live/staging-smoke.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/staging-smoke.live.spec.ts:77:1 › staging stand: demo site pageview reaches getOverview of its project
+  1 passed (2.0s)
+exit 0 end 2026-12-19T23:13:26Z

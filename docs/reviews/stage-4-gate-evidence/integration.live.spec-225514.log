@@ -1,0 +1,7 @@
+start 2026-12-19T22:55:14Z e2e-live/integration.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/integration.live.spec.ts:165:1 › live connection: a new project with the demo domain reaches «События принимаются» through a diagnostic token
+  1 passed (9.0s)
+exit 0 end 2026-12-19T22:55:24Z

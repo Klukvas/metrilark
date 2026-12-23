@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:usage_mirror_flush_latest*/ SELECT flushed_at FROM public.quota_mirror_flush WHERE flushed_at IS NOT NULL ORDER BY flushed_at DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "flushed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "quota_mirror_flush",
+            "name": "flushed_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "215729245b174629c9c0d8a4279c4bdf1e2dcf951890b91d3396a8f942487552"
+}

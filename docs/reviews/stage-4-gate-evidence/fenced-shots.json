@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-20T01:07:35.015Z",
+  "shots": [
+    {
+      "width": 390,
+      "theme": "light",
+      "url": "https://app.metrilark.localhost:65188/o/org_01ma8b056zfp58v29t045g8cc5/projects",
+      "fencedTextCount": 0,
+      "linksInSection": 0,
+      "main": "Организация удаляется. |  | Отменить удаление уже нельзя. Подробнее об удалении |  | Все проекты организации |  | Проекты | Сегодня | 7 дней | 31 день | 90 дней | 12 месяцев |  | Период: 2026-12-14 — 2026-12-20 по календарю браузера |  | Свои даты | Сравнить с прошлым периодом | Среда | Production | Staging |  | Отчёт сейчас недоступен |  | Не удалось загрузить данные. | Повторить"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "url": "https://app.metrilark.localhost:65188/o/org_01ma8b056zfp58v29t045g8cc5/projects",
+      "fencedTextCount": 0,
+      "linksInSection": 0,
+      "main": "Организация удаляется. |  | Отменить удаление уже нельзя. Подробнее об удалении |  | Все проекты организации |  | Проекты | Сегодня | 7 дней | 31 день | 90 дней | 12 месяцев |  | Период: 2026-12-14 — 2026-12-20 по календарю браузера |  | Свои даты | Сравнить с прошлым периодом | Среда | Production | Staging |  | Отчёт сейчас недоступен |  | Не удалось загрузить данные. | Повторить"
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "url": "https://app.metrilark.localhost:65188/o/org_01ma8b056zfp58v29t045g8cc5/projects",
+      "fencedTextCount": 0,
+      "linksInSection": 0,
+      "main": "Организация удаляется. |  | Отменить удаление уже нельзя. Подробнее об удалении |  | Все проекты организации |  | Проекты | Сегодня | 7 дней | 31 день | 90 дней | 12 месяцев |  | Период: 2026-12-14 — 2026-12-20 по календарю браузера |  | Свои даты | Сравнить с прошлым периодом | Среда | Production | Staging |  | Отчёт сейчас недоступен |  | Не удалось загрузить данные. | Повторить"
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "url": "https://app.metrilark.localhost:65188/o/org_01ma8b056zfp58v29t045g8cc5/projects",
+      "fencedTextCount": 0,
+      "linksInSection": 0,
+      "main": "Организация удаляется. |  | Отменить удаление уже нельзя. Подробнее об удалении |  | Все проекты организации |  | Проекты | Сегодня | 7 дней | 31 день | 90 дней | 12 месяцев |  | Период: 2026-12-14 — 2026-12-20 по календарю браузера |  | Свои даты | Сравнить с прошлым периодом | Среда | Production | Staging |  | Отчёт сейчас недоступен |  | Не удалось загрузить данные. | Повторить"
+    }
+  ],
+  "projectDeletion": {
+    "status": 409,
+    "body": "{\"code\":\"organization_deleting\",\"message\":\"Request could not be completed\",\"request_id\":\"5ff9f182-b033-43d5-9119-26a8d0ba9769\"}"
+  },
+  "organizationDeletion": {
+    "status": 200,
+    "body": "{\"backups_expire_by\":null,\"cancel_pending_at\":null,\"completed_at\":null,\"fenced_at\":\"2026-12-20T01:07:16.152174Z\",\"live_purge_deadline\":\"2026-12-22T01:07:16.152174Z\",\"purge_after\":\"2026-12-20T01:07:16.152174Z\",\"requested_at\":\"2026-12-19T23:46:47.499402Z\",\"requested_by\":{\"kind\":\"user\",\"name\":null,\"user_deleted\":false,\"user_id\":\"usr_01ma8b053ne4vrs7svqntzfkc5\"},\"state\":\"deleting.purging\",\"target\":{\"id\":\"org_01ma8b056zfp58v29t045g8cc5\",\"type\":\"organization\"}}"
+  }
+}

@@ -1,0 +1,51 @@
+[package]
+name = "metrilark-cli"
+description = "Operator CLI; control-plane migrations and future command entry points"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "metrilark"
+path = "src/main.rs"
+
+[features]
+# E4 (2-01 S4) only: lets the journal guard read its scaled return/sampler
+# bounds from the environment. Never part of a release build; such a build
+# refuses production or an unset METRILARK__ENV (G-26, metrilark-core).
+# Forwarded to every hook crate the binary links, as
+# scripts/ci/release_features.py checks (4-08 S5).
+test-hooks = ["metrilark-core/test-hooks", "metrilark-ingestion/test-hooks", "metrilark-processing/test-hooks", "metrilark-ops/test-hooks"]
+# The `fake` payment provider (4-04). A build with it starts only with
+# METRILARK__ENV = test or staging-local (journal-guard), and never ships: see
+# scripts/ci/release_features.py.
+# Also the dry-run fencing provider of `failover run` / `rejoin` (4-08 P3a,
+# decision D5), compiled into metrilark-ops only with it.
+fake-providers = ["metrilark-storage/fake-providers", "metrilark-core/fake-providers", "metrilark-ops/fake-providers"]
+
+[dependencies]
+uuid.workspace = true
+chrono.workspace = true
+config.workspace = true
+metrilark-core.workspace = true
+metrilark-ingestion.workspace = true
+metrilark-ops = { path = "../ops" }
+metrilark-processing = { path = "../processing" }
+# The guard's loopback /metrics: the services' recorder and ops router (4-08 D-4).
+metrilark-server.workspace = true
+metrilark-storage.workspace = true
+secrecy = { workspace = true }
+serde_json.workspace = true
+# `sync`: the stop signal of the guard's ops listener.
+tokio = { workspace = true, features = ["sync"] }
+tracing.workspace = true
+
+[dev-dependencies]
+metrics.workspace = true
+# The control-plane fixture of the storage live tests (`tests/lifecycle_live`).
+sqlx = { workspace = true, features = ["uuid"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_sdk_version_seen_delete*/ DELETE FROM public.sdk_version_seen WHERE last_seen_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "349e2124a02d34012e3e75f471389092a9121f4c4d91736381fd46295cc329db"
+}

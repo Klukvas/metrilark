@@ -1,0 +1,60 @@
+import type { Metric } from "@/lib/reports/types";
+
+export const METRIC_LABELS: Readonly<Record<Metric["key"], string>> = {
+  visitors: "Посетители", visits: "Визиты", pageviews: "Просмотры", events: "События", server_events: "Серверные события",
+  views_per_visit: "Просмотры за визит", bounce_rate: "Отказы", visit_duration: "Длительность визита", conversion_rate: "Конверсия", goal_events: "Достижения цели",
+};
+/** A rate or average whose denominator is under 30 (metrics.md, «Формат значений»). */
+export const LOW_SAMPLE_NOTE = "Мало данных: меньше 30 в знаменателе";
+const REASONS: Readonly<Record<string, string>> = {
+  data_unavailable: "Данные недоступны", no_baseline: "Нет базы для сравнения", incomplete_baseline: "Неполная база для сравнения",
+  no_denominator: "Нет данных для расчёта", no_visitor_identity: "Нет идентификатора посетителя", timezone_differs_from_project: "Недоступно в другом часовом поясе",
+  not_available_for_other: "Недоступно для остальных", suppressed: "Скрыто",
+};
+export const reasonLabel = (reason: string | undefined): string => REASONS[reason ?? ""] ?? "Данные недоступны";
+const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
+const integer = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+const decimal = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const exactNumber = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 8 });
+function PrecisionValue({ label, exact }: { readonly label: string; readonly exact: string }) {
+  const rounded = label !== exact;
+  return <span className="precise-value" role={rounded ? "group" : undefined} tabIndex={rounded ? 0 : undefined} title={rounded ? `Точно: ${exact}` : undefined} aria-label={rounded ? `${label}; точное значение: ${exact}` : undefined}>
+    {label}{rounded ? <span aria-hidden="true" className="exact-value text-xs font-normal text-text-secondary">Точно: {exact}</span> : null}
+  </span>;
+}
+function exactValue(value: number, unit: string): string {
+  return unit === "fraction" ? `${exactNumber.format(value * 100)} %` : `${exactNumber.format(value)}${unit === "seconds" ? " с" : ""}`;
+}
+function changeLabels(value: number, kind: Metric["change_kind"]): { label: string; exact: string } {
+  const sign = value > 0 ? "+" : "";
+  const unit = kind === "absolute" ? "п.п." : "%";
+  return { label: `${sign}${(kind === "absolute" ? decimal : integer).format(value * 100)} ${unit}`, exact: `${sign}${exactNumber.format(value * 100)} ${unit}` };
+}
+export function valueLabel(value: number | null | undefined, unit = "count", reason?: string): string {
+  if (value === null || value === undefined) return reasonLabel(reason);
+  if (unit === "fraction") return `${decimal.format(value * 100)} %`;
+  return `${(unit === "count" || unit === "visitor_days" || unit === "visitors" ? integer : number).format(value)}${unit === "seconds" ? " с" : ""}`;
+}
+const showsChange = (metric: Metric, compare: boolean): boolean => compare && (metric.change !== undefined || metric.change_reason !== undefined);
+const showsPreviousReason = (metric: Metric, compare: boolean): boolean => compare && metric.previous === null && Boolean(metric.previous_reason);
+/** `MetricValue` writes a line under the number: the change, why the previous period is missing, or a small sample. */
+export const hasValueNotes = (metric: Metric | undefined, compare: boolean): boolean =>
+  metric !== undefined && (showsChange(metric, compare) || showsPreviousReason(metric, compare) || Boolean(metric.low_sample));
+export function MetricValue({ metric, compare = true }: { readonly metric: Metric | undefined; readonly compare?: boolean }) {
+  if (metric === undefined) return <span className="text-text-secondary">Не задано</span>;
+  return <div className="tabular flex min-w-0 flex-col gap-1 [overflow-wrap:break-word]">
+    <span className="font-semibold">{metric.value === null ? valueLabel(metric.value, metric.unit, metric.reason) : <PrecisionValue label={valueLabel(metric.value, metric.unit, metric.reason)} exact={exactValue(metric.value, metric.unit)} />}</span>
+    {showsChange(metric, compare) ? <span className="text-xs text-text-secondary">
+      {metric.change === null || metric.change === undefined ? reasonLabel(metric.change_reason) : <PrecisionValue {...changeLabels(metric.change, metric.change_kind)} />}
+    </span> : null}
+    {showsPreviousReason(metric, compare) ? <span className="text-xs text-text-secondary">Прошлый период: {reasonLabel(metric.previous_reason)}</span> : null}
+    {metric.low_sample ? <span className="text-xs text-text-secondary">{LOW_SAMPLE_NOTE}</span> : null}
+  </div>;
+}
+/** Only the change of a metric against the previous period, or why there is none; for a column of its own. */
+export function MetricChange({ metric }: { readonly metric: Metric | undefined }) {
+  if (metric === undefined || (metric.change === undefined && metric.change_reason === undefined)) return <span className="text-text-secondary">Нет сравнения</span>;
+  return <span className="tabular [overflow-wrap:break-word]">
+    {metric.change === null || metric.change === undefined ? reasonLabel(metric.change_reason ?? metric.previous_reason) : <PrecisionValue {...changeLabels(metric.change, metric.change_kind)} />}
+  </span>;
+}

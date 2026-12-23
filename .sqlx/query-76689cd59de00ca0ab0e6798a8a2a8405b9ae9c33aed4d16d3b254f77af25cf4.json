@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_bounce_load*/ SELECT cursor,polled_at,now() AS server_now FROM public.email_bounce_cursor WHERE provider=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cursor",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "email_bounce_cursor",
+            "name": "cursor"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "polled_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "email_bounce_cursor",
+            "name": "polled_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "76689cd59de00ca0ab0e6798a8a2a8405b9ae9c33aed4d16d3b254f77af25cf4"
+}

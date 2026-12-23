@@ -1,0 +1,1933 @@
+{
+  "$comment": "Этап 1, URL: разбор WHATWG, host, путь, percent-encoding, предел 512 байт. input.url — поле события до очистки; expected.stored — сохраняемая структура, expected.canonical — каноническая форма («Каноническая форма выхода этапа 1»): поданная повторно, она даёт тот же stored. expected.error_code — событие отклоняется.",
+  "rule_source": "privacy.md#url",
+  "cases": [
+    {
+      "id": "basic",
+      "title": "Обычный URL",
+      "input": {
+        "url": "https://example.com/pricing"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/pricing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/pricing"
+      }
+    },
+    {
+      "id": "no-path",
+      "title": "URL без пути даёт корень",
+      "input": {
+        "url": "https://example.com"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/"
+      }
+    },
+    {
+      "id": "case",
+      "title": "Схема и host в нижний регистр, регистр пути сохраняется, www. в URL не удаляется",
+      "input": {
+        "url": "HTTPS://WWW.Example.COM/Pricing"
+      },
+      "expected": {
+        "stored": {
+          "host": "www.example.com",
+          "path": "/Pricing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://www.example.com/Pricing"
+      }
+    },
+    {
+      "id": "default-port-https",
+      "title": "Стандартный порт https удаляется",
+      "input": {
+        "url": "https://example.com:443/a"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a"
+      }
+    },
+    {
+      "id": "default-port-http",
+      "title": "Стандартный порт http удаляется",
+      "input": {
+        "url": "http://example.com:80/a"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a"
+      }
+    },
+    {
+      "id": "custom-port",
+      "title": "Нестандартный порт не попадает в host",
+      "input": {
+        "url": "http://localhost:3000/dashboard"
+      },
+      "expected": {
+        "stored": {
+          "host": "localhost",
+          "path": "/dashboard",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://localhost/dashboard"
+      }
+    },
+    {
+      "id": "http-on-443",
+      "title": "http на порту 443: порт тоже отбрасывается",
+      "input": {
+        "url": "http://example.com:443/"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/"
+      }
+    },
+    {
+      "id": "userinfo",
+      "title": "userinfo удаляется",
+      "input": {
+        "url": "https://jane:s3cret@example.com/account"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/account",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/account"
+      }
+    },
+    {
+      "id": "fragment",
+      "title": "fragment удаляется",
+      "input": {
+        "url": "https://example.com/docs#install"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/docs",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/docs"
+      }
+    },
+    {
+      "id": "hash-route",
+      "title": "Hash-маршрут SPA — это fragment, он удаляется целиком",
+      "input": {
+        "url": "https://example.com/#/users/123456"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/"
+      }
+    },
+    {
+      "id": "idn",
+      "title": "IDN host → punycode, путь percent-encoded в UTF-8",
+      "input": {
+        "url": "https://Пример.РФ/каталог"
+      },
+      "expected": {
+        "stored": {
+          "host": "xn--e1afmkfd.xn--p1ai",
+          "path": "/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://xn--e1afmkfd.xn--p1ai/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3"
+      }
+    },
+    {
+      "id": "idn-latin",
+      "title": "IDN с умляутом → punycode",
+      "input": {
+        "url": "https://Bücher.de/"
+      },
+      "expected": {
+        "stored": {
+          "host": "xn--bcher-kva.de",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://xn--bcher-kva.de/"
+      }
+    },
+    {
+      "id": "punycode-input",
+      "title": "Host уже в punycode не меняется",
+      "input": {
+        "url": "https://xn--e1afmkfd.xn--p1ai/"
+      },
+      "expected": {
+        "stored": {
+          "host": "xn--e1afmkfd.xn--p1ai",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://xn--e1afmkfd.xn--p1ai/"
+      }
+    },
+    {
+      "id": "trailing-dot",
+      "title": "Завершающая точка host удаляется",
+      "input": {
+        "url": "https://example.com./a"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a"
+      }
+    },
+    {
+      "id": "percent-host",
+      "title": "Percent-encoding в host декодируется (WHATWG)",
+      "input": {
+        "url": "https://ex%61mple.com/"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/"
+      }
+    },
+    {
+      "id": "ipv4-host",
+      "title": "IPv4 в host сохраняется: эвристики значений к host не применяются",
+      "input": {
+        "url": "http://192.168.0.10:8080/admin"
+      },
+      "expected": {
+        "stored": {
+          "host": "192.168.0.10",
+          "path": "/admin",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://192.168.0.10/admin"
+      }
+    },
+    {
+      "id": "ipv6-host",
+      "title": "IPv6 host сериализуется в сжатой форме",
+      "input": {
+        "url": "http://[2001:DB8:0:0:0:0:0:1]/"
+      },
+      "expected": {
+        "stored": {
+          "host": "[2001:db8::1]",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://[2001:db8::1]/"
+      }
+    },
+    {
+      "id": "whitespace",
+      "title": "Пробелы по краям обрезаются, табуляция и перевод строки внутри удаляются (WHATWG)",
+      "input": {
+        "url": "  https://exa\tmple.com/pa\nth  "
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/path",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/path"
+      }
+    },
+    {
+      "id": "backslashes",
+      "title": "Обратная косая черта в special URL — разделитель (WHATWG)",
+      "input": {
+        "url": "https:\\\\example.com\\docs\\api"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/docs/api",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/docs/api"
+      }
+    },
+    {
+      "id": "no-slashes",
+      "title": "https:host без «//» разбирается (WHATWG)",
+      "input": {
+        "url": "https:example.com/a"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a"
+      }
+    },
+    {
+      "id": "path-input",
+      "title": "Вход-путь: host = NULL",
+      "input": {
+        "url": "/pricing"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/pricing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/pricing"
+      }
+    },
+    {
+      "id": "path-input-query",
+      "title": "Вход-путь с query",
+      "input": {
+        "url": "/app/settings?ref=partner"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/app/settings",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": "partner"
+        },
+        "canonical": "/app/settings?ref=partner"
+      }
+    },
+    {
+      "id": "path-input-double-slash",
+      "title": "Вход «//evil.com/path» — путь, а не host",
+      "input": {
+        "url": "//evil.com/path"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/evil.com/path",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/evil.com/path"
+      }
+    },
+    {
+      "id": "path-input-root",
+      "title": "Вход «/»",
+      "input": {
+        "url": "/"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/"
+      }
+    },
+    {
+      "id": "ftp",
+      "title": "Схема ftp: host = NULL, сохраняется только путь",
+      "input": {
+        "url": "ftp://files.example.com/pub/report.pdf"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/pub/report.pdf",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/pub/report.pdf"
+      }
+    },
+    {
+      "id": "wss",
+      "title": "Схема wss: host = NULL",
+      "input": {
+        "url": "wss://example.com/socket"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/socket",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/socket"
+      }
+    },
+    {
+      "id": "file",
+      "title": "Схема file: только путь; slug с именем этап 1 не трогает",
+      "input": {
+        "url": "file:///home/jane/index.html"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/home/jane/index.html",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/home/jane/index.html"
+      }
+    },
+    {
+      "id": "custom-scheme",
+      "title": "Нестандартная схема с host: host = NULL, query обрабатывается",
+      "input": {
+        "url": "app://local/screen/settings?utm_source=push"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/screen/settings",
+          "utm_source": "push",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/screen/settings?utm_source=push"
+      }
+    },
+    {
+      "id": "about-blank",
+      "title": "about:blank — непрозрачный путь, invalid_payload",
+      "input": {
+        "url": "about:blank"
+      },
+      "expected": {
+        "error_code": "invalid_payload",
+        "field_code": "opaque_url"
+      }
+    },
+    {
+      "id": "mailto",
+      "title": "mailto: — непрозрачный путь, invalid_payload",
+      "input": {
+        "url": "mailto:jane@example.com"
+      },
+      "expected": {
+        "error_code": "invalid_payload",
+        "field_code": "opaque_url"
+      }
+    },
+    {
+      "id": "data-url",
+      "title": "data: несёт содержимое в пути — invalid_payload",
+      "input": {
+        "url": "data:text/plain,Hello Jane Smith, +380501234567"
+      },
+      "expected": {
+        "error_code": "invalid_payload",
+        "field_code": "opaque_url"
+      }
+    },
+    {
+      "id": "javascript",
+      "title": "javascript: — invalid_payload",
+      "input": {
+        "url": "javascript:alert(document.cookie)"
+      },
+      "expected": {
+        "error_code": "invalid_payload",
+        "field_code": "opaque_url"
+      }
+    },
+    {
+      "id": "opaque-space",
+      "title": "Непрозрачный путь с пробелом — invalid_payload",
+      "input": {
+        "url": "foo:a b"
+      },
+      "expected": {
+        "error_code": "invalid_payload",
+        "field_code": "opaque_url"
+      }
+    },
+    {
+      "id": "scheme-like-host",
+      "title": "«localhost:3000/…» по WHATWG — схема localhost с непрозрачным путём",
+      "input": {
+        "url": "localhost:3000/dashboard"
+      },
+      "expected": {
+        "error_code": "invalid_payload",
+        "field_code": "opaque_url"
+      }
+    },
+    {
+      "id": "non-special-path",
+      "title": "Не-special схема с «/» после «:» — обычный путь, пробел кодируется",
+      "input": {
+        "url": "foo:/a b"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/a%20b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/a%20b"
+      }
+    },
+    {
+      "id": "no-scheme",
+      "title": "Без схемы и не путь — invalid_payload",
+      "input": {
+        "url": "example.com/pricing"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "bare-word",
+      "title": "Одно слово — invalid_payload",
+      "input": {
+        "url": "pricing"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "empty",
+      "title": "Пустая строка — invalid_payload",
+      "input": {
+        "url": ""
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "empty-host",
+      "title": "https:// без host — invalid_payload",
+      "input": {
+        "url": "https://"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "space-in-host",
+      "title": "Пробел в host — invalid_payload",
+      "input": {
+        "url": "https://exa mple.com/"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "port-range",
+      "title": "Порт больше 65535 — invalid_payload",
+      "input": {
+        "url": "https://example.com:99999/"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "port-letters",
+      "title": "Порт не из цифр — invalid_payload",
+      "input": {
+        "url": "https://example.com:8o/"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "bad-ipv4",
+      "title": "Host заканчивается числом, но не IPv4 — invalid_payload (WHATWG)",
+      "input": {
+        "url": "http://999.1.1.1/"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "bad-ipv6",
+      "title": "Незакрытая [ — invalid_payload",
+      "input": {
+        "url": "https://[::1/"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "trailing-slash",
+      "title": "Завершающий / удаляется",
+      "input": {
+        "url": "https://example.com/docs/"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/docs",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/docs"
+      }
+    },
+    {
+      "id": "collapse",
+      "title": "Повторяющиеся / схлопываются",
+      "input": {
+        "url": "https://example.com//a///b//"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a/b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a/b"
+      }
+    },
+    {
+      "id": "dot-segments",
+      "title": "Dot-сегменты разрешаются при разборе (WHATWG)",
+      "input": {
+        "url": "https://example.com/a/./b/../c"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a/c",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a/c"
+      }
+    },
+    {
+      "id": "encoded-dots",
+      "title": "%2e%2E — тоже dot-сегмент",
+      "input": {
+        "url": "https://example.com/a/%2e%2E/b"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/b"
+      }
+    },
+    {
+      "id": "dots-before-collapse",
+      "title": "WHATWG (шаг 1) раньше схлопывания (шаг 6): «..» снимает пустой сегмент",
+      "input": {
+        "url": "https://example.com/a//../b"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a/b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a/b"
+      }
+    },
+    {
+      "id": "pct-upper",
+      "title": "Коды не-unreserved пишутся в верхнем регистре",
+      "input": {
+        "url": "https://example.com/caf%c3%a9"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/caf%C3%A9",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/caf%C3%A9"
+      }
+    },
+    {
+      "id": "pct-unreserved",
+      "title": "Закодированные unreserved декодируются",
+      "input": {
+        "url": "https://example.com/%7Euser/%41bout"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/~user/About",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/~user/About"
+      }
+    },
+    {
+      "id": "pct-slash",
+      "title": "%2F не разделитель и не декодируется",
+      "input": {
+        "url": "https://example.com/a%2fb"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a%2Fb",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a%2Fb"
+      }
+    },
+    {
+      "id": "pct-dash-dot-underscore",
+      "title": "%2D%2E%5F → -._",
+      "input": {
+        "url": "https://example.com/%2D%2E%5F"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/-._",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/-._"
+      }
+    },
+    {
+      "id": "raw-space-quote",
+      "title": "Пробел и кавычка в пути кодируются (WHATWG)",
+      "input": {
+        "url": "https://example.com/a b/\"q\""
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a%20b/%22q%22",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a%20b/%22q%22"
+      }
+    },
+    {
+      "id": "raw-caret",
+      "title": "^ в пути кодируется (WHATWG path percent-encode set)",
+      "input": {
+        "url": "https://example.com/a^b"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a%5Eb",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a%5Eb"
+      }
+    },
+    {
+      "id": "cyrillic-path",
+      "title": "Кириллица в пути кодируется UTF-8",
+      "input": {
+        "url": "https://example.com/путь"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/%D0%BF%D1%83%D1%82%D1%8C",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/%D0%BF%D1%83%D1%82%D1%8C"
+      }
+    },
+    {
+      "id": "bad-percent",
+      "title": "Одиночный % остаётся как есть",
+      "input": {
+        "url": "https://example.com/discount/100%"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/discount/100%25",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/discount/100%25"
+      }
+    },
+    {
+      "id": "bad-percent-hex",
+      "title": "%zz остаётся как есть",
+      "input": {
+        "url": "https://example.com/a%zzb"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/a%25zzb",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/a%25zzb"
+      }
+    },
+    {
+      "id": "exact-512",
+      "title": "Путь ровно 512 байт не меняется",
+      "input": {
+        "url": "https://example.com/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcde"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcde",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcde"
+      }
+    },
+    {
+      "id": "truncate-513",
+      "title": "Путь 513 байт: отбрасываются последние сегменты, добавляется /:truncated",
+      "input": {
+        "url": "https://example.com/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdef"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/:truncated",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/:truncated"
+      }
+    },
+    {
+      "id": "already-truncated",
+      "title": "Путь уже с /:truncated и ≤ 512 байт не меняется",
+      "input": {
+        "url": "https://example.com/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/:truncated"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/:truncated",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/:truncated"
+      }
+    },
+    {
+      "id": "one-long-segment",
+      "title": "Один сегмент 600 байт: остаётся только /:truncated",
+      "input": {
+        "url": "https://example.com/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/:truncated",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/:truncated"
+      }
+    },
+    {
+      "id": "truncate-whole-segment",
+      "title": "Длинный последний сегмент отбрасывается целиком, а не обрезается",
+      "input": {
+        "url": "https://example.com/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/:truncated",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/abcdefghij/:truncated"
+      }
+    },
+    {
+      "id": "truncate-encoded-bytes",
+      "title": "Кириллица: 220 байт в декодированном виде, 620 в хранимом — путь усекается",
+      "input": {
+        "url": "https://example.com/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж/жжжжж"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/:truncated",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6/:truncated"
+      }
+    },
+    {
+      "id": "replace-before-truncate",
+      "title": "Замена сегментов (шаг 7) раньше предела (шаг 8): 990 байт hex → 330 байт",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e/d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted/:redacted"
+      }
+    },
+    {
+      "id": "non-special-backslash",
+      "title": "Очистка URL: non-special-backslash",
+      "input": {
+        "url": "custom:/users\\jane"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/users%5Cjane",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/users%5Cjane"
+      }
+    },
+    {
+      "id": "non-special-backslash-dots",
+      "title": "Очистка URL: non-special-backslash-dots",
+      "input": {
+        "url": "custom:/a\\..\\b"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/a%5C..%5Cb",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/a%5C..%5Cb"
+      }
+    },
+    {
+      "id": "special-backslash",
+      "title": "Очистка URL: special-backslash",
+      "input": {
+        "url": "https://x/a\\b"
+      },
+      "expected": {
+        "stored": {
+          "host": "x",
+          "path": "/a/b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://x/a/b"
+      }
+    },
+    {
+      "id": "encoded-backslash",
+      "title": "Очистка URL: encoded-backslash",
+      "input": {
+        "url": "custom:/a%5cb"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/a%5Cb",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/a%5Cb"
+      }
+    },
+    {
+      "id": "percent-adjacent",
+      "title": "Очистка URL: percent-adjacent",
+      "input": {
+        "url": "/%%34%31"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/%2541",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/%2541"
+      }
+    },
+    {
+      "id": "percent-dot-adjacent",
+      "title": "Очистка URL: percent-dot-adjacent",
+      "input": {
+        "url": "/a/%2%65/b"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/a/%252e/b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/a/%252e/b"
+      }
+    },
+    {
+      "id": "percent-hex-adjacent",
+      "title": "Очистка URL: percent-hex-adjacent",
+      "input": {
+        "url": "/%a%62"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/%25ab",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/%25ab"
+      }
+    },
+    {
+      "id": "percent-alone",
+      "title": "Очистка URL: percent-alone",
+      "input": {
+        "url": "/%"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/%25",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/%25"
+      }
+    },
+    {
+      "id": "single-encoded-dot",
+      "title": "Очистка URL: single-encoded-dot",
+      "input": {
+        "url": "/a/%2e/b"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/a/b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/a/b"
+      }
+    },
+    {
+      "id": "mixed-encoded-dots",
+      "title": "Очистка URL: mixed-encoded-dots",
+      "input": {
+        "url": "/a/.%2e/b"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/b"
+      }
+    },
+    {
+      "id": "double-encoded-dot",
+      "title": "Очистка URL: double-encoded-dot",
+      "input": {
+        "url": "custom:/a/%252e/b"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/a/%252e/b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/a/%252e/b"
+      }
+    },
+    {
+      "id": "custom-empty-path",
+      "title": "Очистка URL: custom-empty-path",
+      "input": {
+        "url": "custom://host"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/"
+      }
+    },
+    {
+      "id": "truncated-marker",
+      "title": "Очистка URL: truncated-marker",
+      "input": {
+        "url": "/a/:truncated"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/a/:truncated",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/a/:truncated"
+      }
+    },
+    {
+      "id": "all-host-dots",
+      "title": "Очистка URL: all-host-dots",
+      "input": {
+        "url": "https://example.com../x"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/x",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/x"
+      }
+    },
+    {
+      "id": "three-host-dots",
+      "title": "Очистка URL: three-host-dots",
+      "input": {
+        "url": "https://x.../a"
+      },
+      "expected": {
+        "stored": {
+          "host": "x",
+          "path": "/a",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://x/a"
+      }
+    },
+    {
+      "id": "empty-host-dots",
+      "title": "Очистка URL: empty-host-dots",
+      "input": {
+        "url": "https://./x"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/x",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/x"
+      }
+    },
+    {
+      "id": "empty-host-dot-root",
+      "title": "Очистка URL: empty-host-dot-root",
+      "input": {
+        "url": "http://./"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/"
+      }
+    },
+    {
+      "id": "ipv4-after-dots",
+      "title": "Очистка URL: ipv4-after-dots",
+      "input": {
+        "url": "https://0x7f.1../a"
+      },
+      "expected": {
+        "stored": {
+          "host": "127.0.0.1",
+          "path": "/a",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://127.0.0.1/a"
+      }
+    },
+    {
+      "id": "idn-dot-port",
+      "title": "Очистка URL: idn-dot-port",
+      "input": {
+        "url": "https://bücher.example.:8443/a"
+      },
+      "expected": {
+        "stored": {
+          "host": "xn--bcher-kva.example",
+          "path": "/a",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://xn--bcher-kva.example/a"
+      }
+    },
+    {
+      "id": "invalid-ipv4-after-dots",
+      "title": "После удаления точек открывается некорректный IPv4",
+      "input": {
+        "url": "https://09../a"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "custom-encoded-dots",
+      "title": "Канонический путь и host: custom-encoded-dots",
+      "input": {
+        "url": "custom:/a/%2e%2e/b"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/b"
+      }
+    },
+    {
+      "id": "custom-mixed-dots",
+      "title": "Канонический путь и host: custom-mixed-dots",
+      "input": {
+        "url": "custom:/a/.%2E/b"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/b",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/b"
+      }
+    },
+    {
+      "id": "idn-japanese-port",
+      "title": "Канонический путь и host: idn-japanese-port",
+      "input": {
+        "url": "https://例え.テスト:8080/x"
+      },
+      "expected": {
+        "stored": {
+          "host": "xn--r8jz45g.xn--zckzah",
+          "path": "/x",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://xn--r8jz45g.xn--zckzah/x"
+      }
+    },
+    {
+      "id": "literal-braces",
+      "title": "Канонический путь и host: literal-braces",
+      "input": {
+        "url": "/a{b}"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/a%7Bb%7D",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/a%7Bb%7D"
+      }
+    },
+    {
+      "id": "encoded-braces",
+      "title": "Канонический путь и host: encoded-braces",
+      "input": {
+        "url": "/a%7bb%7d"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/a%7Bb%7D",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/a%7Bb%7D"
+      }
+    },
+    {
+      "id": "encoded-caret",
+      "title": "Канонический путь и host: encoded-caret",
+      "input": {
+        "url": "/a%5eb"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/a%5Eb",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/a%5Eb"
+      }
+    },
+    {
+      "id": "backslash-limit-512",
+      "title": "После защиты обратной косой черты путь занимает 512 Б",
+      "input": {
+        "url": "custom:/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\\"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz%5C",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz%5C"
+      }
+    },
+    {
+      "id": "backslash-limit-513",
+      "title": "После защиты обратной косой черты путь занимает 513 Б",
+      "input": {
+        "url": "custom:/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\\"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/:truncated",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/:truncated"
+      }
+    },
+    {
+      "id": "host-ideographic-dot",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-ideographic-dot",
+      "input": {
+        "url": "https://a。b/"
+      },
+      "expected": {
+        "stored": {
+          "host": "a.b",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://a.b/"
+      }
+    },
+    {
+      "id": "host-fullwidth-dot",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-fullwidth-dot",
+      "input": {
+        "url": "https://a．b/"
+      },
+      "expected": {
+        "stored": {
+          "host": "a.b",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://a.b/"
+      }
+    },
+    {
+      "id": "host-halfwidth-dot",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-halfwidth-dot",
+      "input": {
+        "url": "https://a｡b/"
+      },
+      "expected": {
+        "stored": {
+          "host": "a.b",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://a.b/"
+      }
+    },
+    {
+      "id": "host-mixed-dots",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-mixed-dots",
+      "input": {
+        "url": "https://a。b．c｡d/"
+      },
+      "expected": {
+        "stored": {
+          "host": "a.b.c.d",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://a.b.c.d/"
+      }
+    },
+    {
+      "id": "host-unicode-trailing-dot",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-unicode-trailing-dot",
+      "input": {
+        "url": "https://a.b。/"
+      },
+      "expected": {
+        "stored": {
+          "host": "a.b",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://a.b/"
+      }
+    },
+    {
+      "id": "host-mixed-trailing-dots",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-mixed-trailing-dots",
+      "input": {
+        "url": "https://a。b．｡/"
+      },
+      "expected": {
+        "stored": {
+          "host": "a.b",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://a.b/"
+      }
+    },
+    {
+      "id": "host-unicode-ipv4",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-unicode-ipv4",
+      "input": {
+        "url": "https://0x7f。1/"
+      },
+      "expected": {
+        "stored": {
+          "host": "127.0.0.1",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://127.0.0.1/"
+      }
+    },
+    {
+      "id": "host-unicode-empty-label",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-unicode-empty-label",
+      "input": {
+        "url": "https://a。。b/"
+      },
+      "expected": {
+        "stored": {
+          "host": "a..b",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://a..b/"
+      }
+    },
+    {
+      "id": "host-unicode-leading-empty",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-unicode-leading-empty",
+      "input": {
+        "url": "https://.a。b/"
+      },
+      "expected": {
+        "stored": {
+          "host": ".a.b",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://.a.b/"
+      }
+    },
+    {
+      "id": "host-percent-unicode-dot",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-percent-unicode-dot",
+      "input": {
+        "url": "https://%61%E3%80%82b/"
+      },
+      "expected": {
+        "stored": {
+          "host": "a.b",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://a.b/"
+      }
+    },
+    {
+      "id": "host-unicode-idna-error",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-unicode-idna-error",
+      "input": {
+        "url": "https://a。�b/"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "host-unicode-forbidden-mapped",
+      "title": "WHATWG host: Unicode-разделители до ToASCII; host-unicode-forbidden-mapped",
+      "input": {
+        "url": "https://a。／b/"
+      },
+      "expected": {
+        "error_code": "invalid_payload"
+      }
+    }
+  ]
+}

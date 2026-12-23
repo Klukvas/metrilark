@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_logout*/ UPDATE public.auth_session SET revoked_at=now(),revoke_reason='logout' WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8275a352239a9d4bf4a4c0d17f234fd77814aae6e42fa19067c06802ccb896e9"
+}

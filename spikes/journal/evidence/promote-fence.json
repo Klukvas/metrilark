@@ -1,0 +1,16 @@
+{
+  "run_id": 1794508416435583000,
+  "version": "180006",
+  "old_primary_container": "da0c4c7039575f0181648b563871ea95d0e32a6541c0eb16231f48e97b67a5b0",
+  "Running": false,
+  "FinishedAt": "2026-11-12T18:33:36.304165088Z",
+  "receiver_pid": 19,
+  "old_primary_flush_lsn": "4/A351F7C8",
+  "standby_before_fence": [
+    [
+      "4/A351F740",
+      "6"
+    ]
+  ],
+  "outcome": "PASS"
+}

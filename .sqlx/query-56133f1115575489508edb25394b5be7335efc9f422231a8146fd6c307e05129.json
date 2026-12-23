@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ingest_salt*/ SELECT local_date,salt FROM public.visitor_salt WHERE timezone=$1 AND local_date=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "56133f1115575489508edb25394b5be7335efc9f422231a8146fd6c307e05129"
+}

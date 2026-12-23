@@ -1,0 +1,629 @@
+{
+  "case": 34,
+  "id": "hour-dst",
+  "title": "hour-dst",
+  "checks": "3-09 part 2: independent inputs → reports",
+  "why": "Ручной расчёт до модели: Kyiv 29.03: сутки [28.03 22Z,29.03 21Z) = 23 часа. 25.10: [24.10 21Z,25.10 22Z) = 25 часов. В каждом дне один visitor в первых двух часах: hour values [1,1,0,…], а day KPI=1, сумма часов=2. Повторённый осенний час имеет разные UTC start/end. Все границы перечислены шагом ровно 3600 с, day 29.03 имеет basis daily_unique_sum; hour — hourly_unique.",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-000000000022",
+    "timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-01-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000010044",
+      "staging": "0190f5c2-0000-7000-8000-000000010045"
+    }
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-03-28T22:01:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_34_0000000001",
+        "name": "pageview",
+        "occurred_at": "2026-03-28T22:01:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "spring"
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-03-28T23:01:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_34_0000000002",
+        "name": "pageview",
+        "occurred_at": "2026-03-28T23:01:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "spring"
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-10-24T21:01:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_34_0000000003",
+        "name": "pageview",
+        "occurred_at": "2026-10-24T21:01:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "autumn"
+    },
+    {
+      "seq": 4,
+      "received_at": "2026-10-24T22:01:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_34_0000000004",
+        "name": "pageview",
+        "occurred_at": "2026-10-24T22:01:00Z",
+        "url": "https://example.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "autumn"
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_34_0000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_34_0000000002",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_34_0000000003",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_34_0000000004",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-03",
+        "accepted": 2,
+        "billable": 2
+      },
+      {
+        "environment": "production",
+        "period_utc": "2026-10",
+        "accepted": 2,
+        "billable": 2
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-03-29",
+            "to": "2026-03-29",
+            "metric": "visitors",
+            "interval": "hour"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000012",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-03-29",
+            "to": "2026-03-29",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "visitors",
+              "interval": "hour",
+              "unit": "visitors",
+              "basis": "hourly_unique",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-03-28T22:00:00Z",
+                  "end": "2026-03-28T23:00:00Z",
+                  "value": 1,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-28T23:00:00Z",
+                  "end": "2026-03-29T00:00:00Z",
+                  "value": 1,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T00:00:00Z",
+                  "end": "2026-03-29T01:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T01:00:00Z",
+                  "end": "2026-03-29T02:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T02:00:00Z",
+                  "end": "2026-03-29T03:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T03:00:00Z",
+                  "end": "2026-03-29T04:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T04:00:00Z",
+                  "end": "2026-03-29T05:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T05:00:00Z",
+                  "end": "2026-03-29T06:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T06:00:00Z",
+                  "end": "2026-03-29T07:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T07:00:00Z",
+                  "end": "2026-03-29T08:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T08:00:00Z",
+                  "end": "2026-03-29T09:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T09:00:00Z",
+                  "end": "2026-03-29T10:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T10:00:00Z",
+                  "end": "2026-03-29T11:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T11:00:00Z",
+                  "end": "2026-03-29T12:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T12:00:00Z",
+                  "end": "2026-03-29T13:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T13:00:00Z",
+                  "end": "2026-03-29T14:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T14:00:00Z",
+                  "end": "2026-03-29T15:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T15:00:00Z",
+                  "end": "2026-03-29T16:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T16:00:00Z",
+                  "end": "2026-03-29T17:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T17:00:00Z",
+                  "end": "2026-03-29T18:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T18:00:00Z",
+                  "end": "2026-03-29T19:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T19:00:00Z",
+                  "end": "2026-03-29T20:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-03-29T20:00:00Z",
+                  "end": "2026-03-29T21:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-03-29",
+            "to": "2026-03-29",
+            "metric": "visitors"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000012",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-03-29",
+            "to": "2026-03-29",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "visitors",
+              "interval": "day",
+              "unit": "visitor_days",
+              "basis": "daily_unique_sum",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-03-28T22:00:00Z",
+                  "end": "2026-03-29T21:00:00Z",
+                  "value": 1,
+                  "incomplete": false
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-10-25",
+            "to": "2026-10-25",
+            "metric": "visitors",
+            "interval": "hour"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000012",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-10-25",
+            "to": "2026-10-25",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "visitors",
+              "interval": "hour",
+              "unit": "visitors",
+              "basis": "hourly_unique",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-10-24T21:00:00Z",
+                  "end": "2026-10-24T22:00:00Z",
+                  "value": 1,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-24T22:00:00Z",
+                  "end": "2026-10-24T23:00:00Z",
+                  "value": 1,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-24T23:00:00Z",
+                  "end": "2026-10-25T00:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T00:00:00Z",
+                  "end": "2026-10-25T01:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T01:00:00Z",
+                  "end": "2026-10-25T02:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T02:00:00Z",
+                  "end": "2026-10-25T03:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T03:00:00Z",
+                  "end": "2026-10-25T04:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T04:00:00Z",
+                  "end": "2026-10-25T05:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T05:00:00Z",
+                  "end": "2026-10-25T06:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T06:00:00Z",
+                  "end": "2026-10-25T07:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T07:00:00Z",
+                  "end": "2026-10-25T08:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T08:00:00Z",
+                  "end": "2026-10-25T09:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T09:00:00Z",
+                  "end": "2026-10-25T10:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T10:00:00Z",
+                  "end": "2026-10-25T11:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T11:00:00Z",
+                  "end": "2026-10-25T12:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T12:00:00Z",
+                  "end": "2026-10-25T13:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T13:00:00Z",
+                  "end": "2026-10-25T14:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T14:00:00Z",
+                  "end": "2026-10-25T15:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T15:00:00Z",
+                  "end": "2026-10-25T16:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T16:00:00Z",
+                  "end": "2026-10-25T17:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T17:00:00Z",
+                  "end": "2026-10-25T18:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T18:00:00Z",
+                  "end": "2026-10-25T19:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T19:00:00Z",
+                  "end": "2026-10-25T20:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T20:00:00Z",
+                  "end": "2026-10-25T21:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                },
+                {
+                  "start": "2026-10-25T21:00:00Z",
+                  "end": "2026-10-25T22:00:00Z",
+                  "value": 0,
+                  "incomplete": false
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "operation": "getTimeseriesReport",
+          "query": {
+            "environment": "production",
+            "from": "2026-10-25",
+            "to": "2026-10-25",
+            "metric": "visitors"
+          }
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000012",
+            "environment": "production"
+          },
+          "period": {
+            "from": "2026-10-25",
+            "to": "2026-10-25",
+            "timezone": "Europe/Kyiv",
+            "is_current_interval_incomplete": false
+          },
+          "generated_at": "2026-12-02T00:00:31Z",
+          "freshness": {
+            "processed_until": "2026-12-02T00:00:00Z",
+            "is_complete": true
+          },
+          "metrics_v": 1,
+          "data_gaps": [],
+          "data": {
+            "timeseries": {
+              "metric": "visitors",
+              "interval": "day",
+              "unit": "visitor_days",
+              "basis": "daily_unique_sum",
+              "estimate": true,
+              "points": [
+                {
+                  "start": "2026-10-24T21:00:00Z",
+                  "end": "2026-10-25T22:00:00Z",
+                  "value": 1,
+                  "incomplete": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

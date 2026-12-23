@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:usage_plan_view*/ SELECT window_start,window_end,last_window_start,window_credit FROM public.organization_plan_view WHERE organization_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "window_start",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization_plan_view",
+            "name": "window_start"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "window_end",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization_plan_view",
+            "name": "window_end"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "last_window_start",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization_plan_view",
+            "name": "last_window_start"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "window_credit",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "organization_plan_view",
+            "name": "window_credit"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "a84d7496aa6fbf98db54a2b73906a22304150e5929b0ddb35a04dfac320b128a"
+}

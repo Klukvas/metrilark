@@ -1,0 +1,155 @@
+{
+  "run_id": 1794505153629561000,
+  "version": "180006",
+  "early_unrelated_xid": 881,
+  "held_cycles": [
+    {
+      "T_k": 1794505153.642538,
+      "X_k": 886,
+      "h": 881,
+      "L": "0/30AC1E0",
+      "rows": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "processed_until": null,
+      "processed_count": 0
+    },
+    {
+      "T_k": 1794505153.646479,
+      "X_k": 886,
+      "h": 881,
+      "L": "0/30AC1E0",
+      "rows": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "processed_until": null,
+      "processed_count": 0
+    },
+    {
+      "T_k": 1794505153.649946,
+      "X_k": 886,
+      "h": 881,
+      "L": "0/30AC1E0",
+      "rows": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "processed_until": null,
+      "processed_count": 0
+    }
+  ],
+  "all_cycles": [
+    {
+      "T_k": 1794505153.642538,
+      "X_k": 886,
+      "h": 881,
+      "L": "0/30AC1E0",
+      "rows": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "processed_until": null,
+      "processed_count": 0
+    },
+    {
+      "T_k": 1794505153.646479,
+      "X_k": 886,
+      "h": 881,
+      "L": "0/30AC1E0",
+      "rows": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "processed_until": null,
+      "processed_count": 0
+    },
+    {
+      "T_k": 1794505153.649946,
+      "X_k": 886,
+      "h": 881,
+      "L": "0/30AC1E0",
+      "rows": [],
+      "cursor": [
+        0,
+        0
+      ],
+      "processed_until": null,
+      "processed_count": 0
+    },
+    {
+      "T_k": 1794505153.653566,
+      "X_k": 886,
+      "h": 886,
+      "L": "0/30AC1E0",
+      "rows": [
+        [
+          "882",
+          "1",
+          "worker_0"
+        ],
+        [
+          "883",
+          "2",
+          "worker_1"
+        ],
+        [
+          "884",
+          "3",
+          "worker_2"
+        ],
+        [
+          "885",
+          "4",
+          "worker_3"
+        ]
+      ],
+      "cursor": [
+        885,
+        4
+      ],
+      "processed_until": 1794505122.649946,
+      "processed_count": 4
+    },
+    {
+      "T_k": 1794505153.656896,
+      "X_k": 886,
+      "h": 886,
+      "L": "0/30AC1E0",
+      "rows": [],
+      "cursor": [
+        885,
+        4
+      ],
+      "processed_until": 1794505122.653566,
+      "processed_count": 4
+    },
+    {
+      "T_k": 1794505153.660379,
+      "X_k": 886,
+      "h": 886,
+      "L": "0/30AC1E0",
+      "rows": [],
+      "cursor": [
+        885,
+        4
+      ],
+      "processed_until": 1794505122.656896,
+      "processed_count": 4
+    }
+  ],
+  "processed": [
+    "worker_0",
+    "worker_1",
+    "worker_2",
+    "worker_3"
+  ],
+  "ordering": "all eligible rows processed before watermark update",
+  "outcome": "PASS"
+}

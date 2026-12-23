@@ -1,0 +1,733 @@
+{
+  "screen": "1-08",
+  "schema": "PortfolioReport",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "ingest_outcome_flushed_at": "2026-11-11T09:59:46Z"
+  },
+  "cases": [
+    {
+      "id": "portfolio-four-projects-compare",
+      "title": "Портфель из четырёх проектов в разных timezone со сравнением: приём идёт, обработка задержана, давно нет событий, разрыв данных; итоги — суммы, конверсия из сумм числителей и знаменателей",
+      "operation": "getPortfolioReport",
+      "status": 200,
+      "context": {
+        "projects": {
+          "prj_01j3tw4000e008000000000051": {
+            "first_analytic_date": "2026-03-01"
+          },
+          "prj_01j3tw4000e008000000000052": {
+            "first_analytic_date": "2025-11-20"
+          },
+          "prj_01j3tw4000e008000000000053": {
+            "first_analytic_date": "2026-10-25"
+          },
+          "prj_01j3tw4000e008000000000054": {
+            "first_analytic_date": "2026-06-15"
+          }
+        }
+      },
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "compare": "previous_period",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "environment": "production",
+        "period": {
+          "from": "2026-11-01",
+          "to": "2026-11-07",
+          "is_current_interval_incomplete": false
+        },
+        "comparison": {
+          "from": "2026-10-25",
+          "to": "2026-10-31"
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:51:00Z",
+          "is_complete": true
+        },
+        "metrics_v": 1,
+        "projects": [
+          {
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "name": "Блог Metrilark",
+            "domain": "blog.example.com",
+            "timezone": "Europe/Kyiv",
+            "collection": {
+              "status": "receiving",
+              "last_accepted_at": "2026-11-11T09:59:41Z",
+              "processed_until": "2026-11-11T09:59:20Z"
+            },
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 3120,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 2950,
+                "change": 0.0576
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 7410,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 7020,
+                "change": 0.0556
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 880,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 905,
+                "change": -0.0276
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 0,
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "conversion_rate",
+                "unit": "fraction",
+                "value": 0.0205,
+                "numerator": 64,
+                "denominator": 3120,
+                "estimate": true,
+                "low_sample": false,
+                "suppressed": false,
+                "change_kind": "absolute",
+                "previous": 0.0173,
+                "previous_numerator": 51,
+                "previous_denominator": 2950,
+                "change": 0.0032
+              }
+            ],
+            "primary_goal_id": "goal_01j3tw4000e008000000000063",
+            "data_gaps": []
+          },
+          {
+            "project_id": "prj_01j3tw4000e008000000000052",
+            "name": "Интернет-магазин «Северный ветер» — очень длинное название проекта для проверки переноса строк",
+            "domain": "shop.severny-veter.example.org",
+            "timezone": "America/New_York",
+            "collection": {
+              "status": "processing_delayed",
+              "last_accepted_at": "2026-11-11T09:59:58Z",
+              "processed_until": "2026-11-11T09:51:00Z"
+            },
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 12840,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 13110,
+                "change": -0.0206
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 40210,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 41980,
+                "change": -0.0422
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 9120,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 9400,
+                "change": -0.0298
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 611,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 640,
+                "change": -0.0453
+              },
+              {
+                "key": "conversion_rate",
+                "unit": "fraction",
+                "value": 0.031,
+                "numerator": 398,
+                "denominator": 12840,
+                "estimate": true,
+                "low_sample": false,
+                "suppressed": false,
+                "change_kind": "absolute",
+                "previous": 0.0329,
+                "previous_numerator": 431,
+                "previous_denominator": 13110,
+                "change": -0.0019
+              }
+            ],
+            "primary_goal_id": "goal_01j3tw4000e008000000000064",
+            "data_gaps": []
+          },
+          {
+            "project_id": "prj_01j3tw4000e008000000000053",
+            "name": "Документация",
+            "domain": "docs.example.net",
+            "timezone": "Asia/Tokyo",
+            "collection": {
+              "status": "no_recent_events",
+              "last_accepted_at": "2026-11-08T03:12:00Z",
+              "processed_until": "2026-11-11T09:59:30Z"
+            },
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 640,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 15,
+                "change": 41.6667
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 1530,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 30,
+                "change": 50
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 12,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 0,
+                "change": null,
+                "change_reason": "no_baseline"
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 0,
+                "change": null,
+                "change_reason": "no_baseline"
+              }
+            ],
+            "primary_goal_id": null,
+            "data_gaps": []
+          },
+          {
+            "project_id": "prj_01j3tw4000e008000000000054",
+            "name": "Лендинг",
+            "domain": null,
+            "timezone": "Etc/UTC",
+            "collection": {
+              "status": "receiving",
+              "last_accepted_at": "2026-11-11T09:58:02Z",
+              "processed_until": "2026-11-11T09:59:20Z"
+            },
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 210,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 240,
+                "change": -0.125
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 260,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 301,
+                "change": -0.1362
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 14,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 20,
+                "change": -0.3
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 3,
+                "estimate": false,
+                "suppressed": false,
+                "change_kind": "relative",
+                "previous": 2,
+                "change": 0.5
+              }
+            ],
+            "primary_goal_id": null,
+            "data_gaps": [
+              {
+                "from": "2026-11-03T00:00:00Z",
+                "to": "2026-11-04T06:00:00Z",
+                "reason": "journal_new_epoch"
+              }
+            ]
+          }
+        ],
+        "totals": {
+          "metrics": [
+            {
+              "key": "visitors",
+              "unit": "visitor_days",
+              "value": 16810,
+              "basis": "project_daily_unique_sum",
+              "estimate": true,
+              "suppressed": false,
+              "change_kind": "relative",
+              "previous": 16315,
+              "change": 0.0303
+            },
+            {
+              "key": "pageviews",
+              "unit": "count",
+              "value": 49410,
+              "estimate": false,
+              "suppressed": false,
+              "change_kind": "relative",
+              "previous": 49331,
+              "change": 0.0016
+            },
+            {
+              "key": "events",
+              "unit": "count",
+              "value": 10026,
+              "estimate": false,
+              "suppressed": false,
+              "change_kind": "relative",
+              "previous": 10325,
+              "change": -0.029
+            },
+            {
+              "key": "server_events",
+              "unit": "count",
+              "value": 614,
+              "estimate": false,
+              "suppressed": false,
+              "change_kind": "relative",
+              "previous": 642,
+              "change": -0.0436
+            },
+            {
+              "key": "conversion_rate",
+              "unit": "fraction",
+              "value": 0.0289,
+              "numerator": 462,
+              "denominator": 15960,
+              "estimate": true,
+              "low_sample": false,
+              "suppressed": false,
+              "change_kind": "absolute",
+              "previous": 0.03,
+              "previous_numerator": 482,
+              "previous_denominator": 16060,
+              "change": -0.0011
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "portfolio-never-received",
+      "title": "Новая организация: проект без единого события (never_received) — нули, конверсия null с no_denominator; период включает сегодня",
+      "operation": "getPortfolioReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-05",
+        "to": "2026-11-11",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "environment": "production",
+        "period": {
+          "from": "2026-11-05",
+          "to": "2026-11-11",
+          "is_current_interval_incomplete": true
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": false
+        },
+        "metrics_v": 1,
+        "projects": [
+          {
+            "project_id": "prj_01j3tw4000e008000000000055",
+            "name": "Портфолио дизайнера",
+            "domain": "portfolio.example.com",
+            "timezone": "Europe/Warsaw",
+            "collection": {
+              "status": "receiving",
+              "last_accepted_at": "2026-11-11T09:41:13Z",
+              "processed_until": "2026-11-11T09:59:20Z"
+            },
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 37,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 58,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              }
+            ],
+            "primary_goal_id": null,
+            "data_gaps": []
+          },
+          {
+            "project_id": "prj_01j3tw4000e008000000000056",
+            "name": "Новый проект",
+            "domain": "new.example.com",
+            "timezone": "Europe/Kyiv",
+            "collection": {
+              "status": "never_received",
+              "last_accepted_at": null,
+              "processed_until": null
+            },
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 0,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "conversion_rate",
+                "unit": "fraction",
+                "value": null,
+                "reason": "no_denominator",
+                "numerator": 0,
+                "denominator": 0,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              }
+            ],
+            "primary_goal_id": "goal_01j3tw4000e008000000000065",
+            "data_gaps": []
+          }
+        ],
+        "totals": {
+          "metrics": [
+            {
+              "key": "visitors",
+              "unit": "visitor_days",
+              "value": 37,
+              "basis": "project_daily_unique_sum",
+              "estimate": true,
+              "suppressed": false
+            },
+            {
+              "key": "pageviews",
+              "unit": "count",
+              "value": 58,
+              "estimate": false,
+              "suppressed": false
+            },
+            {
+              "key": "events",
+              "unit": "count",
+              "value": 0,
+              "estimate": false,
+              "suppressed": false
+            },
+            {
+              "key": "server_events",
+              "unit": "count",
+              "value": 0,
+              "estimate": false,
+              "suppressed": false
+            },
+            {
+              "key": "conversion_rate",
+              "unit": "fraction",
+              "value": null,
+              "reason": "no_denominator",
+              "numerator": 0,
+              "denominator": 0,
+              "estimate": true,
+              "low_sample": true,
+              "suppressed": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "portfolio-outcome-flush-stale",
+      "title": "Исход приёма не сбрасывался 4 мин: у каждого проекта collection.status = check_unavailable — первое правило, раньше never_received",
+      "operation": "getPortfolioReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-05",
+        "to": "2026-11-11",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "version": 1,
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "environment": "production",
+        "period": {
+          "from": "2026-11-05",
+          "to": "2026-11-11",
+          "is_current_interval_incomplete": true
+        },
+        "generated_at": "2026-11-11T10:00:00Z",
+        "freshness": {
+          "processed_until": "2026-11-11T09:59:20Z",
+          "is_complete": false
+        },
+        "metrics_v": 1,
+        "projects": [
+          {
+            "project_id": "prj_01j3tw4000e008000000000055",
+            "name": "Портфолио дизайнера",
+            "domain": "portfolio.example.com",
+            "timezone": "Europe/Warsaw",
+            "collection": {
+              "status": "check_unavailable",
+              "last_accepted_at": "2026-11-11T09:41:13Z",
+              "processed_until": "2026-11-11T09:59:20Z"
+            },
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 37,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 58,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              }
+            ],
+            "primary_goal_id": null,
+            "data_gaps": []
+          },
+          {
+            "project_id": "prj_01j3tw4000e008000000000056",
+            "name": "Новый проект",
+            "domain": "new.example.com",
+            "timezone": "Europe/Kyiv",
+            "collection": {
+              "status": "check_unavailable",
+              "last_accepted_at": null,
+              "processed_until": null
+            },
+            "metrics": [
+              {
+                "key": "visitors",
+                "unit": "visitor_days",
+                "value": 0,
+                "basis": "daily_unique_sum",
+                "estimate": true,
+                "suppressed": false
+              },
+              {
+                "key": "pageviews",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "server_events",
+                "unit": "count",
+                "value": 0,
+                "estimate": false,
+                "suppressed": false
+              },
+              {
+                "key": "conversion_rate",
+                "unit": "fraction",
+                "value": null,
+                "reason": "no_denominator",
+                "numerator": 0,
+                "denominator": 0,
+                "estimate": true,
+                "low_sample": true,
+                "suppressed": false
+              }
+            ],
+            "primary_goal_id": "goal_01j3tw4000e008000000000065",
+            "data_gaps": []
+          }
+        ],
+        "totals": {
+          "metrics": [
+            {
+              "key": "visitors",
+              "unit": "visitor_days",
+              "value": 37,
+              "basis": "project_daily_unique_sum",
+              "estimate": true,
+              "suppressed": false
+            },
+            {
+              "key": "pageviews",
+              "unit": "count",
+              "value": 58,
+              "estimate": false,
+              "suppressed": false
+            },
+            {
+              "key": "events",
+              "unit": "count",
+              "value": 0,
+              "estimate": false,
+              "suppressed": false
+            },
+            {
+              "key": "server_events",
+              "unit": "count",
+              "value": 0,
+              "estimate": false,
+              "suppressed": false
+            },
+            {
+              "key": "conversion_rate",
+              "unit": "fraction",
+              "value": null,
+              "reason": "no_denominator",
+              "numerator": 0,
+              "denominator": 0,
+              "estimate": true,
+              "low_sample": true,
+              "suppressed": false
+            }
+          ]
+        }
+      },
+      "context": {
+        "ingest_outcome_flushed_at": "2026-11-11T09:56:00Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "run_id": 1794504929463319000,
+  "version": "180006",
+  "force_generic_plan": {
+    "pid": 235,
+    "rows": [
+      [
+        "3",
+        "synthetic"
+      ]
+    ],
+    "locks": [
+      [
+        "16412",
+        "plan_keys",
+        "p",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16415",
+        "plan_keys_0",
+        "r",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16456",
+        "plan_keys_0_key_idx",
+        "i",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16420",
+        "plan_keys_1",
+        "r",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16457",
+        "plan_keys_1_key_idx",
+        "i",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16425",
+        "plan_keys_2",
+        "r",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16458",
+        "plan_keys_2_key_idx",
+        "i",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16430",
+        "plan_keys_3",
+        "r",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16459",
+        "plan_keys_3_key_idx",
+        "i",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16435",
+        "plan_keys_4",
+        "r",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16460",
+        "plan_keys_4_key_idx",
+        "i",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16440",
+        "plan_keys_5",
+        "r",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16461",
+        "plan_keys_5_key_idx",
+        "i",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16445",
+        "plan_keys_6",
+        "r",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16462",
+        "plan_keys_6_key_idx",
+        "i",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16450",
+        "plan_keys_7",
+        "r",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16463",
+        "plan_keys_7_key_idx",
+        "i",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16455",
+        "plan_keys_key_idx",
+        "I",
+        "AccessShareLock",
+        "true"
+      ]
+    ],
+    "explain": [
+      [
+        "Append  (cost=4.20..109.61 rows=8 width=36)"
+      ],
+      [
+        "  Subplans Removed: 7"
+      ],
+      [
+        "  ->  Bitmap Heap Scan on plan_keys_3 plan_keys_1  (cost=4.20..13.70 rows=1 width=36)"
+      ],
+      [
+        "        Recheck Cond: (key = $3)"
+      ],
+      [
+        "        Filter: ((hour >= $1) AND (hour < $2))"
+      ],
+      [
+        "        ->  Bitmap Index Scan on plan_keys_3_key_idx  (cost=0.00..4.20 rows=6 width=0)"
+      ],
+      [
+        "              Index Cond: (key = $3)"
+      ]
+    ]
+  },
+  "force_custom_plan": {
+    "pid": 237,
+    "rows": [
+      [
+        "3",
+        "synthetic"
+      ]
+    ],
+    "locks": [
+      [
+        "16412",
+        "plan_keys",
+        "p",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16430",
+        "plan_keys_3",
+        "r",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16459",
+        "plan_keys_3_key_idx",
+        "i",
+        "AccessShareLock",
+        "true"
+      ],
+      [
+        "16455",
+        "plan_keys_key_idx",
+        "I",
+        "AccessShareLock",
+        "true"
+      ]
+    ],
+    "explain": [
+      [
+        "Bitmap Heap Scan on plan_keys_3 plan_keys  (cost=4.20..13.70 rows=1 width=36)"
+      ],
+      [
+        "  Recheck Cond: (key = 'synthetic'::text)"
+      ],
+      [
+        "  Filter: ((hour >= 3) AND (hour < 4))"
+      ],
+      [
+        "  ->  Bitmap Index Scan on plan_keys_3_key_idx  (cost=0.00..4.20 rows=6 width=0)"
+      ],
+      [
+        "        Index Cond: (key = 'synthetic'::text)"
+      ]
+    ]
+  },
+  "outcome": "PASS"
+}

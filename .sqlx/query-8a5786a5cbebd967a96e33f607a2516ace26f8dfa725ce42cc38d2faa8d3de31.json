@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_window_adjustments*/ SELECT units,kind,env_kind,bill_class FROM public.usage_adjustment WHERE organization_id=$1 AND window_start=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "units",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "usage_adjustment",
+            "name": "units"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "usage_adjustment",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "env_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "usage_adjustment",
+            "name": "env_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "bill_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "usage_adjustment",
+            "name": "bill_class"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8a5786a5cbebd967a96e33f607a2516ace26f8dfa725ce42cc38d2faa8d3de31"
+}

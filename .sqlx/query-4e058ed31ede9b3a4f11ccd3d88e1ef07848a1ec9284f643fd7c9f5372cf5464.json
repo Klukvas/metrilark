@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_outbox_retry*/ UPDATE public.provider_outbox SET attempts=$2,next_attempt_at=$3,last_error_code=$4 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4e058ed31ede9b3a4f11ccd3d88e1ef07848a1ec9284f643fd7c9f5372cf5464"
+}

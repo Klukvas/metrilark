@@ -1,0 +1,131 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_billing_state*/ SELECT billing_state,ingest_allowed_from,ingest_stops_at,trial_available,past_due_since,current_period_end,cancel_at_period_end,canceled_at,unpaid_since,now() AS server_now FROM public.organization_billing_state WHERE organization_id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "billing_state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "organization_billing_state",
+            "name": "billing_state"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ingest_allowed_from",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization_billing_state",
+            "name": "ingest_allowed_from"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "ingest_stops_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization_billing_state",
+            "name": "ingest_stops_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "trial_available",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "organization_billing_state",
+            "name": "trial_available"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "past_due_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization_billing_state",
+            "name": "past_due_since"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "current_period_end",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization_billing_state",
+            "name": "current_period_end"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "cancel_at_period_end",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "organization_billing_state",
+            "name": "cancel_at_period_end"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "canceled_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization_billing_state",
+            "name": "canceled_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "unpaid_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization_billing_state",
+            "name": "unpaid_since"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "bb979c68a27fd4443cc1ffa368a3611d7ea85939a16ead8bebf6049b22834366"
+}

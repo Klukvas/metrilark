@@ -1,0 +1,1149 @@
+{
+  "$comment": "Этап 1, ключи свойств. input.properties — свойства события, expected.properties — после этапа 1. rule — правило таблицы, которое обязано совпасть (key:keep — ни одно). Все примеры privacy.md обязательны.",
+  "rule_source": "privacy.md#ключи-свойств",
+  "cases": [
+    {
+      "id": "drop-customer_email",
+      "title": "Пример privacy.md: customer_email удаляется",
+      "rule": "key:substring",
+      "input": {
+        "properties": {
+          "customer_email": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-phone_number",
+      "title": "Пример privacy.md: phone_number удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "phone_number": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-session_id",
+      "title": "Пример privacy.md: session_id удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "session_id": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-refresh_token",
+      "title": "Пример privacy.md: refresh_token удаляется",
+      "rule": "key:token",
+      "input": {
+        "properties": {
+          "refresh_token": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-csrf_token",
+      "title": "Пример privacy.md: csrf_token удаляется",
+      "rule": "key:token",
+      "input": {
+        "properties": {
+          "csrf_token": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-stripe_api_key",
+      "title": "Пример privacy.md: stripe_api_key удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "stripe_api_key": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-access_key",
+      "title": "Пример privacy.md: access_key удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "access_key": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-firstname",
+      "title": "Пример privacy.md: firstname удаляется",
+      "rule": "key:substring",
+      "input": {
+        "properties": {
+          "firstname": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-customer_first_name",
+      "title": "Пример privacy.md: customer_first_name удаляется",
+      "rule": "key:person_name",
+      "input": {
+        "properties": {
+          "customer_first_name": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-display_name",
+      "title": "Пример privacy.md: display_name удаляется",
+      "rule": "key:person_name",
+      "input": {
+        "properties": {
+          "display_name": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-current_user_id",
+      "title": "Пример privacy.md: current_user_id удаляется",
+      "rule": "key:subject_id",
+      "input": {
+        "properties": {
+          "current_user_id": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-customer_id",
+      "title": "Пример privacy.md: customer_id удаляется",
+      "rule": "key:subject_id",
+      "input": {
+        "properties": {
+          "customer_id": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-device_id",
+      "title": "Пример privacy.md: device_id удаляется",
+      "rule": "key:subject_id",
+      "input": {
+        "properties": {
+          "device_id": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-billing_address",
+      "title": "Пример privacy.md: billing_address удаляется",
+      "rule": "key:place_address",
+      "input": {
+        "properties": {
+          "billing_address": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-address_line1",
+      "title": "Пример privacy.md: address_line1 удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "address_line1": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-date_of_birth",
+      "title": "Пример privacy.md: date_of_birth удаляется",
+      "rule": "key:token",
+      "input": {
+        "properties": {
+          "date_of_birth": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-birth_date",
+      "title": "Пример privacy.md: birth_date удаляется",
+      "rule": "key:token",
+      "input": {
+        "properties": {
+          "birth_date": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-nickname",
+      "title": "Пример privacy.md: nickname удаляется",
+      "rule": "key:substring",
+      "input": {
+        "properties": {
+          "nickname": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-login",
+      "title": "Пример privacy.md: login удаляется",
+      "rule": "key:exact",
+      "input": {
+        "properties": {
+          "login": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "keep-zip",
+      "title": "Пример privacy.md: zip остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "zip": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "zip": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-hotel",
+      "title": "Пример privacy.md: hotel остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "hotel": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "hotel": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-page_name",
+      "title": "Пример privacy.md: page_name остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "page_name": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "page_name": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-product_name",
+      "title": "Пример privacy.md: product_name остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "product_name": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "product_name": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-plan_id",
+      "title": "Пример privacy.md: plan_id остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "plan_id": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "plan_id": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-order_id",
+      "title": "Пример privacy.md: order_id остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "order_id": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "order_id": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-auth_method",
+      "title": "Пример privacy.md: auth_method остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "auth_method": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "auth_method": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-login_method",
+      "title": "Пример privacy.md: login_method остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "login_method": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "login_method": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-is_mobile",
+      "title": "Пример privacy.md: is_mobile остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "is_mobile": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "is_mobile": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-session_duration",
+      "title": "Пример privacy.md: session_duration остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "session_duration": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "session_duration": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-cookie_consent",
+      "title": "Пример privacy.md: cookie_consent остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "cookie_consent": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "cookie_consent": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-tokens_used",
+      "title": "Пример privacy.md: tokens_used остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "tokens_used": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "tokens_used": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-pass_type",
+      "title": "Пример privacy.md: pass_type остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "pass_type": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "pass_type": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-address_type",
+      "title": "Пример privacy.md: address_type остаётся",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "address_type": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "address_type": "x"
+        }
+      }
+    },
+    {
+      "id": "drop-name",
+      "title": "name удаляется",
+      "rule": "key:exact",
+      "input": {
+        "properties": {
+          "name": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-pass",
+      "title": "pass удаляется",
+      "rule": "key:exact",
+      "input": {
+        "properties": {
+          "pass": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-auth",
+      "title": "auth удаляется",
+      "rule": "key:exact",
+      "input": {
+        "properties": {
+          "auth": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-authorization",
+      "title": "authorization удаляется",
+      "rule": "key:exact",
+      "input": {
+        "properties": {
+          "authorization": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-cookie",
+      "title": "cookie удаляется",
+      "rule": "key:exact",
+      "input": {
+        "properties": {
+          "cookie": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-session",
+      "title": "session удаляется",
+      "rule": "key:exact",
+      "input": {
+        "properties": {
+          "session": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-key",
+      "title": "key удаляется",
+      "rule": "key:exact",
+      "input": {
+        "properties": {
+          "key": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-address",
+      "title": "address удаляется",
+      "rule": "key:exact",
+      "input": {
+        "properties": {
+          "address": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-mobile",
+      "title": "mobile удаляется",
+      "rule": "key:exact",
+      "input": {
+        "properties": {
+          "mobile": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-password",
+      "title": "password удаляется",
+      "rule": "key:substring",
+      "input": {
+        "properties": {
+          "password": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-userid",
+      "title": "userid удаляется",
+      "rule": "key:substring",
+      "input": {
+        "properties": {
+          "userid": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-username_length",
+      "title": "username_length удаляется",
+      "rule": "key:substring",
+      "input": {
+        "properties": {
+          "username_length": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-email_verified",
+      "title": "email_verified удаляется",
+      "rule": "key:substring",
+      "input": {
+        "properties": {
+          "email_verified": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-e_mail",
+      "title": "e_mail удаляется",
+      "rule": "key:token",
+      "input": {
+        "properties": {
+          "e_mail": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-ip",
+      "title": "ip удаляется",
+      "rule": "key:token",
+      "input": {
+        "properties": {
+          "ip": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-tel_link",
+      "title": "tel_link удаляется",
+      "rule": "key:token",
+      "input": {
+        "properties": {
+          "tel_link": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-passport_number",
+      "title": "passport_number удаляется",
+      "rule": "key:token",
+      "input": {
+        "properties": {
+          "passport_number": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-secret_santa",
+      "title": "secret_santa удаляется",
+      "rule": "key:token",
+      "input": {
+        "properties": {
+          "secret_santa": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-ssn",
+      "title": "ssn удаляется",
+      "rule": "key:token",
+      "input": {
+        "properties": {
+          "ssn": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-ip_address",
+      "title": "ip_address удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "ip_address": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-address_line_2",
+      "title": "address_line_2 удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "address_line_2": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-mobile_phone",
+      "title": "mobile_phone удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "mobile_phone": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-auth_header",
+      "title": "auth_header удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "auth_header": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-id_token",
+      "title": "id_token удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "id_token": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-cookie_id",
+      "title": "cookie_id удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "cookie_id": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-cc_number",
+      "title": "cc_number удаляется",
+      "rule": "key:pair",
+      "input": {
+        "properties": {
+          "cc_number": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-user_name",
+      "title": "user_name удаляется",
+      "rule": "key:person_name",
+      "input": {
+        "properties": {
+          "user_name": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-account_name",
+      "title": "account_name удаляется",
+      "rule": "key:person_name",
+      "input": {
+        "properties": {
+          "account_name": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-first_last_name",
+      "title": "first_last_name удаляется",
+      "rule": "key:person_name",
+      "input": {
+        "properties": {
+          "first_last_name": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-shipping_address",
+      "title": "shipping_address удаляется",
+      "rule": "key:place_address",
+      "input": {
+        "properties": {
+          "shipping_address": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-email_address",
+      "title": "email_address удаляется",
+      "rule": "key:place_address",
+      "input": {
+        "properties": {
+          "email_address": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "drop-visitor_id",
+      "title": "visitor_id удаляется",
+      "rule": "key:subject_id",
+      "input": {
+        "properties": {
+          "visitor_id": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "keep-zip_code",
+      "title": "zip_code остаётся: токен ip не совпадает с zip",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "zip_code": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "zip_code": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-iphone_model",
+      "title": "iphone_model остаётся: iphone — не токен phone",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "iphone_model": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "iphone_model": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-uuid",
+      "title": "uuid остаётся: uuid ≠ uid",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "uuid": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "uuid": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-user_ids",
+      "title": "user_ids остаётся: ids ≠ id",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "user_ids": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "user_ids": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-name_first",
+      "title": "name_first остаётся: name перед персоной, а не после",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "name_first": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "name_first": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-key_count",
+      "title": "key_count остаётся: токен key не в списке",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "key_count": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "key_count": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-user",
+      "title": "user остаётся: одно слово user не в списке",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "user": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "user": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-id",
+      "title": "id остаётся: одно слово id не в списке",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "id": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "id": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-gmail_user",
+      "title": "gmail_user остаётся: нет подстроки email",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "gmail_user": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "gmail_user": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-telegram_handle",
+      "title": "telegram_handle остаётся: telegram — не токен tel",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "telegram_handle": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "telegram_handle": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-tip",
+      "title": "tip остаётся: не ip",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "tip": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "tip": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-passenger_count",
+      "title": "passenger_count остаётся: нет passw/passphrase/passcode",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "passenger_count": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "passenger_count": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-mailbox_size",
+      "title": "mailbox_size остаётся: mailbox ≠ mail",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "mailbox_size": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "mailbox_size": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-hotel_name",
+      "title": "hotel_name остаётся: hotel — не персона",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "hotel_name": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "hotel_name": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-account_type",
+      "title": "account_type остаётся: type — не name/id",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "account_type": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "account_type": "x"
+        }
+      }
+    },
+    {
+      "id": "keep-user_agent",
+      "title": "user_agent остаётся: agent — не name/id",
+      "rule": "key:keep",
+      "input": {
+        "properties": {
+          "user_agent": "x"
+        }
+      },
+      "expected": {
+        "properties": {
+          "user_agent": "x"
+        }
+      }
+    },
+    {
+      "id": "user__id",
+      "title": "user__id удаляется: пустые токены отбрасываются",
+      "rule": "key:subject_id",
+      "input": {
+        "properties": {
+          "user__id": "x"
+        }
+      },
+      "expected": {
+        "properties": {}
+      }
+    },
+    {
+      "id": "mixed",
+      "title": "Удаляются только PII-ключи, значение PII-ключа не проверяется",
+      "input": {
+        "properties": {
+          "plan": "pro",
+          "customer_email": "jane@example.com",
+          "seats": 3
+        }
+      },
+      "expected": {
+        "properties": {
+          "plan": "pro",
+          "seats": 3
+        }
+      }
+    }
+  ]
+}

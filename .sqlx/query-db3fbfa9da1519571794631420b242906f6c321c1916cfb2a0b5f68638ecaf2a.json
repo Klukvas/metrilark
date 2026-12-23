@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_settings_update*/ UPDATE public.project_settings SET config_version=config_version+1,path_templates=$2,property_policy=$3,property_denylist=$4,property_allowlist=$5,blocked_event_names=$6,updated_at=now(),updated_by=$7 WHERE project_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "Text",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "db3fbfa9da1519571794631420b242906f6c321c1916cfb2a0b5f68638ecaf2a"
+}

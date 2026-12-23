@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_domain_insert*/ INSERT INTO public.project_domain (project_id,hostname) VALUES ($1,$2) ON CONFLICT (project_id,hostname) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bfbcc05ed66e0dc188f078e68aa48f9ca6baee4d7ebbbf015cd7d6e81457c1b1"
+}

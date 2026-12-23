@@ -1,0 +1,136 @@
+# Alerting rules read from the textfile series of the backup host
+# (infra/hosts/backup.sh metrics, every 5 min) of docs/operations/README.md
+# «Алерты» (4-08, metrics package H). Prometheus format: promtool tests them,
+# scripts/ci/alert_rules_convert.py turns them into Grafana rules.
+groups:
+  - name: backup_host
+    interval: 30s
+    rules:
+      # ADR-0008 п. 4: past archive-push-queue-max (8 GiB) pgBackRest drops the
+      # queue for every repository. The host measures the queue directory and
+      # reads the cap from the same pgbackrest.conf, so a changed cap follows.
+      # node_exporter keeps serving a textfile nothing rewrites, so a failing
+      # `backup.sh metrics` would freeze the values. The timer runs every
+      # 5 min; a file older than 900 s (3 periods) also fires, like
+      # tang_unreachable in nodes.yml. A file that was never written leaves no
+      # series and stays quiet here (the same silence as every rule on a
+      # series that does not exist yet).
+      # Severity page, ADR-0008 п. 4: «очередь заполнена на 50 % (≈ 4 ч) —
+      # пейджинг»; it was alert before 5-03, which left a data-loss warning
+      # without a night page.
+      - alert: pgbackrest_archive_queue_half
+        expr: >-
+          pgbackrest_archive_push_queue_bytes / pgbackrest_archive_push_queue_max_bytes >= 0.5
+          or time() - max(node_textfile_mtime_seconds{file=~"(.*/)?pgbackrest_archive_queue\\.prom"}) > 900
+        labels:
+          severity: page
+        annotations:
+          summary: "The pgBackRest archive-push queue is at least half of archive-push-queue-max, or its metrics file is older than 15 min"
+          runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+      # Tail lag of the archive per repository (5-03), from pgbackrest.prom
+      # (scripts/backup/pg_archive_gap.py): seconds the oldest due WAL segment
+      # that the repository does not hold yet has waited, 0 when none waits.
+      # ADR-0008 п. 4: «repo1 дольше 10 мин — пейджинг (под угрозой PITR),
+      # repo2 — алерт». A hanging repo2 halts repo1 as well (5-03), and this is
+      # the series that shows it within minutes, before any WAL is dropped.
+      # The threshold is the ADR's 10 min = 600 s. No `for`, by arithmetic:
+      #  - healthy: a segment is due at most every archive_timeout = 60 s, the
+      #    archiver wakes within 60 s and an async push that hits a repository
+      #    hiccup ends at 2 x io-timeout = 40 s, so a snapshot sees the oldest
+      #    unpushed segment at most 60 + 40 = 100 s old, 6 times below 600 s;
+      #  - a write burst only fires when the backlog really is 10 min old;
+      #  - the value is a snapshot taken when the file is written (every
+      #    5 min, up to 10 min apart when a pass runs to its 5 min limit) and
+      #    served unchanged until the next write, so a `for` under 10 min could
+      #    not filter a single snapshot anyway, and a longer one only delays a
+      #    page whose threshold is already 10 min;
+      #  - a file nobody rewrites is pgbackrest_metrics_stale's (20 min), and
+      #    a repository or PostgreSQL that cannot be read is lag_unknown, which
+      #    wal_archive_failing_alert covers.
+      # Detection time for a hanging repo2: repo1 still receives about
+      # process-max + 1 = 3 segments, the next one waits >= 600 s about 14 min
+      # after the hang, and the file is rewritten within 5 (at most 10) min.
+      # No series (the file was never written, before the stanza exists)
+      # stays quiet, like every rule on this file.
+      - alert: pgbackrest_repo1_lag_page
+        expr: pgbackrest_repo_archive_lag_seconds{repo="1"} > 600
+        labels:
+          severity: page
+        annotations:
+          summary: "pgBackRest repo1 is more than 10 min behind the WAL PostgreSQL has due: PITR is at risk"
+          description: "A silent repo2 stops WAL to repo1 as well; WAL still waits in pg_wal until the 8 GiB queue overflows"
+          runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+      - alert: pgbackrest_repo2_lag_alert
+        expr: pgbackrest_repo_archive_lag_seconds{repo="2"} > 600
+        labels:
+          severity: alert
+        annotations:
+          summary: "pgBackRest repo2 is more than 10 min behind the WAL PostgreSQL has due"
+          runbook_url: docs/operations/runbooks/wal-archiving-failing.md#недоступен-repo2
+      # A repository taken out of WAL archiving by `host/backup.sh repo-detach`
+      # (5-03): pg_archive_gap.py reads the marker and writes
+      # pgbackrest_repo_detached{repo} 1 and the time of the detach. While it
+      # is out, that repository gets no WAL and no copy, and its lag and gap
+      # series are not written, so nothing else reminds anyone. Alert at once,
+      # and once more after 24 h so a detach is not forgotten. Both severity
+      # alert: ADR-0008 sources no page for a detached repository. What still
+      # watches the remaining one: with repo2 out, repo1's lag pages
+      # (pgbackrest_repo1_lag_page); with repo1 out, repo2's lag only alerts
+      # (pgbackrest_repo2_lag_alert), and a stall still pages from the
+      # PostgreSQL side (wal_archive_stalled_page) whichever repository is left.
+      - alert: pgbackrest_repo_detached_alert
+        expr: pgbackrest_repo_detached == 1
+        labels:
+          severity: alert
+        annotations:
+          summary: "A pgBackRest repository is detached from WAL archiving (host/backup.sh repo-detach)"
+          runbook_url: docs/operations/runbooks/wal-archiving-failing.md#хранилище-выведено-из-архива
+      - alert: pgbackrest_repo_detached_over_24h_alert
+        expr: time() - pgbackrest_repo_detached_since_timestamp_seconds > 24 * 3600
+        labels:
+          severity: alert
+        annotations:
+          summary: "A pgBackRest repository has been detached from WAL archiving for more than 24 h"
+          runbook_url: docs/operations/runbooks/wal-archiving-failing.md#хранилище-выведено-из-архива
+      # pgbackrest.prom (pgbackrest_repo_archive_gap{,_unknown}) is written by
+      # scripts/backup/pg_archive_gap.py on every `backup.sh metrics` pass,
+      # every 5 min, and only when pgbackrest info answered. When the script
+      # crashes or the pass hangs, the last gap value stays served and
+      # wal_archive_failing_alert / pitr_gap_repo1 read a frozen number. The
+      # unit kills a pass after TimeoutStartSec=5min
+      # (metrilark-backup-metrics.service.tmpl), so the longest healthy write
+      # interval is the 5 min period plus a 5 min pass; 1200 s (4 periods)
+      # stays quiet for that. With repo2 down `pgbackrest info` still answers
+      # for repo1 and the file is rewritten (gap_unknown{repo="2"} = 1), so
+      # this rule does not repeat that incident unless the pass hits the
+      # 5 min kill. A file that was
+      # never written leaves no series and stays quiet here: before the stanza
+      # exists the script has nothing to write, so an absent() branch would
+      # fire on every fresh node.
+      - alert: pgbackrest_metrics_stale
+        expr: time() - max(node_textfile_mtime_seconds{file=~"(.*/)?pgbackrest\\.prom"}) > 1200
+        labels:
+          severity: alert
+        annotations:
+          summary: "The pgBackRest archive gap metrics file has not been rewritten for 20 min"
+          runbook_url: docs/operations/runbooks/wal-archiving-failing.md#файл-метрик-pgbackrestprom-устарел
+      # clickhouse_backup.prom holds clickhouse_backup_shadow_bytes, the only
+      # source of clickhouse_backup_shadow_nonempty. The sidecar rewrites it at
+      # the start and the end of every copy; the ClickHouse timer runs daily
+      # at 03:30 UTC (metrilark-backup-ch.timer.tmpl, Persistent=true), so the
+      # file is rewritten about every 24 h. 26 h is a day plus 2 h for a
+      # longer run. A sidecar that stops writing leaves the last value
+      # (usually 0) served forever. No absent() branch: before the first copy
+      # of a fresh node there is no file, and the rule would fire for up to a
+      # day.
+      # infra/hosts/backup.sh copies the file into the node textfile directory
+      # every 5 min and keeps the sidecar file's own mtime (touch -r), so the
+      # published copy carries the time the sidecar last wrote and a stopped
+      # sidecar ages here.
+      - alert: clickhouse_backup_metrics_stale
+        expr: time() - max(node_textfile_mtime_seconds{file=~"(.*/)?clickhouse_backup\\.prom"}) > 26 * 3600
+        labels:
+          severity: alert
+        annotations:
+          summary: "The ClickHouse backup metrics file has not been rewritten for 26 h"
+          runbook_url: docs/operations/runbooks/backup-rotation-failure.md#файл-метрик-clickhouse_backupprom-устарел

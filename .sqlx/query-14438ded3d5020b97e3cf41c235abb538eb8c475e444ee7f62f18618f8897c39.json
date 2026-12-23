@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_registration_mail*/ INSERT INTO public.notification_outbox (kind,registration_request_id,recipient,recipient_limit_hmac) VALUES ('registration', $1,$2,$3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "14438ded3d5020b97e3cf41c235abb538eb8c475e444ee7f62f18618f8897c39"
+}

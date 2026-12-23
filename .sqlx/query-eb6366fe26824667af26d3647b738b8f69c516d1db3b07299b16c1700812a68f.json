@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_invitations_expire*/ UPDATE public.invitation SET state='expired',closed_at=expires_at WHERE id=ANY($1) AND state='pending' AND expires_at<=now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "eb6366fe26824667af26d3647b738b8f69c516d1db3b07299b16c1700812a68f"
+}

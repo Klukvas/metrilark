@@ -1,0 +1,221 @@
+{
+  "screen": "3-10",
+  "schema": "RealtimeReport",
+  "context": {
+    "processed_until": "2026-11-11T12:19:29Z"
+  },
+  "cases": [
+    {
+      "id": "realtime-window",
+      "title": "Окно — 30 целых минут до минуты processed_until, пустые минуты нулями, равенство в top-10 разрешено путём по байтам, источник null последним",
+      "operation": "getRealtimeReport",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "now": "2026-11-11T12:20:00Z"
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "production"
+        },
+        "generated_at": "2026-11-11T12:20:00Z",
+        "window": {
+          "from": "2026-11-11T11:49:00Z",
+          "to": "2026-11-11T12:19:00Z"
+        },
+        "minutes": [
+          {
+            "minute": "2026-11-11T11:49:00Z",
+            "pageviews": 0
+          },
+          {
+            "minute": "2026-11-11T11:50:00Z",
+            "pageviews": 2
+          },
+          {
+            "minute": "2026-11-11T11:51:00Z",
+            "pageviews": 1
+          },
+          {
+            "minute": "2026-11-11T11:52:00Z",
+            "pageviews": 0
+          },
+          {
+            "minute": "2026-11-11T11:53:00Z",
+            "pageviews": 3
+          },
+          {
+            "minute": "2026-11-11T11:54:00Z",
+            "pageviews": 4
+          },
+          {
+            "minute": "2026-11-11T11:55:00Z",
+            "pageviews": 2
+          },
+          {
+            "minute": "2026-11-11T11:56:00Z",
+            "pageviews": 0
+          },
+          {
+            "minute": "2026-11-11T11:57:00Z",
+            "pageviews": 1
+          },
+          {
+            "minute": "2026-11-11T11:58:00Z",
+            "pageviews": 5
+          },
+          {
+            "minute": "2026-11-11T11:59:00Z",
+            "pageviews": 3
+          },
+          {
+            "minute": "2026-11-11T12:00:00Z",
+            "pageviews": 2
+          },
+          {
+            "minute": "2026-11-11T12:01:00Z",
+            "pageviews": 0
+          },
+          {
+            "minute": "2026-11-11T12:02:00Z",
+            "pageviews": 0
+          },
+          {
+            "minute": "2026-11-11T12:03:00Z",
+            "pageviews": 1
+          },
+          {
+            "minute": "2026-11-11T12:04:00Z",
+            "pageviews": 2
+          },
+          {
+            "minute": "2026-11-11T12:05:00Z",
+            "pageviews": 4
+          },
+          {
+            "minute": "2026-11-11T12:06:00Z",
+            "pageviews": 3
+          },
+          {
+            "minute": "2026-11-11T12:07:00Z",
+            "pageviews": 1
+          },
+          {
+            "minute": "2026-11-11T12:08:00Z",
+            "pageviews": 0
+          },
+          {
+            "minute": "2026-11-11T12:09:00Z",
+            "pageviews": 2
+          },
+          {
+            "minute": "2026-11-11T12:10:00Z",
+            "pageviews": 2
+          },
+          {
+            "minute": "2026-11-11T12:11:00Z",
+            "pageviews": 3
+          },
+          {
+            "minute": "2026-11-11T12:12:00Z",
+            "pageviews": 1
+          },
+          {
+            "minute": "2026-11-11T12:13:00Z",
+            "pageviews": 0
+          },
+          {
+            "minute": "2026-11-11T12:14:00Z",
+            "pageviews": 1
+          },
+          {
+            "minute": "2026-11-11T12:15:00Z",
+            "pageviews": 4
+          },
+          {
+            "minute": "2026-11-11T12:16:00Z",
+            "pageviews": 2
+          },
+          {
+            "minute": "2026-11-11T12:17:00Z",
+            "pageviews": 3
+          },
+          {
+            "minute": "2026-11-11T12:18:00Z",
+            "pageviews": 1
+          }
+        ],
+        "pages": [
+          {
+            "path": "/",
+            "pageviews": 27
+          },
+          {
+            "path": "/pricing",
+            "pageviews": 9
+          },
+          {
+            "path": "/blog/a",
+            "pageviews": 6
+          },
+          {
+            "path": "/blog/b",
+            "pageviews": 6
+          },
+          {
+            "path": "/docs",
+            "pageviews": 5
+          }
+        ],
+        "sources": [
+          {
+            "referrer_source": "Bing",
+            "pageviews": 21
+          },
+          {
+            "referrer_source": "Google",
+            "pageviews": 20
+          },
+          {
+            "referrer_source": null,
+            "pageviews": 12
+          }
+        ],
+        "data_gaps": []
+      }
+    },
+    {
+      "id": "realtime-no-watermark",
+      "title": "Watermark ещё нет: окно пустое в минуте now, массивы пустые",
+      "operation": "getRealtimeReport",
+      "status": 200,
+      "request": {
+        "environment": "staging",
+        "now": "2026-11-11T12:20:40Z"
+      },
+      "context": {
+        "processed_until": null
+      },
+      "response": {
+        "version": 1,
+        "scope": {
+          "organization_id": "org_01j3tw4000e00800000000005h",
+          "project_id": "prj_01j3tw4000e008000000000051",
+          "environment": "staging"
+        },
+        "generated_at": "2026-11-11T12:20:40Z",
+        "window": {
+          "from": "2026-11-11T12:20:00Z",
+          "to": "2026-11-11T12:20:00Z"
+        },
+        "minutes": [],
+        "pages": [],
+        "sources": [],
+        "data_gaps": []
+      }
+    }
+  ]
+}

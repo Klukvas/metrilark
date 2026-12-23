@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_audit_events_delete*/ DELETE FROM public.audit_event WHERE id=ANY($1) AND at<=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9ca4e5b29777f3a5f9b3aba9490a484b7bb1a371013a395a8aee5f200d7c7597"
+}

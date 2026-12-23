@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_property_key_status*/ UPDATE public.property_key_registry SET status=$3 WHERE project_id=$1 AND key=$2 AND status IS DISTINCT FROM 'deleted'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8c482b43b2a177ac4a64f86239a1a8bfbc358d0a4d86cad051cbbafde78451bd"
+}

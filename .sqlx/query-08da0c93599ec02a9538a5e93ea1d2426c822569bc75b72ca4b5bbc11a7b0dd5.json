@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:failover_maintenance_resume*/ DELETE FROM public.maintenance_pause WHERE job=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "08da0c93599ec02a9538a5e93ea1d2426c822569bc75b72ca4b5bbc11a7b0dd5"
+}

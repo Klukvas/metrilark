@@ -1,0 +1,365 @@
+{
+  "screen": "4-04",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h"
+  },
+  "cases": [
+    {
+      "id": "preview-upgrade",
+      "title": "upgrade: сразу, точка остановки растёт в текущем окне",
+      "operation": "previewPlanChange",
+      "status": 200,
+      "request": {
+        "plan_id": "paid_5m",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active"
+      },
+      "response": {
+        "plan_id": "paid_5m",
+        "kind": "upgrade",
+        "effective_at": "2026-12-15T10:00:00Z",
+        "price": null,
+        "consequences": [
+          "stop_point_raised_now"
+        ],
+        "retention": {
+          "current": {
+            "kind": "paid",
+            "aggregates": {
+              "value": 25,
+              "unit": "month"
+            },
+            "raw": {
+              "value": 13,
+              "unit": "month"
+            }
+          },
+          "after": {
+            "kind": "paid",
+            "aggregates": {
+              "value": 25,
+              "unit": "month"
+            },
+            "raw": {
+              "value": 13,
+              "unit": "month"
+            }
+          },
+          "changes_at": null
+        }
+      }
+    },
+    {
+      "id": "preview-downgrade",
+      "title": "downgrade: с начала следующего окна (календарный месяц UTC)",
+      "operation": "previewPlanChange",
+      "status": 200,
+      "request": {
+        "plan_id": "paid_100k",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active"
+      },
+      "response": {
+        "plan_id": "paid_100k",
+        "kind": "downgrade",
+        "effective_at": "2027-01-01T00:00:00Z",
+        "price": null,
+        "consequences": [
+          "stop_point_lowered_next_window"
+        ],
+        "retention": {
+          "current": {
+            "kind": "paid",
+            "aggregates": {
+              "value": 25,
+              "unit": "month"
+            },
+            "raw": {
+              "value": 13,
+              "unit": "month"
+            }
+          },
+          "after": {
+            "kind": "paid",
+            "aggregates": {
+              "value": 25,
+              "unit": "month"
+            },
+            "raw": {
+              "value": 13,
+              "unit": "month"
+            }
+          },
+          "changes_at": null
+        }
+      }
+    },
+    {
+      "id": "preview-cancel",
+      "title": "cancel: до current_period_end, retention — сроки без подписки через 30 сут",
+      "operation": "previewPlanChange",
+      "status": 200,
+      "request": {
+        "plan_id": "cancel",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active"
+      },
+      "response": {
+        "plan_id": "cancel",
+        "kind": "cancel",
+        "effective_at": "2027-01-05T00:00:00Z",
+        "price": null,
+        "consequences": [
+          "access_ends_at_period_end",
+          "retention_reduced",
+          "data_deleted_after_grace"
+        ],
+        "retention": {
+          "current": {
+            "kind": "paid",
+            "aggregates": {
+              "value": 25,
+              "unit": "month"
+            },
+            "raw": {
+              "value": 13,
+              "unit": "month"
+            }
+          },
+          "after": {
+            "kind": "unpaid",
+            "aggregates": {
+              "value": 92,
+              "unit": "day"
+            },
+            "raw": {
+              "value": 92,
+              "unit": "day"
+            }
+          },
+          "changes_at": "2027-02-04T00:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "preview-resume",
+      "title": "resume: снимает cancel_at_period_end сейчас, сроки хранения не меняются",
+      "operation": "previewPlanChange",
+      "status": 200,
+      "request": {
+        "plan_id": "resume",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active-cancel-at-period-end"
+      },
+      "response": {
+        "plan_id": "resume",
+        "kind": "resume",
+        "effective_at": "2026-12-15T10:00:00Z",
+        "price": null,
+        "consequences": [],
+        "retention": {
+          "current": {
+            "kind": "paid",
+            "aggregates": {
+              "value": 25,
+              "unit": "month"
+            },
+            "raw": {
+              "value": 13,
+              "unit": "month"
+            }
+          },
+          "after": {
+            "kind": "paid",
+            "aggregates": {
+              "value": 25,
+              "unit": "month"
+            },
+            "raw": {
+              "value": 13,
+              "unit": "month"
+            }
+          },
+          "changes_at": null
+        }
+      }
+    },
+    {
+      "id": "preview-keep-current-plan",
+      "title": "plan_id = текущий при запланированном понижении: kind resume, сейчас, без цены",
+      "operation": "previewPlanChange",
+      "status": 200,
+      "request": {
+        "plan_id": "paid_5m",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active-scheduled-downgrade"
+      },
+      "response": {
+        "plan_id": "paid_5m",
+        "kind": "resume",
+        "effective_at": "2026-12-15T10:00:00Z",
+        "price": null,
+        "consequences": [],
+        "retention": {
+          "current": {
+            "kind": "paid",
+            "aggregates": {
+              "value": 25,
+              "unit": "month"
+            },
+            "raw": {
+              "value": 13,
+              "unit": "month"
+            }
+          },
+          "after": {
+            "kind": "paid",
+            "aggregates": {
+              "value": 25,
+              "unit": "month"
+            },
+            "raw": {
+              "value": 13,
+              "unit": "month"
+            }
+          },
+          "changes_at": null
+        }
+      }
+    },
+    {
+      "id": "preview-invalid-state",
+      "title": "resume без cancel_at_period_end: 409 invalid_state",
+      "operation": "previewPlanChange",
+      "status": 409,
+      "request": {
+        "plan_id": "resume",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active"
+      },
+      "response": {
+        "code": "invalid_state",
+        "message": "Request could not be completed"
+      }
+    },
+    {
+      "id": "preview-not-allowed",
+      "title": "Тариф не из каталога: 422 validation_failed query.plan_id not_allowed",
+      "operation": "previewPlanChange",
+      "status": 422,
+      "request": {
+        "plan_id": "internal",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active"
+      },
+      "response": {
+        "code": "validation_failed",
+        "message": "Request could not be completed",
+        "details": {
+          "fields": [
+            {
+              "path": "query.plan_id",
+              "code": "not_allowed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-rate-limited",
+      "title": "31-е превью за час: 429 rate_limited, scope organization",
+      "operation": "previewPlanChange",
+      "status": 429,
+      "request": {
+        "plan_id": "paid_5m",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "previews_last_hour": 30
+      },
+      "response": {
+        "code": "rate_limited",
+        "message": "Request could not be completed",
+        "scope": "organization"
+      },
+      "headers": {
+        "Retry-After": "600"
+      }
+    },
+    {
+      "id": "preview-provider-unavailable",
+      "title": "Цену не получить (провайдер недоступен): 503 temporarily_unavailable",
+      "operation": "previewPlanChange",
+      "status": 503,
+      "request": {
+        "plan_id": "paid_5m",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "provider_available": false
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Request could not be completed"
+      },
+      "headers": {
+        "Retry-After": "30"
+      }
+    },
+    {
+      "id": "preview-insufficient-role",
+      "title": "viewer: 403 insufficient_role",
+      "operation": "previewPlanChange",
+      "status": 403,
+      "request": {
+        "plan_id": "paid_5m",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "role": "viewer"
+      },
+      "response": {
+        "code": "insufficient_role",
+        "message": "Request could not be completed",
+        "details": {
+          "required_role": "owner"
+        }
+      }
+    },
+    {
+      "id": "preview-not-member",
+      "title": "Не член организации: 403 not_member",
+      "operation": "previewPlanChange",
+      "status": 403,
+      "request": {
+        "plan_id": "paid_5m",
+        "now": "2026-12-15T10:00:00Z"
+      },
+      "context": {
+        "subscription": "sub-active",
+        "member": false
+      },
+      "response": {
+        "code": "not_member",
+        "message": "Нет доступа к этой организации."
+      }
+    }
+  ]
+}

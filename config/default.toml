@@ -1,0 +1,248 @@
+# Built-in defaults for every Metrilark process. Each binary embeds this file.
+# Override any key with an environment variable: METRILARK__<SECTION>__<KEY>,
+# for example METRILARK__CONTROL_DB__HOST. Secrets come from <key>_FILE
+# (preferred, see ADR-0009) or, for local development only, from <key>.
+
+# METRILARK__ENV: development | test | staging | staging-local | production.
+# No default here: unset means development for an ordinary build, while a
+# build with the `test-hooks` feature refuses to start without it, in
+# staging-local and in production. staging-local is the local stand (4-14):
+# every staging rule plus the `fake` payment provider, with two loopback
+# exceptions: SMTP without STARTTLS (AUTH still required) and an `http`
+# lifecycle copy endpoint, each only to 127.0.0.1, ::1 or localhost.
+# Staging, staging-local and production must log JSON.
+
+[log]
+# json | pretty
+format = "json"
+
+[readiness]
+# Must exceed every acquire_timeout_ms so a probe reports the pool's reason.
+probe_timeout_ms = 2000
+
+[control_db]
+host = "127.0.0.1"
+port = 5432
+user = "metrilark"
+database = "metrilark"
+max_connections = 10
+acquire_timeout_ms = 1000
+
+# Night retention (3-01) under cp_collector. Same host/database as control_db;
+# the worker holds this login beside cp_janitor on control_db.
+[collector_db]
+host = "127.0.0.1"
+port = 5432
+user = "cp_collector"
+database = "metrilark"
+max_connections = 2
+acquire_timeout_ms = 1000
+
+# The working role of ingestion (ADR-0001 §12). The cluster's own superuser is
+# the migration identity: it is refused over TCP and never a process login.
+[journal_db]
+host = "127.0.0.1"
+port = 5433
+user = "ingest_writer"
+database = "metrilark_journal"
+max_connections = 10
+acquire_timeout_ms = 1000
+
+# Address overrides are independent; the complete dev override set is in .env.example.
+[journal_sampler_db]
+host = "127.0.0.1"
+port = 5433
+user = "budget_sampler"
+database = "metrilark_journal"
+max_connections = 2
+acquire_timeout_ms = 1000
+
+# Explicit process identity and volume; no built-in values.
+[journal_sampler]
+
+[journal_maint_db]
+host = "127.0.0.1"
+port = 5433
+user = "journal_maint"
+database = "metrilark_journal"
+max_connections = 1
+acquire_timeout_ms = 1000
+
+[journal_maint_standby_db]
+host = "127.0.0.1"
+port = 5434
+user = "journal_maint"
+database = "metrilark_journal"
+max_connections = 1
+acquire_timeout_ms = 1000
+
+# Journal consumer login (ADR-0001 §8, §12). Distinct from journal_db (writer)
+# and journal_maint_db. The processing cycle that uses this pool registers in
+# S5; S1 only requires the section and refuses any other role.
+[journal_worker_db]
+host = "127.0.0.1"
+port = 5433
+user = "worker_reader"
+database = "metrilark_journal"
+max_connections = 2
+acquire_timeout_ms = 1000
+
+# Ledger task journal reader (ADR-0001 §12). Distinct from journal_db/worker_reader.
+[journal_ledger_db]
+host = "127.0.0.1"
+port = 5433
+user = "ledger_journal"
+database = "metrilark_journal"
+max_connections = 2
+acquire_timeout_ms = 1000
+
+# Usage ledger writer on control plane (metering.md).
+[ledger_db]
+host = "127.0.0.1"
+port = 5432
+user = "ledger_writer"
+database = "metrilark"
+max_connections = 2
+acquire_timeout_ms = 1000
+
+# Deletion runner of the worker (4-06 S21) under cp_deletion_runner.
+# Same host/database as control_db.
+[deletion_runner_db]
+host = "127.0.0.1"
+port = 5432
+user = "cp_deletion_runner"
+database = "metrilark"
+max_connections = 2
+acquire_timeout_ms = 1000
+
+# Explicit: forward_only (development, test and, until the stand runs its
+# worker in the slot containers (4-14), staging-local) or enabled, which also
+# needs local_slots = slot_a | slot_b | both: the journal slots whose PGDATA
+# this host carries (4-07 S19b). No built-in choice.
+[journal_maint]
+
+[clickhouse]
+url = "http://127.0.0.1:8123"
+user = "metrilark"
+database = "metrilark"
+
+# Day builder (ADR-0006 §6). Same HTTP endpoint/database; role `builder` only.
+[clickhouse_builder]
+url = "http://127.0.0.1:8123"
+user = "builder"
+database = "metrilark"
+
+# Report queries (ADR-0006 §11). Same HTTP endpoint/database; role `query_ro` only.
+[clickhouse_query]
+url = "http://127.0.0.1:8123"
+user = "query_ro"
+database = "metrilark"
+
+# Deletion mutations and verifying (ADR-0007 п. 8, 4-06). Same endpoint and
+# database; role `maint` only, never the worker's raw-write login.
+[clickhouse_maint]
+url = "http://127.0.0.1:8123"
+user = "maint"
+database = "metrilark"
+
+[api]
+listen_addr = "127.0.0.1:8080"
+ops_listen_addr = "127.0.0.1:9180"
+
+[ingest]
+max_in_flight = 256
+request_timeout_secs = 36
+listen_addr = "127.0.0.1:8081"
+ops_listen_addr = "127.0.0.1:9181"
+# Shipped SDK versions for sdk_version_seen (JSON list of browser|node/x.y.z).
+# Empty: collect nothing. Set in staging/production and CI to match sdk_release.
+sdk_releases = []
+
+[worker]
+ops_listen_addr = "127.0.0.1:9182"
+
+# Processing cycle batch / backpressure (ADR-0006 §3). The job that consumes
+# these limits registers in the worker binary only in 3-02 S5; S4 lands the
+# library and typed profile. Values must not exceed the ADR caps.
+[processing]
+max_rows = 50000
+max_bytes = 33554432
+soft_flush_ms = 2000
+hard_flush_ms = 5000
+max_in_flight = 2
+empty_checkpoint_ms = 5000
+watermark_lag_ms = 31000
+ch_timeout_ms = 60000
+stream = "main"
+
+# The salt rotator is the worker binary started as `salt-rotator`: a service
+# of its own that runs beside the worker on the same node (ADR-0005 п. 3).
+[salt_rotator]
+ops_listen_addr = "127.0.0.1:9183"
+
+# Auth is API-only. Empty public defaults fail closed; worker janitor does not
+# resolve API master keys, peppers, suppression keys or SMTP credentials.
+[auth]
+origin = ""
+trusted_proxies = []
+master_kid = 0
+pepper_kid = 0
+[auth.smtp]
+host = ""
+port = 0
+from = ""
+# Credentials never go without STARTTLS, except to a loopback relay in
+# development, test or staging-local.
+starttls = true
+
+# The `lifecycle/` copy of lifecycle events (ADR-0007 п. 11, ADR-0009): the API
+# writes `cancelled` there before a cancel commits. Empty values stop the API.
+# Keys: METRILARK__LIFECYCLE_COPY__ACCESS_KEY_ID__FILE and
+# METRILARK__LIFECYCLE_COPY__SECRET_ACCESS_KEY__FILE (__VALUE only locally).
+[lifecycle_copy]
+endpoint = ""
+bucket = ""
+region = ""
+path_style = true
+
+# The daily `ledger/` archive of the worker (ADR-0008 п. 7, 4-07 S9): sealed
+# hours and adjustments of each UTC day, only UUIDs and counters, written once
+# with a `.done` object; a monthly job extends locks shorter than
+# extend_below_days to lock_days. Off until configured. lock_mode = "substitute"
+# (Garage, no Object Lock) is refused in production.
+# Keys: METRILARK__LEDGER_ARCHIVE__ACCESS_KEY_ID__FILE and
+# METRILARK__LEDGER_ARCHIVE__SECRET_ACCESS_KEY__FILE (__VALUE only locally).
+[ledger_archive]
+enabled = false
+endpoint = ""
+bucket = ""
+region = ""
+path_style = true
+lock_mode = "compliance"
+lock_days = 400
+extend_below_days = 60
+substitute_lock_seconds = 34560000
+
+# Encrypted export files (ADR-0007 п. 9, 4-06): objects
+# exports/{organization}/{project}/{export}.age. The bucket keeps no versions:
+# a versioned bucket stops the API at start; an unreachable one holds the export
+# jobs until a pass can check it. The worker's nightly janitor deletes the
+# objects of expired and failed exports. Empty values stop the API and the worker.
+# Keys: METRILARK__EXPORTS__ACCESS_KEY_ID__FILE and
+# METRILARK__EXPORTS__SECRET_ACCESS_KEY__FILE (__VALUE only locally).
+[exports]
+endpoint = ""
+bucket = ""
+region = ""
+path_style = true
+
+# Payment providers the API serves (4-04): METRILARK__BILLING__PROVIDERS, a
+# JSON list closed to `fake`. Only a build with the `fake-providers` feature
+# accepts `fake`, and such a build starts only with METRILARK__ENV = test or
+# staging-local and a signing key of at least 32 bytes:
+# METRILARK__BILLING__FAKE__SIGNING_KEY__FILE (__VALUE only in test). The key
+# has no default. url is the origin of the `fake-provider` process.
+[billing]
+providers = []
+[billing.fake]
+url = ""

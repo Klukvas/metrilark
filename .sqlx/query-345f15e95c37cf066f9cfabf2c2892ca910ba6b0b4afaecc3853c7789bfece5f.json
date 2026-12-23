@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:failover_ledger_set_epoch*/ SELECT public.ledger_set_epoch($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ledger_set_epoch",
+        "type_info": "Void",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "345f15e95c37cf066f9cfabf2c2892ca910ba6b0b4afaecc3853c7789bfece5f"
+}

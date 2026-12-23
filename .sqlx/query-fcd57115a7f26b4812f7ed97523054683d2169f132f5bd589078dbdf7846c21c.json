@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:builder_project_tz*/ SELECT timezone, timezone_next, timezone_switch_at, timezone_floor_date, timezone_floor_day_start FROM public.project WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "timezone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "timezone_next",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_next"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "timezone_switch_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_switch_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "timezone_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_floor_date"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "timezone_floor_day_start",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_floor_day_start"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "fcd57115a7f26b4812f7ed97523054683d2169f132f5bd589078dbdf7846c21c"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:retention_digest_delete*/ DELETE FROM public.frozen_day_digest WHERE project_id=$1 AND analytic_date<$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6d470b620e53a265ea3e92b1d9cb2b3d4fcdc7e8bbc737ab2e41a1d6685eb54a"
+}

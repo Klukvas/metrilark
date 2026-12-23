@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_outcome_cas*/ UPDATE public.notification_outbox SET state=$3,smtp_code=$4,sent_at=CASE WHEN $3='sent' THEN now() ELSE sent_at END WHERE id=$1 AND state='sending' AND attempts=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int2",
+        "Text",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f21e56851879571f08dc301114061a15af356ce49963594b4e5ec730714cefa8"
+}

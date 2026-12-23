@@ -1,0 +1,4439 @@
+{
+  "version": 2,
+  "operations": [
+    {
+      "operationId": "ingestEvents",
+      "method": "POST",
+      "path": "/v1/events",
+      "required_role": "ingest",
+      "path_ids": [],
+      "implemented": false,
+      "route_evidence": null,
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DingestEvents@sha256=58146f27976b2bfa",
+      "responses": [
+        202,
+        400,
+        401,
+        403,
+        404,
+        409,
+        408,
+        499,
+        410,
+        413,
+        415,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DingestEvents@sha256=58146f27976b2bfa",
+        "required": true,
+        "media_types": [
+          "application/json",
+          "text/plain"
+        ],
+        "schemas": [
+          "./event.schema.json",
+          "./event.schema.json#/$defs/batch"
+        ],
+        "limit_bytes": 524288,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DingestEvents@sha256=58146f27976b2bfa",
+        "scenario": "body.ingest-deferred"
+      },
+      "csrf": "ingest-host",
+      "scope": "public",
+      "owner_ticket": "2-02",
+      "owner_evidence": "docs/backlog/README.md#row%3DingestEvents@sha256=391d2fb338dc04cc",
+      "scenarios": []
+    },
+    {
+      "operationId": "preflightEvents",
+      "method": "OPTIONS",
+      "path": "/v1/events",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": false,
+      "route_evidence": null,
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DpreflightEvents@sha256=be8e8355cdec142a",
+      "responses": [
+        204
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "public",
+      "owner_ticket": "1-01",
+      "owner_evidence": "docs/backlog/README.md#row%3DpreflightEvents@sha256=5158285435352d3f",
+      "scenarios": []
+    },
+    {
+      "operationId": "getTrackerScript",
+      "method": "GET",
+      "path": "/js/script.js",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": false,
+      "route_evidence": null,
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetTrackerScript@sha256=0e517a8da6099ba3",
+      "responses": [
+        200,
+        404
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "public",
+      "owner_ticket": "2-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DgetTrackerScript%2CgetTrackerScriptVersion@sha256=4977af5d6235e24f",
+      "scenarios": []
+    },
+    {
+      "operationId": "getTrackerScriptVersion",
+      "method": "GET",
+      "path": "/js/v{version}/script.js",
+      "required_role": "anonymous",
+      "path_ids": [
+        "version"
+      ],
+      "implemented": false,
+      "route_evidence": null,
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetTrackerScriptVersion@sha256=df9ae2226b3740aa",
+      "responses": [
+        200,
+        404
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "public",
+      "owner_ticket": "2-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DgetTrackerScript%2CgetTrackerScriptVersion@sha256=4977af5d6235e24f",
+      "scenarios": []
+    },
+    {
+      "operationId": "getSession",
+      "method": "GET",
+      "path": "/session",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DgetSession@sha256=9fb0197c9ace3f79",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetSession@sha256=3327d28a48b217d0",
+      "responses": [
+        200,
+        401,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "safe_reads"
+      ]
+    },
+    {
+      "operationId": "login",
+      "method": "POST",
+      "path": "/auth/login",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3Dlogin@sha256=dd263c4191128c12",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3Dlogin@sha256=a8ebc7657c64f300",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        415,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3Dlogin@sha256=a8ebc7657c64f300",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/LoginRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "public",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "logout",
+      "method": "POST",
+      "path": "/auth/logout",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3Dlogout@sha256=f252d4730551ce46",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3Dlogout@sha256=43838068e479ac69",
+      "responses": [
+        204,
+        401,
+        403,
+        415,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf"
+      ]
+    },
+    {
+      "operationId": "register",
+      "method": "POST",
+      "path": "/auth/register",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3Dregister@sha256=70b57d779642b59a",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3Dregister@sha256=3961282ee3295a69",
+      "responses": [
+        413,
+        202,
+        400,
+        403,
+        415,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3Dregister@sha256=3961282ee3295a69",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/EmailRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "public",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "confirmRegistration",
+      "method": "POST",
+      "path": "/auth/register/confirm",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DconfirmRegistration@sha256=c99884ef42d220b8",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmRegistration@sha256=d3ac3b3ddf9eba93",
+      "responses": [
+        413,
+        200,
+        400,
+        403,
+        409,
+        415,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmRegistration@sha256=d3ac3b3ddf9eba93",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/TokenPasswordRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "public",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "requestRecovery",
+      "method": "POST",
+      "path": "/auth/recovery",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DrequestRecovery@sha256=a6af01f10776f612",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrequestRecovery@sha256=09f4c1a06ce66fbf",
+      "responses": [
+        413,
+        202,
+        400,
+        403,
+        415,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DrequestRecovery@sha256=09f4c1a06ce66fbf",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/EmailRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "public",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "confirmRecovery",
+      "method": "POST",
+      "path": "/auth/recovery/confirm",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DconfirmRecovery@sha256=00242dc5e832b4af",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmRecovery@sha256=32a5813673639328",
+      "responses": [
+        413,
+        200,
+        400,
+        403,
+        415,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmRecovery@sha256=32a5813673639328",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/TokenPasswordRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "public",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "reauthenticate",
+      "method": "POST",
+      "path": "/auth/reauth",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3Dreauthenticate@sha256=237a69cb0d25373c",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3Dreauthenticate@sha256=ad874bd984b71293",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        415,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3Dreauthenticate@sha256=ad874bd984b71293",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/PasswordRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "confirmEmailChange",
+      "method": "POST",
+      "path": "/auth/email/confirm",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DconfirmEmailChange@sha256=92ea927869e848f7",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmEmailChange@sha256=7b60d4937abc5296",
+      "responses": [
+        413,
+        204,
+        400,
+        403,
+        415,
+        409,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmEmailChange@sha256=7b60d4937abc5296",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/TokenRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "public",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "lookupInvitation",
+      "method": "POST",
+      "path": "/auth/invitations/lookup",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlookupInvitation@sha256=4aeadf91087fb094",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlookupInvitation@sha256=c758d534697d984e",
+      "responses": [
+        413,
+        200,
+        400,
+        403,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DlookupInvitation@sha256=c758d534697d984e",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/TokenRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "public",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "acceptInvitation",
+      "method": "POST",
+      "path": "/auth/invitations/accept",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DacceptInvitation@sha256=4508efbcf37f2d39",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DacceptInvitation@sha256=a5f1844104ce414e",
+      "responses": [
+        413,
+        200,
+        400,
+        403,
+        409,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DacceptInvitation@sha256=a5f1844104ce414e",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/AcceptInvitationRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "public",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "getMe",
+      "method": "GET",
+      "path": "/me",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DgetMe@sha256=93aa11555d049c2f",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetMe@sha256=32a374cb95b3052b",
+      "responses": [
+        200,
+        401,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "safe_reads"
+      ]
+    },
+    {
+      "operationId": "deleteMe",
+      "method": "DELETE",
+      "path": "/me",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DdeleteMe@sha256=2d1aa2ec17e1d1a6",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DdeleteMe@sha256=c0ae2ead84ad82fa",
+      "responses": [
+        204,
+        401,
+        403,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DdeleteMe@sha256=542ee0a198691ff6",
+      "scenarios": [
+        "csrf"
+      ]
+    },
+    {
+      "operationId": "updateMe",
+      "method": "PATCH",
+      "path": "/me",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DupdateMe@sha256=a0bb7f29067a7d77",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateMe@sha256=2351757a3f5cafde",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        415,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateMe@sha256=2351757a3f5cafde",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/UserPatch"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "listMySecurityEvents",
+      "method": "GET",
+      "path": "/me/security-events",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DlistMySecurityEvents@sha256=5d22a3639558da98",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistMySecurityEvents@sha256=3913c47b0f058b8f",
+      "responses": [
+        200,
+        401,
+        422,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "safe_reads"
+      ]
+    },
+    {
+      "operationId": "changePassword",
+      "method": "POST",
+      "path": "/me/password",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DchangePassword@sha256=65fb0364a1b3815b",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePassword@sha256=2ed027f94481230f",
+      "responses": [
+        413,
+        204,
+        400,
+        401,
+        403,
+        415,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePassword@sha256=2ed027f94481230f",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/NewPasswordRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "requestEmailChange",
+      "method": "POST",
+      "path": "/me/email",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DrequestEmailChange@sha256=211c46806a68cb59",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrequestEmailChange@sha256=76a7013a3a0a8bfa",
+      "responses": [
+        413,
+        202,
+        400,
+        401,
+        403,
+        415,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DrequestEmailChange@sha256=76a7013a3a0a8bfa",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/EmailRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "cancelEmailChange",
+      "method": "DELETE",
+      "path": "/me/email",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DcancelEmailChange@sha256=75d8ef55ea4b803f",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcancelEmailChange@sha256=497506c6cf102164",
+      "responses": [
+        204,
+        401,
+        403,
+        415,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf"
+      ]
+    },
+    {
+      "operationId": "listMySessions",
+      "method": "GET",
+      "path": "/me/sessions",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DlistMySessions@sha256=3f81f3355b6e4d53",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistMySessions@sha256=3defbc216dccde87",
+      "responses": [
+        200,
+        401,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "safe_reads"
+      ]
+    },
+    {
+      "operationId": "revokeMySession",
+      "method": "DELETE",
+      "path": "/me/sessions/{session_id}",
+      "required_role": "authenticated",
+      "path_ids": [
+        "session_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DrevokeMySession@sha256=5b7401742fccd8a2",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrevokeMySession@sha256=593d43783b583507",
+      "responses": [
+        204,
+        401,
+        403,
+        415,
+        404,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf",
+        "session_idor"
+      ]
+    },
+    {
+      "operationId": "revokeOtherSessions",
+      "method": "POST",
+      "path": "/me/sessions/revoke-others",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DrevokeOtherSessions@sha256=f71bd830e617eb6f",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrevokeOtherSessions@sha256=a0a45b760383ebae",
+      "responses": [
+        204,
+        401,
+        403,
+        415,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelEmailChange%2CchangePassword%2CconfirmEmailChange%2CconfirmRecovery%2CconfirmRegistration%2CgetMe%2CgetSession%2ClistMySecurityEvents%2ClistMySessions%2Clogin%2Clogout%2Creauthenticate%2Cregister%2CrequestEmailChange%2CrequestRecovery%2CrevokeMySession%2CrevokeOtherSessions%2CupdateMe@sha256=e433adfddbc9143a",
+      "scenarios": [
+        "csrf"
+      ]
+    },
+    {
+      "operationId": "listOrganizations",
+      "method": "GET",
+      "path": "/v1/orgs",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistOrganizations@sha256=e86acb6e7b7a3d62",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistOrganizations@sha256=d48254f0d62d06bc",
+      "responses": [
+        200,
+        401,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "session",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "safe_reads"
+      ]
+    },
+    {
+      "operationId": "createOrganization",
+      "method": "POST",
+      "path": "/v1/orgs",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DcreateOrganization@sha256=f67f9d75b5d2c08d",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateOrganization@sha256=ee6a6768351d4266",
+      "responses": [
+        413,
+        201,
+        400,
+        401,
+        403,
+        409,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateOrganization@sha256=ee6a6768351d4266",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/OrganizationInput"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "getOrganization",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DgetOrganization@sha256=870214c316a861ec",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetOrganization@sha256=9304acca52f39a1d",
+      "responses": [
+        200,
+        401,
+        403,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "updateOrganization",
+      "method": "PATCH",
+      "path": "/v1/orgs/{org_id}",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DupdateOrganization@sha256=a29ae029f7d35019",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateOrganization@sha256=d4f554d99ecd9dc9",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        422,
+        409,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateOrganization@sha256=d4f554d99ecd9dc9",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/OrganizationInput"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "requestOrganizationDeletion",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/deletion",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DrequestOrganizationDeletion@sha256=e31672a188fab983",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrequestOrganizationDeletion@sha256=529c34786522cc50",
+      "responses": [
+        200,
+        202,
+        401,
+        403,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelOrganizationDeletion%2CgetOrganizationDeletion%2CkeepOrganizationData%2CrequestOrganizationDeletion@sha256=75d980456d1a9811",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "getOrganizationDeletion",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/deletion",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DgetOrganizationDeletion@sha256=3f28bf68e640b38a",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetOrganizationDeletion@sha256=8ddbd55bd33b4fc7",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelOrganizationDeletion%2CgetOrganizationDeletion%2CkeepOrganizationData%2CrequestOrganizationDeletion@sha256=75d980456d1a9811",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "cancelOrganizationDeletion",
+      "method": "DELETE",
+      "path": "/v1/orgs/{org_id}/deletion",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DcancelOrganizationDeletion@sha256=3b6dc4c49e0424e1",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcancelOrganizationDeletion@sha256=a449e29f6c9eb41b",
+      "responses": [
+        200,
+        401,
+        403,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelOrganizationDeletion%2CgetOrganizationDeletion%2CkeepOrganizationData%2CrequestOrganizationDeletion@sha256=75d980456d1a9811",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "keepOrganizationData",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/keep-data",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DkeepOrganizationData@sha256=74a0ec308e49fd8b",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DkeepOrganizationData@sha256=c82358d7a85da7d5",
+      "responses": [
+        200,
+        401,
+        403,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelOrganizationDeletion%2CgetOrganizationDeletion%2CkeepOrganizationData%2CrequestOrganizationDeletion@sha256=75d980456d1a9811",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "transferOwnership",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/transfer-ownership",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DtransferOwnership@sha256=d364c07c24832282",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DtransferOwnership@sha256=e28ca919327b545d",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        404,
+        422,
+        409,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DtransferOwnership@sha256=e28ca919327b545d",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/TransferOwnershipRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "csrf",
+        "foreign_body_member",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "listMembers",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/members",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistMembers@sha256=cd9e91725122ee1c",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistMembers@sha256=8d4d598cbd1d5bd8",
+      "responses": [
+        200,
+        401,
+        403,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "updateMemberRole",
+      "method": "PATCH",
+      "path": "/v1/orgs/{org_id}/members/{user_id}",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id",
+        "user_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DupdateMemberRole@sha256=20358a18a9c6be61",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateMemberRole@sha256=df91ac20ff11b544",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateMemberRole@sha256=df91ac20ff11b544",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/MemberRolePatch"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "member",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "removeMember",
+      "method": "DELETE",
+      "path": "/v1/orgs/{org_id}/members/{user_id}",
+      "required_role": "owner-or-self",
+      "path_ids": [
+        "org_id",
+        "user_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DremoveMember@sha256=f5517ea8811ba4f1",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DremoveMember@sha256=f1ce2665a0743c3a",
+      "responses": [
+        204,
+        401,
+        403,
+        404,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "member",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "listInvitations",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/invitations",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistInvitations@sha256=5a1abe6039ec4878",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistInvitations@sha256=d480c452b87e1be8",
+      "responses": [
+        200,
+        401,
+        403,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "createInvitation",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/invitations",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DcreateInvitation@sha256=d35842f4b2fe0e58",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateInvitation@sha256=3f7aa33a636fba40",
+      "responses": [
+        413,
+        201,
+        400,
+        401,
+        403,
+        409,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateInvitation@sha256=3f7aa33a636fba40",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/InvitationInput"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "revokeInvitation",
+      "method": "DELETE",
+      "path": "/v1/orgs/{org_id}/invitations/{invitation_id}",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id",
+        "invitation_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DrevokeInvitation@sha256=e6df61f80842d370",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrevokeInvitation@sha256=fef6a3ff54a6b7c6",
+      "responses": [
+        204,
+        401,
+        403,
+        404,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "invite",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "resendInvitation",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/invitations/{invitation_id}/resend",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id",
+        "invitation_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DresendInvitation@sha256=9a28a65cc406da58",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DresendInvitation@sha256=4457ac5832a70856",
+      "responses": [
+        202,
+        401,
+        403,
+        404,
+        409,
+        429,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "invite",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "listProjects",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistProjects@sha256=77fe48f54efa90f9",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistProjects@sha256=53613f73dadbab7d",
+      "responses": [
+        200,
+        401,
+        403,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "createProject",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DcreateProject@sha256=603becc12fb15c50",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateProject@sha256=d3b4fb228627b1f3",
+      "responses": [
+        413,
+        201,
+        400,
+        401,
+        403,
+        409,
+        422,
+        429
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateProject@sha256=d3b4fb228627b1f3",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/ProjectInput"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "getProject",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DgetProject@sha256=55b1e55f7a2fa2f0",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetProject@sha256=5dd25f68fbebab58",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "updateProject",
+      "method": "PATCH",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DupdateProject@sha256=1f74c1a3ea8066b5",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProject@sha256=dab4b70a54fba36e",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProject@sha256=dab4b70a54fba36e",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/ProjectPatch"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "requestProjectDeletion",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/deletion",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DrequestProjectDeletion@sha256=b729569936a29085",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrequestProjectDeletion@sha256=bf97b34a05e6bf84",
+      "responses": [
+        200,
+        202,
+        401,
+        403,
+        404,
+        409,
+        429,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelProjectDeletion%2CgetProjectDeletion%2CgetPropertyDeletion%2CrequestProjectDeletion%2CrequestPropertyDeletion@sha256=69256ced04cc5b77",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getProjectDeletion",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/deletion",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DgetProjectDeletion@sha256=ff90fd04c6c78e1b",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetProjectDeletion@sha256=60a0fa13e31764cd",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelProjectDeletion%2CgetProjectDeletion%2CgetPropertyDeletion%2CrequestProjectDeletion%2CrequestPropertyDeletion@sha256=69256ced04cc5b77",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "cancelProjectDeletion",
+      "method": "DELETE",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/deletion",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DcancelProjectDeletion@sha256=2d5a6fed506b724a",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcancelProjectDeletion@sha256=ab128862b736ace8",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelProjectDeletion%2CgetProjectDeletion%2CgetPropertyDeletion%2CrequestProjectDeletion%2CrequestPropertyDeletion@sha256=69256ced04cc5b77",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "listEnvironments",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/environments",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistEnvironments@sha256=21350cd0f6e639c0",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistEnvironments@sha256=0458cd018c3ff3ce",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getEnvironment",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/environments/{environment}",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "environment"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DgetEnvironment@sha256=fbddaa9cc464aa50",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetEnvironment@sha256=9b7a263a9a7f1663",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "env",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "updateEnvironment",
+      "method": "PATCH",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/environments/{environment}",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "environment"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DupdateEnvironment@sha256=67f53768becdd945",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateEnvironment@sha256=ddb72475f0ad171a",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        404,
+        422,
+        409
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateEnvironment@sha256=ddb72475f0ad171a",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/EnvironmentPatch"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "env",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "rotatePublicId",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/environments/{environment}/rotate-public-id",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "environment"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DrotatePublicId@sha256=c32a2d602f586543",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrotatePublicId@sha256=52d95deca4ea0136",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "env",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "listBackendKeys",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/keys",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistBackendKeys@sha256=76fa884683c430b9",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistBackendKeys@sha256=1eb977a03f0ee264",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        422,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "createBackendKey",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/keys",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DcreateBackendKey@sha256=1036b5e8bcf9a642",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateBackendKey@sha256=4e5dcbb7a366ef4f",
+      "responses": [
+        413,
+        201,
+        400,
+        401,
+        403,
+        404,
+        409,
+        422
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateBackendKey@sha256=4e5dcbb7a366ef4f",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/BackendKeyInput"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "revokeBackendKey",
+      "method": "DELETE",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/keys/{key_id}",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "key_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DrevokeBackendKey@sha256=7c0e20fa6e28d8dd",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrevokeBackendKey@sha256=2c1146463adeaefb",
+      "responses": [
+        204,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "key",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getProjectSettings",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/settings",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DgetProjectSettings@sha256=2739d97cbed8bfe1",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetProjectSettings@sha256=8f110ef2127556e9",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "updateProjectSettings",
+      "method": "PATCH",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/settings",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DupdateProjectSettings@sha256=8646dd834a1870b1",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        404,
+        412,
+        422,
+        428,
+        409,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/ProjectSettingsPatch"
+        ],
+        "limit_bytes": 65536,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "listPropertyKeys",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/properties",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistPropertyKeys@sha256=ad95562230efec84",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistPropertyKeys@sha256=a0d69885e179a2a0",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        422,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DapprovePropertyKey%2CdenyPropertyKey%2ClistPropertyKeys@sha256=7af043332ee98c5a",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "approvePropertyKey",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/properties/{property_key}/approve",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "property_key"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DapprovePropertyKey@sha256=6cd00bfa3829795f",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DapprovePropertyKey@sha256=5cd73d47d32befb7",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "3-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DapprovePropertyKey%2CdenyPropertyKey%2ClistPropertyKeys@sha256=7af043332ee98c5a",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "denyPropertyKey",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/properties/{property_key}/deny",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "property_key"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DdenyPropertyKey@sha256=55569d7503ffe0ea",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DdenyPropertyKey@sha256=356031081181cbcb",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "3-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DapprovePropertyKey%2CdenyPropertyKey%2ClistPropertyKeys@sha256=7af043332ee98c5a",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "requestPropertyDeletion",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/property-deletions",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DrequestPropertyDeletion@sha256=c2458f4b98ce4473",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrequestPropertyDeletion@sha256=2f684aafe16bc38b",
+      "responses": [
+        413,
+        202,
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DrequestPropertyDeletion@sha256=2f684aafe16bc38b",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/PropertyDeletionRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelProjectDeletion%2CgetProjectDeletion%2CgetPropertyDeletion%2CrequestProjectDeletion%2CrequestPropertyDeletion@sha256=69256ced04cc5b77",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "getPropertyDeletion",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/property-deletions/{property_deletion_id}",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "property_deletion_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DgetPropertyDeletion@sha256=44b82502b1b1fc4e",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetPropertyDeletion@sha256=e9f7cf9996fc7390",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcancelProjectDeletion%2CgetProjectDeletion%2CgetPropertyDeletion%2CrequestProjectDeletion%2CrequestPropertyDeletion@sha256=69256ced04cc5b77",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "listDimensions",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/dimensions",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DlistDimensions@sha256=819a382bbc990993",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistDimensions@sha256=d8c24209154895e8",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        422,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DgetBreakdownReport%2CgetOverviewReport%2ClistDimensions@sha256=974de94021bd4928",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "listGoals",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/goals",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistGoals@sha256=80996576c7c36a1e",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistGoals@sha256=953e72764604f9a2",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "createGoal",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/goals",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DcreateGoal@sha256=fddd3f0c23e760ee",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateGoal@sha256=499d7f17fbccabc2",
+      "responses": [
+        413,
+        201,
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateGoal@sha256=499d7f17fbccabc2",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/GoalInput"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "updateGoal",
+      "method": "PATCH",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/goals/{goal_id}",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "goal_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DupdateGoal@sha256=1d5263205ffa80d8",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateGoal@sha256=61396102703fabf3",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        404,
+        422,
+        409,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateGoal@sha256=61396102703fabf3",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/NamePatch"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "deleteGoal",
+      "method": "DELETE",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/goals/{goal_id}",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "goal_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DdeleteGoal@sha256=5ab5bddf98ecb120",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DdeleteGoal@sha256=faffb03d92ca19a2",
+      "responses": [
+        204,
+        401,
+        403,
+        404,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "listFunnels",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/funnels",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistFunnels@sha256=873e3b2a4414acc7",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistFunnels@sha256=9886d66b470ecb53",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "createFunnel",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/funnels",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DcreateFunnel@sha256=0749f9e0824c89e8",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateFunnel@sha256=d03cc6d1bd5b7088",
+      "responses": [
+        413,
+        201,
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateFunnel@sha256=d03cc6d1bd5b7088",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/FunnelInput"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "getFunnel",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/funnels/{funnel_id}",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "funnel_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DgetFunnel@sha256=3393f070b2c33e7a",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetFunnel@sha256=cc14d075f88118eb",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "updateFunnel",
+      "method": "PATCH",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/funnels/{funnel_id}",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "funnel_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DupdateFunnel@sha256=94c16c216d577127",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateFunnel@sha256=570b5fe259d44ca4",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        404,
+        422,
+        409,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateFunnel@sha256=570b5fe259d44ca4",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/FunnelPatch"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "deleteFunnel",
+      "method": "DELETE",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/funnels/{funnel_id}",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "funnel_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DdeleteFunnel@sha256=d97a165f58598043",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DdeleteFunnel@sha256=6dc62da0cf6898ae",
+      "responses": [
+        204,
+        401,
+        403,
+        404,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "listEventNames",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/event-names",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistEventNames@sha256=9dbed19a549d14fc",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistEventNames@sha256=434d59a62599b6a8",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getOverviewReport",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/reports/overview",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetOverviewReport@sha256=147a558a7fd20d03",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetOverviewReport@sha256=5b5a82062fbc38e9",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503,
+        500
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DgetBreakdownReport%2CgetOverviewReport%2ClistDimensions@sha256=974de94021bd4928",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getTimeseriesReport",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/reports/timeseries",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetTimeseriesReport@sha256=f0ebbe438d455cbc",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetTimeseriesReport@sha256=fa4a92f60e89e40c",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503,
+        500
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-10",
+      "owner_evidence": "docs/backlog/README.md#row%3DgetPortfolioReport%2CgetRangeEstimate%2CgetRealtimeReport%2CgetTimeseriesReport@sha256=c8c3a48bcf9b2056",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getBreakdownReport",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/reports/breakdown/{dimension}",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "dimension"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetBreakdownReport@sha256=ace42adfb3e48aae",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetBreakdownReport@sha256=004aa15fb3a6e57e",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503,
+        500
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DgetBreakdownReport%2CgetOverviewReport%2ClistDimensions@sha256=974de94021bd4928",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getGoalsReport",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/reports/goals",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetGoalsReport@sha256=faea21d53a580259",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetGoalsReport@sha256=1d8d716274f48a08",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503,
+        500
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getFunnelReport",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/reports/funnels/{funnel_id}",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id",
+        "funnel_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetFunnelReport@sha256=fda0d2a6c311f5d2",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetFunnelReport@sha256=a2cd2a7951eb9b43",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503,
+        500
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateFunnel%2CcreateGoal%2CdeleteFunnel%2CdeleteGoal%2CgetFunnel%2CgetFunnelReport%2CgetGoalsReport%2ClistEventNames%2ClistFunnels%2ClistGoals%2CupdateFunnel%2CupdateGoal@sha256=7ee6fb6c93c7875d",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getRealtimeReport",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/reports/realtime",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetRealtimeReport@sha256=ac2e531f0660a213",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetRealtimeReport@sha256=c032871eb2367915",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503,
+        500
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-10",
+      "owner_evidence": "docs/backlog/README.md#row%3DgetPortfolioReport%2CgetRangeEstimate%2CgetRealtimeReport%2CgetTimeseriesReport@sha256=c8c3a48bcf9b2056",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getRangeEstimate",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/reports/range-estimate",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetRangeEstimate@sha256=be0d097af7ce91cb",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetRangeEstimate@sha256=5e02a7f3f97f1adb",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503,
+        500
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-10",
+      "owner_evidence": "docs/backlog/README.md#row%3DgetPortfolioReport%2CgetRangeEstimate%2CgetRealtimeReport%2CgetTimeseriesReport@sha256=c8c3a48bcf9b2056",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getPortfolioReport",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/reports/portfolio",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetPortfolioReport@sha256=bda9252736d8d75a",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetPortfolioReport@sha256=0bbdfbcfff633f0e",
+      "responses": [
+        200,
+        401,
+        403,
+        422,
+        429,
+        503,
+        500,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "3-10",
+      "owner_evidence": "docs/backlog/README.md#row%3DgetPortfolioReport%2CgetRangeEstimate%2CgetRealtimeReport%2CgetTimeseriesReport@sha256=c8c3a48bcf9b2056",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "getDiagnostics",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/diagnostics",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DgetDiagnostics@sha256=e07059237b2f2092",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetDiagnostics@sha256=5f93b2ae33b8f9e9",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        422,
+        409,
+        503,
+        500
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "project",
+      "owner_ticket": "3-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateDiagnosticToken%2CgetDiagnostics@sha256=1103f3d2dc7211f0",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "createDiagnosticToken",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/diagnostics/token",
+      "required_role": "admin",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DcreateDiagnosticToken@sha256=24a79365b4738ef5",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateDiagnosticToken@sha256=6d7cbff0c8a2d7e9",
+      "responses": [
+        413,
+        201,
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503,
+        500
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateDiagnosticToken@sha256=6d7cbff0c8a2d7e9",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/DiagnosticTokenRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "3-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateDiagnosticToken%2CgetDiagnostics@sha256=1103f3d2dc7211f0",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "createExport",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/projects/{project_id}/exports",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "project_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/exports/routes.rs#operation%3DcreateExport@sha256=c412993ba84d13b2",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateExport@sha256=2726139d93cffba5",
+      "responses": [
+        413,
+        202,
+        400,
+        401,
+        403,
+        404,
+        409,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateExport@sha256=2726139d93cffba5",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/ExportRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "project",
+      "owner_ticket": "4-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateExport%2CdownloadExport%2CgetExport%2ClistExports@sha256=eb626a3b1a7fafd9",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "listExports",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/exports",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/exports/routes.rs#operation%3DlistExports@sha256=f412c2ba6fa5c5c5",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistExports@sha256=8ab4bfd76bc802d1",
+      "responses": [
+        200,
+        401,
+        403,
+        422,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "4-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateExport%2CdownloadExport%2CgetExport%2ClistExports@sha256=eb626a3b1a7fafd9",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "getExport",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/exports/{export_id}",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "export_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/exports/routes.rs#operation%3DgetExport@sha256=2eb72ee61b39e8d4",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetExport@sha256=f9ebb0406416bfe7",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "4-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateExport%2CdownloadExport%2CgetExport%2ClistExports@sha256=eb626a3b1a7fafd9",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "downloadExport",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/exports/{export_id}/file",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "export_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/exports/routes.rs#operation%3DdownloadExport@sha256=747775774f9828f8",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DdownloadExport@sha256=4bf723b364268bda",
+      "responses": [
+        200,
+        206,
+        416,
+        401,
+        403,
+        404,
+        409,
+        410,
+        429,
+        503,
+        500
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "4-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateExport%2CdownloadExport%2CgetExport%2ClistExports@sha256=eb626a3b1a7fafd9",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "getUsage",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/usage",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DgetUsage@sha256=41db472ce80648c4",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetUsage@sha256=7a524c131552e54d",
+      "responses": [
+        200,
+        401,
+        403,
+        409,
+        503,
+        500
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "3-11",
+      "owner_evidence": "docs/backlog/README.md#row%3DgetUsage@sha256=458e42eac8a2e128",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "listPlans",
+      "method": "GET",
+      "path": "/v1/plans",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/billing/routes.rs#operation%3DlistPlans@sha256=2dc53b6a83a7628d",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistPlans@sha256=851235407f53bf56",
+      "responses": [
+        200,
+        401
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "session",
+      "owner_ticket": "4-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DchangePlan%2CcreateCheckout%2CgetCheckout%2CgetSubscription%2ClistPlans%2CpreviewPlanChange%2CreceiveBillingWebhook@sha256=98efbf5fbb7bf4eb",
+      "scenarios": [
+        "safe_reads"
+      ]
+    },
+    {
+      "operationId": "getSubscription",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/subscription",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/billing/routes.rs#operation%3DgetSubscription@sha256=13fb82f2e8eb8d3d",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetSubscription@sha256=abfdc77c06cad8fe",
+      "responses": [
+        200,
+        401,
+        403,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "4-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DchangePlan%2CcreateCheckout%2CgetCheckout%2CgetSubscription%2ClistPlans%2CpreviewPlanChange%2CreceiveBillingWebhook@sha256=98efbf5fbb7bf4eb",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "createCheckout",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/subscription/checkout",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/billing/routes.rs#operation%3DcreateCheckout@sha256=9062bd75d9dcbdd5",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateCheckout@sha256=2aad55f5db5ac069",
+      "responses": [
+        413,
+        201,
+        400,
+        401,
+        403,
+        409,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateCheckout@sha256=2aad55f5db5ac069",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/CheckoutRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "4-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DchangePlan%2CcreateCheckout%2CgetCheckout%2CgetSubscription%2ClistPlans%2CpreviewPlanChange%2CreceiveBillingWebhook@sha256=98efbf5fbb7bf4eb",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "getCheckout",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/subscription/checkouts/{checkout_id}",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id",
+        "checkout_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/billing/routes.rs#operation%3DgetCheckout@sha256=b8d045433107a2eb",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetCheckout@sha256=51eec95423ffedc3",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "4-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DchangePlan%2CcreateCheckout%2CgetCheckout%2CgetSubscription%2ClistPlans%2CpreviewPlanChange%2CreceiveBillingWebhook@sha256=98efbf5fbb7bf4eb",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "previewPlanChange",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/subscription/change-preview",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/billing/routes.rs#operation%3DpreviewPlanChange@sha256=7ca8a53330dc4423",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DpreviewPlanChange@sha256=5caac2368913cae4",
+      "responses": [
+        200,
+        401,
+        403,
+        404,
+        422,
+        409,
+        429,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "4-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DchangePlan%2CcreateCheckout%2CgetCheckout%2CgetSubscription%2ClistPlans%2CpreviewPlanChange%2CreceiveBillingWebhook@sha256=98efbf5fbb7bf4eb",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "changePlan",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/subscription/change",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/billing/routes.rs#operation%3DchangePlan@sha256=7f9e2d7b02441108",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePlan@sha256=086a64fe475ce5ba",
+      "responses": [
+        413,
+        202,
+        400,
+        401,
+        403,
+        409,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePlan@sha256=086a64fe475ce5ba",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/PlanChangeRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "4-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DchangePlan%2CcreateCheckout%2CgetCheckout%2CgetSubscription%2ClistPlans%2CpreviewPlanChange%2CreceiveBillingWebhook@sha256=98efbf5fbb7bf4eb",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "receiveBillingWebhook",
+      "method": "POST",
+      "path": "/v1/billing/webhooks/{provider}",
+      "required_role": "provider",
+      "path_ids": [
+        "provider"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/billing/routes.rs#operation%3DreceiveBillingWebhook@sha256=68e7b343a1010e63",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DreceiveBillingWebhook@sha256=c62dede078dde8a2",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        404,
+        415,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DreceiveBillingWebhook@sha256=c62dede078dde8a2",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/FakeBillingWebhook"
+        ],
+        "limit_bytes": 65536,
+        "limit_evidence": "docs/adr/0003-dashboard-auth-sessions.md#section%3D%23%23%23%202.%20CSRF%20%D0%B8%20%D0%B3%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0%20Next.js%20%E2%86%92%20Rust@sha256=3259c570054bc12d",
+        "scenario": "body.overflow"
+      },
+      "csrf": "billing-webhook-exempt",
+      "scope": "public",
+      "owner_ticket": "4-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DchangePlan%2CcreateCheckout%2CgetCheckout%2CgetSubscription%2ClistPlans%2CpreviewPlanChange%2CreceiveBillingWebhook@sha256=98efbf5fbb7bf4eb",
+      "scenarios": [
+        "csrf",
+        "unknown_provider",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "listAuditEvents",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/audit",
+      "required_role": "owner",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistAuditEvents@sha256=1b11c47736213308",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistAuditEvents@sha256=a8ce83f4e26cba68",
+      "responses": [
+        200,
+        401,
+        403,
+        422,
+        409,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "1-05",
+      "owner_evidence": "docs/backlog/README.md#row%3DacceptInvitation%2CcreateInvitation%2CcreateOrganization%2CgetOrganization%2ClistAuditEvents%2ClistInvitations%2ClistMembers%2ClistOrganizations%2ClookupInvitation%2CremoveMember%2CresendInvitation%2CrevokeInvitation%2CtransferOwnership%2CupdateMemberRole%2CupdateOrganization@sha256=5f31e06cee5c324f",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "schema": "CurrentUser",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#schema%3DCurrentUser@sha256=4f894a6bcd2ce395",
+      "sha256": "a96129996af3b57aa0db45b8ca3855a2477a9392462fb77b4dc9ef1b8f8aaffb",
+      "scenarios": [
+        "flags.identity-isolation",
+        "flags.pending",
+        "flags.trial-first-org"
+      ]
+    },
+    {
+      "schema": "Invitation",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#schema%3DInvitation@sha256=81aa39cbcff1d34e",
+      "sha256": "a5b2190d1bc9dc788364a07f56f0c315b464d8f275d93345bc9f26ca45704eed",
+      "scenarios": [
+        "invitation.display-vectors",
+        "invitation.roles",
+        "invitation.retired-null",
+        "invitation.token-supersession"
+      ]
+    },
+    {
+      "schema": "InvitationLookup",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#schema%3DInvitationLookup@sha256=7f478ad67ec0dba8",
+      "sha256": "2b2fdbb2c064f29f23e5072941378d51f7a077f9943f83c5d328059f743b6676",
+      "scenarios": [
+        "invitation.display-vectors",
+        "invitation.token-supersession",
+        "mail.invite"
+      ]
+    },
+    {
+      "schema": "AuditEvent",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#schema%3DAuditEvent@sha256=21ff66fff1adc900",
+      "sha256": "2e46aab463b77eb6bc50c2c8e78b403dd1659f22547948bfad170775d8d2c023",
+      "scenarios": [
+        "audit.settings-update",
+        "audit.roles-isolation"
+      ]
+    },
+    {
+      "schema": "AuditDetails",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#schema%3DAuditDetails@sha256=8d4ac3ac7db54b6e",
+      "sha256": "d82619d5059914ca20dd04f49919e9c3f4056ec9614ff33eeac830d51ee58f86",
+      "scenarios": [
+        "audit.settings-update"
+      ]
+    },
+    {
+      "feature": "mail-fragment-pages",
+      "paths": [
+        "/confirm-email",
+        "/recover",
+        "/confirm-email-change",
+        "/invite"
+      ],
+      "scenarios": [
+        "mail.valid-token-safe-reads",
+        "mail.explicit-validity-proof"
+      ],
+      "contract_evidence": "docs/adr/0003-dashboard-auth-sessions.md#section%3D%23%23%23%209.%20%D0%A2%D0%BE%D0%BA%D0%B5%D0%BD%D1%8B%2C%20%D1%80%D0%B5%D0%B3%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F%20%D0%B8%20%D0%BF%D0%BE%D0%B4%D1%82%D0%B2%D0%B5%D1%80%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5%20email@sha256=e9740fc2e98a78be"
+    }
+  ],
+  "pages": [
+    {
+      "path": "/account",
+      "source": "frontend/src/app/account/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getCheckout",
+        "getDiagnostics",
+        "getMe",
+        "getSession",
+        "getSubscription",
+        "getUsage",
+        "listMySecurityEvents",
+        "listMySessions",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/account/account-view.tsx",
+        "frontend/src/components/account/security-lists.tsx",
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/confirm-email",
+      "source": "frontend/src/app/confirm-email/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getSession"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/services.ts"
+      ],
+      "fragment_token": true
+    },
+    {
+      "path": "/confirm-email-change",
+      "source": "frontend/src/app/confirm-email-change/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getSession"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/services.ts"
+      ],
+      "fragment_token": true
+    },
+    {
+      "path": "/invite",
+      "source": "frontend/src/app/invite/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getSession"
+      ],
+      "read_evidence": [
+        "frontend/src/components/auth/invitation-form.tsx",
+        "frontend/src/lib/services.ts"
+      ],
+      "fragment_token": true
+    },
+    {
+      "path": "/login",
+      "source": "frontend/src/app/login/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getSession"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/services.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/no-access",
+      "source": "frontend/src/app/no-access/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getDiagnostics",
+        "getSession",
+        "listProjects"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/billing",
+      "source": "frontend/src/app/o/[org]/billing/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getCheckout",
+        "getDiagnostics",
+        "getOrganizationDeletion",
+        "getProjectDeletion",
+        "getSession",
+        "getSubscription",
+        "getUsage",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/billing/plan",
+      "source": "frontend/src/app/o/[org]/billing/plan/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getCheckout",
+        "getDiagnostics",
+        "getOrganizationDeletion",
+        "getProjectDeletion",
+        "getSession",
+        "getSubscription",
+        "getUsage",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/manage-projects",
+      "source": "frontend/src/app/o/[org]/manage-projects/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getCheckout",
+        "getDiagnostics",
+        "getOrganizationDeletion",
+        "getProjectDeletion",
+        "getSession",
+        "getSubscription",
+        "getUsage",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/events",
+      "source": "frontend/src/app/o/[org]/p/[project]/events/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getFunnel",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getProjectSettings",
+        "getRangeEstimate",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listEventNames",
+        "listFunnels",
+        "listGoals",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "listPropertyKeys",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/goals/goal-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts",
+        "frontend/src/lib/settings/settings-queries.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/funnels/[funnel]",
+      "source": "frontend/src/app/o/[org]/p/[project]/funnels/[funnel]/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getFunnel",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getRangeEstimate",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listEventNames",
+        "listFunnels",
+        "listGoals",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/goals/goal-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/funnels/new",
+      "source": "frontend/src/app/o/[org]/p/[project]/funnels/new/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getFunnel",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getRangeEstimate",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listEventNames",
+        "listFunnels",
+        "listGoals",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/goals/goal-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/funnels",
+      "source": "frontend/src/app/o/[org]/p/[project]/funnels/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getFunnel",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getRangeEstimate",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listEventNames",
+        "listFunnels",
+        "listGoals",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/goals/goal-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/goals",
+      "source": "frontend/src/app/o/[org]/p/[project]/goals/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getFunnel",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getRangeEstimate",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listEventNames",
+        "listFunnels",
+        "listGoals",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/goals/goal-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/integration",
+      "source": "frontend/src/app/o/[org]/p/[project]/integration/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getProjectSettings",
+        "getRangeEstimate",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listEnvironments",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "listPropertyKeys",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/integration/integration-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts",
+        "frontend/src/lib/settings/settings-queries.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/overview",
+      "source": "frontend/src/app/o/[org]/p/[project]/overview/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getFunnel",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getRangeEstimate",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listEventNames",
+        "listFunnels",
+        "listGoals",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/goals/goal-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/realtime",
+      "source": "frontend/src/app/o/[org]/p/[project]/realtime/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getRangeEstimate",
+        "getRealtimeReport",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/realtime-query.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/reports/[dimension]",
+      "source": "frontend/src/app/o/[org]/p/[project]/reports/[dimension]/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getRangeEstimate",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/settings/exports",
+      "source": "frontend/src/app/o/[org]/p/[project]/settings/exports/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getExport",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getRangeEstimate",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listExports",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/exports/export-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/settings",
+      "source": "frontend/src/app/o/[org]/p/[project]/settings/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getCheckout",
+        "getDiagnostics",
+        "getOrganizationDeletion",
+        "getProjectDeletion",
+        "getProjectSettings",
+        "getSession",
+        "getSubscription",
+        "getUsage",
+        "listBackendKeys",
+        "listEnvironments",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "listPropertyKeys",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/environment-view.tsx",
+        "frontend/src/components/management/key-view.tsx",
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/integration/integration-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts",
+        "frontend/src/lib/settings/settings-queries.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/p/[project]/settings/properties",
+      "source": "frontend/src/app/o/[org]/p/[project]/settings/properties/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getBreakdownReport",
+        "getCheckout",
+        "getDiagnostics",
+        "getFunnelReport",
+        "getGoalsReport",
+        "getOrganizationDeletion",
+        "getOverviewReport",
+        "getProjectDeletion",
+        "getProjectSettings",
+        "getPropertyDeletion",
+        "getRangeEstimate",
+        "getSession",
+        "getSubscription",
+        "getTimeseriesReport",
+        "getUsage",
+        "listDimensions",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "listPropertyKeys",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/report-queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts",
+        "frontend/src/lib/settings/property-registry.ts",
+        "frontend/src/lib/settings/settings-queries.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/projects",
+      "source": "frontend/src/app/o/[org]/projects/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getCheckout",
+        "getDiagnostics",
+        "getOrganizationDeletion",
+        "getPortfolioReport",
+        "getProjectDeletion",
+        "getSession",
+        "getSubscription",
+        "getUsage",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/reports/use-portfolio.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/settings/audit",
+      "source": "frontend/src/app/o/[org]/settings/audit/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getCheckout",
+        "getDiagnostics",
+        "getOrganizationDeletion",
+        "getProjectDeletion",
+        "getSession",
+        "getSubscription",
+        "getUsage",
+        "listAuditEvents",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/audit/audit-queries.ts",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/settings",
+      "source": "frontend/src/app/o/[org]/settings/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getCheckout",
+        "getDiagnostics",
+        "getOrganizationDeletion",
+        "getProjectDeletion",
+        "getSession",
+        "getSubscription",
+        "getUsage",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/deletion/deletion-target.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/o/[org]/team",
+      "source": "frontend/src/app/o/[org]/team/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getCheckout",
+        "getDiagnostics",
+        "getSession",
+        "getSubscription",
+        "getUsage",
+        "listInvitations",
+        "listMembers",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/management/team-invitations.tsx",
+        "frontend/src/components/management/team-view.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/organizations/new",
+      "source": "frontend/src/app/organizations/new/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getDiagnostics",
+        "getSession",
+        "listOrganizations",
+        "listProjects"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/",
+      "source": "frontend/src/app/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getDiagnostics",
+        "getSession",
+        "listProjects"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/recover",
+      "source": "frontend/src/app/recover/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getSession"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/services.ts"
+      ],
+      "fragment_token": true
+    },
+    {
+      "path": "/recovery",
+      "source": "frontend/src/app/recovery/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getSession"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/services.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/register",
+      "source": "frontend/src/app/register/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getSession"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/services.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/test/server-error",
+      "source": "frontend/src/app/test/server-error/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getSession"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/services.ts"
+      ],
+      "fragment_token": false
+    }
+  ],
+  "deferred": [
+    {
+      "operationId": "ingestEvents",
+      "reason": "410/401 ingestion runtime belongs to 2-02",
+      "backlog": "docs/backlog/stage-2.md#2-02-ingestion-api"
+    }
+  ]
+}

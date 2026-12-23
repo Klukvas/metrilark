@@ -1,0 +1,192 @@
+{
+  "run_id": 1794508420654651000,
+  "version": "180006",
+  "old_primary_fenced_container": "da0c4c7039575f0181648b563871ea95d0e32a6541c0eb16231f48e97b67a5b0",
+  "fence_state": {
+    "Running": false,
+    "FinishedAt": "2026-11-12T18:33:36.304165088Z"
+  },
+  "new_primary_container": "92e6fd033ab0a739504765645b14d41b449a8e01722b3fbe29fd4529783cf1e9",
+  "system_identifier": "7707338317024153644",
+  "old_issued": [
+    [
+      "1",
+      "282673"
+    ],
+    [
+      "2",
+      "282673"
+    ],
+    [
+      "3",
+      "282673"
+    ],
+    [
+      "4",
+      "282673"
+    ],
+    [
+      "5",
+      "282673"
+    ],
+    [
+      "6",
+      "282673"
+    ],
+    [
+      "7",
+      "282674"
+    ]
+  ],
+  "old_sequence_last": "7",
+  "old_primary_flush_lsn": "4/A351F7C8",
+  "receiver_pid": 19,
+  "receiver_proc_state": "Name:\tpostgres\nState:\tT (stopped)\nPid:\t19",
+  "baseline_receive_replay": [
+    [
+      "4/A351F740",
+      "4/A351F740"
+    ]
+  ],
+  "baseline_flush": "4/A351F740",
+  "receiver_exit_after_fence": "exited",
+  "oldtail_before_promote": "0",
+  "replica_before_fence": [
+    [
+      "4/A351F740",
+      "6"
+    ]
+  ],
+  "last_replayed_lsn": "4/A351F740",
+  "sequence_before_shift": 33,
+  "shift": 1000000000,
+  "new_seq": 1000000034,
+  "epoch": "2",
+  "old_timeline": "1",
+  "control_timeline_after": "1",
+  "new_wal_filename": "0000000200000004000000A3",
+  "lost_local_tail_count": "0",
+  "checkpoint_orderings": [
+    {
+      "ch_checkpoint": [
+        "282673",
+        "2"
+      ],
+      "ledger_checkpoint": [
+        "282673",
+        "4"
+      ],
+      "chosen": [
+        282673,
+        2
+      ],
+      "replayed": [
+        [
+          "282673",
+          "3",
+          "2026-11-12 18:33:25.602489+00",
+          "stable_3"
+        ],
+        [
+          "282673",
+          "4",
+          "2026-11-12 18:33:25.602489+00",
+          "stable_4"
+        ],
+        [
+          "282673",
+          "5",
+          "2026-11-12 18:33:25.60249+00",
+          "stable_5"
+        ],
+        [
+          "282673",
+          "6",
+          "2026-11-12 18:33:25.60249+00",
+          "stable_6"
+        ]
+      ],
+      "fake_sink_before": 4,
+      "fake_sink_after_two_replays": 6
+    },
+    {
+      "ch_checkpoint": [
+        "282673",
+        "4"
+      ],
+      "ledger_checkpoint": [
+        "282673",
+        "2"
+      ],
+      "chosen": [
+        282673,
+        2
+      ],
+      "replayed": [
+        [
+          "282673",
+          "3",
+          "2026-11-12 18:33:25.602489+00",
+          "stable_3"
+        ],
+        [
+          "282673",
+          "4",
+          "2026-11-12 18:33:25.602489+00",
+          "stable_4"
+        ],
+        [
+          "282673",
+          "5",
+          "2026-11-12 18:33:25.60249+00",
+          "stable_5"
+        ],
+        [
+          "282673",
+          "6",
+          "2026-11-12 18:33:25.60249+00",
+          "stable_6"
+        ]
+      ],
+      "fake_sink_before": 4,
+      "fake_sink_after_two_replays": 6
+    }
+  ],
+  "missing_cursor_fallback": {
+    "position": [
+      282673,
+      0
+    ],
+    "row_count": "0",
+    "first_cycle_partition_cutoff": null,
+    "selected": [
+      [
+        "1"
+      ],
+      [
+        "2"
+      ],
+      [
+        "3"
+      ],
+      [
+        "4"
+      ],
+      [
+        "5"
+      ],
+      [
+        "6"
+      ],
+      [
+        "1000000034"
+      ]
+    ]
+  },
+  "resource_promote": {
+    "mem_limit_bytes": 3221225472,
+    "shared_buffers": "1GB"
+  },
+  "limits": "fake sink proves policy ordering and replay identity only; actual ClickHouse restored dedup owned by3-07; control-plane promote not implemented",
+  "outcome": "PASS"
+}

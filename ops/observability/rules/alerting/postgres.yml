@@ -1,0 +1,78 @@
+# Alerting rules on the PostgreSQL exporters (4-08 R3). Prometheus format:
+# promtool tests them, scripts/ci/alert_rules_convert.py turns them into
+# Grafana rules. The alert name is the id of its row in docs/operations/README.md
+# «Алерты». The series come from the two exporters of each node
+# (postgres_control, postgres_journal; the target labels `cluster` and `node`)
+# running as the monitor logins with pg_read_all_stats and pg_ls_waldir() only.
+# Primary or replica is read from pg_replication_is_replica, never from a
+# label: the targets are fixed per node and a failover swaps the roles.
+groups:
+  - name: postgres
+    interval: 30s
+    rules:
+      # README «Лаг реплики control plane»: more than 15 min, page. The lag
+      # metric alone is 0 whenever receive LSN equals replay LSN, which a
+      # replica that lost its primary and sits idle satisfies too, so a
+      # replica that has not streamed for 15 min pages as well, and so does
+      # the absence of any replica for 15 min.
+      # Known limit: until the replica is wired (the secondary's control-pg
+      # waits for stage 6, awaits-s9) there is no replica series and this
+      # fires permanently; that is the intended state, not hidden by an unless.
+      - alert: control_plane_replica_lag
+        expr: >-
+          max(pg_replication_lag_seconds{cluster="control"}
+              and on(instance) pg_replication_is_replica{cluster="control"} == 1) > 900
+          or max(max_over_time(pg_wal_receiver_streaming{cluster="control"}[15m])
+                 and on(instance) pg_replication_is_replica{cluster="control"} == 1) == 0
+          or absent_over_time((pg_replication_is_replica{cluster="control"} == 1)[15m:1m])
+        # A brand-new replica series whose first scrape reads streaming=0 must
+        # not page at once.
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "The control plane replica lags more than 15 min, has not streamed for 15 min, or is absent for 15 min"
+          description: "Fires permanently until the replica is wired (stage 6): with no replica there is nothing to promote to"
+          runbook_url: docs/operations/runbooks/promote-control-plane-journal.md
+
+      # README «journal_role_xid_long»: a transaction with an xid held by
+      # journal_maint, ledger_journal, budget_sampler or failover for more than
+      # 5 s. No `for`: one scrape that sees such a transaction older than 5 s
+      # is the condition the README states. Prometheus scrapes every 15 s, so a
+      # transaction is seen only if it is still open at a scrape; the rule is a
+      # floor, not a guarantee. The metric has no series for a login without
+      # such a transaction (quiet).
+      - alert: journal_role_xid_long
+        expr: max(pg_role_xact_max_xid_age_seconds{cluster="journal"}) > 5
+        labels:
+          severity: alert
+        annotations:
+          summary: "A journal maintenance or failover login has held a transaction with an xid for more than 5 s"
+          description: "A scrape every 15 s cannot see a transaction shorter than about 15-30 s, so this is a floor, not a guarantee: shorter transactions can pass unseen"
+          runbook_url: docs/operations/runbooks/journal-maintenance-stalled.md
+
+      # README «Архивация WAL не проходит»: pg_wal grown past 25 % of the
+      # volume, page. control-pg's PGDATA (/srv/control-pg) sits on the root
+      # filesystem of its node (S13b layout), which node_exporter, run with
+      # --path.rootfs, reports as mountpoint "/". The node label joins each
+      # node's WAL to its own disk.
+      # This protects the DISK, not PITR (5-03): while archiving stalls, WAL
+      # piles up in pg_wal at ~16 MB/min, and the 8 GiB archive-push queue
+      # overflows (and drops WAL for both repositories) before pg_wal reaches a
+      # quarter of any volume planned so far, so this page cannot fire in time
+      # to save PITR. PITR is guarded by wal_archive_stalled_page,
+      # pgbackrest_repo1_lag_page and pgbackrest_archive_queue_half. Kept
+      # because a full disk would stop control-pg, which is worse than losing
+      # PITR (runbook «pg_wal растёт»): it covers a volume smaller than the
+      # queue budget and WAL that is not archived for other reasons.
+      - alert: wal_archive_failing_page
+        expr: >-
+          max by (node) (pg_wal_size_bytes{cluster="control"})
+          / on(node) max by (node) (node_filesystem_size_bytes{job="node",mountpoint="/"}) > 0.25
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "pg_wal of control-pg takes more than 25 % of its volume: the disk is filling with WAL that is not recycled"
+          description: "Assumes control-pg's data directory is on the filesystem node_exporter reports as mountpoint=/ (to confirm on the first node start, stage 6-01); the exporters of the main node listen on its WireGuard address, ports 9187 and 9188, reachable by the second node only (nftables)"
+          runbook_url: docs/operations/runbooks/wal-archiving-failing.md#pg_wal-растёт

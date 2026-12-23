@@ -1,0 +1,166 @@
+{
+  "version": "sqlx 0.9.0 / tokio 1.54.1 / PostgreSQL 180006",
+  "positive_control": {
+    "precondition": [
+      [
+        "204",
+        "PgSleep",
+        null,
+        "802",
+        "2026-11-12 17:34:21.263942+00"
+      ]
+    ],
+    "wire": {
+      "rows": [],
+      "commands": [],
+      "notices": [],
+      "errors": [
+        {
+          "S": "ERROR",
+          "V": "ERROR",
+          "C": "57014",
+          "M": "canceling statement due to user request",
+          "F": "postgres.c",
+          "L": "3464",
+          "R": "ProcessInterrupts"
+        }
+      ]
+    },
+    "detected": 1
+  },
+  "cases": [
+    {
+      "mode": "drop-query",
+      "precondition": [
+        [
+          "208",
+          "PgSleep",
+          null,
+          "802",
+          "2026-11-12 17:34:21.814639+00"
+        ]
+      ],
+      "discard": {
+        "abandoned_pid": 208,
+        "checkout_pid": 210,
+        "phase": "discarded"
+      },
+      "backend_after_drop": {
+        "rows": [
+          [
+            "208",
+            "PgSleep"
+          ]
+        ],
+        "commands": [
+          "SELECT 1"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "cancel_packet_delta": 0,
+      "returncode": 0,
+      "outcome": "PASS"
+    },
+    {
+      "mode": "timeout-query",
+      "precondition": [
+        [
+          "214",
+          "PgSleep",
+          null,
+          "802",
+          "2026-11-12 17:34:21.865607+00"
+        ]
+      ],
+      "discard": {
+        "abandoned_pid": 214,
+        "checkout_pid": 216,
+        "phase": "discarded"
+      },
+      "backend_after_drop": {
+        "rows": [
+          [
+            "214",
+            "PgSleep"
+          ]
+        ],
+        "commands": [
+          "SELECT 1"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "cancel_packet_delta": 0,
+      "returncode": 0,
+      "outcome": "PASS"
+    },
+    {
+      "mode": "drop-commit",
+      "precondition": [
+        [
+          "220",
+          "SyncRep",
+          "802",
+          null,
+          "2026-11-12 17:34:22.163406+00"
+        ]
+      ],
+      "discard": {
+        "abandoned_pid": 220,
+        "checkout_pid": 222,
+        "phase": "discarded"
+      },
+      "backend_after_drop": {
+        "rows": [
+          [
+            "220",
+            "SyncRep"
+          ]
+        ],
+        "commands": [
+          "SELECT 1"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "cancel_packet_delta": 0,
+      "returncode": 0,
+      "outcome": "PASS"
+    },
+    {
+      "mode": "timeout-commit",
+      "precondition": [
+        [
+          "226",
+          "SyncRep",
+          "803",
+          null,
+          "2026-11-12 17:34:22.533683+00"
+        ]
+      ],
+      "discard": {
+        "abandoned_pid": 226,
+        "checkout_pid": 228,
+        "phase": "discarded"
+      },
+      "backend_after_drop": {
+        "rows": [
+          [
+            "226",
+            "SyncRep"
+          ]
+        ],
+        "commands": [
+          "SELECT 1"
+        ],
+        "notices": [],
+        "errors": []
+      },
+      "cancel_packet_delta": 0,
+      "returncode": 0,
+      "outcome": "PASS"
+    }
+  ],
+  "outcome": "PASS"
+}

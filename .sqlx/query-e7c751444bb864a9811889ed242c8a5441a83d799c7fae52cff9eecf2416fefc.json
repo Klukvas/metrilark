@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_verify_key_fence*/ SELECT fenced_at FROM public.deletion_job WHERE id=$1 AND project_id=$2 AND kind='property_keys' AND state IN ('deleting.purging','deleting.verifying')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "fenced_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_job",
+            "name": "fenced_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "e7c751444bb864a9811889ed242c8a5441a83d799c7fae52cff9eecf2416fefc"
+}

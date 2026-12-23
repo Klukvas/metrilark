@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_environment_pause*/ UPDATE public.environment SET ingest_paused_at=NULL,ingest_pause_reason=NULL,paused_by=NULL WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e1c8050260983a045e228ee55defc48226c79badfe1b0b9c4603cc7a823a8944"
+}

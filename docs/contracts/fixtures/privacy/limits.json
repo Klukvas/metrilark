@@ -1,0 +1,782 @@
+{
+  "$comment": "Пределы полей и коды ответа для одиночного события: url и referrer ≤ 2048 байт, запрещённые поля, имя, размер события, повторяющиеся ключи, фильтр hostname. Контекст запроса (source_class, environment, hostname_filter, project_domains, origin) — рядом с event; raw_event — тело как прислано.",
+  "rule_source": "privacy.md#пределы-полей-и-коды-ответа",
+  "cases": [
+    {
+      "id": "url-2048",
+      "title": "url ровно 2048 байт",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000065",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "url-2049",
+      "title": "url 2049 байт",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000066",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "url-2048-utf8",
+      "title": "url 2048 байт UTF-8 (1034 символа)",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000067",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "url-2050-utf8",
+      "title": "url 2050 байт при 1035 символах: схема пропускает, байтовый предел — нет",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000068",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "referrer-2048-utf8",
+      "title": "referrer 2048 байт UTF-8",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000069",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "referrer": "https://example.com/жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "referrer-2050-utf8",
+      "title": "referrer 2050 байт UTF-8",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000070",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "referrer": "https://example.com/жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "url-unparseable",
+      "title": "url не разбирается — invalid_payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000071",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "example.com/x"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "forbidden-received_at",
+      "title": "Серверное или запрещённое поле received_at в payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000072",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "received_at": "2026-11-11T10:00:00Z"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "forbidden-accepted_at",
+      "title": "Серверное или запрещённое поле accepted_at в payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000073",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "accepted_at": "2026-11-11T10:00:00Z"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "forbidden-source_class",
+      "title": "Серверное или запрещённое поле source_class в payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000074",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "source_class": "trusted_server"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "forbidden-organization",
+      "title": "Серверное или запрещённое поле organization в payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000075",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "organization": "org"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "forbidden-environment",
+      "title": "Серверное или запрещённое поле environment в payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000076",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "environment": "production"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "forbidden-visitor",
+      "title": "Серверное или запрещённое поле visitor в payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000077",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "visitor": "v1"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "forbidden-user_id",
+      "title": "Серверное или запрещённое поле user_id в payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000078",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "user_id": "u-1"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "name-at",
+      "title": "@ в имени события",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000079",
+          "name": "signup:jane@example.com",
+          "occurred_at": "2026-11-11T10:00:00Z"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "name-space",
+      "title": "Пробел в имени события",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000080",
+          "name": "sign up",
+          "occurred_at": "2026-11-11T10:00:00Z"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "missing-event-id",
+      "title": "Нет event_id — invalid_payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "bad-occurred-at",
+      "title": "occurred_at не RFC 3339 — invalid_payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000950",
+          "name": "pageview",
+          "occurred_at": "yesterday",
+          "url": "https://example.com/"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "schema-version-2",
+      "title": "schema_version 2 — invalid_payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 2,
+          "event_id": "019a0f00-0000-7000-8000-000000000950",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "event-16384",
+      "title": "Событие ровно 16384 байт как прислано",
+      "input": {
+        "source_class": "public_browser",
+        "raw_event": "{\"schema_version\":1,\"event_id\":\"019a0f00-0000-7000-8000-000000000901\",\"name\":\"pageview\",\"occurred_at\":\"2026-11-11T10:00:00Z\",\"url\":\"https://example.com/\"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      }"
+      },
+      "expected": {
+        "result": "accepted"
+      }
+    },
+    {
+      "id": "event-16385",
+      "title": "Событие 16385 байт — 413",
+      "input": {
+        "source_class": "public_browser",
+        "raw_event": "{\"schema_version\":1,\"event_id\":\"019a0f00-0000-7000-8000-000000000902\",\"name\":\"pageview\",\"occurred_at\":\"2026-11-11T10:00:00Z\",\"url\":\"https://example.com/\"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       }"
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 413,
+        "error_code": "payload_too_large"
+      }
+    },
+    {
+      "id": "duplicate-top",
+      "title": "Повторяющийся ключ верхнего уровня",
+      "input": {
+        "source_class": "public_browser",
+        "raw_event": "{\"schema_version\":1,\"schema_version\":1,\"event_id\":\"019a0f00-0000-7000-8000-000000000903\",\"name\":\"pageview\",\"occurred_at\":\"2026-11-11T10:00:00Z\"}"
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "duplicate-property",
+      "title": "Повторяющийся ключ в properties",
+      "input": {
+        "source_class": "public_browser",
+        "raw_event": "{\"schema_version\":1,\"event_id\":\"019a0f00-0000-7000-8000-000000000904\",\"name\":\"pageview\",\"occurred_at\":\"2026-11-11T10:00:00Z\",\"properties\":{\"plan\":\"pro\",\"plan\":\"free\"}}"
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload"
+      }
+    },
+    {
+      "id": "host-own",
+      "title": "Hostname: домен проекта",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000081",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "host-subdomain",
+      "title": "Hostname: поддомен",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000082",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://shop.example.com/"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "host-foreign",
+      "title": "Hostname: чужой домен",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000083",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://evil.com/"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "hostname_not_allowed",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "host-lookalike",
+      "title": "Hostname: notexample.com",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000084",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://notexample.com/"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "hostname_not_allowed",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "host-normalized",
+      "title": "Hostname: регистр, точка и порт нормализуются",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000085",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://EXAMPLE.COM.:8443/"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "host-www-domain",
+      "title": "Hostname: домен проекта задан с www. — та же функция доменов, что у referrer: example.com свой (m-24)",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "www.example.com"
+        ],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000095",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "host-idn",
+      "title": "Hostname: IDN url и punycode-домен",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "xn--e1afmkfd.xn--p1ai"
+        ],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000086",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://пример.рф/"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "origin-foreign",
+      "title": "Hostname: свой url, чужой Origin",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "origin": "https://evil.com",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000087",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "hostname_not_allowed",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "origin-null",
+      "title": "Hostname: Origin null трактуется как отсутствие",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "origin": "null",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000088",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "origin-own",
+      "title": "Hostname: Origin поддомена",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "origin": "https://app.example.com",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000089",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://example.com/"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "no-domains",
+      "title": "Hostname: доменов нет — фильтр не действует",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000090",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://evil.com/"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "staging-off",
+      "title": "Hostname: staging, фильтр выключен",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "staging",
+        "hostname_filter": false,
+        "project_domains": [
+          "example.com"
+        ],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000091",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://evil.com/"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "server-source",
+      "title": "Hostname: trusted_server фильтром не проверяется",
+      "input": {
+        "source_class": "trusted_server",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000092",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "https://evil.com/"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "path-only-url",
+      "title": "Hostname: url-путь без host и без Origin",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000093",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "/pricing"
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "path-only-foreign-origin",
+      "title": "Hostname: url-путь, чужой Origin",
+      "input": {
+        "source_class": "public_browser",
+        "environment": "production",
+        "hostname_filter": true,
+        "project_domains": [
+          "example.com"
+        ],
+        "origin": "https://evil.com",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000094",
+          "name": "pageview",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "url": "/pricing"
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "hostname_not_allowed",
+        "schema_valid": true
+      }
+    }
+  ]
+}

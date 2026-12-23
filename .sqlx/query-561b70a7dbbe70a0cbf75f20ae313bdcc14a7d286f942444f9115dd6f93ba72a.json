@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_email_user_budget*/ SELECT created_at FROM public.notification_outbox WHERE user_id=$1 AND kind='email_change.confirm' AND created_at>now()-interval '1 day' ORDER BY created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "561b70a7dbbe70a0cbf75f20ae313bdcc14a7d286f942444f9115dd6f93ba72a"
+}

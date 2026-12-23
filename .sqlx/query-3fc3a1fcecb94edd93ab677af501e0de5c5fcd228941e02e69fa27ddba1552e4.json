@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ingest_project*/ SELECT project_id,organization_id,generation,lifecycle_state,timezone,timezone_next,timezone_switch_at,config_version,path_templates,property_policy,property_denylist,property_allowlist,deleted_property_keys,blocked_event_names,domains,timezone_floor_date,timezone_floor_day_start,timezone_effective_at FROM public.ingest_project WHERE project_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3fc3a1fcecb94edd93ab677af501e0de5c5fcd228941e02e69fa27ddba1552e4"
+}

@@ -1,0 +1,706 @@
+{
+  "$comment": "Этап 1, query: разрешённые параметры, декодирование, предел 128 байт, PII в значениях. Формат как в url.json.",
+  "rule_source": "privacy.md#разрешённые-query-параметры",
+  "cases": [
+    {
+      "id": "all-allowed-params",
+      "title": "Все шесть разрешённых параметров; в канонической форме — порядок таблицы",
+      "input": {
+        "url": "https://example.com/landing?ref=partner&utm_content=banner&utm_term=shoes&utm_campaign=spring&utm_medium=email&utm_source=newsletter"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": "newsletter",
+          "utm_medium": "email",
+          "utm_campaign": "spring",
+          "utm_term": "shoes",
+          "utm_content": "banner",
+          "ref": "partner"
+        },
+        "canonical": "https://example.com/landing?utm_source=newsletter&utm_medium=email&utm_campaign=spring&utm_term=shoes&utm_content=banner&ref=partner"
+      }
+    },
+    {
+      "id": "click-ids",
+      "title": "Все click-id удаляются",
+      "input": {
+        "url": "https://example.com/landing?gclid=a1&fbclid=b2&msclkid=c3&dclid=d4&yclid=e5&ttclid=f6&twclid=g7&li_fat_id=h8&mc_eid=i9&utm_source=ads"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": "ads",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_source=ads"
+      }
+    },
+    {
+      "id": "other-params",
+      "title": "Любые другие параметры удаляются целиком, включая email",
+      "input": {
+        "url": "https://example.com/landing?q=search+term&page=2&email=jane%40example.com&utm_medium=cpc"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": "cpc",
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_medium=cpc"
+      }
+    },
+    {
+      "id": "plus-is-space",
+      "title": "+ декодируется в пробел",
+      "input": {
+        "url": "https://example.com/landing?utm_campaign=spring+sale"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": "spring sale",
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_campaign=spring+sale"
+      }
+    },
+    {
+      "id": "percent-utf8",
+      "title": "Percent-encoded UTF-8 декодируется",
+      "input": {
+        "url": "https://example.com/landing?utm_campaign=%D0%B2%D0%B5%D1%81%D0%BD%D0%B0"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": "весна",
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_campaign=%D0%B2%D0%B5%D1%81%D0%BD%D0%B0"
+      }
+    },
+    {
+      "id": "encoded-plus",
+      "title": "%2B декодируется в +",
+      "input": {
+        "url": "https://example.com/landing?utm_term=c%2B%2B"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": "c++",
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_term=c%2B%2B"
+      }
+    },
+    {
+      "id": "value-case",
+      "title": "Регистр значения сохраняется",
+      "input": {
+        "url": "https://example.com/landing?utm_source=Google"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": "Google",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_source=Google"
+      }
+    },
+    {
+      "id": "repeat-first",
+      "title": "Повтор параметра: берётся первое вхождение",
+      "input": {
+        "url": "https://example.com/landing?utm_source=first&utm_source=second"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": "first",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_source=first"
+      }
+    },
+    {
+      "id": "len-128",
+      "title": "Значение 128 байт сохраняется",
+      "input": {
+        "url": "https://example.com/landing?utm_content=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_content=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      }
+    },
+    {
+      "id": "len-129",
+      "title": "Значение 129 байт удаляется, не усекается",
+      "input": {
+        "url": "https://example.com/landing?utm_content=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing"
+      }
+    },
+    {
+      "id": "len-128-utf8",
+      "title": "64 символа кириллицы = 128 байт — сохраняется",
+      "input": {
+        "url": "https://example.com/landing?utm_term=%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": "жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_term=%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6"
+      }
+    },
+    {
+      "id": "len-130-utf8",
+      "title": "65 символов кириллицы = 130 байт — удаляется",
+      "input": {
+        "url": "https://example.com/landing?utm_term=%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6%D0%B6"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing"
+      }
+    },
+    {
+      "id": "email-value",
+      "title": "Email в значении → [redacted]",
+      "input": {
+        "url": "https://example.com/landing?utm_term=jane%40example.com"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": "[redacted]",
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_term=%5Bredacted%5D"
+      }
+    },
+    {
+      "id": "phone-plus-space",
+      "title": "+ в начале декодируется в пробел; « 380501234567» — телефон → [redacted]",
+      "input": {
+        "url": "https://example.com/landing?ref=+380501234567"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": "[redacted]"
+        },
+        "canonical": "https://example.com/landing?ref=%5Bredacted%5D"
+      }
+    },
+    {
+      "id": "jwt-value",
+      "title": "JWT в значении → [redacted]",
+      "input": {
+        "url": "https://example.com/landing?utm_content=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnbmF0dXJl"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": "[redacted]",
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_content=%5Bredacted%5D"
+      }
+    },
+    {
+      "id": "uuid-value",
+      "title": "UUID в ref → [redacted] (известное ложное срабатывание)",
+      "input": {
+        "url": "https://example.com/landing?ref=550e8400-e29b-41d4-a716-446655440000"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": "[redacted]"
+        },
+        "canonical": "https://example.com/landing?ref=%5Bredacted%5D"
+      }
+    },
+    {
+      "id": "ip-value",
+      "title": "IP в utm_source → [redacted]",
+      "input": {
+        "url": "https://example.com/landing?utm_source=192.168.0.1"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": "[redacted]",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_source=%5Bredacted%5D"
+      }
+    },
+    {
+      "id": "long-email",
+      "title": "Значение > 128 байт с email удаляется (длина проверяется раньше PII)",
+      "input": {
+        "url": "https://example.com/landing?utm_term=jane%40example.comzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing"
+      }
+    },
+    {
+      "id": "empty-value",
+      "title": "utm_source= — пустое значение хранится как NULL",
+      "input": {
+        "url": "https://example.com/landing?utm_source="
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing"
+      }
+    },
+    {
+      "id": "no-equals",
+      "title": "utm_source без = — пустое значение хранится как NULL",
+      "input": {
+        "url": "https://example.com/landing?utm_source"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing"
+      }
+    },
+    {
+      "id": "name-case",
+      "title": "UTM_SOURCE и Utm_Medium не совпадают с разрешёнными именами",
+      "input": {
+        "url": "https://example.com/landing?UTM_SOURCE=x&Utm_Medium=y"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing"
+      }
+    },
+    {
+      "id": "name-encoded",
+      "title": "utm%5Fsource декодируется в utm_source",
+      "input": {
+        "url": "https://example.com/landing?utm%5Fsource=mail"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": "mail",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_source=mail"
+      }
+    },
+    {
+      "id": "first-too-long",
+      "title": "Первое вхождение длиннее 128 байт: параметр удаляется, второе не берётся",
+      "input": {
+        "url": "https://example.com/landing?utm_term=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz&utm_term=shoes"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing"
+      }
+    },
+    {
+      "id": "empty-pairs",
+      "title": "Пустые пары и пустое имя пропускаются",
+      "input": {
+        "url": "https://example.com/landing?&&=x&utm_medium=cpc"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": "cpc",
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_medium=cpc"
+      }
+    },
+    {
+      "id": "invalid-utf8",
+      "title": "%FF → U+FFFD",
+      "input": {
+        "url": "https://example.com/landing?utm_source=%FF"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": "�",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_source=%EF%BF%BD"
+      }
+    },
+    {
+      "id": "already-redacted",
+      "title": "[redacted] на входе остаётся [redacted]",
+      "input": {
+        "url": "https://example.com/landing?utm_term=%5Bredacted%5D"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": "[redacted]",
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_term=%5Bredacted%5D"
+      }
+    },
+    {
+      "id": "ampersand-value",
+      "title": "Закодированный & внутри значения",
+      "input": {
+        "url": "https://example.com/landing?utm_source=a%26b"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": "a&b",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_source=a%26b"
+      }
+    },
+    {
+      "id": "equals-value",
+      "title": "= внутри значения: делится по первому =",
+      "input": {
+        "url": "https://example.com/landing?utm_source=a=b"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": "a=b",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_source=a%3Db"
+      }
+    },
+    {
+      "id": "hash-value",
+      "title": "Закодированный # внутри значения",
+      "input": {
+        "url": "https://example.com/landing?utm_campaign=%23tag"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/landing",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": "#tag",
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/landing?utm_campaign=%23tag"
+      }
+    },
+    {
+      "id": "params-in-fragment",
+      "title": "Параметры во fragment не извлекаются",
+      "input": {
+        "url": "https://example.com/#utm_source=x"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/"
+      }
+    },
+    {
+      "id": "path-input-params",
+      "title": "Query во входе-пути",
+      "input": {
+        "url": "/promo?utm_source=tg&gclid=1"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/promo",
+          "utm_source": "tg",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/promo?utm_source=tg"
+      }
+    },
+    {
+      "id": "query-protected-chars",
+      "title": "Разрешённый query: query-protected-chars",
+      "input": {
+        "url": "/?utm_source=%23%26%2B%25"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/",
+          "utm_source": "#&+%",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/?utm_source=%23%26%2B%25"
+      }
+    },
+    {
+      "id": "query-plus-space",
+      "title": "Разрешённый query: query-plus-space",
+      "input": {
+        "url": "/?utm_source=a+b&ref=%2B"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/",
+          "utm_source": "a b",
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": "+"
+        },
+        "canonical": "/?utm_source=a+b&ref=%2B"
+      }
+    },
+    {
+      "id": "empty-first",
+      "title": "Разрешённый query: empty-first",
+      "input": {
+        "url": "/?utm_source=&utm_source=ok"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/"
+      }
+    },
+    {
+      "id": "long-first",
+      "title": "Разрешённый query: long-first",
+      "input": {
+        "url": "/?ref=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz&ref=ok"
+      },
+      "expected": {
+        "stored": {
+          "host": null,
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "/"
+      }
+    }
+  ]
+}

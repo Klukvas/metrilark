@@ -1,0 +1,27 @@
+#cloud-config
+# First boot of a Hetzner Cloud node (4-09 S3). No secrets here: user_data is
+# readable from the server's metadata service. This only guards the provider
+# image until the operator reinstalls the node with LUKS from the rescue
+# system (host/install.sh, S13b); host/apply.sh then sets the rest (S13).
+ssh_pwauth: false
+disable_root: false
+users:
+  - default
+package_update: false
+package_upgrade: false
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-metrilark.conf
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+  - path: /etc/sysctl.d/10-metrilark-core.conf
+    permissions: "0644"
+    content: |
+      # No core dumps: they would carry the visitor salt and secrets (ADR-0009).
+      kernel.core_pattern = |/bin/false
+      fs.suid_dumpable = 0
+runcmd:
+  - [sysctl, --system]
+  - [systemctl, reload, ssh]

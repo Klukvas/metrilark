@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_timezone*/ UPDATE public.project SET timezone=$2,timezone_next=$3,timezone_switch_at=$4 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0b0da302d77443e5bfedc3d7887dc95393e0597c0ac3b93b4d5bd4afb1619ed0"
+}

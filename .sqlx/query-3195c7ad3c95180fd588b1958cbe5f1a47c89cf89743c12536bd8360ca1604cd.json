@@ -1,0 +1,160 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_portfolio_list*/ SELECT id, name, generation, agg_floor_date, raw_floor_date, first_analytic_date, timezone, timezone_next, timezone_switch_at, timezone_floor_date, timezone_floor_day_start, primary_goal_id FROM public.project WHERE organization_id=$1 AND lifecycle_state='active' ORDER BY created_at, id LIMIT 101",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "generation",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "generation"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "agg_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "agg_floor_date"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "raw_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "raw_floor_date"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "first_analytic_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "first_analytic_date"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "timezone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "timezone_next",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_next"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "timezone_switch_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_switch_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "timezone_floor_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_floor_date"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "timezone_floor_day_start",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "timezone_floor_day_start"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "primary_goal_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "primary_goal_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "3195c7ad3c95180fd588b1958cbe5f1a47c89cf89743c12536bd8360ca1604cd"
+}

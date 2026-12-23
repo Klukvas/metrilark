@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_deletion_letters_open*/ SELECT deletion_job_id FROM public.notification_outbox WHERE deletion_job_id=ANY($1) AND state NOT IN ('sent','failed','cancelled')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "deletion_job_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "deletion_job_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "d8f5ff6bc372523312da2ad7c8a024e0287115b933df34293654fe0fe3a5c594"
+}

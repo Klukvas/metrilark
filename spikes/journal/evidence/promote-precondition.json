@@ -1,0 +1,14 @@
+{
+  "run_id": 1794508406123087000,
+  "version": "180006",
+  "receiver_pid": 19,
+  "receiver_proc_state": "Name:\tpostgres\nState:\tT (stopped)\nPid:\t19",
+  "baseline_receive_replay": [
+    [
+      "4/A351F740",
+      "4/A351F740"
+    ]
+  ],
+  "baseline_flush": "4/A351F740",
+  "outcome": "PASS"
+}

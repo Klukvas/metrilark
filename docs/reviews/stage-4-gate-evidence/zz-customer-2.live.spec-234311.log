@@ -1,0 +1,12 @@
+start 2026-12-19T23:43:11Z e2e-live/zz-customer-2.live.spec.ts
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-live] › e2e-live/zz-customer-2.live.spec.ts:55:1 › customer 2: the connection screen reaches «События принимаются»; visitors browse the site
+[chromium-live] › e2e-live/zz-customer-2.live.spec.ts:55:1 › customer 2: the connection screen reaches «События принимаются»; visitors browse the site
+«События принимаются» after 0 s
+
+3 visitors, 11 events accepted by 2026-12-19T23:43:44.162Z
+
+  1 passed (32.4s)
+exit 0 end 2026-12-19T23:43:44Z

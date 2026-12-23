@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_email_unsuppress_journal*/ INSERT INTO public.operator_event (actor_kind,target_type,action,details) VALUES ('operator','email_suppression','email.unsuppress',$1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "005795c7c0041f1c223016da4d212d1b2f3cc88c625d4796446d8a6528d48e28"
+}

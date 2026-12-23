@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_funnel*/ DELETE FROM public.funnel WHERE project_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "62031544b16bdb7ba0e94dbf840bb4eb6413abc27aac20996a8e6255687a29fa"
+}

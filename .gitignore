@@ -1,0 +1,27 @@
+# Rust
+target/
+# Node
+node_modules/
+.next/
+# Env and secrets
+.env
+.env.*
+!.env.example
+# OS
+.DS_Store
+# Ticket worktrees
+.worktrees/
+__pycache__/
+*.pyc
+# Raw spike results stay local and are not published
+spikes/*/results/
+.schemathesis/
+# OpenTofu (4-09): state and plans never go to git (finding S-9; the state is
+# SOPS-encrypted outside git), provider caches neither; lock files do.
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform/
+build/infra/
+# The packaging context of deploy/images/build.sh (4-09 S7): release binaries.
+build/images/

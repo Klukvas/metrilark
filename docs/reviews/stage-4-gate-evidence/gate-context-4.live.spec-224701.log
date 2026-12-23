@@ -1,0 +1,40 @@
+start 2026-12-19T22:47:01Z e2e-live/gate-context-4.live.spec.ts
+
+Running 6 tests using 1 worker
+
+[1/6] [chromium-live] › e2e-live/gate-context-4.live.spec.ts:44:1 › gate 4: a report that fails reads as an error, never as zero
+[2/6] [chromium-live] › e2e-live/gate-context-4.live.spec.ts:67:1 › gate 4: a project without traffic shows its report; its deletion is cancelled in the window through the cabinet
+  1) [chromium-live] › e2e-live/gate-context-4.live.spec.ts:67:1 › gate 4: a project without traffic shows its report; its deletion is cancelled in the window through the cabinet 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('main').getByText('Удаление отменено.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('main').getByText('Удаление отменено.') with timeout 5000ms
+      - waiting for locator('main').getByText('Удаление отменено.')
+
+
+       96 |   await expect(row.getByText(/Отмена доступна до/)).toBeVisible();
+       97 |   await row.getByRole("button", { name: "Отменить удаление" }).click();
+    >  98 |   await expect(row.getByText("Удаление отменено.")).toBeVisible();
+          |                                                     ^
+       99 |   // The session's step-up from deleteLiveProject still holds: the project leaves again.
+      100 |   const again = await page.request.post(
+      101 |     `/api/v1/orgs/${stand.organization}/projects/${project.id}/deletion`,
+        at <wt>/frontend/e2e-live/gate-context-4.live.spec.ts:98:53
+
+    Error Context: test-results/gate-context-4.live-gate-4-0f15d--window-through-the-cabinet-chromium-live/error-context.md
+
+
+[3/6] [chromium-live] › e2e-live/gate-context-4.live.spec.ts:117:1 › gate 4: the source filter and goal live in the URL and survive Back/Forward
+[4/6] [chromium-live] › e2e-live/gate-context-4.live.spec.ts:168:1 › gate 4: a late answer for the previous environment does not replace the chosen one
+[5/6] [chromium-live] › e2e-live/gate-context-4.live.spec.ts:220:1 › gate 4: «processing delayed» and «no recent events» are told apart on the portfolio
+[6/6] [chromium-live] › e2e-live/gate-context-4.live.spec.ts:251:1 › gate 4: a member removed mid-session leaves the organization and its data
+  1 failed
+    [chromium-live] › e2e-live/gate-context-4.live.spec.ts:67:1 › gate 4: a project without traffic shows its report; its deletion is cancelled in the window through the cabinet 
+  5 passed (16.6s)
+exit 1 end 2026-12-19T22:47:18Z

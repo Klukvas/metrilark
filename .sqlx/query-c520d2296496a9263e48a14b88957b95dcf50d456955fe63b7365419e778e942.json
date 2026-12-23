@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_owner_audit*/ INSERT INTO public.audit_event (organization_id,actor_kind,action,target_type,target_id) VALUES ($1,'operator','operator.owner_assigned','user',$2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c520d2296496a9263e48a14b88957b95dcf50d456955fe63b7365419e778e942"
+}

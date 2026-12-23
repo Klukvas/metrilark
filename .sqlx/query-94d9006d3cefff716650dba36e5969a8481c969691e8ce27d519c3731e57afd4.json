@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_token_lookup*/ SELECT kind,user_id,registration_request_id,new_email,email_change_seq FROM public.one_time_token WHERE token_hash=$1 AND consumed_at IS NULL AND expires_at>now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "one_time_token",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "one_time_token",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "registration_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "one_time_token",
+            "name": "registration_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "new_email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "one_time_token",
+            "name": "new_email"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "email_change_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "one_time_token",
+            "name": "email_change_seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "94d9006d3cefff716650dba36e5969a8481c969691e8ce27d519c3731e57afd4"
+}

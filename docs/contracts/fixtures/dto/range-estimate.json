@@ -1,0 +1,153 @@
+{
+  "screen": "1-08",
+  "schema": "RangeEstimate",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "project_id": "prj_01j3tw4000e008000000000051",
+    "project_timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-03-01"
+  },
+  "cases": [
+    {
+      "id": "range-overview-aggregates",
+      "title": "Обзор за 12 месяцев без фильтров: путь по агрегатам, разрешён",
+      "operation": "getRangeEstimate",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2025-11-11",
+        "to": "2026-11-10",
+        "report": "overview"
+      },
+      "response": {
+        "report": "overview",
+        "route": "aggregates",
+        "allowed": true
+      }
+    },
+    {
+      "id": "range-breakdown-raw-denied",
+      "title": "Разбивка с фильтром по свойству за 12 месяцев: raw-путь, оценка больше 20 млн строк, предложен допустимый период",
+      "operation": "getRangeEstimate",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2025-11-11",
+        "to": "2026-11-10",
+        "report": "breakdown",
+        "dimension": "path",
+        "filter": [
+          "prop:plan:is:pro"
+        ]
+      },
+      "response": {
+        "report": "breakdown",
+        "route": "raw",
+        "allowed": false,
+        "limit_reason": "range_too_large",
+        "allowed_period": {
+          "from": "2026-10-08",
+          "to": "2026-11-10",
+          "max_days": 34
+        }
+      }
+    },
+    {
+      "id": "range-hourly-visitors-raw-allowed",
+      "title": "Почасовые visitors за 10 дней: raw-путь, в бюджете",
+      "operation": "getRangeEstimate",
+      "status": 200,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-10",
+        "report": "timeseries",
+        "metric": "visitors",
+        "interval": "hour"
+      },
+      "response": {
+        "report": "timeseries",
+        "route": "raw",
+        "allowed": true
+      }
+    },
+    {
+      "id": "range-funnel-older-than-raw",
+      "title": "Воронка, весь период старше raw (to < raw_floor_date): allowed false, limit_reason raw_not_retained, allowed_period нет",
+      "operation": "getRangeEstimate",
+      "status": 200,
+      "context": {
+        "raw_floor_date": "2025-11-15"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2025-10-01",
+        "to": "2025-10-31",
+        "report": "funnel",
+        "funnel_id": "fnl_01j3tw4000e008000000001w01"
+      },
+      "response": {
+        "report": "funnel",
+        "route": "raw",
+        "allowed": false,
+        "limit_reason": "raw_not_retained"
+      }
+    },
+    {
+      "id": "range-raw-floor-before-budget",
+      "title": "Период и старше raw, и больше бюджета строк: limit_reason raw_not_retained (проверяется раньше range_too_large); allowed_period обрезан бюджетом и начинается позже raw_floor_date",
+      "operation": "getRangeEstimate",
+      "status": 200,
+      "context": {
+        "raw_floor_date": "2025-11-15"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2025-10-01",
+        "to": "2026-11-10",
+        "report": "breakdown",
+        "dimension": "path",
+        "filter": [
+          "prop:plan:is:pro"
+        ]
+      },
+      "response": {
+        "report": "breakdown",
+        "route": "raw",
+        "allowed": false,
+        "limit_reason": "raw_not_retained",
+        "allowed_period": {
+          "from": "2026-10-08",
+          "to": "2026-11-10",
+          "max_days": 34
+        }
+      }
+    },
+    {
+      "id": "range-before-aggregates",
+      "title": "Обзор за период, начинающийся раньше agg_floor_date: оценка отвечает allowed=false с limit_reason history_not_retained и allowed_period от agg_floor_date до to (m3-35)",
+      "operation": "getRangeEstimate",
+      "status": 200,
+      "context": {
+        "agg_floor_date": "2025-11-15"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2025-11-01",
+        "to": "2025-11-30",
+        "report": "overview"
+      },
+      "response": {
+        "report": "overview",
+        "route": "aggregates",
+        "allowed": false,
+        "limit_reason": "history_not_retained",
+        "allowed_period": {
+          "from": "2025-11-15",
+          "to": "2025-11-30",
+          "max_days": 16
+        }
+      }
+    }
+  ]
+}

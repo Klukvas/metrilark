@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_webhook_plan_terms*/ SELECT included_events,stop_point_pct,trusted_stop_pct,tolerance,staging_limit FROM public.plan WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "included_events",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "included_events"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "stop_point_pct",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "stop_point_pct"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "trusted_stop_pct",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "trusted_stop_pct"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "tolerance",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "tolerance"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "staging_limit",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan",
+            "name": "staging_limit"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "02ab51209a6931f620648babfd13d594457415b433552a2ca8168ae502dc687f"
+}

@@ -1,0 +1,15 @@
+[package]
+name = "journal-spike"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+sqlx = { version = "=0.9.0", default-features = false, features = ["runtime-tokio", "postgres"] }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "time", "sync", "net", "io-util"] }
+serde_json = "1"
+sha2 = "=0.10.9"
+url = "=2.5.8"
+md-5 = "=0.11.0"

@@ -1,0 +1,37 @@
+[package]
+name = "metrilark-core"
+description = "Shared building blocks: configuration, secrets, readiness and telemetry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Test hooks for integration tests (ticket 1-11). Never in a release build:
+# scripts/ci/release_features.py checks both sides.
+test-hooks = []
+# The `fake` payment provider (4-04). Starts only with METRILARK__ENV = test or
+# staging-local and never ships: scripts/ci/release_features.py checks both sides.
+fake-providers = []
+
+[dependencies]
+config.workspace = true
+chrono.workspace = true
+url.workspace = true
+regex.workspace = true
+secrecy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["sync"] }
+tracing.workspace = true
+tracing-log = "0.2.0"
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+log = "0.4.35"
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

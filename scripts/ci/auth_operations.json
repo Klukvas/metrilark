@@ -1,0 +1,110 @@
+[
+  {
+    "operationId": "getSession",
+    "path": "/session",
+    "method": "get",
+    "authenticated": true
+  },
+  {
+    "operationId": "login",
+    "path": "/auth/login",
+    "method": "post",
+    "authenticated": false
+  },
+  {
+    "operationId": "logout",
+    "path": "/auth/logout",
+    "method": "post",
+    "authenticated": true
+  },
+  {
+    "operationId": "register",
+    "path": "/auth/register",
+    "method": "post",
+    "authenticated": false
+  },
+  {
+    "operationId": "confirmRegistration",
+    "path": "/auth/register/confirm",
+    "method": "post",
+    "authenticated": false
+  },
+  {
+    "operationId": "requestRecovery",
+    "path": "/auth/recovery",
+    "method": "post",
+    "authenticated": false
+  },
+  {
+    "operationId": "confirmRecovery",
+    "path": "/auth/recovery/confirm",
+    "method": "post",
+    "authenticated": false
+  },
+  {
+    "operationId": "reauthenticate",
+    "path": "/auth/reauth",
+    "method": "post",
+    "authenticated": true
+  },
+  {
+    "operationId": "confirmEmailChange",
+    "path": "/auth/email/confirm",
+    "method": "post",
+    "authenticated": false
+  },
+  {
+    "operationId": "getMe",
+    "path": "/me",
+    "method": "get",
+    "authenticated": true
+  },
+  {
+    "operationId": "updateMe",
+    "path": "/me",
+    "method": "patch",
+    "authenticated": true
+  },
+  {
+    "operationId": "changePassword",
+    "path": "/me/password",
+    "method": "post",
+    "authenticated": true
+  },
+  {
+    "operationId": "requestEmailChange",
+    "path": "/me/email",
+    "method": "post",
+    "authenticated": true
+  },
+  {
+    "operationId": "cancelEmailChange",
+    "path": "/me/email",
+    "method": "delete",
+    "authenticated": true
+  },
+  {
+    "operationId": "listMySessions",
+    "path": "/me/sessions",
+    "method": "get",
+    "authenticated": true
+  },
+  {
+    "operationId": "revokeMySession",
+    "path": "/me/sessions/{session_id}",
+    "method": "delete",
+    "authenticated": true
+  },
+  {
+    "operationId": "revokeOtherSessions",
+    "path": "/me/sessions/revoke-others",
+    "method": "post",
+    "authenticated": true
+  },
+  {
+    "operationId": "listMySecurityEvents",
+    "path": "/me/security-events",
+    "method": "get",
+    "authenticated": true
+  }
+]

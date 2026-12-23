@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_mutation_evidence*/ SELECT details FROM public.operator_event WHERE action='restore.run' AND at>=$1 AND details->>'step'=$2 AND details->'result'->>'phase' IS NOT DISTINCT FROM $3 ORDER BY id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "details",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "operator_event",
+            "name": "details"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "211ad48257e40b081563b5cde05d5a5701a3da5e9d912f269c89db4ee3bde837"
+}

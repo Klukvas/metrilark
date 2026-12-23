@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_diag_outcome_flush*/ SELECT flushed_at FROM public.ingest_outcome_flush WHERE flushed_at<=now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "flushed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ingest_outcome_flush",
+            "name": "flushed_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "36c9343b980c3b1fef9262033537fea5a8722374fd1c10928c5a971445e8c4e1"
+}

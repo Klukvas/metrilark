@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_cursor_advance*/ UPDATE public.ledger_cursor SET txid=$1,seq=$2,sealed_until=CASE WHEN $3::timestamptz IS NULL THEN sealed_until ELSE $3::timestamptz END",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f691a4e9f569232f7aa7f041bb8c646c768b13e67522dcd4ac622e1e304c4473"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_email_shred*/ UPDATE public.one_time_token SET new_email=NULL,new_email_canonical=NULL WHERE kind='email_change' AND expires_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d938b208b868b4458ea51667df6df3b222736f6df3a8db300fb39c489e571955"
+}

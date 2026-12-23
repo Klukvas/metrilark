@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:registry_name_upsert*/ INSERT INTO public.event_name_registry (project_id,name,events_7d,source_class,first_seen_on,last_seen_on,probable_identifier,over_daily_limit) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (project_id,name) DO UPDATE SET events_7d=$3,source_class=$4,first_seen_on=CASE WHEN event_name_registry.first_seen_on<$5 THEN event_name_registry.first_seen_on ELSE $5 END,last_seen_on=CASE WHEN event_name_registry.last_seen_on>$6 THEN event_name_registry.last_seen_on ELSE $6 END,probable_identifier=$7,over_daily_limit=$8",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int8",
+        "Text",
+        "Date",
+        "Date",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d7cd8253a6026dd2cf547d2a895cd55527d31a605c52d19a0f05f7a94959527e"
+}

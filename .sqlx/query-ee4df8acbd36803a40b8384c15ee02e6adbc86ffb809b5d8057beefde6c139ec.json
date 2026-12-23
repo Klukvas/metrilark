@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_break_glass_organization*/ SELECT public.lifecycle_fence_break_glass('organization',$1,$2) AS registry_seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "registry_seq",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ee4df8acbd36803a40b8384c15ee02e6adbc86ffb809b5d8057beefde6c139ec"
+}

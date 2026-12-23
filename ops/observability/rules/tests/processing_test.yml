@@ -1,0 +1,191 @@
+rule_files:
+  - ../alerting/processing.yml
+evaluation_interval: 30s
+tests:
+  - name: advancing watermark stays quiet
+    interval: 30s
+    input_series:
+      - series: 'processing_processed_until_timestamp_seconds{job="worker",instance="worker-1"}'
+        values: '0+30x60'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: worker_transient_errors_alert
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: worker_transient_errors_page
+        exp_alerts: []
+  - name: former leader keeps an old value while the new one advances
+    interval: 30s
+    input_series:
+      - series: 'processing_processed_until_timestamp_seconds{job="worker",instance="worker-1"}'
+        values: '0+30x4 120x60'
+      - series: 'processing_processed_until_timestamp_seconds{job="worker",instance="worker-2"}'
+        values: '_x4 150+30x60'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: worker_transient_errors_alert
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: worker_transient_errors_page
+        exp_alerts: []
+  - name: watermark stuck for 3 min alerts, the page waits for 15 min
+    interval: 30s
+    input_series:
+      - series: 'processing_processed_until_timestamp_seconds{job="worker",instance="worker-1"}'
+        values: '0+30x4 120x60'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: worker_transient_errors_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Worker watermark has not advanced for more than 2 min"
+      - eval_time: 10m
+        alertname: worker_transient_errors_page
+        exp_alerts: []
+      - eval_time: 18m
+        alertname: worker_transient_errors_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Worker watermark has not advanced for more than 15 min"
+              runbook_url: docs/operations/runbooks/clickhouse-unavailable.md
+  - name: no instance ever led
+    interval: 30s
+    input_series:
+      - series: 'up{job="worker",instance="worker-1"}'
+        values: '1x40'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: worker_transient_errors_alert
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Worker watermark has not advanced for more than 2 min"
+      - eval_time: 16m
+        alertname: worker_transient_errors_page
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Worker watermark has not advanced for more than 15 min"
+              runbook_url: docs/operations/runbooks/clickhouse-unavailable.md
+
+  - name: agg_day mismatch on a fresh counter fires
+    interval: 1m
+    input_series:
+      - series: 'agg_day_verify_mismatch_total{job="worker",instance="worker-1",code="agg_day_verify_mismatch"}'
+        values: '_x30 1x60'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: agg_day_reconcile_mismatch
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1, code: agg_day_verify_mismatch}
+            exp_annotations:
+              summary: "Night agg_day verify found a mismatching day"
+  - name: agg_day mismatch on an old counter fires
+    interval: 1m
+    input_series:
+      - series: 'agg_day_verify_mismatch_total{job="worker",instance="worker-1",code="agg_day_verify_mismatch"}'
+        values: '1x80 2x20'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: agg_day_reconcile_mismatch
+        exp_alerts:
+          - exp_labels: {severity: alert, job: worker, instance: worker-1, code: agg_day_verify_mismatch}
+            exp_annotations:
+              summary: "Night agg_day verify found a mismatching day"
+  - name: agg_day counter without growth stays quiet
+    interval: 1m
+    input_series:
+      - series: 'agg_day_verify_mismatch_total{job="worker",instance="worker-1",code="agg_day_verify_mismatch"}'
+        values: '1x100'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: agg_day_reconcile_mismatch
+        exp_alerts: []
+
+  - name: quota letter pass stamps stay fresh
+    interval: 1m
+    input_series:
+      - series: 'quota_notice_pass_last_success_timestamp_seconds{job="api",instance="api-1"}'
+        values: '0+60x40'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: quota_mail_job_stale
+        exp_alerts: []
+  - name: instance stuck on the pass and one that never succeeded
+    interval: 1m
+    input_series:
+      - series: 'quota_notice_pass_last_success_timestamp_seconds{job="api",instance="api-1"}'
+        values: '0+60x40'
+      - series: 'quota_notice_pass_last_success_timestamp_seconds{job="api",instance="api-2"}'
+        values: '0 300x40'
+      - series: 'quota_notice_pass_last_success_timestamp_seconds{job="api",instance="api-3"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: quota_mail_job_stale
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-3}
+            exp_annotations:
+              summary: "Quota and anomaly letter pass has not succeeded for more than 15 min"
+      - eval_time: 30m
+        alertname: quota_mail_job_stale
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-2}
+            exp_annotations:
+              summary: "Quota and anomaly letter pass has not succeeded for more than 15 min"
+          - exp_labels: {severity: alert, job: api, instance: api-3}
+            exp_annotations:
+              summary: "Quota and anomaly letter pass has not succeeded for more than 15 min"
+
+  - name: next salt missing 30 min before its date
+    interval: 1m
+    input_series:
+      - series: 'salt_rotator_next_salt_ready_timestamp_seconds{job="salt-rotator",instance="rotator-1"}'
+        values: '3600x60'
+    alert_rule_test:
+      - eval_time: 29m
+        alertname: visitor_salt_next_missing
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: visitor_salt_next_missing
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Visitor salt for the next local date is missing 30 min before it starts"
+  - name: a stale instance does not hide the fresh view, zero is ignored
+    interval: 1m
+    input_series:
+      - series: 'salt_rotator_next_salt_ready_timestamp_seconds{job="salt-rotator",instance="rotator-1"}'
+        values: '1000x60'
+      - series: 'salt_rotator_next_salt_ready_timestamp_seconds{job="salt-rotator",instance="rotator-2"}'
+        values: '7200x60'
+      - series: 'salt_rotator_next_salt_ready_timestamp_seconds{job="ingest",instance="ingest-1"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: visitor_salt_next_missing
+        exp_alerts: []
+  - name: no zone to cover stays quiet
+    interval: 1m
+    input_series:
+      - series: 'salt_rotator_next_salt_ready_timestamp_seconds{job="salt-rotator",instance="rotator-1"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: visitor_salt_next_missing
+        exp_alerts: []
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'agg_day_reconcile_mismatch: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'agg_day_verify_mismatch_total{job="worker",instance="worker-1"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: agg_day_reconcile_mismatch, exp_alerts: []}
+      - {eval_time: 170m, alertname: agg_day_reconcile_mismatch, exp_alerts: []}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:salt_insert*/ INSERT INTO public.visitor_salt (timezone,local_date) VALUES ($1,$2) ON CONFLICT (timezone,local_date) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "610111ea4af0fc866ca065d3b9ad8d4e250d83be8b0a91da346291635af3226d"
+}

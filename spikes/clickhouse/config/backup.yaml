@@ -1,0 +1,16 @@
+general:
+  remote_storage: none
+  log_level: info
+  rbac_conflict_resolution: recreate
+clickhouse:
+  host: ch
+  username: spike_admin
+  port: 9000
+  timeout: 2m
+  freeze_by_part: false
+  use_embedded_backup_restore: false
+  backup_mutations: false
+  log_sql_queries: true
+  config_dir: /etc/clickhouse-server
+  restart_command: exec:true
+  skip_tables: [system.*, INFORMATION_SCHEMA.*, information_schema.*, _temporary_and_external_tables.*]

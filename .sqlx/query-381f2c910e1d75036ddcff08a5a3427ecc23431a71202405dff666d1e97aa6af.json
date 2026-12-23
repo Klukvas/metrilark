@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_password_replace*/ UPDATE public.authenticator SET secret=$2,pepper_kid=$3,disabled_at=NULL,updated_at=now() WHERE user_id=$1 AND kind='password'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "381f2c910e1d75036ddcff08a5a3427ecc23431a71202405dff666d1e97aa6af"
+}

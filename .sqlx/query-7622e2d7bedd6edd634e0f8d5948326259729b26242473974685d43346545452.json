@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_backend_key*/ UPDATE public.backend_key SET name=NULL,created_by=NULL WHERE environment_id=ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7622e2d7bedd6edd634e0f8d5948326259729b26242473974685d43346545452"
+}

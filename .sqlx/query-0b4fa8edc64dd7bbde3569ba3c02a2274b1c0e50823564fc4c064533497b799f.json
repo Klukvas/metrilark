@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_user_token_insert*/ INSERT INTO public.one_time_token (kind,user_id,token_hash,expires_at,outbox_id,new_email,new_email_canonical,email_change_seq) VALUES ($1,$2,$3,CASE WHEN $1='email_change' THEN least(now()+interval '1 hour',$4) ELSE $4 END,$5,$6,$7,$8)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Bytea",
+        "Timestamptz",
+        "Uuid",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0b4fa8edc64dd7bbde3569ba3c02a2274b1c0e50823564fc4c064533497b799f"
+}

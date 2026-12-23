@@ -1,0 +1,112 @@
+{
+  "startedAt": "2026-12-19T23:55:41.560Z",
+  "project": "prj_01ma87fgytfrwsadh1w1wg0gr1",
+  "projectSource": "demo project (has events, no goals)",
+  "events": [
+    {
+      "at": 695,
+      "kind": "request",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "query": "?environment=production&from=2026-11-19&to=2026-12-19&compare=none"
+    },
+    {
+      "at": 873,
+      "kind": "response",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "query": "?environment=production&from=2026-11-19&to=2026-12-19&compare=none",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "keys": [
+        "data",
+        "data_gaps",
+        "freshness",
+        "generated_at",
+        "metrics_v",
+        "period",
+        "scope",
+        "version"
+      ],
+      "id": null,
+      "bodyAt": 874
+    },
+    {
+      "at": 1050,
+      "kind": "request",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/goals",
+      "query": ""
+    },
+    {
+      "at": 1069,
+      "kind": "response",
+      "method": "POST",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/goals",
+      "query": "",
+      "status": 201,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "keys": [
+        "created_at",
+        "id",
+        "match",
+        "name"
+      ],
+      "id": "goal_01ma8bq5n2e5p9mmchpxmcpz99",
+      "bodyAt": 1070
+    },
+    {
+      "at": 1070,
+      "kind": "request",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "query": "?environment=production&from=2026-11-19&to=2026-12-19&compare=none"
+    },
+    {
+      "at": 1246,
+      "kind": "response",
+      "method": "GET",
+      "path": "/api/v1/orgs/org_01ma87fgy1fmcbvh996des0rb4/projects/prj_01ma87fgytfrwsadh1w1wg0gr1/reports/goals",
+      "query": "?environment=production&from=2026-11-19&to=2026-12-19&compare=none",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "keys": [
+        "data",
+        "data_gaps",
+        "freshness",
+        "generated_at",
+        "metrics_v",
+        "period",
+        "scope",
+        "version"
+      ],
+      "id": null,
+      "bodyAt": 1251
+    }
+  ],
+  "screen": [
+    {
+      "at": 1339,
+      "sinceCreate": 323,
+      "empty": false,
+      "row": true,
+      "busy": false,
+      "text": "Отчёт по целям |  | 2026-11-19 — 2026-12-19 · Etc/UTC · Период ещё не закрыт |  | Обработано до 19.12.2026, 23:55:07 |  | Браузерные цели |  | Конверсия — доля visitor-дней, в которых цель достигнута. |  | Цель\tУсловие\tДостижения цели\tКонверсия | N8 mxv2rxx4\tСобытие signup · браузер\t | 0 | \t | 0,0 % | Мало данных: меньше 30 в знаменателе | 0 из 12 visitor-дней"
+    }
+  ],
+  "notes": [
+    "logged in at +573 ms (1 login)",
+    "demo project goals: {\"status\":200,\"count\":0,\"keys\":[\"items\"]}",
+    "empty text visible at +957 ms",
+    "create clicked at +1016 ms (goal «N8 mxv2rxx4»)",
+    "dialog closed at +1331 ms",
+    "goal row appeared at +1339 ms (323 ms after the click)"
+  ],
+  "finishedAt": "2026-12-19T23:56:57.703Z"
+}

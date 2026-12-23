@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_advance*/ SELECT public.lifecycle_advance($1,$2) AS lifecycle_seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lifecycle_seq",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5a81ba560493d7d28d56e2ddaf7bcb7d6f4e5f47f3ec17dfc2a7a4a82a598615"
+}

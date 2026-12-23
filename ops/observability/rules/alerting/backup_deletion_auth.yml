@@ -1,0 +1,254 @@
+# Alerting rules «Копии, удаление, auth» of docs/operations/README.md
+# «Алерты» (4-08 S10). Prometheus format: promtool tests them,
+# scripts/ci/alert_rules_convert.py turns them into Grafana rules. The alert
+# name is the id of its row; only rows whose series exist today are here.
+#
+# Event counters appear with their first increment: those rules read
+# `increase(x[1h]) > 0 or (x unless (x <= last_over_time(x[1d] offset 1h)))`
+# (see processing.yml for what the second arm does).
+groups:
+  - name: backups
+    interval: 30s
+    rules:
+      # ADR-0008 п. 4, decision 0-27. pg_stat_archiver is one per PostgreSQL:
+      # archive-push fails as a whole while either repository is down (1-02),
+      # so the per-repository part comes from pg_archive_gap.py: a repository
+      # it cannot read, or a gap in repo2 (a gap in repo1 is pitr_gap_repo1).
+      # pgbackrest_repo_archive_lag_unknown == 1 is the same blindness for the
+      # tail-lag rules of backup_host.yml (PostgreSQL's archiver state or the
+      # repository could not be read): without it a broken reading would leave
+      # pgbackrest_repo1_lag_page silent for good (5-03).
+      # The pg_wal growth page is wal_archive_failing_page (postgres.yml): it
+      # protects the disk, not PITR (the 8 GiB queue overflows long before).
+      - alert: wal_archive_failing_alert
+        expr: >-
+          increase(pg_stat_archiver_failed_count[5m]) > 0
+          or pg_stat_archiver_last_archive_age > 300
+          or pgbackrest_repo_archive_gap_unknown == 1
+          or pgbackrest_repo_archive_lag_unknown == 1
+          or pgbackrest_repo_archive_gap{repo!="1"} > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "WAL archiving fails or a pgBackRest repository falls behind"
+          runbook_url: docs/operations/runbooks/wal-archiving-failing.md
+      # ADR-0008 п. 4: «repo1 дольше 10 мин — пейджинг (под угрозой PITR)».
+      # While either repository fails, PostgreSQL's one archiver stops for both
+      # (5-03: a hanging repo2 also halts repo1 after a few segments), so a
+      # continuous archiver failure is the repo1 lag the ADR pages on, seen
+      # from PostgreSQL's side and independent of the textfile pipeline
+      # (pgbackrest_repo1_lag_page is the repository's side).
+      # «Failing continuously for 10 min» means: no archive succeeded in the
+      # last 10 min (archived_count flat) and failures were counted in both
+      # halves of that window. Failures alone are not enough: an idle database
+      # with one transient failure that recovers on retry advances
+      # archived_count, so it stays quiet; a quiet database with nothing to
+      # archive has neither failures nor a growing age, so it stays quiet too
+      # (last_archive_age alone would page every idle night). The last line
+      # asks for a sample 10 min ago: a series younger than that, for example
+      # after an exporter restart, cannot fire on a half-empty window. PostgreSQL retries
+      # a failed segment at least every ~80 s (60 s wait plus a push that ends
+      # at io-timeout), so each 5 min half holds 3 or more failures while the
+      # failure lasts. No `for`: the 10 min are in the expression, and a
+      # longer `for` would only delay a page ADR-0008 sets at 10 min. A scrape
+      # gap shorter than the 5 min lookback leaves the increase intact; the
+      # exporter being absent leaves no series and stays quiet here (no
+      # absent(): the exporter's own outage is not an archive failure, and the
+      # tail-lag rules read a different source).
+      - alert: wal_archive_stalled_page
+        expr: >-
+          increase(pg_stat_archiver_failed_count[5m]) > 0
+          and increase(pg_stat_archiver_failed_count[5m] offset 5m) > 0
+          and increase(pg_stat_archiver_archived_count[10m]) == 0
+          and on(job, instance) pg_stat_archiver_archived_count offset 10m
+        labels:
+          severity: page
+        annotations:
+          summary: "PostgreSQL has archived no WAL for 10 min and archiving keeps failing: PITR is falling behind"
+          description: "The archiver stops for both repositories while either one fails, WAL waits in pg_wal (about 3-8 h until the 8 GiB queue overflows and drops it)"
+          runbook_url: docs/operations/runbooks/wal-archiving-failing.md#архив-стоит-в-обоих-хранилищах
+      # Finding 1-12: an overflowing archive-push queue drops segments for
+      # every repository, which shows as missing segments in repo1.
+      - alert: pitr_gap_repo1
+        expr: pgbackrest_repo_archive_gap{repo="1"} > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "WAL segments are missing from pgBackRest repo1: PITR has a gap"
+          runbook_url: docs/operations/runbooks/wal-archiving-failing.md#разрыв-pitr-в-repo1
+      # Restore uses only copies with .done.json, which the operator writes
+      # (R-19). The timer rewrites the gauge every 5 min, one series per store;
+      # 26 h is one daily copy plus a margin (4-09 S15c). An action for the
+      # operator, not an outage: alert.
+      - alert: backup_done_pending_stale
+        expr: max by (store) (metrilark_backup_done_pending_oldest_age_seconds) > 26 * 3600
+        for: 10m
+        labels:
+          severity: alert
+        annotations:
+          summary: "A backup copy of store {{ $labels.store }} has waited for .done.json for more than 26 h"
+          runbook_url: docs/operations/runbooks/backup-done-pending.md
+      # ADR-0006 п. 10, ADR-0008 п. 6: the last finished ClickHouse copy older
+      # than 25 h pages. The timer writes the stamp per store only after a copy
+      # finished (infra/hosts/backup.sh); no stamp at all means none ever did.
+      - alert: clickhouse_backup_stale
+        expr: >-
+          (time() - max(metrilark_backup_last_success_timestamp_seconds{store="ch"}) > 25 * 3600)
+          or absent(metrilark_backup_last_success_timestamp_seconds{store="ch"})
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: "No ClickHouse backup has finished in the last 25 h"
+          runbook_url: docs/operations/runbooks/backup-rotation-failure.md#копии-стареют
+      # The PostgreSQL counterpart of clickhouse_backup_stale, same stamp and
+      # same shape (store="pg"). The timer metrilark-backup-pg runs once a day
+      # at 04:30 UTC, a full copy on Sunday and a diff on the other days
+      # (infra/templates/main/host/etc/systemd/system/metrilark-backup-pg.timer.tmpl,
+      # Persistent=true), and infra/hosts/backup.sh writes the stamp only after
+      # pg_backup.sh finished. The stamp is the END of a run, so two stamps are
+      # 24 h apart plus the difference of the run times: from Saturday's diff
+      # to Sunday's full that is the extra time a full copy needs, which the
+      # unit allows up to TimeoutStartSec=6h (metrilark-backup-pg.service.tmpl).
+      # So the threshold is 24 h + the time limit of one run = 30 h: a slow
+      # full copy must not alert every week. Severity alert, not page: ADR-0008
+      # names no paging for the age of PostgreSQL copies, and WAL archiving has
+      # its own alerts. A node that has not finished its first copy yet has no
+      # stamp and alerts after 10 min, like the ClickHouse rule: expected until
+      # the first copy finishes (docs/backlog/stage-6.md, 6-01).
+      - alert: postgres_backup_stale
+        expr: >-
+          (time() - max(metrilark_backup_last_success_timestamp_seconds{store="pg"}) > 30 * 3600)
+          or absent(metrilark_backup_last_success_timestamp_seconds{store="pg"})
+        for: 10m
+        labels:
+          severity: alert
+        annotations:
+          summary: "No PostgreSQL backup has finished in the last 30 h"
+          runbook_url: docs/operations/runbooks/backup-rotation-failure.md#копии-стареют
+      # The wrapper removes leftovers at the start of every run (4-07 S8).
+      - alert: clickhouse_backup_shadow_nonempty
+        expr: clickhouse_backup_shadow_bytes > 0
+        for: 6h
+        labels:
+          severity: page
+        annotations:
+          summary: "ClickHouse shadow/ has not been empty for more than 6 h"
+          runbook_url: docs/operations/runbooks/backup-rotation-failure.md#остатки-freeze
+      # The gauge is written after each lock run (at start, then monthly); an
+      # empty or disabled archive publishes nothing.
+      - alert: ledger_archive_lock_short
+        expr: ledger_archive_min_lock_seconds < 30 * 86400
+        labels:
+          severity: alert
+        annotations:
+          summary: "A ledger/ archive object is locked for less than 30 days"
+      # ledger_archive_lock_short reads a gauge that a failed monthly run
+      # leaves at its last value and a restarted worker does not publish
+      # until its run finishes. The run's own success time closes both gaps:
+      # older than 35 days (one missed month and a margin), or still the 0 a
+      # started job publishes after three hourly retries. Any worker whose run
+      # finished counts, hence max.
+      - alert: ledger_archive_lock_run_stale
+        expr: >-
+          (time() - max(ledger_archive_lock_last_success_timestamp_seconds) > 35 * 86400)
+          or (max(ledger_archive_lock_last_success_timestamp_seconds) == 0)
+        for: 3h
+        labels:
+          severity: alert
+        annotations:
+          summary: "The ledger/ archive lock run has not finished for more than 35 days, or not since start"
+  - name: exports_deletion
+    interval: 30s
+    rules:
+      # 15 ГБ = 15e9 bytes (capacity.md units); every worker reads the same rows.
+      - alert: exports_bucket_over_15gb
+        expr: max(exports_stored_bytes) > 15e9
+        for: 5m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Exports bucket holds more than 15 GB"
+      - alert: export_keyless_object_overdue
+        expr: max(exports_keyless_object_oldest_seconds) > 172800
+        labels:
+          severity: alert
+        annotations:
+          summary: "An export object without a key is older than 48 h"
+      # The runner reports a finding and, when the stored verification already
+      # was one, the repeat; both mean rows survived the purge.
+      - alert: deletion_verify_rows_found
+        expr: >-
+          increase(deletion_runner_alerts_total{code=~"deletion_verify_found_rows|deletion_verify_found_rows_again"}[1h]) > 0
+          or (deletion_runner_alerts_total{code=~"deletion_verify_found_rows|deletion_verify_found_rows_again"}
+            unless (deletion_runner_alerts_total{code=~"deletion_verify_found_rows|deletion_verify_found_rows_again"} <= last_over_time(deletion_runner_alerts_total{code=~"deletion_verify_found_rows|deletion_verify_found_rows_again"}[1d] offset 1h)))
+        labels:
+          severity: page
+        annotations:
+          summary: "Deletion verification found rows of a deleted scope"
+          runbook_url: docs/operations/runbooks/deletion-overdue.md#проверка-нашла-строки
+      # The timer runs every 5 min and the gauge follows each pass that ran:
+      # above zero for 12 min is three passes in a row, two passes stay quiet.
+      - alert: autodelete_deferred
+        expr: metrilark_autodelete_deferred > 0
+        for: 12m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Auto-deletion deferred three timer passes in a row"
+          runbook_url: docs/operations/runbooks/autodelete-deferred.md
+  - name: mail_auth_resources
+    interval: 30s
+    rules:
+      # Every API instance polls and publishes its own flag, so one instance
+      # with a failing database must not fire while another polls fine: the
+      # flag fires only when no instance reports a healthy poll (min), and the
+      # stamp is the freshest one over the instances (max).
+      - alert: email_bounce_poll_stale
+        expr: >-
+          min(email_bounce_poll_stale) > 0 or (time() - max(email_bounce_poll_last_success_timestamp_seconds) >= 7200)
+        labels:
+          severity: alert
+        annotations:
+          summary: "Email bounce feed has no successful poll in the last two hours"
+          runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+      - alert: email_bounce_burst
+        expr: >-
+          email_bounce_burst > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "Email bounce feed exceeded the 1000-record poll limit"
+          runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+      # The fuse counter, not the writes counter: writes also count inserts that
+      # rolled back (decisions.md 4-08 S10). Per instance, like the fuse.
+      - alert: email_suppression_sync_cap
+        expr: >-
+          increase(email_suppression_fuse_tripped_total[1h]) > 0
+          or (email_suppression_fuse_tripped_total unless (email_suppression_fuse_tripped_total <= last_over_time(email_suppression_fuse_tripped_total[1d] offset 1h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "Synchronous suppression writes hit 100 per hour on an instance"
+          runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+      # kind=sender: our relay or configuration; kind=refused: a 5xx at RCPT or
+      # DATA that is not about the address. Neither writes to suppression.
+      - alert: smtp_5xx_misrouted
+        expr: >-
+          increase(email_smtp_failures_total[1h]) > 0
+          or (email_smtp_failures_total unless (email_smtp_failures_total <= last_over_time(email_smtp_failures_total[1d] offset 1h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "SMTP refused a letter for a reason other than the address"
+          runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+      # cAdvisor reports a zero limit for a container without mem_limit.
+      - alert: process_memory_80
+        expr: >-
+          container_memory_working_set_bytes{name!=""}
+            / (container_spec_memory_limit_bytes{name!=""} > 0) > 0.8
+        for: 5m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Container {{ $labels.name }} uses more than 80 % of its mem_limit"

@@ -1,0 +1,101 @@
+start 2026-12-19T23:20:48Z e2e-live/zz-final-visual.live.spec.ts
+
+Running 4 tests using 1 worker
+
+[1/4] [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:31:1 › final 15a: projects in deletion — scheduled, long name, focus
+  1) [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:31:1 › final 15a: projects in deletion — scheduled, long name, focus 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Проекты в удалении' }).getByRole('listitem').filter({ hasText: 'Ga3db90fe286a4da3a1f2c31b99eef4faxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' }).getByText(/Отмена доступна до/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Проекты в удалении' }).getByRole('listitem').filter({ hasText: 'Ga3db90fe286a4da3a1f2c31b99eef4faxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' }).getByText(/Отмена доступна до/) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Проекты в удалении' }).getByRole('listitem').filter({ hasText: 'Ga3db90fe286a4da3a1f2c31b99eef4faxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' }).getByText(/Отмена доступна до/)
+
+
+      42 |       const entry = region.getByRole("listitem").filter({ hasText: longName });
+      43 |       await expect(entry.getByText("Удаление запланировано.")).toBeVisible();
+    > 44 |       await expect(entry.getByText(/Отмена доступна до/)).toBeVisible();
+         |                                                           ^
+      45 |       await expect(entry.getByRole("link", { name: `Настройки проекта: ${longName}` })).toBeVisible();
+      46 |       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      47 |       console.log(`deleting-projects ${width} ${theme}: horizontal overflow ${overflow}px`);
+        at <wt>/frontend/e2e-live/zz-final-visual.live.spec.ts:44:59
+
+    Error Context: test-results/zz-final-visual.live-final-e09e1-—-scheduled-long-name-focus-chromium-live/error-context.md
+
+
+[2/4] [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:69:1 › final 15b: slow-load hint on the overview — one line, reserved row
+[chromium-live] › e2e-live/zz-final-visual.live.spec.ts:69:1 › final 15b: slow-load hint on the overview — one line, reserved row
+overview 390 light: hint rows 6, heights before 20,20,20,20,20,20 after 40,20,20,20,20,20
+
+overview 390 dark: hint rows 6, heights before 20,20,20,20,20,20 after 40,20,20,20,20,20
+
+overview 1440 light: hint rows 6, heights before 20,20,20,20,20,20 after 20,20,20,20,20,20
+
+overview 1440 dark: hint rows 6, heights before 20,20,20,20,20,20 after 20,20,20,20,20,20
+
+[3/4] [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:93:1 › final 15c: slow-load hint in the plan-change dialog
+  2) [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:93:1 › final 15c: slow-load hint in the plan-change dialog 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('main').getByRole('button', { name: /: / }).first()
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('main').getByRole('button', { name: /: / }).first() with timeout 30000ms
+      - waiting for locator('main').getByRole('button', { name: /: / }).first()
+
+
+      103 |       await page.goto(`/o/${stand.organization}/billing/plan`);
+      104 |       const choose = page.locator("main").getByRole("button", { name: /: / }).first();
+    > 105 |       await expect(choose).toBeVisible({ timeout: 30_000 });
+          |                            ^
+      106 |       const label = await choose.getAttribute("aria-label");
+      107 |       await choose.click();
+      108 |       const dialog = page.getByRole("dialog");
+        at <wt>/frontend/e2e-live/zz-final-visual.live.spec.ts:105:28
+
+    Error Context: test-results/zz-final-visual.live-final-3ab4c-t-in-the-plan-change-dialog-chromium-live/error-context.md
+
+
+[4/4] [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:123:1 › final 15d: a lost session returns to the same page; a hostile next lands on /
+[chromium-live] › e2e-live/zz-final-visual.live.spec.ts:123:1 › final 15d: a lost session returns to the same page; a hostile next lands on /
+after the session ended: https://app.metrilark.localhost:65188/login?next=%2Fo%2Forg_01ma87fgy1fmcbvh996des0rb4%2Fp%2Fprj_01ma87fgytfrwsadh1w1wg0gr1%2Fgoals
+
+after the login: https://app.metrilark.localhost:65188/o/org_01ma87fgy1fmcbvh996des0rb4/p/prj_01ma87fgytfrwsadh1w1wg0gr1/goals
+
+hostile next landed on: https://app.metrilark.localhost:65188/o/org_01ma87fgy1fmcbvh996des0rb4/p/prj_01ma87fgytfrwsadh1w1wg0gr1/goals
+
+  3) [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:123:1 › final 15d: a lost session returns to the same page; a hostile next lands on / 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: "/o/org_01ma87fgy1fmcbvh996des0rb4/p/prj_01ma87fgytfrwsadh1w1wg0gr1/goals"
+    Received array: ["/", "/o/org_01ma87fgy1fmcbvh996des0rb4/projects"]
+
+      149 |   console.log(`hostile next landed on: ${landed.href}`);
+      150 |   expect(landed.origin).toBe(new URL(process.env.METRILARK_LIVE_BASE_URL ?? "").origin);
+    > 151 |   expect(["/", `/o/${stand.organization}/projects`]).toContain(landed.pathname);
+          |                                                      ^
+      152 |   await page.screenshot({ path: `${SHOTS}/hostile-next-landing-1440-light.png` });
+      153 |   await context.close();
+      154 | });
+        at <wt>/frontend/e2e-live/zz-final-visual.live.spec.ts:151:54
+
+    Error Context: test-results/zz-final-visual.live-final-85dd4-ge-a-hostile-next-lands-on--chromium-live/error-context.md
+
+
+  3 failed
+    [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:31:1 › final 15a: projects in deletion — scheduled, long name, focus 
+    [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:93:1 › final 15c: slow-load hint in the plan-change dialog 
+    [chromium-live] › e2e-live/zz-final-visual.live.spec.ts:123:1 › final 15d: a lost session returns to the same page; a hostile next lands on / 
+  1 passed (59.5s)
+exit 1 end 2026-12-19T23:21:48Z

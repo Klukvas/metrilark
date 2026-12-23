@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_ledger_archive_load*/ SELECT inserted, skipped FROM public.ledger_archive_load($1,$2,$3)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "inserted",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "skipped",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bytea",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "6c2ec53a41b4d094a023035f4042d840c49d4e76d19136933f144d3da4a50d7c"
+}

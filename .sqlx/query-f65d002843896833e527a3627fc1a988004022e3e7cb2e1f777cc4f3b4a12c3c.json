@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:registry_name_stale_zero*/ UPDATE public.event_name_registry SET events_7d=0 WHERE last_seen_on<$1 AND events_7d<>0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f65d002843896833e527a3627fc1a988004022e3e7cb2e1f777cc4f3b4a12c3c"
+}

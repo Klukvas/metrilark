@@ -1,0 +1,465 @@
+# Local staging stand (ticket 4-14): the data services and the edge proxy.
+#
+# Started only by scripts/dev/staging-up.sh, with project metrilark-stand-<id>
+# and --env-file <state>/compose.env (0600, written by
+# scripts/dev/stand_services.py). The Rust services and Next.js run on the
+# host (decision D-1 of 4-14), started by scripts/dev/live_stack.py
+# --profile staging-local; Caddy reaches them through host.docker.internal,
+# which needs Docker Desktop (Linux is ticket 5-04).
+#
+# Every port binds to 127.0.0.1. Caddy's HTTPS port and the host upstream
+# ports are chosen before `up` (D-9); the other ports are Docker's choice and
+# staging-up.sh reads them back. Memory limits sum to about 4.5 GiB with the
+# light journal and 7.1 GiB with the full one (plan §3); one stand per
+# machine, never beside the metrilark-ci compose project.
+#
+# The journal is a second file beside this one, chosen by `up --journal`:
+# local-staging.journal-light.yml, a primary and a synchronous physical
+# standby without journal-guard, as the E3/E5 fixtures (live-e2e, daily work);
+# local-staging.journal-full.yml, the dev-compose 2-01 definitions with both
+# guards, migrate and init (staging-smoke, 4-07, 4-08; decision D-8).
+#
+# Data lives in the named volumes below: `staging-up.sh stop` stops the
+# containers and `start` starts the same ones, so what was written before
+# `stop` is there after `start`; `down` removes the volumes with the stand.
+#
+# Profile `observability` (staging-up.sh up --observability): Prometheus,
+# Loki, Grafana, Alloy and the exporters of ticket 4-08 (S2, decision D-15 of
+# 4-14), at the end of this file. Caddy joins its network for /metrics.
+
+x-stand: &stand
+  labels:
+    metrilark.stand: ${STAND_ID:?compose.env names the stand}
+  restart: "no"
+
+x-stand-volume: &stand-volume
+  labels:
+    metrilark.stand: ${STAND_ID:?compose.env names the stand}
+
+networks:
+  # ClickHouse, Garage and the backup sidecar only (4-07 S1): the sidecar
+  # reaches nothing else, restore drills attach scratch ClickHouse to it.
+  backup:
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+  # The observability profile (4-08 S2) and Caddy's /metrics.
+  observability:
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+  # An application node's place for the restore roles' negative test (4-07
+  # S3, K-5): control-pg only, no egress. control-pg-start.sh admits
+  # cp_failover/cp_restore from the operator's address alone.
+  app-node:
+    internal: true
+    labels:
+      metrilark.stand: ${STAND_ID:?compose.env names the stand}
+
+volumes:
+  control-pg-data: *stand-volume
+  journal-pg-data: *stand-volume
+  journal-pg-standby-data: *stand-volume
+  clickhouse-data: *stand-volume
+  garage-meta: *stand-volume
+  garage-data: *stand-volume
+  # Caddy's local CA and certificates: the browser sees the same CA after `start`.
+  caddy-data: *stand-volume
+  # The observability profile (4-08 S2).
+  prometheus-data: *stand-volume
+  loki-data: *stand-volume
+  grafana-data: *stand-volume
+
+services:
+  control-pg:
+    <<: *stand
+    # PostgreSQL 18.6 plus pgBackRest 2.60.0 (4-07 S7); compose builds it on
+    # the first `up`. WAL archiving is on once STAND_PGBACKREST_DIR names the
+    # values scripts/ci/stand_pg_backup_checks.py writes; otherwise the
+    # directory below holds no `stanza` and control-pg-start.sh leaves it off.
+    build: ./local-staging/control-pg
+    image: metrilark-stand-control-pg:18.6-pgbackrest2.60.0
+    mem_limit: 512m
+    cpus: 1
+    # pg_hba: the image's own lines, plus the restore roles from the
+    # operator's address only (4-07 S3), written at every start.
+    entrypoint: [bash, /stand/control-pg-start.sh]
+    command: [postgres, -c, log_parameter_max_length=0, -c, log_parameter_max_length_on_error=0,
+              -c, log_error_verbosity=terse, -c, log_statement=none]
+    environment:
+      # Password authentication over TCP for every login; the service logins
+      # get their passwords from staging-up.sh after the migrations.
+      POSTGRES_PASSWORD: ${STAND_CONTROL_PG_PASSWORD:?compose.env}
+      POSTGRES_DB: metrilark
+    volumes:
+      - control-pg-data:/var/lib/postgresql
+      - ./local-staging/control-pg-start.sh:/stand/control-pg-start.sh:ro
+      - ../config/pgbackrest/pgbackrest.conf.tmpl:/stand/pgbackrest.conf.tmpl:ro
+      - ../scripts/backup/pgbackrest_conf.sh:/stand/pgbackrest_conf.sh:ro
+      - ${STAND_PGBACKREST_DIR:-./local-staging/control-pg/unprovisioned}:/run/pgbackrest:ro
+    ports:
+      - "127.0.0.1::5432"
+    networks: [default, app-node]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d metrilark"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  clickhouse:
+    <<: *stand
+    image: clickhouse/clickhouse-server:26.8@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7
+    mem_limit: ${STAND_CH_MEMORY:-2g}
+    cpus: 1
+    environment:
+      # Users come from config/clickhouse/users.xml (from_env passwords). The
+      # admin password lives here and in staging-up.sh only, never in a
+      # service (B2-5, staging_smoke.py).
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+      CLICKHOUSE_USER: metrilark
+      CLICKHOUSE_PASSWORD: ${STAND_CH_ADMIN_PASSWORD:?compose.env}
+      CLICKHOUSE_DB: metrilark
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "0"
+      METRILARK_DEV_CLICKHOUSE_MIGRATION_PASSWORD: ${STAND_CH_ADMIN_PASSWORD:?compose.env}
+      METRILARK_DEV_CLICKHOUSE_WORKER_PASSWORD: ${STAND_CH_WORKER_PASSWORD:?compose.env}
+      METRILARK_DEV_CLICKHOUSE_BUILDER_PASSWORD: ${STAND_CH_BUILDER_PASSWORD:?compose.env}
+      METRILARK_DEV_CLICKHOUSE_QUERY_RO_PASSWORD: ${STAND_CH_QUERY_RO_PASSWORD:?compose.env}
+      METRILARK_DEV_CLICKHOUSE_MAINT_PASSWORD: ${STAND_CH_MAINT_PASSWORD:?compose.env}
+      METRILARK_DEV_CLICKHOUSE_REPROCESS_PASSWORD: ${STAND_CH_REPROCESS_PASSWORD:?compose.env}
+      METRILARK_DEV_CLICKHOUSE_BACKUP_PASSWORD: ${STAND_CH_BACKUP_PASSWORD:?compose.env}
+    ports:
+      - "127.0.0.1::8123"
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ../config/clickhouse/server.xml:/etc/clickhouse-server/config.d/metrilark.xml:ro
+      # The repository's server.xml allows 12 GiB; the stand caps it below the
+      # container limit (risk R-2 of the 4-14 plan).
+      - ./local-staging/clickhouse-memory.xml:/etc/clickhouse-server/config.d/zz-stand-memory.xml:ro
+      - ../config/clickhouse/users.xml:/etc/clickhouse-server/users.xml:ro
+    networks: [default, backup]
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider \"http://$$(hostname -i | cut -d' ' -f1):8123/ping\" || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  garage:
+    <<: *stand
+    image: dxflrs/garage:v2.5.0@sha256:677e5b758e4425a325b811c425c026bf35a4bf42f7ddbaa773de3f4fd779a5a5
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      GARAGE_RPC_SECRET: ${STAND_GARAGE_RPC_SECRET:?compose.env}
+      GARAGE_ADMIN_TOKEN: ${STAND_GARAGE_ADMIN_TOKEN:?compose.env}
+    ports:
+      - "127.0.0.1::3900"
+    volumes:
+      - ../config/garage/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+    networks: [default, backup]
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # pgBackRest talks S3 over TLS only (4-07 S7): control-pg reaches Garage
+  # through this proxy and its own self-signed certificate
+  # (repo*-storage-verify-tls=n on the stand only). Profile `backup`:
+  # stand_pg_backup_checks.py starts it with the archive.
+  pgbackrest-tls:
+    <<: *stand
+    profiles: [backup]
+    image: caddy:2.11.9-alpine@sha256:0bbb055bda6793c999bde78b1b5ce3e89f829fb031af2cf50056ea1246559fee
+    mem_limit: 64m
+    cpus: 0.25
+    command: [caddy, reverse-proxy, --from, "https://pgbackrest-tls", --to, "http://garage:3900", --internal-certs]
+    networks:
+      default:
+        aliases: [pgbackrest-tls]
+
+  # One ClickHouse backup per `run` (4-07 S1, S8; ADR-0008 п. 6): profile
+  # `backup`, never started by `up`; scripts/backup/ch_backup_run.sh runs it
+  # between the manifests. scripts/ci/stand_backup_checks.py builds the image
+  # (STAND_CH_BACKUP_IMAGE) and writes STAND_BACKUP_SECRETS_DIR: the `backup`
+  # password, an S3 key that may write backups/ but not read, the age public
+  # key; STAND_TEXTFILE_DIR receives the shadow/ metric.
+  # The data volume is read-write because `create` hardlinks shadow/ into
+  # backup/ on the same volume; everything else is locked down.
+  clickhouse-backup:
+    <<: *stand
+    profiles: [backup]
+    image: ${STAND_CH_BACKUP_IMAGE:-metrilark-ch-backup:unbuilt}
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    mem_limit: 256m
+    cpus: 0.5
+    networks: [backup]
+    entrypoint: ["/opt/metrilark-backup/ch_backup.sh"]
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ../scripts/backup:/opt/metrilark-backup:ro
+      - ${STAND_BACKUP_SECRETS_DIR:-/nonexistent}:/run/backup:ro
+      # node_exporter's textfile directory (4-07 S8): clickhouse_backup_shadow_bytes.
+      - ${STAND_TEXTFILE_DIR:-/nonexistent}:/run/textfile
+
+  # SMTP sink. Any login is accepted without TLS: the API sends AUTH in plain
+  # text to this loopback relay, the one exception the sender allows
+  # (decision D-3 of 4-14).
+  mailpit:
+    <<: *stand
+    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
+    mem_limit: 96m
+    cpus: 0.25
+    command: ["--smtp-auth-accept-any", "--smtp-auth-allow-insecure"]
+    ports:
+      - "127.0.0.1::1025"
+      - "127.0.0.1::8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # The repository Caddyfile with METRILARK_ENV=local (`tls internal`, D-7),
+  # imported by local-staging/stand.Caddyfile, which adds the fake provider's
+  # checkout page on https://fake-provider.metrilark.localhost (4-04 S15 B1).
+  caddy:
+    <<: *stand
+    image: caddy:2.11.9-alpine@sha256:0bbb055bda6793c999bde78b1b5ce3e89f829fb031af2cf50056ea1246559fee
+    mem_limit: 128m
+    cpus: 0.5
+    command: ["caddy", "run", "--adapter", "caddyfile", "--config", "/etc/caddy/stand.Caddyfile"]
+    ports:
+      - "127.0.0.1:${STAND_HTTPS_PORT:?compose.env}:443"
+    environment:
+      METRILARK_ENV: local
+      METRILARK_HTTPS_PORT_SUFFIX: ":${STAND_HTTPS_PORT}"
+      METRILARK_API_UPSTREAM: host.docker.internal:${STAND_API_PORT:?compose.env}
+      METRILARK_API_OPS_PORT: ${STAND_API_OPS_PORT:?compose.env}
+      # The second ingest replica of --ingest-replicas 2 (4-08's 504 drill).
+      # Caddy's active health check has one health_port for every upstream,
+      # so on one host it probes the first replica's ops port for both;
+      # passive health (max_fails) still sees each replica.
+      METRILARK_INGEST_UPSTREAMS: "host.docker.internal:${STAND_INGEST_PORT:?compose.env}${STAND_INGEST_B_PORT:+ host.docker.internal:}${STAND_INGEST_B_PORT:-}"
+      METRILARK_INGEST_OPS_PORT: ${STAND_INGEST_OPS_PORT:?compose.env}
+      METRILARK_WEB_UPSTREAM: host.docker.internal:${STAND_WEB_PORT:?compose.env}
+      METRILARK_FAKE_PROVIDER_UPSTREAM: host.docker.internal:${STAND_FAKE_PROVIDER_PORT:?compose.env}
+      # /metrics on :2020 for the stand's Prometheus: inside the container
+      # networks only, never published (4-08 S2).
+      METRILARK_CADDY_METRICS_BIND: 0.0.0.0
+    networks: [default, observability]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./local-staging/stand.Caddyfile:/etc/caddy/stand.Caddyfile:ro
+      - caddy-data:/data
+      # The tracker the connection snippets name, /js/v<version>/script.js on
+      # ingest. (4-03 S8); staging-up.sh builds the SDK before `up`.
+      - ../sdk/browser/dist/js:/srv/tracker/js:ro
+    healthcheck:
+      # Plain HTTP on ingest. must answer 400 https_required, not redirect.
+      test: ["CMD-SHELL", "wget -q -S -O /dev/null --header 'Host: ingest.metrilark.localhost' http://127.0.0.1/ 2>&1 | grep -q '400 Bad Request'"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Demo site with the browser SDK (4-14 S2): http://demo.metrilark.localhost:<port>.
+  # The SDK build is mounted read-only; staging-up.sh builds it before `up`.
+  # demo-config.js (PublicId, ingest endpoint) is copied in by
+  # scripts/dev/stand_bootstrap.py after the demo project exists.
+  demo:
+    <<: *stand
+    image: caddy:2.11.9-alpine@sha256:0bbb055bda6793c999bde78b1b5ce3e89f829fb031af2cf50056ea1246559fee
+    mem_limit: 32m
+    cpus: 0.25
+    command: ["caddy", "run", "--adapter", "caddyfile", "--config", "/etc/caddy/demo.Caddyfile"]
+    ports:
+      - "127.0.0.1::80"
+    volumes:
+      - ./local-staging/demo.Caddyfile:/etc/caddy/demo.Caddyfile:ro
+      - ./local-staging/demo:/srv/site:ro
+      - ../sdk/browser/dist/js:/srv/sdk:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null --header 'Host: demo.metrilark.localhost' http://127.0.0.1/"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # ---- Profile `observability` (4-08 S2; staging-up.sh up --observability).
+  # Images as scripts/ci/versions.sh pins them. Memory within D-10's 1280 MiB
+  # (OBSERVABILITY_BUDGET_MIB): Prometheus 384, Loki 256, Grafana 256 (D-10
+  # said 128, see there), Alloy and the exporters 320; 32 stay for
+  # postgres_exporter, which the stand does not run (the deployed nodes do, since
+  # 4-08 R3: deploy/main.yml, deploy/secondary.yml). Published ports bind 127.0.0.1;
+  # scripts/ci/observability_config.py checks it. Production limits and
+  # retention: ops/observability/prod/.
+  prometheus:
+    <<: *stand
+    profiles: [observability]
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    mem_limit: 384m
+    cpus: 0.5
+    entrypoint: [sh, /stand/prometheus-start.sh]
+    # A stand lives for hours: two days at most (D-10).
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus,
+              --storage.tsdb.retention.time=2d, --storage.tsdb.retention.size=512MB]
+    environment:
+      STAND_API_OPS_PORT: ${STAND_API_OPS_PORT:?compose.env}
+      STAND_INGEST_OPS_PORT: ${STAND_INGEST_OPS_PORT:?compose.env}
+      STAND_INGEST_B_OPS_PORT: ${STAND_INGEST_B_OPS_PORT:-}
+      STAND_WORKER_OPS_PORT: ${STAND_WORKER_OPS_PORT:?compose.env}
+      STAND_SALT_ROTATOR_OPS_PORT: ${STAND_SALT_ROTATOR_OPS_PORT:?compose.env}
+      # 1 when the journal guards exist, with --journal full (4-08 S5b). A
+      # stand whose compose.env predates S5b scrapes none until its next `up`.
+      STAND_JOURNAL_GUARDS: ${STAND_JOURNAL_GUARDS:-0}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - prometheus-data:/prometheus
+      - ../ops/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../ops/observability/rules/recording:/etc/prometheus/rules/recording:ro
+      - ./local-staging/prometheus-start.sh:/stand/prometheus-start.sh:ro
+    ports:
+      - "127.0.0.1::9090"
+    networks: [observability]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  loki:
+    <<: *stand
+    profiles: [observability]
+    image: grafana/loki:3.7.9@sha256:0db216b630ae1f348a1584c67f3cead8b4c1fc839169a39501db664744158e28
+    mem_limit: 256m
+    cpus: 0.5
+    command: [-config.file=/etc/loki/loki.yml]
+    volumes:
+      - loki-data:/loki
+      - ../ops/observability/loki.yml:/etc/loki/loki.yml:ro
+    ports:
+      - "127.0.0.1::3100"
+    networks: [observability]
+    # No healthcheck: the image has no shell or HTTP client. Alloy retries
+    # its pushes until /ready; Grafana queries on demand.
+
+  # Anonymous access off; the admin password is the stand's secret
+  # grafana-admin-password. Alerts go to Mailpit on the default network.
+  grafana:
+    <<: *stand
+    profiles: [observability]
+    image: grafana/grafana:13.3.1@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
+    # 128 MiB of D-10 is OOM-killed at start (13.3.1 settles near 400 MiB
+    # unbounded); with the Go heap capped it measured 173 MiB on the stand.
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      GOMEMLIMIT: 110MiB
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${STAND_GRAFANA_ADMIN_PASSWORD:?compose.env}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: mailpit:1025
+      GF_SMTP_FROM_ADDRESS: grafana@metrilark.localhost
+      GF_SMTP_STARTTLS_POLICY: NoStartTLS
+      METRILARK_PROMETHEUS_URL: http://prometheus:9090
+      METRILARK_LOKI_URL: http://loki:3100
+      METRILARK_ALERT_EMAIL: alerts@metrilark.localhost
+      METRILARK_PAGER_EMAIL: pager@metrilark.localhost
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ../ops/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../ops/observability/grafana/dashboards:/etc/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1::3000"
+    networks: [observability, default]
+    depends_on: [prometheus, loki]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # Reads the stand's container logs through the Docker socket (read-only
+  # mount; the API itself is not) and ships them to Loki.
+  alloy:
+    <<: *stand
+    profiles: [observability]
+    image: grafana/alloy:v1.21.3@sha256:8ab871206bd2d8f89277f53abffee5f452a293980788d52f85fa183a87a505a4
+    mem_limit: 160m
+    cpus: 0.5
+    command: [run, --disable-reporting, --server.http.listen-addr=127.0.0.1:12345,
+              --storage.path=/var/lib/alloy/data, /etc/alloy/config.alloy]
+    environment:
+      METRILARK_LOG_LABEL: metrilark.stand=${STAND_ID:?compose.env names the stand}
+      METRILARK_LOKI_PUSH_URL: http://loki:3100/loki/api/v1/push
+    volumes:
+      - ../ops/observability/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [observability]
+    depends_on: [loki]
+
+  node-exporter:
+    <<: *stand
+    profiles: [observability]
+    image: prom/node-exporter:v1.12.1@sha256:1b4e4438faca4dd7e001dd445d161a4a2091b0fededa84093b3a8dfeae1f1be0
+    mem_limit: 32m
+    cpus: 0.25
+    # Backup scripts write *.prom files here (textfile collector); none on the stand yet.
+    command: [--path.procfs=/host/proc, --path.sysfs=/host/sys,
+              --collector.textfile.directory=/var/lib/node_exporter/textfile]
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+    tmpfs: [/var/lib/node_exporter/textfile]
+    networks: [observability]
+
+  # Container memory for the «80 % of mem_limit» alert. Of the Docker labels
+  # only the stand's is kept (`name` is the container); Prometheus drops
+  # other projects' containers by it.
+  cadvisor:
+    <<: *stand
+    profiles: [observability]
+    image: ghcr.io/google/cadvisor:v0.60.6@sha256:b8e7d1093144fd088f425ff003d75a4aa405de075db78dae3bc563730b1bd07a
+    mem_limit: 96m
+    cpus: 0.5
+    command: [--docker_only=true, --housekeeping_interval=15s, --store_container_labels=false,
+              --whitelisted_container_labels=metrilark.stand,
+              --disable_metrics=advtcp,cpu_topology,disk,diskIO,hugetlb,memory_numa,percpu,process,referenced_memory,resctrl,sched,tcp,udp]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks: [observability]
+
+  blackbox-exporter:
+    <<: *stand
+    profiles: [observability]
+    image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
+    mem_limit: 32m
+    cpus: 0.25
+    command: [--config.file=/etc/blackbox/blackbox.yml]
+    volumes:
+      - ../ops/observability/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    # The probe reaches ingest. the way a client does: the stand's Caddy port on the host.
+    extra_hosts:
+      - "ingest.metrilark.localhost:host-gateway"
+    networks: [observability]

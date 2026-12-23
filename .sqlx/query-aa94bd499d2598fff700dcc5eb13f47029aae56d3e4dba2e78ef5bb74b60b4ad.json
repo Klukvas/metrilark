@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_diagnostic_tokens_expired_delete*/ DELETE FROM public.diagnostic_token WHERE replaced_at IS NULL AND expires_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aa94bd499d2598fff700dcc5eb13f47029aae56d3e4dba2e78ef5bb74b60b4ad"
+}

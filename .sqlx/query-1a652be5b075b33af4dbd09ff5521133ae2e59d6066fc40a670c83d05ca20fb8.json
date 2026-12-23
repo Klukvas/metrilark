@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:diagnostic_token_outcome*/ SELECT public.diagnostic_token_outcome($1,$2,$3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1a652be5b075b33af4dbd09ff5521133ae2e59d6066fc40a670c83d05ca20fb8"
+}

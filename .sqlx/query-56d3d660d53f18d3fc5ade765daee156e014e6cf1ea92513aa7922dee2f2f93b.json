@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_registration_expire*/ SELECT public.registration_request_expire($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "registration_request_expire",
+        "type_info": "Void",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "56d3d660d53f18d3fc5ade765daee156e014e6cf1ea92513aa7922dee2f2f93b"
+}

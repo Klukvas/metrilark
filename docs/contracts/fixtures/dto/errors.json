@@ -1,0 +1,1263 @@
+{
+  "screen": "1-07",
+  "schema": "Error",
+  "context": {
+    "organization_id": "org_01j3tw4000e00800000000005h",
+    "project_id": "prj_01j3tw4000e008000000000051",
+    "project_timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-03-01"
+  },
+  "cases": [
+    {
+      "id": "err-range-too-large",
+      "title": "Период слишком велик для raw-пути (фильтр по свойству): 422 range_too_large с допустимым периодом",
+      "operation": "getBreakdownReport",
+      "status": 422,
+      "request": {
+        "environment": "production",
+        "from": "2025-11-11",
+        "to": "2026-11-10",
+        "dimension": "path",
+        "filter": [
+          "prop:plan:is:pro"
+        ]
+      },
+      "response": {
+        "code": "range_too_large",
+        "message": "Период слишком велик для отчёта с этим фильтром. Сократите период.",
+        "details": {
+          "allowed_period": {
+            "from": "2026-10-08",
+            "to": "2026-11-10",
+            "max_days": 34
+          }
+        }
+      }
+    },
+    {
+      "id": "err-filter-not-allowed",
+      "title": "Фильтр по ключу, исключённому по кардинальности: 422 filter_not_allowed с полем запроса",
+      "operation": "getTimeseriesReport",
+      "status": 422,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "metric": "pageviews",
+        "filter": [
+          "prop:session_hash:is:abc"
+        ]
+      },
+      "response": {
+        "code": "filter_not_allowed",
+        "message": "Это свойство нельзя использовать в фильтре.",
+        "details": {
+          "fields": [
+            {
+              "path": "query.filter[0]",
+              "code": "not_allowed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "err-rate-limited-org",
+      "title": "Очередь отчётов организации заполнена: 429 rate_limited со scope organization и Retry-After 5",
+      "operation": "getOverviewReport",
+      "status": 429,
+      "headers": {
+        "Retry-After": "5"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07"
+      },
+      "response": {
+        "code": "rate_limited",
+        "message": "Слишком много отчётов одновременно. Повторите через несколько секунд.",
+        "scope": "organization"
+      }
+    },
+    {
+      "id": "err-not-member",
+      "title": "Не член организации (или её нет): 403 not_member, клиент очищает кеш организации",
+      "operation": "getPortfolioReport",
+      "status": 403,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07"
+      },
+      "response": {
+        "code": "not_member",
+        "message": "Нет доступа к этой организации."
+      }
+    },
+    {
+      "id": "err-raw-not-retained",
+      "title": "Воронка за период, начинающийся раньше raw_floor_date: 422 raw_not_retained, allowed_period — самый длинный период до to, не раньше raw_floor_date и в бюджете строк (здесь бюджет не ограничивает, from = raw_floor_date) (m-33)",
+      "operation": "getFunnelReport",
+      "status": 422,
+      "context": {
+        "raw_floor_date": "2025-11-15"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2025-11-01",
+        "to": "2025-11-30",
+        "funnel_id": "fnl_01j3tw4000e008000000001w01"
+      },
+      "response": {
+        "code": "raw_not_retained",
+        "message": "Подробные данные за начало периода уже удалены сроком хранения. Сократите период.",
+        "details": {
+          "allowed_period": {
+            "from": "2025-11-15",
+            "to": "2025-11-30",
+            "max_days": 16
+          }
+        }
+      }
+    },
+    {
+      "id": "err-raw-not-retained-whole-period",
+      "title": "Весь период старше raw (to < raw_floor_date): 422 raw_not_retained без allowed_period — допустимого периода нет",
+      "operation": "getFunnelReport",
+      "status": 422,
+      "context": {
+        "raw_floor_date": "2025-11-15"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2025-10-01",
+        "to": "2025-10-31",
+        "funnel_id": "fnl_01j3tw4000e008000000001w01"
+      },
+      "response": {
+        "code": "raw_not_retained",
+        "message": "Подробные данные за этот период уже удалены сроком хранения. Выберите период не раньше 15 ноября 2025."
+      }
+    },
+    {
+      "id": "err-history-not-retained",
+      "title": "Обзор за период, начинающийся раньше agg_floor_date: 422 history_not_retained, allowed_period — от agg_floor_date до to; проверяется раньше пределов raw-пути (m3-35)",
+      "operation": "getOverviewReport",
+      "status": 422,
+      "context": {
+        "agg_floor_date": "2025-11-15",
+        "raw_floor_date": "2025-11-20"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2025-11-01",
+        "to": "2025-11-30"
+      },
+      "response": {
+        "code": "history_not_retained",
+        "message": "Данные за начало периода уже удалены сроком хранения. Сократите период.",
+        "details": {
+          "allowed_period": {
+            "from": "2025-11-15",
+            "to": "2025-11-30",
+            "max_days": 16
+          }
+        }
+      }
+    },
+    {
+      "id": "err-primary-goal-server",
+      "title": "Серверная цель как основная: 422 validation_failed с details.fields [{path: /primary_goal_id, code: no_visitor_identity}] (N3-18)",
+      "operation": "updateProject",
+      "status": 422,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "primary_goal_id": "goal_01j3tw4000e008000000000062"
+        }
+      },
+      "response": {
+        "code": "validation_failed",
+        "message": "Основной может быть только браузерная цель.",
+        "details": {
+          "fields": [
+            {
+              "path": "/primary_goal_id",
+              "code": "no_visitor_identity"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "err-insufficient-role-primary-goal",
+      "title": "Viewer меняет основную цель проекта: 403 insufficient_role с details.required_role admin (x-required-role) — «Недостаточно прав», кеш организации не трогается. Чтения отчётов доступны любой роли (x-required-role viewer) и этот отказ не отдают (4-01 S0b)",
+      "operation": "updateProject",
+      "status": 403,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "primary_goal_id": "goal_01j3tw4000e008000000000061"
+        }
+      },
+      "response": {
+        "code": "insufficient_role",
+        "message": "Недостаточно прав.",
+        "details": {
+          "required_role": "admin"
+        }
+      }
+    },
+    {
+      "id": "err-internal-error",
+      "title": "Сбой сервера при построении обзора: 500 internal_error без details — ошибка экрана без частичных данных (4-01 S0, G1)",
+      "operation": "getOverviewReport",
+      "status": 500,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07"
+      },
+      "response": {
+        "code": "internal_error",
+        "message": "Не удалось построить отчёт. Попробуйте позже."
+      }
+    },
+    {
+      "id": "err-temporarily-unavailable",
+      "title": "ClickHouse недоступен или таймаут 10 с: 503 temporarily_unavailable с Retry-After — «Временно недоступно», повтор не раньше Retry-After",
+      "operation": "getOverviewReport",
+      "status": 503,
+      "headers": {
+        "Retry-After": "2"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07"
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Отчёт временно недоступен. Повторите позже."
+      }
+    },
+    {
+      "id": "err-reports-restoring",
+      "title": "Кабинет открыт после restore, ClickHouse ещё восстанавливается: 503 reports_restoring с Retry-After (ADR-0008 п. 14)",
+      "operation": "getTimeseriesReport",
+      "status": 503,
+      "headers": {
+        "Retry-After": "30"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "metric": "pageviews"
+      },
+      "response": {
+        "code": "reports_restoring",
+        "message": "Отчёты восстанавливаются после сбоя."
+      }
+    },
+    {
+      "id": "err-range-estimate-unavailable",
+      "title": "Оценка периода без ClickHouse: 503 temporarily_unavailable с Retry-After (консилиум 3-10 Q4)",
+      "operation": "getRangeEstimate",
+      "status": 503,
+      "headers": {
+        "Retry-After": "5"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "report": "overview"
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Оценка периода временно недоступна. Повторите позже."
+      }
+    },
+    {
+      "id": "err-project-deleting",
+      "title": "Проект в deleting.*: 409 project_deleting; удержание реестра клиент различает по Project.registry_hold, а не по телу 409",
+      "operation": "getOverviewReport",
+      "status": 409,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07"
+      },
+      "response": {
+        "code": "project_deleting",
+        "message": "Проект удаляется."
+      }
+    },
+    {
+      "id": "err-organization-deleting",
+      "title": "Организация в deleting.*: 409 organization_deleting на отчёте её проекта",
+      "operation": "getBreakdownReport",
+      "status": 409,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "dimension": "path"
+      },
+      "response": {
+        "code": "organization_deleting",
+        "message": "Организация удаляется."
+      }
+    },
+    {
+      "id": "err-period-in-future",
+      "title": "Период начинается позже «сегодня» в timezone отчёта: 422 validation_failed с details.fields [{path: query.from, code: period_in_future}] — это код поля, а не Error.code (m3-35, 4-01 S0, G2)",
+      "operation": "getOverviewReport",
+      "status": 422,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-12",
+        "to": "2026-11-18",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "code": "validation_failed",
+        "message": "Этот период ещё не начался.",
+        "details": {
+          "fields": [
+            {
+              "path": "query.from",
+              "code": "period_in_future"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "err-history-not-retained-whole-period",
+      "title": "Весь период старше агрегатов (to < agg_floor_date): 422 history_not_retained без allowed_period — объяснение без кнопки (m3-35)",
+      "operation": "getOverviewReport",
+      "status": 422,
+      "context": {
+        "agg_floor_date": "2025-11-15"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2025-10-01",
+        "to": "2025-10-31"
+      },
+      "response": {
+        "code": "history_not_retained",
+        "message": "Данные за этот период уже удалены сроком хранения. Выберите период не раньше 15 ноября 2025."
+      }
+    },
+    {
+      "id": "err-raw-not-retained-overview-filters",
+      "title": "Обзор с двумя фильтрами читает raw, период начинается раньше raw_floor_date: 422 raw_not_retained с allowed_period — одна кнопка «Показать за период»",
+      "operation": "getOverviewReport",
+      "status": 422,
+      "context": {
+        "raw_floor_date": "2026-08-13"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2026-08-01",
+        "to": "2026-11-10",
+        "filter": [
+          "utm_source:is:newsletter",
+          "device_type:is:mobile"
+        ]
+      },
+      "response": {
+        "code": "raw_not_retained",
+        "message": "Подробные данные за начало периода уже удалены сроком хранения. Сократите период.",
+        "details": {
+          "allowed_period": {
+            "from": "2026-08-13",
+            "to": "2026-11-10",
+            "max_days": 90
+          }
+        }
+      }
+    },
+    {
+      "id": "err-range-too-large-timeseries-hour",
+      "title": "Почасовые visitors читают raw и не укладываются в бюджет 20 млн строк: 422 range_too_large с allowed_period (ADR-0006 п. 7)",
+      "operation": "getTimeseriesReport",
+      "status": 422,
+      "request": {
+        "environment": "production",
+        "from": "2026-10-12",
+        "to": "2026-11-10",
+        "metric": "visitors",
+        "interval": "hour"
+      },
+      "response": {
+        "code": "range_too_large",
+        "message": "Период слишком велик для почасового ряда. Сократите период.",
+        "details": {
+          "allowed_period": {
+            "from": "2026-10-28",
+            "to": "2026-11-10",
+            "max_days": 14
+          }
+        }
+      }
+    },
+    {
+      "id": "err-portfolio-period-in-future",
+      "title": "Портфель, оба проекта в Los Angeles, пресет «Сегодня» по календарю браузера в Киеве (уже 12-е): «сегодня» самого восточного проекта — ещё 11-е, поэтому 422 validation_failed с полем query.from period_in_future (не Error.code); экран сдвигает пресет на предыдущие сутки",
+      "operation": "getPortfolioReport",
+      "status": 422,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-12",
+        "to": "2026-11-12",
+        "now": "2026-11-11T23:30:00Z"
+      },
+      "context": {
+        "portfolio_timezones": [
+          "America/Los_Angeles",
+          "America/Los_Angeles"
+        ]
+      },
+      "response": {
+        "code": "validation_failed",
+        "message": "Период ещё не начался.",
+        "details": {
+          "fields": [
+            {
+              "path": "query.from",
+              "code": "period_in_future"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "err-portfolio-filter-not-allowed",
+      "title": "Фильтр в запросе портфеля: операция его не объявляет, сервер отказывает до любого чтения — 422 validation_failed [{path: query.filter, code: not_allowed}]; фильтры экранов проекта на портфель не переносятся",
+      "operation": "getPortfolioReport",
+      "status": 422,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "filter": [
+          "path:is:/pricing"
+        ]
+      },
+      "response": {
+        "code": "validation_failed",
+        "message": "У портфеля нет фильтров.",
+        "details": {
+          "fields": [
+            {
+              "path": "query.filter",
+              "code": "not_allowed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "err-portfolio-unavailable",
+      "title": "ClickHouse недоступен или raw-дни портфеля сверх бюджета: 503 temporarily_unavailable на весь портфель, без частичного списка (Retry-After 1, как отвечает API)",
+      "operation": "getPortfolioReport",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07"
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Портфель временно недоступен."
+      }
+    },
+    {
+      "id": "err-goals-report-queued",
+      "title": "Отчёт целей в очереди отчётов организации: 429 rate_limited со scope organization и Retry-After 5",
+      "operation": "getGoalsReport",
+      "status": 429,
+      "headers": {
+        "Retry-After": "5"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07"
+      },
+      "response": {
+        "code": "rate_limited",
+        "message": "Слишком много отчётов одновременно. Повторите через несколько секунд.",
+        "scope": "organization"
+      }
+    },
+    {
+      "id": "err-funnel-report-restoring",
+      "title": "Отчёт воронки после restore: 503 reports_restoring (Retry-After 1, как отвечает API) — «Отчёты восстанавливаются после сбоя»",
+      "operation": "getFunnelReport",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "funnel_id": "fnl_01j3tw4000e008000000001w01"
+      },
+      "response": {
+        "code": "reports_restoring",
+        "message": "Отчёты восстанавливаются после сбоя."
+      }
+    },
+    {
+      "id": "err-report-goal-not-found",
+      "title": "goal_id в URL — удалённая или чужая цель: 404 not_found отчёта (GoalQuery); экран убирает goal из URL и показывает отчёт без цели",
+      "operation": "getOverviewReport",
+      "status": 404,
+      "request": {
+        "environment": "production",
+        "from": "2026-11-01",
+        "to": "2026-11-07",
+        "goal_id": "goal_01j3tw4000e008000000000063"
+      },
+      "response": {
+        "code": "not_found",
+        "message": "Цель не найдена."
+      }
+    },
+    {
+      "id": "err-create-goal-exists",
+      "title": "Цель с таким же условием уже есть: 409 already_exists",
+      "operation": "createGoal",
+      "status": 409,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "name": "Оформление заказа",
+          "match": {
+            "type": "event",
+            "name": "purchase"
+          }
+        }
+      },
+      "response": {
+        "code": "already_exists",
+        "message": "Цель с таким условием уже есть."
+      }
+    },
+    {
+      "id": "err-create-goal-limit",
+      "title": "В проекте уже 100 целей: 409 limit_exceeded",
+      "operation": "createGoal",
+      "status": 409,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "name": "Оформление заказа",
+          "match": {
+            "type": "event",
+            "name": "purchase"
+          }
+        }
+      },
+      "response": {
+        "code": "limit_exceeded",
+        "message": "В проекте не больше 100 целей."
+      }
+    },
+    {
+      "id": "err-create-funnel-server-step",
+      "title": "Второй шаг воронки — серверная цель: 422 validation_failed с полем /steps/1/source_class invalid_format — ошибка у шага, не общая",
+      "operation": "createFunnel",
+      "status": 422,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "name": "Покупка",
+          "window": "visit",
+          "steps": [
+            {
+              "type": "pageview",
+              "path": "/pricing"
+            },
+            {
+              "type": "event",
+              "name": "purchase",
+              "source_class": "trusted_server"
+            }
+          ]
+        }
+      },
+      "response": {
+        "code": "validation_failed",
+        "message": "Шаги воронки — только браузерные условия.",
+        "details": {
+          "fields": [
+            {
+              "path": "/steps/1/source_class",
+              "code": "invalid_format"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "err-create-funnel-limit",
+      "title": "В проекте уже 50 воронок: 409 limit_exceeded",
+      "operation": "createFunnel",
+      "status": 409,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "name": "Покупка",
+          "steps": [
+            {
+              "type": "pageview",
+              "path": "/pricing"
+            },
+            {
+              "type": "event",
+              "name": "purchase"
+            }
+          ]
+        }
+      },
+      "response": {
+        "code": "limit_exceeded",
+        "message": "В проекте не больше 50 воронок."
+      }
+    },
+    {
+      "id": "err-goal-insufficient-role",
+      "title": "Viewer создаёт цель: 403 insufficient_role с details.required_role admin — «Недостаточно прав», кеш организации не трогается",
+      "operation": "createGoal",
+      "status": 403,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "name": "Оформление заказа",
+          "match": {
+            "type": "event",
+            "name": "purchase"
+          }
+        }
+      },
+      "response": {
+        "code": "insufficient_role",
+        "message": "Недостаточно прав.",
+        "details": {
+          "required_role": "admin"
+        }
+      }
+    },
+    {
+      "id": "err-settings-version-conflict",
+      "title": "Настройки изменил кто-то другой: If-Match устарел — 412 version_conflict; экран перечитывает настройки",
+      "operation": "updateProjectSettings",
+      "status": 412,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "If-Match": "\"6\"",
+        "body": {
+          "domains": [
+            "shop.example.com"
+          ]
+        }
+      },
+      "response": {
+        "code": "version_conflict",
+        "message": "Настройки уже изменены. Обновите страницу."
+      }
+    },
+    {
+      "id": "err-settings-precondition-required",
+      "title": "Правка настроек без If-Match: 428 precondition_required (сервер требует If-Match всегда)",
+      "operation": "updateProjectSettings",
+      "status": 428,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "domains": [
+            "shop.example.com"
+          ]
+        }
+      },
+      "response": {
+        "code": "precondition_required",
+        "message": "Нужна версия настроек."
+      }
+    },
+    {
+      "id": "err-settings-domain-public-suffix",
+      "title": "Домен — публичный суффикс (co.uk): 422 validation_failed с полем /domains/0 domain_public_suffix — ошибка у поля домена",
+      "operation": "updateProjectSettings",
+      "status": 422,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "If-Match": "\"7\"",
+        "body": {
+          "domains": [
+            "co.uk"
+          ]
+        }
+      },
+      "response": {
+        "code": "validation_failed",
+        "message": "Это публичный суффикс, а не домен сайта.",
+        "details": {
+          "fields": [
+            {
+              "path": "/domains/0",
+              "code": "domain_public_suffix"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "err-update-project-timezone-restoring",
+      "title": "Смена timezone проекта после restore, пока ClickHouse восстанавливается: 503 reports_restoring (Retry-After 1, как отвечает API); переименование работает",
+      "operation": "updateProject",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "timezone": "Europe/Berlin"
+        }
+      },
+      "response": {
+        "code": "reports_restoring",
+        "message": "Отчёты восстанавливаются после сбоя."
+      }
+    },
+    {
+      "id": "err-diagnostics-restoring",
+      "title": "Диагностика после restore до шага 16 ADR-0008 п. 14: 503 reports_restoring (Retry-After 1, как отвечает API)",
+      "operation": "getDiagnostics",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "environment": "production"
+      },
+      "response": {
+        "code": "reports_restoring",
+        "message": "Отчёты восстанавливаются после сбоя."
+      }
+    },
+    {
+      "id": "err-diagnostics-unavailable",
+      "title": "PostgreSQL control plane недоступен: 503 temporarily_unavailable (Retry-After 1); недоступный ClickHouse — не 503, а статус check_unavailable",
+      "operation": "getDiagnostics",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "environment": "production"
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Диагностика временно недоступна."
+      }
+    },
+    {
+      "id": "err-diagnostics-project-deleting",
+      "title": "Проект в deleting.*: 409 project_deleting; экран перечитывает проект",
+      "operation": "getDiagnostics",
+      "status": 409,
+      "request": {
+        "environment": "production"
+      },
+      "response": {
+        "code": "project_deleting",
+        "message": "Проект удаляется."
+      }
+    },
+    {
+      "id": "err-diagnostics-not-member",
+      "title": "Не член организации: 403 not_member, клиент очищает кеш организации",
+      "operation": "getDiagnostics",
+      "status": 403,
+      "request": {
+        "environment": "production"
+      },
+      "response": {
+        "code": "not_member",
+        "message": "Нет доступа к этой организации."
+      }
+    },
+    {
+      "id": "err-diag-token-rate-limited",
+      "title": "Выдано 20 токенов проверки за час: 429 rate_limited со scope project и Retry-After до освобождения самого старого (≤ 3600 с) — не очередь отчётов, без автоповтора",
+      "operation": "createDiagnosticToken",
+      "status": 429,
+      "headers": {
+        "Retry-After": "1800"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "environment": "production",
+          "source_class": "public_browser"
+        }
+      },
+      "response": {
+        "code": "rate_limited",
+        "message": "Слишком много проверок. Повторите позже.",
+        "scope": "project"
+      }
+    },
+    {
+      "id": "err-diag-token-restoring",
+      "title": "Выдача токена после restore: 503 reports_restoring (Retry-After 1, как отвечает API)",
+      "operation": "createDiagnosticToken",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "environment": "production",
+          "source_class": "public_browser"
+        }
+      },
+      "response": {
+        "code": "reports_restoring",
+        "message": "Отчёты восстанавливаются после сбоя."
+      }
+    },
+    {
+      "id": "err-diag-token-insufficient-role",
+      "title": "Viewer запускает проверку: 403 insufficient_role с details.required_role admin",
+      "operation": "createDiagnosticToken",
+      "status": 403,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "environment": "production",
+          "source_class": "public_browser"
+        }
+      },
+      "response": {
+        "code": "insufficient_role",
+        "message": "Недостаточно прав.",
+        "details": {
+          "required_role": "admin"
+        }
+      }
+    },
+    {
+      "id": "err-diag-token-project-deleting",
+      "title": "Проект ушёл в удаление во время проверки: 409 project_deleting у выдачи токена",
+      "operation": "createDiagnosticToken",
+      "status": 409,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "environment": "production",
+          "source_class": "public_browser"
+        }
+      },
+      "response": {
+        "code": "project_deleting",
+        "message": "Проект удаляется."
+      }
+    },
+    {
+      "id": "err-diagnostics-internal-error",
+      "title": "Ошибка сервера на диагностике: 500 internal_error без details и scope — ошибка экрана без частичных данных (общее состояние «Ошибка сервера»)",
+      "operation": "getDiagnostics",
+      "status": 500,
+      "request": {
+        "environment": "production"
+      },
+      "response": {
+        "code": "internal_error",
+        "message": "Request could not be completed"
+      }
+    },
+    {
+      "id": "err-goals-unavailable",
+      "title": "PostgreSQL control plane недоступен: список целей — 503 temporarily_unavailable (Retry-After 1, как отвечает API); ClickHouse цели не читают, reports_restoring у них не бывает",
+      "operation": "listGoals",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Цели временно недоступны. Повторите позже."
+      }
+    },
+    {
+      "id": "err-create-goal-unavailable",
+      "title": "Создание цели без PostgreSQL: 503 temporarily_unavailable (Retry-After 1); цель не создана, повтор после Retry-After не создаст дубль — повтор с тем же условием отвечает 409 already_exists",
+      "operation": "createGoal",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "name": "Оформление заказа",
+          "match": {
+            "type": "event",
+            "name": "purchase"
+          }
+        }
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Не удалось сохранить цель. Повторите позже."
+      }
+    },
+    {
+      "id": "err-funnel-unavailable",
+      "title": "Чтение воронки без PostgreSQL: 503 temporarily_unavailable (Retry-After 1)",
+      "operation": "getFunnel",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "funnel_id": "fnl_01j3tw4000e008000000001w01"
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Воронка временно недоступна. Повторите позже."
+      }
+    },
+    {
+      "id": "err-event-names-unavailable",
+      "title": "Подсказки имён событий без PostgreSQL: 503 temporarily_unavailable (Retry-After 1); редактор принимает имя, введённое вручную",
+      "operation": "listEventNames",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Подсказки временно недоступны. Имя можно ввести вручную."
+      }
+    },
+    {
+      "id": "err-settings-unavailable",
+      "title": "Сохранение настроек проекта без PostgreSQL: 503 temporarily_unavailable (Retry-After 1); настройки не изменились, config_version прежний",
+      "operation": "updateProjectSettings",
+      "status": 503,
+      "headers": {
+        "Retry-After": "1"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "If-Match": "\"6\"",
+        "body": {
+          "domains": [
+            "shop.example.com"
+          ]
+        }
+      },
+      "response": {
+        "code": "temporarily_unavailable",
+        "message": "Не удалось сохранить настройки. Повторите позже."
+      }
+    },
+    {
+      "id": "err-export-two-running",
+      "title": "Третий экспорт, пока два задания организации идут: 429 rate_limited со scope organization и Retry-After 60 — момент освобождения неизвестен",
+      "operation": "createExport",
+      "status": 429,
+      "headers": {
+        "Retry-After": "60"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "datasets": [
+            "overview",
+            "timeseries_day"
+          ]
+        }
+      },
+      "context": {
+        "running_exports": 2
+      },
+      "response": {
+        "code": "rate_limited",
+        "message": "Слишком много экспортов одновременно. Повторите позже.",
+        "scope": "organization"
+      }
+    },
+    {
+      "id": "err-export-daily-limit",
+      "title": "21-й экспорт за скользящие сутки: 429 rate_limited со scope organization и Retry-After до выхода самого старого задания из окна",
+      "operation": "createExport",
+      "status": 429,
+      "headers": {
+        "Retry-After": "5400"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "datasets": [
+            "overview",
+            "timeseries_day"
+          ]
+        }
+      },
+      "context": {
+        "running_exports": 0
+      },
+      "response": {
+        "code": "rate_limited",
+        "message": "Достигнут суточный лимит экспортов. Повторите позже.",
+        "scope": "organization"
+      }
+    },
+    {
+      "id": "err-export-restoring",
+      "title": "Экспорт после restore до шага 16: 503 reports_restoring с Retry-After",
+      "operation": "createExport",
+      "status": 503,
+      "headers": {
+        "Retry-After": "30"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "environment": "production",
+          "from": "2026-11-01",
+          "to": "2026-11-30",
+          "datasets": [
+            "overview",
+            "timeseries_day"
+          ]
+        }
+      },
+      "response": {
+        "code": "reports_restoring",
+        "message": "Отчёты восстанавливаются после сбоя."
+      }
+    },
+    {
+      "id": "err-export-not-found",
+      "title": "Чужое задание той же организации: getExport отвечает 404 not_found — задание видит только создатель",
+      "operation": "getExport",
+      "status": 404,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01j3tw4000e008000000000d01"
+      },
+      "response": {
+        "code": "not_found",
+        "message": "Экспорт не найден."
+      }
+    },
+    {
+      "id": "err-export-not-ready",
+      "title": "Скачать задание в running: 409 export_not_ready",
+      "operation": "downloadExport",
+      "status": 409,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01j3tw4000e008000000000d01"
+      },
+      "response": {
+        "code": "export_not_ready",
+        "message": "Экспорт ещё не готов."
+      }
+    },
+    {
+      "id": "err-export-expired",
+      "title": "Скачать экспорт после 7 суток или после уничтожения его ключа: 410 export_expired",
+      "operation": "downloadExport",
+      "status": 410,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01j3tw4000e008000000000d01"
+      },
+      "response": {
+        "code": "export_expired",
+        "message": "Срок хранения экспорта истёк."
+      }
+    },
+    {
+      "id": "err-export-download-streams",
+      "title": "Третье одновременное скачивание пользователя: 429 rate_limited со scope user и Retry-After 60",
+      "operation": "downloadExport",
+      "status": 429,
+      "headers": {
+        "Retry-After": "60"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "export_id": "exp_01j3tw4000e008000000000d01"
+      },
+      "response": {
+        "code": "rate_limited",
+        "message": "Слишком много одновременных скачиваний.",
+        "scope": "user"
+      }
+    },
+    {
+      "id": "err-property-deny-insufficient-role",
+      "title": "Viewer запрещает ключ свойства: 403 insufficient_role с details.required_role admin",
+      "operation": "denyPropertyKey",
+      "status": 403,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "property_key": "coupon"
+      },
+      "response": {
+        "code": "insufficient_role",
+        "message": "Недостаточно прав.",
+        "details": {
+          "required_role": "admin"
+        }
+      }
+    },
+    {
+      "id": "err-property-approve-deleted",
+      "title": "Одобрить удалённый ключ: 409 invalid_state — ключ со статусом deleted не одобряется и не разблокируется",
+      "operation": "approvePropertyKey",
+      "status": 409,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "property_key": "customer_email"
+      },
+      "response": {
+        "code": "invalid_state",
+        "message": "Ключ удалён, одобрить его нельзя."
+      }
+    },
+    {
+      "id": "err-property-deletion-reauth",
+      "title": "Удаление данных ключей без свежего step-up: 403 reauth_required — окно пароля и повтор того же действия",
+      "operation": "requestPropertyDeletion",
+      "status": 403,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "keys": [
+            "customer_email"
+          ]
+        }
+      },
+      "response": {
+        "code": "reauth_required",
+        "message": "Подтвердите пароль."
+      }
+    },
+    {
+      "id": "err-property-deletion-rate-limited",
+      "title": "Одиннадцатое удаление ключей за сутки в проекте: 429 deletion_rate_limited с Retry-After",
+      "operation": "requestPropertyDeletion",
+      "status": 429,
+      "headers": {
+        "Retry-After": "3600"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "body": {
+          "keys": [
+            "customer_email"
+          ]
+        }
+      },
+      "response": {
+        "code": "deletion_rate_limited",
+        "message": "Достигнут суточный лимит удалений."
+      }
+    },
+    {
+      "id": "err-audit-insufficient-role",
+      "title": "Admin открывает журнал аудита: 403 insufficient_role с details.required_role owner",
+      "operation": "listAuditEvents",
+      "status": 403,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h"
+      },
+      "response": {
+        "code": "insufficient_role",
+        "message": "Недостаточно прав.",
+        "details": {
+          "required_role": "owner"
+        }
+      }
+    },
+    {
+      "id": "err-realtime-restoring",
+      "title": "Realtime после restore до шага 16: 503 reports_restoring с Retry-After",
+      "operation": "getRealtimeReport",
+      "status": 503,
+      "headers": {
+        "Retry-After": "30"
+      },
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "environment": "production"
+      },
+      "response": {
+        "code": "reports_restoring",
+        "message": "Отчёты восстанавливаются после сбоя."
+      }
+    }
+  ]
+}

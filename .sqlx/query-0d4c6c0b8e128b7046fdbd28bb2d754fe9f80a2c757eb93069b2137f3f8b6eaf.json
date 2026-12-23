@@ -1,0 +1,124 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_copy_registry_entries*/ SELECT registry_seq,id,kind,organization_id,project_id,user_id,up_to_generation,key_name,fenced_at FROM public.deletion_registry WHERE registry_seq=ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "registry_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "registry_seq"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "up_to_generation",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "up_to_generation"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "key_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "key_name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "fenced_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "deletion_registry",
+            "name": "fenced_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "0d4c6c0b8e128b7046fdbd28bb2d754fe9f80a2c757eb93069b2137f3f8b6eaf"
+}

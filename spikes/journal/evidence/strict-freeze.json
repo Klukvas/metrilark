@@ -1,0 +1,86 @@
+{
+  "run_id": 1794506709547425000,
+  "version": "180006",
+  "frozen_at_utc": "2026-11-12T18:05:09.547441+00:00",
+  "frozen_monotonic": 60126.964627041,
+  "binary_sha256": "d916aefb44cdbfaa45649dc5be0d38190793613cd3b99c9c7f93a092ddcf771a",
+  "source_sha256": {
+    "Cargo.toml": "ef09e371248858cf036a4ba6e4b90aa432981853f2c4d2b327958566cc7170b9",
+    "Cargo.lock": "f1d1e0584c9ad0450704d6a49288073e47108e453b569f8a2c0fcd9e08a81bac",
+    "src/batch.rs": "4ac144efe6562951e7183f52eda5918d62f6bc89846f2d5543e9a90ea41a6429",
+    "src/benchmark.rs": "acb2cf98b0f040baf341b534e77ef5b055d5167b8fcb652a23adfaa82e99d035",
+    "src/benchmark_strict.rs": "1ad5bdc4380c57ddf3edc9017a0de886771211e9faa9f68671e37866a4d3e0f4",
+    "src/main.rs": "8908e305613f55ec2ad2ddcec1e818f9ff51d9e13966e2ea08002db000efba8a"
+  },
+  "previous_unlimited_effective_settings": [
+    "0",
+    "0",
+    "0",
+    "auto",
+    "on"
+  ],
+  "strict_effective_role_settings": [
+    "0",
+    "8s",
+    "2s",
+    "force_custom_plan",
+    "on"
+  ],
+  "statement_timeout_before_commit_transition": [
+    "5s",
+    "0"
+  ],
+  "resources_mem_limit_bytes": {
+    "primary": 3221225472,
+    "standby": 1073741824
+  },
+  "docker_info": {
+    "NCPU": 5,
+    "MemTotal": 10697711616,
+    "ServerVersion": "24.0.6",
+    "KernelVersion": "6.3.13-linuxkit",
+    "OperatingSystem": "Docker Desktop",
+    "Architecture": "aarch64"
+  },
+  "docker_stats": {
+    "owned": [
+      {
+        "Name": "metrilark-spike-journal-200-standby-1",
+        "CPUPerc": "0.03%",
+        "MemUsage": "566.6MiB / 1GiB",
+        "MemPerc": "55.33%",
+        "PIDs": "8"
+      },
+      {
+        "Name": "metrilark-spike-journal-200-primary-1",
+        "CPUPerc": "0.09%",
+        "MemUsage": "1.612GiB / 3GiB",
+        "MemPerc": "53.73%",
+        "PIDs": "10"
+      },
+      {
+        "Name": "metrilark-spike-journal-200-control-1",
+        "CPUPerc": "0.00%",
+        "MemUsage": "16.64MiB / 256MiB",
+        "MemPerc": "6.50%",
+        "PIDs": "9"
+      }
+    ],
+    "competing_container_count": 9,
+    "competing_cpu_percent_sum": 0.5800000000000001,
+    "note": "other project names, IDs, paths and data deliberately excluded"
+  },
+  "clean_window": {
+    "not_before_utc": "2026-11-12T17:58:45Z",
+    "3-00_cutoff": "2026-11-12T17:57:04.337436Z",
+    "3-00_paused_own_containers": 4,
+    "1-13_build_test_started": false
+  },
+  "council": {
+    "strict_matched_pair": "architect+security B, QA dissent A",
+    "votes": "2:1",
+    "QA_dissent": "negative investigation sufficient; no capacity acceptance",
+    "accepted_rationale": "strict deadlines and identical frozen binary/config for both topologies before any capacity conclusion"
+  },
+  "outcome": "PASS"
+}

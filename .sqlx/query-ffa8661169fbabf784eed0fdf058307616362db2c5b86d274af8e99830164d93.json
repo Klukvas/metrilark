@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_keep_data*/ UPDATE public.organization SET data_kept_at=now() WHERE id=$1 RETURNING created_at,trial_eligible,trial_started_at,unpaid_since,data_kept_at,autodelete_warned_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "trial_eligible",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "trial_eligible"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "trial_started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "trial_started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "unpaid_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "unpaid_since"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "data_kept_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "data_kept_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "autodelete_warned_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "autodelete_warned_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "ffa8661169fbabf784eed0fdf058307616362db2c5b86d274af8e99830164d93"
+}

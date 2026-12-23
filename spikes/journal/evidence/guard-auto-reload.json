@@ -1,0 +1,120 @@
+{
+  "run_id": 1794508323903293000,
+  "version": "180006",
+  "preconditions": [
+    [
+      [
+        "69511",
+        "SyncRep",
+        "282662",
+        null,
+        "2026-11-12 18:32:04.477823+00"
+      ]
+    ],
+    [
+      [
+        "69512",
+        "SyncRep",
+        "282663",
+        null,
+        "2026-11-12 18:32:04.48428+00"
+      ]
+    ],
+    [
+      [
+        "69513",
+        "SyncRep",
+        "282664",
+        null,
+        "2026-11-12 18:32:04.489076+00"
+      ]
+    ]
+  ],
+  "guard_process": 5492,
+  "guard_ticks": [
+    {
+      "at": 61741.66614675,
+      "victims": []
+    },
+    {
+      "at": 61742.674032,
+      "victims": []
+    },
+    {
+      "at": 61743.684850583,
+      "victims": []
+    },
+    {
+      "at": 61744.691159833,
+      "victims": []
+    },
+    {
+      "at": 61745.702151166,
+      "victims": []
+    },
+    {
+      "at": 61746.711280833,
+      "victims": []
+    },
+    {
+      "at": 61747.717340958,
+      "victims": []
+    },
+    {
+      "at": 61748.723833541,
+      "victims": []
+    },
+    {
+      "at": 61749.734061875,
+      "victims": []
+    },
+    {
+      "at": 61750.741453708,
+      "victims": []
+    },
+    {
+      "at": 61751.749933583,
+      "victims": []
+    },
+    {
+      "at": 61752.758463291,
+      "victims": [],
+      "transition": "degraded",
+      "reason": "SyncRep>10s"
+    }
+  ],
+  "wire": [
+    {
+      "rows": [],
+      "commands": [
+        "COMMIT"
+      ],
+      "notices": [],
+      "errors": []
+    },
+    {
+      "rows": [],
+      "commands": [
+        "COMMIT"
+      ],
+      "notices": [],
+      "errors": []
+    },
+    {
+      "rows": [],
+      "commands": [
+        "COMMIT"
+      ],
+      "notices": [],
+      "errors": []
+    }
+  ],
+  "after_flush_axes": [
+    [
+      "4/A34FC928",
+      "4/A34FBCA8"
+    ]
+  ],
+  "stderr": "",
+  "outcome": "PASS"
+}

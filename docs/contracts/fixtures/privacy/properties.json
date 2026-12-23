@@ -1,0 +1,496 @@
+{
+  "$comment": "Пределы свойств: число, ключ, тип, 256 байт на строку, 4096 байт JCS. Нарушение — 400 invalid_payload (одиночное событие). raw_event — тело как прислано, когда его нельзя выразить объектом JSON.",
+  "rule_source": "privacy.md#свойства",
+  "cases": [
+    {
+      "id": "count-30",
+      "title": "30 свойств",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000047",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "p01": 1,
+            "p02": 2,
+            "p03": 3,
+            "p04": 4,
+            "p05": 5,
+            "p06": 6,
+            "p07": 7,
+            "p08": 8,
+            "p09": 9,
+            "p10": 10,
+            "p11": 11,
+            "p12": 12,
+            "p13": 13,
+            "p14": 14,
+            "p15": 15,
+            "p16": 16,
+            "p17": 17,
+            "p18": 18,
+            "p19": 19,
+            "p20": 20,
+            "p21": 21,
+            "p22": 22,
+            "p23": 23,
+            "p24": 24,
+            "p25": 25,
+            "p26": 26,
+            "p27": 27,
+            "p28": 28,
+            "p29": 29,
+            "p30": 30
+          }
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "count-31",
+      "title": "31 свойство — invalid_payload",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000048",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "p01": 1,
+            "p02": 2,
+            "p03": 3,
+            "p04": 4,
+            "p05": 5,
+            "p06": 6,
+            "p07": 7,
+            "p08": 8,
+            "p09": 9,
+            "p10": 10,
+            "p11": 11,
+            "p12": 12,
+            "p13": 13,
+            "p14": 14,
+            "p15": 15,
+            "p16": 16,
+            "p17": 17,
+            "p18": 18,
+            "p19": 19,
+            "p20": 20,
+            "p21": 21,
+            "p22": 22,
+            "p23": 23,
+            "p24": 24,
+            "p25": 25,
+            "p26": 26,
+            "p27": 27,
+            "p28": 28,
+            "p29": 29,
+            "p30": 30,
+            "p31": 31
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "key-uppercase",
+      "title": "Ключ Email не по шаблону — отклоняется, а не удаляется",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000049",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "Email": "x"
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "key-1",
+      "title": "Ключ из одной буквы",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000050",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "a": "x"
+          }
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "key-64",
+      "title": "Ключ 64 символа",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000051",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk": "x"
+          }
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "key-65",
+      "title": "Ключ 65 символов",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000052",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk": "x"
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "key-digit-first",
+      "title": "Ключ с цифры",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000053",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "1abc": "x"
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "key-underscore-first",
+      "title": "Ключ с _",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000054",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "_abc": "x"
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "key-hyphen",
+      "title": "Дефис в ключе",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000055",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "user-id": "x"
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "value-null",
+      "title": "null",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000056",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "label": null
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "value-object",
+      "title": "Вложенный объект",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000057",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "label": {
+              "a": 1
+            }
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "value-array",
+      "title": "Массив",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000058",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "label": [
+              1
+            ]
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "string-256",
+      "title": "Строка 256 байт",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000059",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "label": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+          }
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "string-257",
+      "title": "Строка 257 байт",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000060",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "label": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": false
+      }
+    },
+    {
+      "id": "string-256-utf8",
+      "title": "128 символов кириллицы = 256 байт",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000061",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "label": "жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж"
+          }
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "string-258-utf8",
+      "title": "129 символов кириллицы = 258 байт: схема пропускает, байтовый предел — нет",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000062",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "label": "жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж"
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "jcs-4096",
+      "title": "Свойства ровно 4096 байт в JCS",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000063",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "k01": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k02": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k03": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k04": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k05": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k06": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k07": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k08": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k09": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k10": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k11": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k12": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k13": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k14": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k15": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k16": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+          }
+        }
+      },
+      "expected": {
+        "result": "accepted",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "jcs-4097",
+      "title": "Свойства 4097 байт в JCS",
+      "input": {
+        "source_class": "public_browser",
+        "event": {
+          "schema_version": 1,
+          "event_id": "019a0f00-0000-7000-8000-000000000064",
+          "name": "click",
+          "occurred_at": "2026-11-11T10:00:00Z",
+          "properties": {
+            "k01": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k02": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k03": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k04": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k05": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k06": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k07": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k08": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k09": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k10": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k11": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k12": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k13": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k14": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k15": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "k16": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+          }
+        }
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload",
+        "schema_valid": true
+      }
+    },
+    {
+      "id": "non-finite",
+      "title": "Число 1e400 в JSON — не конечное",
+      "input": {
+        "source_class": "public_browser",
+        "raw_event": "{\"schema_version\":1,\"event_id\":\"019a0f00-0000-7000-8000-000000000900\",\"name\":\"click\",\"occurred_at\":\"2026-11-11T10:00:00Z\",\"properties\":{\"label\":1e400}}"
+      },
+      "expected": {
+        "result": "rejected",
+        "http_status": 400,
+        "error_code": "invalid_payload"
+      }
+    }
+  ]
+}

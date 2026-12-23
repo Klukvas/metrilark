@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_diag_token_replace*/ UPDATE public.diagnostic_token SET replaced_at=now() WHERE project_id=$1 AND environment_id=$2 AND source_class=$3 AND replaced_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "46973b545f89137c6c0cb4787d04ea28a18bccf8b0e00d4ec883d51683f490e0"
+}

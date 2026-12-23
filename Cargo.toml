@@ -1,0 +1,105 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "scripts/ci/tracing-lint"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99.1"
+license = "UNLICENSED"
+publish = false
+
+# Versions follow ADR-0009. Build with `--locked`; Cargo.lock is committed.
+[workspace.dependencies]
+metrilark-billing = { path = "crates/billing" }
+metrilark-control = { path = "crates/control" }
+metrilark-core = { path = "crates/core" }
+metrilark-identity = { path = "crates/identity" }
+metrilark-server = { path = "crates/server" }
+metrilark-storage = { path = "crates/storage" }
+metrilark-testkit = { path = "crates/testkit" }
+
+anyhow = "1.0.104"
+argon2 = "0.5.3"
+base64 = "0.22.1"
+sha2 = "0.10.9"
+hmac = "0.12.1"
+hkdf = "0.12.4"
+subtle = "2.6.1"
+rand = "0.8.5"
+unicode-normalization = "0.1.24"
+unicode-security = "0.1.3"
+idna = "1.1.0"
+moka = { version = "0.12.11", features = ["sync"] }
+governor = "0.10.4"
+xorf = { version = "0.13.0", default-features = false, features = ["binary-fuse", "serde"] }
+url = "2.5.8"
+ua-parser = "0.2.2"
+insta = { version = "=1.49.0", default-features = false, features = ["json"] }
+jsonschema = { version = "=0.61.1", default-features = false }
+serde_json_canonicalizer = "=0.4.1"
+serde-saphyr = { version = "=2.1.1", default-features = false, features = ["deserialize"] }
+lettre = { version = "0.11.20", default-features = false, features = ["tokio1-rustls-tls", "smtp-transport", "builder"] }
+axum = "0.8.9"
+http-body = "1.0.1"
+# Plain HTTP/1.1 client of the `fake` payment provider (4-04 S5): already in
+# the graph through clickhouse; only test and stand builds link it directly.
+hyper = { version = "1.12.0", default-features = false }
+hyper-util = { version = "0.1.21", default-features = false }
+http-body-util = "0.1.5"
+# The `lifecycle/` copy of ADR-0007 п. 11 (ADR-0009, консилиум 1-05): no
+# aws-config, no default HTTPS client, no sigv4a; rustls on ring only.
+aws-sdk-s3 = { version = "1.159.0", default-features = false, features = ["rt-tokio"] }
+aws-smithy-http-client = { version = "1.5.2", default-features = false, features = ["rustls-ring"] }
+# Export files (ADR-0007 п. 9, 4-06 D-10): one X25519 key per export and
+# STREAM chunks of 64 KiB, so a download range decrypts only its chunks.
+# The key is `age::pq` (ML-KEM-768 + X25519, consilium before 4-06 S11); no
+# `legacy` X25519, armor, async, ssh or plugins.
+age = { version = "0.13.0", default-features = false }
+# Ed25519 checks of registry_void/ (4-07 S11): the ring rustls already builds.
+ring = { version = "0.17.14", default-features = false }
+zeroize = "1.9.1"
+# The CRC of each stored zip entry of an export (4-06 S10): already in the
+# graph, so the archive writer adds no crate.
+crc32fast = "1.5.5"
+# Time zones of the analytic day (ADR-0006 «Проверка»): ingestion uses them
+# from 2-02; until then only the tz grid check of 1-12 does.
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock", "serde"] }
+chrono-tz = "0.10.4"
+clickhouse = "0.15.3"
+config = { version = "0.15.27", default-features = false, features = ["toml"] }
+metrics = "0.24.6"
+# Only the in-process recorder and `render()`: /metrics is served by our own
+# ops listener, so the exporter's HTTP listener and push gateway stay out.
+metrics-exporter-prometheus = { version = "0.18.3", default-features = false }
+metrilark-ingestion = { path = "crates/ingestion" }
+metrilark-metering = { path = "crates/metering" }
+metrilark-processing = { path = "crates/processing" }
+metrilark-metrics = { path = "crates/metrics" }
+metrilark-query = { path = "crates/query" }
+regex = "1.13.1"
+# statvfs of the journal PGDATA volume for the journal-guard heartbeat (2-01 S4):
+# the workspace forbids unsafe code, std has no statvfs.
+rustix = { version = "1.1.6", default-features = false, features = ["std", "fs"] }
+secrecy = { version = "0.10.3", features = ["serde"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
+uuid = "1.29.2"
+tower = "0.5.3"
+tower-http = { version = "0.7.1", features = ["trace"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt", "json"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+print_stdout = "warn"
+todo = "warn"
+unwrap_used = "warn"

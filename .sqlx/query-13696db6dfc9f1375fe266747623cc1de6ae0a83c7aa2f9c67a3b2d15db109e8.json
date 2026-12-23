@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_password_insert*/ INSERT INTO public.authenticator (user_id,kind,secret,pepper_kid) VALUES ($1,'password',$2,$3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "13696db6dfc9f1375fe266747623cc1de6ae0a83c7aa2f9c67a3b2d15db109e8"
+}

@@ -1,0 +1,112 @@
+{
+  "run_id": 1794509510823411000,
+  "version": "180006",
+  "system_identifier": "7707359143875391532",
+  "parsed_replication_hba": [
+    [
+      "host",
+      "{replication}",
+      "{replicator}",
+      "samenet",
+      "trust",
+      null
+    ]
+  ],
+  "fixture_provenance": "small fresh cluster after correctedbootstrap; originalbenchmarkcluster identifiers remain in originalfacts",
+  "definition": [
+    "t",
+    "journal_owner",
+    "f",
+    "{\"search_path=pg_catalog, journal, pg_temp\"}",
+    "{journal_owner=X/journal_owner,ingest_writer=X/journal_owner,worker_reader=X/journal_owner}"
+  ],
+  "memberships": [
+    [
+      "ingest_writer",
+      "f",
+      "f"
+    ],
+    [
+      "journal_owner",
+      "t",
+      "t"
+    ],
+    [
+      "worker_reader",
+      "f",
+      "f"
+    ]
+  ],
+  "callers": [
+    {
+      "login": "ingest_writer",
+      "helper_flush_lsn": "0/3030B68",
+      "direct_stats": [
+        [
+          null
+        ]
+      ],
+      "temporary_create": {
+        "rows": [],
+        "commands": [],
+        "notices": [],
+        "errors": [
+          {
+            "S": "ERROR",
+            "V": "ERROR",
+            "C": "42501",
+            "M": "permission denied to create temporary tables in database \"journal\"",
+            "P": "24",
+            "F": "namespace.c",
+            "L": "4413",
+            "R": "InitTempTableNamespace"
+          }
+        ]
+      }
+    },
+    {
+      "login": "worker_reader",
+      "helper_flush_lsn": "0/3030B68",
+      "direct_stats": [
+        [
+          null
+        ]
+      ],
+      "temporary_create": {
+        "rows": [],
+        "commands": [],
+        "notices": [],
+        "errors": [
+          {
+            "S": "ERROR",
+            "V": "ERROR",
+            "C": "42501",
+            "M": "permission denied to create temporary tables in database \"journal\"",
+            "P": "24",
+            "F": "namespace.c",
+            "L": "4413",
+            "R": "InitTempTableNamespace"
+          }
+        ]
+      }
+    }
+  ],
+  "negative_schema_usage": "t",
+  "negative_function": {
+    "rows": [],
+    "commands": [],
+    "notices": [],
+    "errors": [
+      {
+        "S": "ERROR",
+        "V": "ERROR",
+        "C": "42501",
+        "M": "permission denied for function standby_flush_lsn",
+        "F": "aclchk.c",
+        "L": "2793",
+        "R": "aclcheck_error"
+      }
+    ]
+  },
+  "outcome": "PASS"
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metrilark.example/schemas/event/v1.json",
+  "title": "Metrilark client event v1",
+  "description": "Payload, который клиент отправляет в ingestion. Поля received_at, accepted_at, source_class, organization, environment и visitor назначает сервер; в payload они запрещены (additionalProperties: false). Постоянного user_id в v1 нет (ADR-0005). Сервер всегда повторно очищает URL, referrer и свойства по docs/contracts/privacy.md. Время и дедупликация — ADR-0002. Пределы размера — ADR-0001, п. 10: байтовые пределы главнее символьных maxLength; повторяющиеся ключи JSON в событии и в properties отклоняются (invalid_payload).",
+  "$comment": "Status: accepted — privacy fields (ADR-0005), time and dedup fields (ADR-0002), size limits (ADR-0001). Byte limits checked by the server, not expressible in JSON Schema: event ≤ 16384 bytes as sent (raw JSON value), url and referrer ≤ 2048 bytes UTF-8 after JSON unescape, business_key ≤ 128 bytes UTF-8, properties ≤ 4096 bytes in JCS form, string value ≤ 256 bytes. Contract-first source of truth; Rust types and SDK are validated against it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "name",
+    "occurred_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Версия схемы события.",
+      "const": 1
+    },
+    "event_id": {
+      "description": "Идентификатор события, уникальный в (environment, source_class) в пределах окна дедупликации 96 ч (ADR-0002, п. 7). Повтор отправки сохраняет его и весь payload побайтно. SDK генерирует UUIDv7 (RFC 9562) в нижнем регистре из CSPRNG; сервер трактует id как непрозрачную строку и сравнивает побайтно.",
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "name": {
+      "description": "Имя события. Зарезервировано: 'pageview'.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "occurred_at": {
+      "description": "Время события по часам клиента. Обязательно. Строгое подмножество RFC 3339: T и Z в верхнем регистре, offset обязателен (Z или ±HH:MM), дробная часть 1–9 цифр, год 2020–9999, секунда 60 запрещена. Сервер нормализует в UTC-instant с усечением до мс, дополнительно проверяет календарную корректность и отклоняет offset -00:00. Допуск в будущее и предел опоздания по классам источника — ADR-0002, п. 2–3. Не определяет ни аналитический день, ни расчётный период.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:20[2-9][0-9]|2[1-9][0-9]{2}|[3-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$",
+      "maxLength": 35,
+      "$comment": "ADR-0002, п. 5. format в draft 2020-12 — только аннотация, поэтому формат задан pattern без lookahead (совместим с Rust regex)."
+    },
+    "url": {
+      "description": "URL страницы до очистки. Сервер удаляет userinfo, fragment, query (кроме utm_source, utm_medium, utm_campaign, utm_term, utm_content, ref), заменяет сегменты-идентификаторы и ограничивает путь 512 байтами — см. privacy.md#url.",
+      "type": "string",
+      "maxLength": 2048,
+      "$comment": "ADR-0005, п. 7: maxLength — предел входа до очистки. ADR-0001, п. 10: дополнительно ≤ 2048 байт UTF-8 после JSON-unescape."
+    },
+    "referrer": {
+      "description": "Referrer до очистки. Сервер сохраняет только host без www. (или имя пакета android-app); внутренний переход → NULL. См. privacy.md#referrer.",
+      "type": "string",
+      "maxLength": 2048,
+      "$comment": "ADR-0001, п. 10: дополнительно ≤ 2048 байт UTF-8 после JSON-unescape."
+    },
+    "properties": {
+      "description": "Свойства события. Ключи с PII-признаками сервер удаляет, значения с PII заменяет на \"[redacted]\" (privacy.md#pii); событие при этом принимается. Нельзя передавать email, токены, содержимое форм, DOM и идентификаторы людей.",
+      "type": "object",
+      "maxProperties": 30,
+      "$comment": "ADR-0005, п. 10. maxLength считается в символах; сервер дополнительно требует ≤256 байт UTF-8 на значение и ≤4096 байт для всех свойств в канонической форме JCS (RFC 8785). Реестр ≤100 ключей на проект, denylist и allowlist — этап 2 на сервере, не часть схемы. Повторяющиеся ключи запрещены (ADR-0001, п. 10).",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 256
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    "business_key": {
+      "description": "Только для trusted_server: бизнес-ключ операции (например, id заказа). Уникален по (environment, name) в течение 7 дней: повтор с другим event_id получает duplicate с кодом business_key_duplicate (ADR-0002, п. 8). Для public_browser отклоняется. Хранится только как HMAC. Формат: печатные ASCII без пробела и '@', не JWT, не телефон E.164 (privacy.md, «Формат business_key»).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[\\x21-\\x3F\\x41-\\x7E]+$",
+      "$comment": "Решение 0-17 (G-03). pattern допускает только печатные ASCII 0x21–0x7E кроме '@', поэтому maxLength в символах равен пределу 128 байт (ADR-0001 §10). Совпадение — полное: реализации используют якоря \\A…\\z (fullmatch), в Python '$' совпадает перед завершающим \\n. Правила jwt и e164 проверяет ingestion на шаге 1 (ADR-0002 §9)."
+    }
+  },
+  "$defs": {
+    "batch": {
+      "title": "Пакет событий",
+      "description": "Пакет для POST /v1/events. Правила частичного принятия — в api.openapi.yaml. Тело запроса ≤ 524 288 сырых байт как получено (иначе 413 для всего запроса); событие внутри пакета ≤ 16 384 байт своего JSON-значения как прислано (иначе per-event rejected с кодом payload_too_large) — ADR-0001, п. 10.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "events"
+      ],
+      "properties": {
+        "batch_id": {
+          "description": "Идентификатор пакета для корреляции. В дедупликации не участвует: не хранится и только возвращается в ответе; повтор распознаётся по event_id каждого события (ADR-0002, п. 10). Повтор пакета сохраняет и id, и состав.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "$comment": "ADR-0001, п. 10: maxItems 100; больше — 413 payload_too_large для всего запроса. Браузерный SDK на pagehide отправляет суммарно ≤ 60 000 байт.",
+          "items": {
+            "$ref": "#"
+          }
+        }
+      }
+    }
+  }
+}

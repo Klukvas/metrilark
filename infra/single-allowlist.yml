@@ -1,0 +1,344 @@
+# The single-host profile against production (stage 6,
+# docs/plans/stage-6/single-host.md пп. 2-3). Every difference between the
+# two is listed here with a one-line reason; infra/render.py builds the single
+# host's compose.json from deploy/main.yml with exactly this spec, and
+# scripts/ci/infra_parity.py (pair production/single) holds the rest equal.
+#
+# allow:      values.toml keys that differ from production (domains, addresses,
+#             bucket-names, hardware) or exist only in single (single-only,
+#             under [single]). infra/parity-allowlist.yml does not apply here:
+#             a key it lets staging change stays production's unless listed.
+# rewired:    one field of one service of deploy/main.yml: `path` is its dotted
+#             key, `from` the exact value main.yml has there today (a change of
+#             main.yml fails the render until this spec is looked at again),
+#             then either `value` (the new one) or `remove: true`.
+#             Hardening fields are never rewired; mem_limit only to another
+#             values variable of [memory].
+# absent:     services of main.yml the single host does not run.
+# added:      services the single host runs that main.yml has not (none).
+# extra_mounts:
+#             the only mounts a volumes rewire may add to a service, each a
+#             file of /etc/metrilark/secrets/ read-only under /run/secrets/;
+#             every mount of main.yml stays, and a ./ file may only become
+#             another ./ file at the same target and mode.
+# networks:   one new field of a top-level network (`path`, `value`), or a
+#             network no service of the single host uses (`remove: true`).
+# not_rendered:
+#             files of the main node's render that the single host does not get.
+# rules_not_applicable, rule_variants:
+#             infra-policy rules skipped for single, or judged by a single
+#             variant at least as strict as production's
+#             (scripts/ci/infra_compose_policy.py holds both lists equal to these).
+
+allow:
+  - key: buckets.pg
+    category: bucket-names
+    reason: the owner's backup bucket of the single host; a placeholder in git, overlaid at render time.
+  - key: buckets.ch
+    category: bucket-names
+    reason: the owner's ClickHouse copy bucket; a placeholder in git, overlaid at render time.
+  - key: buckets.exports
+    category: bucket-names
+    reason: the owner's exports bucket; a placeholder in git, overlaid at render time.
+  - key: buckets.evidence
+    category: bucket-names
+    reason: the owner's evidence bucket; a placeholder in git, overlaid at render time.
+  - key: single.journal_standby_address
+    category: single-only
+    reason: journal-pg-b's fixed data-network address, the only source of replication.
+  - key: single.registry_namespace
+    category: single-only
+    reason: the Docker Hub namespace the release pulls the six images from.
+  - key: single.memory_budget_mib
+    category: single-only
+    reason: what the containers' mem_limit may sum to on the one host (infra-policy memory-budget).
+  - key: nodes.main.disks
+    category: hardware
+    reason: the single host is a cloud server with one local disk, not the AX42's two NVMe drives.
+
+rewired:
+  - service: control-pg
+    path: ports
+    from: ["${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:${METRILARK_DATA_CONTROL_PG_PORT:?values}:5432"]
+    remove: true
+    reason: no WireGuard and no replica; the database is reached on the data network only.
+  - service: control-pg
+    path: volumes
+    from:
+      - ${METRILARK_DATA_CONTROL_PG_DIR:?values}:/var/lib/postgresql/data
+      - ./postgresql/control.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgresql/control-hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgresql/logging.conf:/etc/postgresql/logging.conf:ro
+      - ./postgresql/control-memory.conf:/etc/postgresql/memory.conf:ro
+      - /etc/metrilark/pgbackrest:/etc/pgbackrest:ro
+      - /etc/metrilark/secrets/pgbackrest-secrets.conf:/etc/pgbackrest/conf.d/secrets.conf:ro
+      - ${METRILARK_DATA_PGBACKREST_SPOOL_DIR:?values}:/var/spool/pgbackrest
+    value:
+      - ${METRILARK_DATA_CONTROL_PG_DIR:?values}:/var/lib/postgresql/data
+      - ./postgresql/control.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgresql/control-hba-single.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgresql/logging.conf:/etc/postgresql/logging.conf:ro
+      - ./postgresql/control-memory.conf:/etc/postgresql/memory.conf:ro
+      - /etc/metrilark/pgbackrest:/etc/pgbackrest:ro
+      - /etc/metrilark/secrets/pgbackrest-secrets.conf:/etc/pgbackrest/conf.d/secrets.conf:ro
+      - ${METRILARK_DATA_PGBACKREST_SPOOL_DIR:?values}:/var/spool/pgbackrest
+    reason: pg_hba without replica, failover or restore logins; the operator CLI from the loopback only.
+
+  - service: journal-pg-a
+    path: profiles
+    from: [journal-a]
+    remove: true
+    reason: both slots run on the one host, slot A as the primary.
+  - service: journal-pg-a
+    path: ports
+    from: ["${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:${METRILARK_JOURNAL_PORT:?values}:5432"]
+    remove: true
+    reason: no WireGuard; the standby replicates over the data network.
+  - service: journal-pg-a
+    path: volumes
+    from:
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_a:${METRILARK_JOURNAL_ROOT:?values}/slot_a
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_a/run:/var/run/postgresql
+      - ./postgresql/journal.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgresql/journal-hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgresql/logging.conf:/etc/postgresql/logging.conf:ro
+      - ./postgresql/journal-memory.conf:/etc/postgresql/memory.conf:ro
+    value:
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_a:${METRILARK_JOURNAL_ROOT:?values}/slot_a
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_a/run:/var/run/postgresql
+      - ./postgresql/journal.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgresql/journal-hba-single.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgresql/logging.conf:/etc/postgresql/logging.conf:ro
+      - ./postgresql/journal-memory.conf:/etc/postgresql/memory.conf:ro
+    reason: pg_hba admitting replication only from journal-pg-b's address.
+  - service: journal-guard-a
+    path: profiles
+    from: [journal-a]
+    remove: true
+    reason: slot A's guard runs with its slot.
+
+  - service: journal-pg-b
+    path: profiles
+    from: [journal-b]
+    remove: true
+    reason: slot B runs on the same host as the synchronous standby (ADR-0001 §2 deviation of stage 6).
+  - service: journal-pg-b
+    path: ports
+    from: ["${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:${METRILARK_JOURNAL_PORT:?values}:5432"]
+    remove: true
+    reason: no WireGuard; the worker reaches the standby on the data network.
+  - service: journal-pg-b
+    path: networks
+    from:
+      data:
+        aliases: [journal-pg]
+    value:
+      data:
+        aliases: [journal-standby]
+        ipv4_address: ${METRILARK_SINGLE_JOURNAL_STANDBY_ADDRESS:?values}
+    reason: the standby is not the active slot, so its own name, and a fixed address for pg_hba.
+  - service: journal-pg-b
+    path: mem_limit
+    from: ${METRILARK_MEMORY_MAIN_JOURNAL_PG:?values}
+    value: ${METRILARK_MEMORY_SECONDARY_JOURNAL_PG:?values}
+    reason: the standby's memory of ADR-0009 (1 GiB), as on the secondary node.
+  - service: journal-pg-b
+    path: volumes
+    from:
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_b:${METRILARK_JOURNAL_ROOT:?values}/slot_b
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_b/run:/var/run/postgresql
+      - ./postgresql/journal.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgresql/journal-hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgresql/logging.conf:/etc/postgresql/logging.conf:ro
+      - ./postgresql/journal-memory.conf:/etc/postgresql/memory.conf:ro
+    value:
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_b:${METRILARK_JOURNAL_ROOT:?values}/slot_b
+      - ${METRILARK_JOURNAL_ROOT:?values}/slot_b/run:/var/run/postgresql
+      - ./postgresql/journal.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgresql/journal-hba-single.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgresql/logging.conf:/etc/postgresql/logging.conf:ro
+      - ./standby/postgresql/journal-memory.conf:/etc/postgresql/memory.conf:ro
+      - /etc/metrilark/secrets/journal-replicator:/run/secrets/journal-replicator:ro
+    reason: the standby's memory file and the replicator password, read only by slot B's uid.
+  - service: journal-pg-b
+    path: entrypoint
+    from: [postgres, -D, "${METRILARK_JOURNAL_ROOT:?values}/slot_b/pgdata", -c, config_file=/etc/postgresql/postgresql.conf]
+    value:
+      - /bin/bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        umask 077
+        sed -e 's/[\\:]/\\&/g' -e 's/^/journal-pg:5432:replication:replicator:/' /run/secrets/journal-replicator > /tmp/pgpass
+        exec postgres -D ${METRILARK_JOURNAL_ROOT:?values}/slot_b/pgdata -c config_file=/etc/postgresql/postgresql.conf -c 'primary_conninfo=host=journal-pg port=5432 user=replicator application_name=journal_standby passfile=/tmp/pgpass' -c primary_slot_name=journal_standby
+    reason: the replication login's password from a passfile in tmpfs, never in primary_conninfo; same server and config otherwise.
+  - service: journal-guard-b
+    path: profiles
+    from: [journal-b]
+    remove: true
+    reason: slot B's guard runs with its slot (passive on the standby).
+
+  - service: clickhouse
+    path: ports
+    from: ["${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:${METRILARK_DATA_CLICKHOUSE_PORT:?values}:8123"]
+    remove: true
+    reason: no WireGuard; ClickHouse is reached on the data network only.
+
+  - service: api
+    path: ports
+    from: ["${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:9101:9101"]
+    value: ["127.0.0.1:9101:9101"]
+    reason: the deploy's api gate asks /readyz on the host's loopback; no Prometheus scrapes it.
+
+  - service: ingest
+    path: environment.METRILARK__INGEST__TRUSTED_PROXIES
+    from: '["${METRILARK_APP_CADDY_ADDRESS:?values}","${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}"]'
+    value: '["${METRILARK_APP_CADDY_ADDRESS:?values}"]'
+    reason: one Caddy; no second node forwards to this ingest.
+  - service: ingest
+    path: ports
+    from: ["${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:8081:8081", "${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:9102:9102"]
+    value: ["127.0.0.1:9102:9102"]
+    reason: no second Caddy balances onto it; the deploy's ingest gate asks /readyz on the loopback.
+
+  - service: worker
+    path: environment.METRILARK__JOURNAL_MAINT__LOCAL_SLOTS
+    from: '$${METRILARK_LOCAL_SLOTS:?host/compose.sh sets it from /etc/metrilark/compose-profiles}'
+    value: 'both'
+    reason: both slots' PGDATA are on this host (crates/core/src/config/journal.rs).
+  - service: worker
+    path: environment.METRILARK__JOURNAL_MAINT_STANDBY_DB__HOST
+    from: '${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}'
+    value: 'journal-standby'
+    reason: the standby is slot B on this host's data network.
+  - service: worker
+    path: environment.METRILARK__JOURNAL_MAINT_STANDBY_DB__PORT
+    from: '${METRILARK_JOURNAL_PORT:?values}'
+    value: '5432'
+    reason: the standby's own port on the data network, not a published one.
+  - service: worker
+    path: environment.METRILARK__LEDGER_ARCHIVE__ENABLED
+    from: 'true'
+    value: 'false'
+    reason: no evidence bucket with COMPLIANCE lock today; with enabled=false no archive job runs.
+  - service: worker
+    path: ports
+    from: ["${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:9103:9103"]
+    value: ["127.0.0.1:9103:9103"]
+    reason: the deploy's worker gate asks /readyz on the loopback.
+
+  - service: salt-rotator
+    path: ports
+    from: ["${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:9104:9104"]
+    value: ["127.0.0.1:9104:9104"]
+    reason: its /readyz on the loopback for the operator; no Prometheus scrapes it.
+
+  - service: caddy
+    path: environment.METRILARK_INGEST_UPSTREAMS
+    from: "ingest:8081 ${METRILARK_NODES_SECONDARY_WIREGUARD_ADDRESS:?values}:8081"
+    value: "ingest:8081"
+    reason: one ingest; no second node to balance onto.
+  - service: caddy
+    path: ports
+    from: ["80:80", "443:443", "443:443/udp", "${METRILARK_NODES_MAIN_WIREGUARD_ADDRESS:?values}:2020:2020"]
+    value: ["80:80", "443:443", "443:443/udp"]
+    reason: no Prometheus scrapes Caddy's /metrics; only the public edge stays.
+
+absent:
+  - service: alloy
+    reason: no Loki to ship logs to on the single host.
+  - service: node-exporter
+    reason: no Prometheus; the copies' textfile metrics are still written to disk.
+  - service: cadvisor
+    reason: no Prometheus to scrape container memory.
+  - service: postgres-exporter-control
+    reason: no Prometheus to scrape control-pg's metrics.
+  - service: postgres-exporter-journal
+    reason: no Prometheus to scrape the journal's metrics.
+  # With no Prometheus there are no alerts either: a downgrade of slot B to
+  # asynchronous replication (it stopped or fell behind) is silent here, while
+  # production pages for it. The single host's runbook checks it by hand
+  # (pg_stat_replication on journal-pg-a: journal_standby, sync_state sync).
+
+added: []
+
+extra_mounts:
+  - service: journal-pg-b
+    mount: /etc/metrilark/secrets/journal-replicator:/run/secrets/journal-replicator:ro
+    reason: the replicator's password, from which the wrapper writes slot B's passfile in its tmpfs.
+
+networks:
+  - network: data
+    path: ipam.config.0.ip_range
+    value: 172.30.0.128/25
+    reason: Docker hands out dynamic addresses only from the upper half, so no container takes Caddy's .10 or journal-pg-b's .11, which pg_hba and the trusted proxy name.
+  - network: observability
+    remove: true
+    reason: no service of the single host is on it (the monitoring services are absent).
+
+not_rendered:
+  - path: host/etc/wireguard/wg0.conf
+    reason: no WireGuard on one host.
+  - path: host/etc/nftables.conf
+    reason: the single host's ruleset is host/etc/nftables-single.conf.
+  - path: host/unlock
+    reason: no LUKS, Clevis or dropbear on the single host.
+  - path: host/unlock.sh
+    reason: no LUKS to unlock.
+  - path: host/install.sh
+    reason: the single host is installed from host/installimage.conf by the runbook, without LUKS.
+  - path: host/tang
+    reason: no Tang and no Clevis binding.
+  - path: host/tang-check.sh
+    reason: no Tang to check.
+  - path: host/etc/systemd/system/metrilark-tang-check.service
+    reason: no Tang to check.
+  - path: host/etc/systemd/system/metrilark-tang-check.timer
+    reason: no Tang to check.
+  - path: host/etc/ssh/metrilark/authorized_keys.root
+    reason: no root node key; sshd and its keys are host/single-bootstrap.sh's.
+  - path: host/etc/ssh/sshd_config.d/10-metrilark.conf
+    reason: sshd and its keys are host/single-bootstrap.sh's; apply.sh skips sshd on the single host.
+  - path: postgresql/control-hba.conf
+    reason: control-pg mounts postgresql/control-hba-single.conf.
+  - path: postgresql/journal-hba.conf
+    reason: both journal slots mount postgresql/journal-hba-single.conf.
+  - path: host/etc/systemd/system/metrilark-status-page.service
+    reason: the status page reads Prometheus, which the single host has not.
+  - path: host/etc/systemd/system/metrilark-status-page.timer
+    reason: the status page reads Prometheus, which the single host has not.
+  - path: ops/status-page/build.py
+    reason: the status page reads Prometheus, which the single host has not.
+  - path: ops/status-page/maintenance.json
+    reason: the status page reads Prometheus, which the single host has not.
+  - path: ops/observability/maintenance.py
+    reason: a module of the status page builder only.
+  - path: ops/observability/prometheus_api.py
+    reason: a module of the status page builder only.
+  - path: observability/alloy/config.alloy
+    reason: alloy is absent.
+  - path: observability/postgres-exporter/queries.yml
+    reason: the PostgreSQL exporters are absent.
+
+rules_not_applicable:
+  - rule: observability-place
+    reason: no secondary node to place the monitoring services on.
+  - rule: prometheus-targets
+    reason: no Prometheus on the single host to give targets to.
+  - rule: tang
+    reason: no LUKS, so no Tang and no Clevis.
+  - rule: node-step-key
+    reason: no root node key; metrilark-host refuses the single profile (crates/ops/src/host/node.rs).
+
+rule_variants:
+  - rule: data-ports
+    reason: stricter; only Caddy publishes, on 80, 443 and 443/udp; the rest only on 127.0.0.1 and only 9101-9104; no database port.
+  - rule: pg-hba
+    reason: replication only from journal-pg-b's address, no failover or restore login, the operator CLI from the loopback only.
+  - rule: host-firewall
+    reason: the single ruleset admits 22, 80 and 443 only and forwards only Caddy's published ports.
+  - rule: host-disks
+    reason: no LUKS; the journal keeps its own XFS LV of the values' size and no free extents.
+  - rule: standby-worker
+    reason: one worker reaches the primary as journal-pg and the standby as journal-standby on one host.

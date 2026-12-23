@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_notice_repeat*/ UPDATE public.quota_notice SET repeat_after=NULL WHERE organization_id=$1 AND window_start=$2 AND threshold='stop' AND repeat_after<=now() RETURNING threshold",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "threshold",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "quota_notice",
+            "name": "threshold"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c9c27059fec4adb2f352a8eadb06f3afdc4df84e003e4c08d3b6d4f1ffc82f64"
+}

@@ -1,0 +1,226 @@
+rule_files:
+  - ../alerting/api_billing_mail.yml
+evaluation_interval: 30s
+tests:
+  - name: login failures above 50 a minute alert, summed over instances
+    interval: 30s
+    input_series:
+      - series: 'auth_login_failures_total{job="api",instance="api-1"}'
+        values: '0+15x40'
+      - series: 'auth_login_failures_total{job="api",instance="api-2"}'
+        values: '0+15x40'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: auth_login_failures_high
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "More than 50 failed logins in a minute across the API (possible credential stuffing)"
+  - name: a few failures a minute stay quiet
+    interval: 30s
+    input_series:
+      - series: 'auth_login_failures_total{job="api",instance="api-1"}'
+        values: '0+5x40'
+      - series: 'auth_login_failures_total{job="api",instance="api-2"}'
+        values: '0+5x40'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: auth_login_failures_high
+        exp_alerts: []
+  - name: no login series at all stays quiet
+    interval: 30s
+    input_series:
+      - series: 'up{job="api",instance="api-1"}'
+        values: '1x40'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: auth_login_failures_high
+        exp_alerts: []
+  - name: a mismatch counted by the pass alerts, then clears after 26 h
+    interval: 30m
+    input_series:
+      - series: 'billing_reconcile_mismatches_total{job="api",instance="api-1",kind="changed"}'
+        values: '0x60 2x80'
+    alert_rule_test:
+      - eval_time: 29h
+        alertname: subscription_provider_mismatch
+        exp_alerts: []
+      - eval_time: 32h
+        alertname: subscription_provider_mismatch
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-1, kind: changed}
+            exp_annotations:
+              summary: "The daily billing reconciliation found a subscription that differs from the provider (changed)"
+              runbook_url: docs/operations/runbooks/ledger-provider-mismatch.md
+      - eval_time: 60h
+        alertname: subscription_provider_mismatch
+        exp_alerts: []
+  - name: a counter born already non-zero alerts
+    interval: 30m
+    input_series:
+      - series: 'billing_reconcile_mismatches_total{job="api",instance="api-1",kind="missing"}'
+        values: '_x10 3x80'
+    alert_rule_test:
+      - eval_time: 8h
+        alertname: subscription_provider_mismatch
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-1, kind: missing}
+            exp_annotations:
+              summary: "The daily billing reconciliation found a subscription that differs from the provider (missing)"
+              runbook_url: docs/operations/runbooks/ledger-provider-mismatch.md
+  - name: reconciliation with nothing found and no series stay quiet
+    interval: 30m
+    input_series:
+      - series: 'up{job="api",instance="api-1"}'
+        values: '1x80'
+    alert_rule_test:
+      - eval_time: 24h
+        alertname: subscription_provider_mismatch
+        exp_alerts: []
+  - name: a failed cancel-window letter alerts for an hour
+    interval: 1m
+    input_series:
+      - series: 'email_cancel_window_letters_failed_total{job="api",instance="api-1"}'
+        values: '0x70 1x200'
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: cancel_window_mail_unsent
+        exp_alerts: []
+      - eval_time: 90m
+        alertname: cancel_window_mail_unsent
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-1}
+            exp_annotations:
+              summary: "A cancel-window letter of a deletion was not sent"
+              runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+      - eval_time: 150m
+        alertname: cancel_window_mail_unsent
+        exp_alerts: []
+  - name: a cancel-window counter born non-zero alerts, an absent one is quiet
+    interval: 1m
+    input_series:
+      - series: 'email_cancel_window_letters_failed_total{job="api",instance="api-1"}'
+        values: '_x30 2x120'
+      - series: 'up{job="api",instance="api-2"}'
+        values: '1x150'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: cancel_window_mail_unsent
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: cancel_window_mail_unsent
+        exp_alerts:
+          - exp_labels: {severity: alert, job: api, instance: api-1}
+            exp_annotations:
+              summary: "A cancel-window letter of a deletion was not sent"
+              runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+  - name: a failed background registration write alerts, a quiet counter does not
+    interval: 30s
+    input_series:
+      - series: 'auth_registration_write_failures_total{job="api",instance="api-1",code="overflow"}'
+        values: '0x10 3x30'
+      - series: 'auth_recovery_write_failures_total{job="api",instance="api-1",code="error"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: auth_background_write_failed
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: auth_background_write_failed
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A registration or recovery letter was lost after its 202"
+      - eval_time: 19m
+        alertname: auth_background_write_failed
+        exp_alerts: []
+  - name: a scrape gap on a flat non-zero background write counter does not alert
+    interval: 30s
+    input_series:
+      - series: 'auth_recovery_write_failures_total{job="api",instance="api-1",code="error"}'
+        values: '5x20 _x40 5x120'
+    alert_rule_test:
+      - eval_time: 36m
+        alertname: auth_background_write_failed
+        exp_alerts: []
+      - eval_time: 50m
+        alertname: auth_background_write_failed
+        exp_alerts: []
+  - name: a background write counter at 0 before a gap and non-zero after it counts as born
+    interval: 30s
+    input_series:
+      - series: 'auth_recovery_write_failures_total{job="api",instance="api-1",code="error"}'
+        values: '0x20 _x40 3x120'
+    alert_rule_test:
+      - eval_time: 36m
+        alertname: auth_background_write_failed
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A registration or recovery letter was lost after its 202"
+      - eval_time: 50m
+        alertname: auth_background_write_failed
+        exp_alerts: []
+  # Timeline (1 sample per 30 s): 5 at 0-10 m, gap at 10.5-30 m, 8 from 30.5 m.
+  # At 36 m: the increase window (26, 36] m holds only 8s, so increase = 0;
+  # the value seen at t-W = 26 m is the last one before it, 5 (10 m), and
+  # 8 > 5, so the born term is true from 30.5 m; `for: 2m` is met at 32.5 m.
+  # It turns false once t-W reaches 30.5 m (t = 40.5 m, L = 8): 50 m is quiet.
+  - name: a background write counter that grew during a gap longer than the window alerts, then clears
+    interval: 30s
+    input_series:
+      - series: 'auth_recovery_write_failures_total{job="api",instance="api-1",code="error"}'
+        values: '5x20 _x40 8x120'
+    alert_rule_test:
+      - eval_time: 36m
+        alertname: auth_background_write_failed
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A registration or recovery letter was lost after its 202"
+      - eval_time: 50m
+        alertname: auth_background_write_failed
+        exp_alerts: []
+  - name: a background write counter born at 1 alerts once
+    interval: 30s
+    input_series:
+      - series: 'auth_recovery_write_failures_total{job="api",instance="api-1",code="deadline"}'
+        values: '_x10 1x30'
+      - series: 'auth_recovery_write_failures_total{job="api",instance="api-2",code="error"}'
+        values: '_x10 1x30'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: auth_background_write_failed
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "A registration or recovery letter was lost after its 202"
+      - eval_time: 19m
+        alertname: auth_background_write_failed
+        exp_alerts: []
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-1598, 5 from 1599.
+  # At 1605 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 3170 m t-W = 1610 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'subscription_provider_mismatch: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'billing_reconcile_mismatches_total{job="api",instance="api-1",kind="changed"}'
+        values: '5x30 _x1568 5x1580'
+    alert_rule_test:
+      - {eval_time: 1605m, alertname: subscription_provider_mismatch, exp_alerts: []}
+      - {eval_time: 3170m, alertname: subscription_provider_mismatch, exp_alerts: []}
+  # Timeline (1 sample per minute): 5 at minutes 0-30, gap at 31-98, 5 from 99.
+  # At 105 m: the last value before t-W = 45 m is 5 (minute 30), and 5 <= 5,
+  # so the born term is false; the increase window holds only 5s, increase = 0.
+  # At 170 m t-W = 110 m is past the gap: same answer. The old instant lookup at 45 m
+  # fell into the gap and called the flat counter born again.
+  - name: 'cancel_window_mail_unsent: a scrape gap on a flat series stays quiet'
+    interval: 1m
+    input_series:
+      - series: 'email_cancel_window_letters_failed_total{job="api",instance="api-1"}'
+        values: '5x30 _x68 5x80'
+    alert_rule_test:
+      - {eval_time: 105m, alertname: cancel_window_mail_unsent, exp_alerts: []}
+      - {eval_time: 170m, alertname: cancel_window_mail_unsent, exp_alerts: []}

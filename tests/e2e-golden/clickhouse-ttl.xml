@@ -1,0 +1,10 @@
+<!-- e2e-golden stand only (run.py), never the product: TTL merges stay off
+     across a ClickHouse restart (3-07 S5). The fixtures' dates lie weeks
+     behind the server clock, and `SYSTEM STOP TTL MERGES` does not survive a
+     restart: without this the server drops dirty_days, ingest_checkpoint and
+     staging parts within seconds of starting. -->
+<clickhouse>
+  <merge_tree>
+    <max_number_of_merges_with_ttl_in_pool>0</max_number_of_merges_with_ttl_in_pool>
+  </merge_tree>
+</clickhouse>

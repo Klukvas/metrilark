@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:quota_notice_upgrade_sent*/ SELECT organization_id,window_start FROM public.quota_notice WHERE threshold='upgrade_suggest' AND window_start>now()-interval '62 days'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "quota_notice",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "window_start",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "quota_notice",
+            "name": "window_start"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "84cfb7f21380ce73b49dbbb3285503d345c12b4867342412b7659ffa6e299819"
+}

@@ -1,0 +1,31 @@
+[package]
+name = "metrilark-metering"
+description = "Metrilark metering module"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# 3-07 e2e crash injections (`crash`); never in a release build.
+test-hooks = []
+
+[dependencies]
+chrono = { workspace = true, features = ["clock", "serde"] }
+metrics.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx = { workspace = true, features = ["macros", "chrono", "uuid", "json"] }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+tracing.workspace = true
+uuid = { workspace = true, features = ["serde", "v4"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util"] }
+uuid = { workspace = true, features = ["v4", "serde"] }
+
+[lints]
+workspace = true

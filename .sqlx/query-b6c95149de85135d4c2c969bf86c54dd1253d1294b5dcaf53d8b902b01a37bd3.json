@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:restore_project_agg_floor*/ UPDATE public.project SET agg_floor_date=$2 WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b6c95149de85135d4c2c969bf86c54dd1253d1294b5dcaf53d8b902b01a37bd3"
+}

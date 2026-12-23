@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ingest_outcome_report*/ SELECT public.ingest_outcome_report($1,$2::public.ingest_outcome_hourly_input[],$3::public.ingest_outcome_last_input[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "IngestOutcomeHourlyInputArray",
+        "IngestOutcomeLastInputArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "795dc6cda40c954f1e90517632141c8496aa54fea64eb34efbeb5a3db8a17f30"
+}

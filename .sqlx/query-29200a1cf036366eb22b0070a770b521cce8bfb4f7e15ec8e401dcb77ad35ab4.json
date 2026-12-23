@@ -1,0 +1,160 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_session_view*/ SELECT public.auth_session.public_id,public.auth_session.user_id,public.auth_session.created_at,public.auth_session.idle_expires_at,public.auth_session.absolute_expires_at,public.auth_session.reauth_at,public.user.email,public.user.name,public.user.created_at AS user_created_at,public.user.authz_version,public.user.trial_used_at,public.user.email_change_seq FROM public.auth_session JOIN public.user ON public.user.id=public.auth_session.user_id LEFT JOIN public.registry_hold ON public.registry_hold.user_id=public.user.id AND public.registry_hold.kind='user' AND public.registry_hold.confirmed_at IS NULL AND public.registry_hold.voided_at IS NULL WHERE public.auth_session.id_hash=$1 AND public.auth_session.revoked_at IS NULL AND public.auth_session.idle_expires_at>now() AND public.auth_session.absolute_expires_at>now() AND public.user.state='active' AND public.registry_hold.user_id IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "public_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth_session",
+            "name": "public_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth_session",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth_session",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "idle_expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth_session",
+            "name": "idle_expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "absolute_expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth_session",
+            "name": "absolute_expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "reauth_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth_session",
+            "name": "reauth_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "user_created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "authz_version",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "authz_version"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "trial_used_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "trial_used_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "email_change_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "\"user\"",
+            "name": "email_change_seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "29200a1cf036366eb22b0070a770b521cce8bfb4f7e15ec8e401dcb77ad35ab4"
+}

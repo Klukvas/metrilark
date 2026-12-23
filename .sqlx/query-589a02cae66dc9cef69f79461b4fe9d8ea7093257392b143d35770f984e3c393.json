@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:billing_rate_insert*/ INSERT INTO public.billing_rate (organization_id,kind) VALUES ($1,$2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "589a02cae66dc9cef69f79461b4fe9d8ea7093257392b143d35770f984e3c393"
+}

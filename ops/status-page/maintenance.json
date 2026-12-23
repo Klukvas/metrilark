@@ -1,0 +1,4 @@
+{
+  "_comment": "Announced maintenance windows (4-08 S17), edited by the operator when the announcement goes out: start, end and announced_at as RFC 3339 UTC with Z, summary is public text (no customer data). The SLO report excludes a window only if announced >= 72 h ahead, inside 01:00-05:00 UTC, at most two windows and 60 min a month.",
+  "windows": []
+}

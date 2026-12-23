@@ -1,0 +1,47 @@
+{
+  "screen": "1-06",
+  "schema": "BackendKeyList",
+  "cases": [
+    {
+      "operation": "listBackendKeys",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "items": [
+          {
+            "browser_use_seen_at": null,
+            "created_at": "2026-11-11T08:00:00Z",
+            "created_by": {
+              "kind": "user",
+              "name": "Владелец демо",
+              "user_deleted": false,
+              "user_id": "usr_01j3tw4000e00800000000001a"
+            },
+            "display_suffix": "DEMO",
+            "environment": "production",
+            "expires_at": null,
+            "id": "key_01j3tw4000e00800000000001c",
+            "last_used_at": null,
+            "name": "worker",
+            "prefix": "mlk_prod_sk_",
+            "revoked_at": null,
+            "scopes": [
+              "ingest:write"
+            ],
+            "unused_90d": false
+          }
+        ]
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "id": "backend-keys-active",
+      "title": "Sanitized API response: listBackendKeys"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+-- Removes the row_security setting of the journal SECURITY DEFINER functions.
+ALTER FUNCTION journal.cleanup_leader_release() RESET row_security;
+ALTER FUNCTION journal.cleanup_leader_try() RESET row_security;
+ALTER FUNCTION journal.commit_processing(uuid, uuid, integer, xid8, bigint, xid8, bigint, timestamp with time zone, timestamp with time zone, bigint, xid8, uuid, jsonb) RESET row_security;
+ALTER FUNCTION journal.db_size() RESET row_security;
+ALTER FUNCTION journal.install_generation_bounds(integer) RESET row_security;
+ALTER FUNCTION journal.key_stats(timestamp with time zone, timestamp with time zone) RESET row_security;
+ALTER FUNCTION journal.lifecycle_leader_try() RESET row_security;
+ALTER FUNCTION journal.privacy_close(text) RESET row_security;
+ALTER FUNCTION journal.privacy_reopen(text) RESET row_security;
+ALTER FUNCTION journal.processing_leader_try() RESET row_security;
+ALTER FUNCTION journal.publish_generation(integer, uuid) RESET row_security;
+ALTER FUNCTION journal.quota_usage_hourly(timestamp with time zone, timestamp with time zone, uuid) RESET row_security;
+ALTER FUNCTION journal.readback_append(uuid, bytea, text, text, uuid, text, uuid, bytea, pg_lsn, pg_lsn) RESET row_security;
+ALTER FUNCTION journal.readback_capture(uuid, oid, oid) RESET row_security;
+ALTER FUNCTION journal.readback_export(uuid, text) RESET row_security;
+ALTER FUNCTION journal.readback_reader_state(timestamp with time zone, text) RESET row_security;
+ALTER FUNCTION journal.readback_sql_witness(uuid) RESET row_security;
+ALTER FUNCTION journal.readback_writer_horizon(timestamp with time zone) RESET row_security;
+ALTER FUNCTION journal.register_candidate(integer, uuid, uuid, text, uuid, uuid) RESET row_security;
+ALTER FUNCTION journal.reserve_generation(integer, uuid, uuid, uuid, jsonb) RESET row_security;
+ALTER FUNCTION journal.sampler_leader_try() RESET row_security;
+ALTER FUNCTION journal.standby_flush_lsn() RESET row_security;

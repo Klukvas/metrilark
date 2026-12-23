@@ -1,0 +1,112 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:usage_open_hour_rows*/ SELECT organization_id,environment_id,env_kind,source_class,bill_class,tariff_rules_version,hour_utc,units FROM public.usage_open WHERE hour_utc=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "usage_open",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "environment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "usage_open",
+            "name": "environment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "env_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "usage_open",
+            "name": "env_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "source_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "usage_open",
+            "name": "source_class"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "bill_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "usage_open",
+            "name": "bill_class"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "tariff_rules_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "usage_open",
+            "name": "tariff_rules_version"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "hour_utc",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "usage_open",
+            "name": "hour_utc"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "units",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "usage_open",
+            "name": "units"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "cbd7c407d88f1ea2a217250a86309fba47ee6194bf87e8355d0fa1c312cd8d3f"
+}

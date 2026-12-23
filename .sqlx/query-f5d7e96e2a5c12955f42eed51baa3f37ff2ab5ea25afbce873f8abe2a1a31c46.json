@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_clock*/ SELECT now() AS server_now, (now() AT TIME ZONE $1)::date AS local_date, (((now() AT TIME ZONE $1)::date + 1)::timestamp AT TIME ZONE $1) AS next_midnight",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "local_date",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "next_midnight",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "f5d7e96e2a5c12955f42eed51baa3f37ff2ab5ea25afbce873f8abe2a1a31c46"
+}

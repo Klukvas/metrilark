@@ -1,0 +1,818 @@
+{
+  "version": 1,
+  "functions": {
+    "organization_trial_version": {
+      "source_sha256": "8de339fca0d9e6a1e4cbedceac1c27b7aa2cd488e8f2f6610c210734f868d9ea",
+      "relations": [
+        "plan",
+        "plan_version"
+      ],
+      "sensitive_access": []
+    },
+    "project_materialize_timezone": {
+      "source_sha256": "f3a257ca2bd81adfbb1dcad3217c8e30d95b407ffbef46cb2a4ae3b9e02dddfc",
+      "relations": [],
+      "sensitive_access": []
+    },
+    "backend_key_touch": {
+      "source_sha256": "a8cc2f1e1b92d15cb0cc810a7682245d31312981ccec0815f79c9caf0217bbbc",
+      "relations": [
+        "backend_key"
+      ],
+      "sensitive_access": []
+    },
+    "deletion_registry_insert": {
+      "source_sha256": "8630c2740bf8a083a3d0cc70d69f11bef73f01f37d65a73a6c44455f8a92108d",
+      "relations": [
+        "deletion_registry",
+        "deletion_registry_seq",
+        "registry_copy_outbox"
+      ],
+      "sensitive_access": []
+    },
+    "registration_request_expire": {
+      "source_sha256": "bb8b5782b3c52edc0ff0b5c41e4da3d6f2946f5f3a39a4f7e1bee76987de67aa",
+      "relations": [
+        "notification_outbox",
+        "registration_request"
+      ],
+      "sensitive_access": [
+        "registration_request.email:write_null",
+        "registration_request.email_canonical:write_null",
+        "notification_outbox.recipient:write_null"
+      ]
+    },
+    "registry_flag_mail": {
+      "source_sha256": "3bc946af7e16ab1038171862acf3a7c6f02c02cc22c5f574701278fe6025a917",
+      "relations": [
+        "membership",
+        "notification_outbox",
+        "project"
+      ],
+      "sensitive_access": []
+    },
+    "notification_outbox_terminal_guard": {
+      "source_sha256": "f4d7cdd88f6f68964b5f47d6fc1125ea86c3fd8d32b7ae99e06ca21e3a755159",
+      "relations": [],
+      "sensitive_access": [
+        "notification_outbox.recipient:write_null"
+      ]
+    },
+    "property_key_deleted_guard": {
+      "source_sha256": "ff7cb490cb5a019af0d8ae6c83968bfc3979afaa543479a6cd9e049ed79ceb22",
+      "relations": [],
+      "sensitive_access": []
+    },
+    "usage_adjustment_ledger_writer_late_only": {
+      "source_sha256": "82f598fae3312c5c2963c85f50a9c1d3012ff2e64f45cfcc54e1577d7aff6ffc",
+      "relations": [],
+      "sensitive_access": []
+    },
+    "membership_owner_serialize": {
+      "source_sha256": "21f0683ab8ca90d1f8e8832025d971991c1b41c8ae6e6bf05c80163ed6976fdb",
+      "relations": [
+        "organization"
+      ],
+      "sensitive_access": []
+    },
+    "membership_owner_check": {
+      "source_sha256": "c05f9dc433621b10cc41d127fa792da5e6108a42ac88d8ff69f14e25d5693b52",
+      "relations": [
+        "deletion_registry",
+        "maintenance_pause",
+        "membership",
+        "operator_event",
+        "organization",
+        "user"
+      ],
+      "sensitive_access": [
+        "user.email:read_predicate",
+        "user.email_canonical:read_predicate",
+        "user.name:read_predicate"
+      ]
+    },
+    "lifecycle_apply": {
+      "source_sha256": "25df56fa0f2720bdafbacf48515fdd0b2905fa7f96c6d2d121aecb9dd544ea68",
+      "relations": [
+        "deletion_job",
+        "lifecycle_event",
+        "lifecycle_seq",
+        "project",
+        "registry_copy_outbox"
+      ],
+      "sensitive_access": []
+    },
+    "lifecycle_schedule": {
+      "source_sha256": "8a8fafda70e3b764927d5d6720ecdb8253127797bb2159de81ab0b9dd201b37c",
+      "relations": [
+        "checkout",
+        "deletion_job",
+        "lifecycle_apply",
+        "lifecycle_schedule_effects",
+        "membership",
+        "notification_outbox",
+        "organization",
+        "organization_billing_state",
+        "project",
+        "provider_outbox",
+        "registry_hold",
+        "subscription",
+        "user"
+      ],
+      "sensitive_access": [
+        "provider_outbox.provider_ref:write_value",
+        "subscription.provider_ref:read_projection"
+      ]
+    },
+    "lifecycle_cancel": {
+      "source_sha256": "5aa5f46961952eff75c8716c17ef29fef66985302256478691556a100e4a09ba",
+      "relations": [
+        "deletion_job",
+        "lifecycle_apply",
+        "lifecycle_cancel_effects",
+        "membership",
+        "organization",
+        "project",
+        "user"
+      ],
+      "sensitive_access": []
+    },
+    "lifecycle_cancel_failed": {
+      "source_sha256": "809cc601783be4f0e21effc37176f14c0517f3367d448d6ee3258160da9aa4e3",
+      "relations": [
+        "deletion_job",
+        "membership",
+        "organization"
+      ],
+      "sensitive_access": []
+    },
+    "account_delete_core": {
+      "source_sha256": "cdd36c3c203a15708d9495db68efb2faefaf276d51e28a69221f9e9e1dc86c39",
+      "relations": [
+        "account_delete_guard",
+        "account_event",
+        "audit_event",
+        "auth_session",
+        "authenticator",
+        "deletion_registry_insert",
+        "export",
+        "lifecycle_apply",
+        "membership",
+        "notification_outbox",
+        "one_time_token",
+        "user"
+      ],
+      "sensitive_access": [
+        "export.enc_identity:write_null",
+        "user.email:write_null",
+        "user.email_canonical:write_null",
+        "user.name:write_null"
+      ]
+    },
+    "account_delete_request": {
+      "source_sha256": "1a6f4006d5a90ca0ecf6660bfc3d4d19be13cc906c0f820517d4f3fc724ad4bc",
+      "relations": [
+        "account_delete_core"
+      ],
+      "sensitive_access": []
+    },
+    "lifecycle_schedule_effects": {
+      "source_sha256": "856ede86c9ce0eff30ef69faa6c63200f3d9974e86f2ce6f8ae51822a8ed84ea",
+      "relations": [
+        "audit_event",
+        "backend_key",
+        "deletion_job",
+        "environment",
+        "membership",
+        "organization",
+        "project",
+        "public_identifier",
+        "user"
+      ],
+      "sensitive_access": []
+    },
+    "lifecycle_cancel_effects": {
+      "source_sha256": "49d3c753cb7964dfa6083dd2b360598bf585b187c1a4fd0b3109e5ab60f64b7b",
+      "relations": [
+        "audit_event",
+        "backend_key",
+        "deletion_job",
+        "environment",
+        "membership",
+        "organization",
+        "project",
+        "public_identifier",
+        "user"
+      ],
+      "sensitive_access": []
+    },
+    "account_delete_guard": {
+      "source_sha256": "886e275243f04622908b9fec600cd0e60c721ec219cda73a8baf8810c7c15698",
+      "relations": [
+        "membership",
+        "organization"
+      ],
+      "sensitive_access": []
+    },
+    "property_keys_delete_request": {
+      "source_sha256": "82c8f2f28e3c6e1c7495ed54b6504963c23552713b23b25192785a7a40a80e7a",
+      "relations": [
+        "audit_event",
+        "deletion_job",
+        "deletion_registry",
+        "deletion_registry_insert",
+        "export",
+        "lifecycle_seq",
+        "membership",
+        "organization",
+        "project",
+        "project_settings",
+        "property_key_registry",
+        "registry_hold"
+      ],
+      "sensitive_access": [
+        "export.enc_identity:write_null"
+      ]
+    },
+    "quota_seed": {
+      "source_sha256": "454cd82d3edf8d3f4047ed496bf705c29b5d3c5b4a17e87adfa1dae6e343392d",
+      "relations": [
+        "environment",
+        "ledger_cursor",
+        "organization_plan_view",
+        "project",
+        "usage_adjustment",
+        "usage_ledger",
+        "usage_open"
+      ],
+      "sensitive_access": []
+    },
+    "quota_state_upsert": {
+      "source_sha256": "237bc672335b3d8418cda92a2c46a2bbc9a2754ec0ba03e23af673097f878496",
+      "relations": [
+        "organization",
+        "organization_billing_state",
+        "organization_plan_view",
+        "plan_version",
+        "project",
+        "quota_mirror_flush",
+        "quota_state",
+        "quota_state_input",
+        "quota_state_project",
+        "quota_state_project_input"
+      ],
+      "sensitive_access": []
+    },
+    "quota_anomaly_report": {
+      "source_sha256": "d3bed0ee33e834d4250f98f478f714889bc4b3cc6a408355267d6ab14574365b",
+      "relations": [
+        "organization",
+        "project",
+        "quota_anomaly"
+      ],
+      "sensitive_access": []
+    },
+    "salt_leader_try": {
+      "source_sha256": "4e9c8b8d37bde02b456bc4f50323dca4b0feecf6a6b955b0bbeeb73429a2dda4",
+      "relations": [],
+      "sensitive_access": []
+    },
+    "salt_leader_release": {
+      "source_sha256": "734adb3f8f709f037746e04d9f2629c5770496b595de3e78d85b8749a7e8e259",
+      "relations": [],
+      "sensitive_access": []
+    },
+    "diagnostic_token_lookup": {
+      "source_sha256": "329876f4117fd502bfc9d400e1734cdf221cfd7b9e262d2b5654b483c2813e48",
+      "relations": [
+        "diagnostic_token"
+      ],
+      "sensitive_access": [
+        "diagnostic_token.token_hash:read_predicate"
+      ]
+    },
+    "diagnostic_token_reserve": {
+      "source_sha256": "160be8587007351e1b03ea14d902287682839013f44ebbb9ce724bc006997286",
+      "relations": [
+        "diagnostic_token"
+      ],
+      "sensitive_access": []
+    },
+    "diagnostic_token_outcome": {
+      "source_sha256": "a8bc4971eb758ff2193a0901fd12c6225b9227f91cae94e250dbd3ffa0e70580",
+      "relations": [
+        "diagnostic_token"
+      ],
+      "sensitive_access": []
+    },
+    "ingest_outcome_report": {
+      "source_sha256": "929ec7c061de8c7479076f22645fbf08c1a380751fe3cf825f68d578c85de2be",
+      "relations": [
+        "environment",
+        "ingest_last",
+        "ingest_outcome_flush",
+        "ingest_outcome_hourly",
+        "ingest_outcome_hourly_input",
+        "ingest_outcome_last_input",
+        "organization",
+        "project"
+      ],
+      "sensitive_access": []
+    },
+    "sdk_seen_report": {
+      "source_sha256": "801764c7c7104a6b133b2ac6e65ec2452c6167ec80916702e8e45545539e032c",
+      "relations": [
+        "environment",
+        "organization",
+        "project",
+        "sdk_release",
+        "sdk_seen_flush",
+        "sdk_seen_input",
+        "sdk_version_seen"
+      ],
+      "sensitive_access": []
+    },
+    "export_keys_left": {
+      "source_sha256": "75fe29ec8569c332c412b111ded48eea0fc412a98aa02420fc56d7aa188f8f2c",
+      "relations": [
+        "deletion_job",
+        "export"
+      ],
+      "sensitive_access": [
+        "export.enc_identity:read_projection"
+      ]
+    },
+    "backend_key_metadata_cleared": {
+      "source_sha256": "33cfc4a93fbb28a0063920ce86e7ec5d7e52c4f31e2feaed84afc076e14177d2",
+      "relations": [
+        "backend_key",
+        "deletion_job",
+        "environment",
+        "project"
+      ],
+      "sensitive_access": []
+    },
+    "invitation_mail_purge": {
+      "source_sha256": "428cb8971d0487967d764ef317e5c4cdd6139db1414a90591e5e79a326b71d59",
+      "relations": [
+        "deletion_job",
+        "invitation",
+        "notification_outbox",
+        "one_time_token"
+      ],
+      "sensitive_access": []
+    },
+    "ledger_recovery_seal": {
+      "source_sha256": "5afe2f524f4fbff68b50cd48d488c26df4178654ad98627af135987456591297",
+      "relations": [
+        "ledger_cursor",
+        "ledger_ordinary_seal",
+        "ledger_ordinary_seal_violation"
+      ],
+      "sensitive_access": [
+        "ledger_cursor.ordinary_certificate_id:read_projection",
+        "ledger_ordinary_seal.activation_id:read_predicate",
+        "ledger_ordinary_seal.certificate_id:read_predicate",
+        "ledger_ordinary_seal.certificate_id:read_projection",
+        "ledger_ordinary_seal.cursor_seq:read_predicate",
+        "ledger_ordinary_seal.cursor_seq:read_projection",
+        "ledger_ordinary_seal.cursor_txid:read_predicate",
+        "ledger_ordinary_seal.cursor_txid:read_projection",
+        "ledger_ordinary_seal.dataset_id:read_predicate",
+        "ledger_ordinary_seal.epoch:read_predicate",
+        "ledger_ordinary_seal.input_sha256:read_projection",
+        "ledger_ordinary_seal.journal_exposure_continuity_id:read_projection",
+        "ledger_ordinary_seal.journal_exposure_floor_p:read_predicate",
+        "ledger_ordinary_seal.journal_exposure_floor_p:read_projection",
+        "ledger_ordinary_seal.journal_exposure_state:read_predicate",
+        "ledger_ordinary_seal.ordinary_until:read_predicate",
+        "ledger_ordinary_seal.ordinary_until:read_projection",
+        "ledger_ordinary_seal.processed_until:read_projection",
+        "ledger_ordinary_seal.proof_version:read_predicate",
+        "ledger_ordinary_seal_violation.certificate_id:read_predicate"
+      ]
+    },
+    "ledger_record_ordinary_seal": {
+      "source_sha256": "2eb90eec610e2bd1a3fc2756a27bc89f3f171d7c183161fd3991332dc9b78703",
+      "relations": [
+        "ledger_cursor",
+        "ledger_ordinary_seal",
+        "ledger_ordinary_seal_violation",
+        "usage_adjustment"
+      ],
+      "sensitive_access": [
+        "ledger_cursor.ordinary_certificate_id:write_value",
+        "ledger_ordinary_seal.activation_id:write_value",
+        "ledger_ordinary_seal.anchor_t_k:write_value",
+        "ledger_ordinary_seal.anchor_x_k:write_value",
+        "ledger_ordinary_seal.certificate_id:read_predicate",
+        "ledger_ordinary_seal.certificate_id:write_value",
+        "ledger_ordinary_seal.cursor_seq:write_value",
+        "ledger_ordinary_seal.cursor_txid:write_value",
+        "ledger_ordinary_seal.dataset_id:write_value",
+        "ledger_ordinary_seal.epoch:write_value",
+        "ledger_ordinary_seal.input_sha256:write_value",
+        "ledger_ordinary_seal.journal_cycle_id:write_value",
+        "ledger_ordinary_seal.journal_exposure_continuity_id:write_value",
+        "ledger_ordinary_seal.journal_exposure_cycle_id:write_value",
+        "ledger_ordinary_seal.journal_exposure_floor_p:write_value",
+        "ledger_ordinary_seal.journal_exposure_sha256:write_value",
+        "ledger_ordinary_seal.journal_exposure_state:write_value",
+        "ledger_ordinary_seal.observed_h:write_value",
+        "ledger_ordinary_seal.ordinary_until:read_predicate",
+        "ledger_ordinary_seal.ordinary_until:write_value",
+        "ledger_ordinary_seal.processed_until:write_value",
+        "ledger_ordinary_seal.proof_version:write_value",
+        "ledger_ordinary_seal_violation.adjustment_id:read_predicate",
+        "ledger_ordinary_seal_violation.adjustment_id:read_projection",
+        "ledger_ordinary_seal_violation.adjustment_id:write_value",
+        "ledger_ordinary_seal_violation.at:write_value",
+        "ledger_ordinary_seal_violation.certificate_id:read_predicate",
+        "ledger_ordinary_seal_violation.certificate_id:read_projection",
+        "ledger_ordinary_seal_violation.certificate_id:read_returning",
+        "ledger_ordinary_seal_violation.certificate_id:write_value"
+      ]
+    },
+    "ledger_set_epoch": {
+      "source_sha256": "3d7e4ec4ca0ce4afbc1e6a75217d87c502fec9f588ae2a0083374e045fbd4403",
+      "relations": [
+        "ledger_cursor",
+        "ledger_rebase_operation",
+        "operator_event",
+        "usage_adjustment",
+        "usage_ledger",
+        "usage_open"
+      ],
+      "sensitive_access": [
+        "ledger_cursor.ordinary_certificate_id:read_projection",
+        "ledger_cursor.ordinary_rebase_operation_id:write_value",
+        "ledger_rebase_operation.input_sha256:write_value",
+        "ledger_rebase_operation.receipt_id:write_value",
+        "ledger_rebase_operation.receipt_sha256:write_value"
+      ]
+    },
+    "ledger_cursor_bootstrap": {
+      "source_sha256": "097a743c1059037d36fdab0645733063e25d1ee40581712f69a817b6ed102c91",
+      "relations": [
+        "ledger_cursor",
+        "ledger_ordinary_seal",
+        "ledger_rebase_operation",
+        "usage_adjustment",
+        "usage_ledger",
+        "usage_open"
+      ],
+      "sensitive_access": []
+    },
+    "ledger_restore_gap": {
+      "source_sha256": "c0c0c9865088ea3fa8fbaccd00eed95c71bdbc5865616246a7d0115c50f81f61",
+      "relations": [
+        "environment",
+        "ledger_cursor",
+        "ledger_ordinary_seal",
+        "ledger_ordinary_seal_violation",
+        "ledger_rebase_operation",
+        "ledger_restore_gap_operation",
+        "maintenance_pause",
+        "operator_event",
+        "plan_version",
+        "project",
+        "usage_adjustment",
+        "usage_ledger",
+        "usage_open"
+      ],
+      "sensitive_access": [
+        "ledger_ordinary_seal.certificate_id:read_predicate",
+        "ledger_ordinary_seal_violation.certificate_id:read_predicate",
+        "ledger_restore_gap_operation.actuals_receipt_id:write_value",
+        "ledger_restore_gap_operation.actuals_sha256:write_value",
+        "ledger_restore_gap_operation.exposure_sha256:write_value",
+        "ledger_restore_gap_operation.exposure_source_id:write_value",
+        "ledger_restore_gap_operation.input_sha256:write_value",
+        "ledger_restore_gap_operation.ordinary_certificate_id:write_value",
+        "ledger_restore_gap_operation.source_receipt_id:write_value",
+        "ledger_restore_gap_operation.source_sha256:write_value",
+        "usage_adjustment.ref:write_value"
+      ]
+    },
+    "ledger_archive_load": {
+      "source_sha256": "30644e146502d3dcf739cffe419962a801e063af47d388b6ac18a92cd66ca917",
+      "relations": [
+        "deletion_registry",
+        "environment",
+        "ledger_cursor",
+        "ledger_gap",
+        "maintenance_pause",
+        "operator_event",
+        "organization",
+        "plan_version",
+        "project",
+        "registry_hold",
+        "usage_ledger",
+        "usage_open"
+      ],
+      "sensitive_access": [
+        "ledger_cursor.ordinary_certificate_id:read_projection",
+        "ledger_cursor.ordinary_rebase_operation_id:read_projection"
+      ]
+    },
+    "ledger_expire": {
+      "source_sha256": "ea3ad5e1cfe7ea5edaaf23ae0e8539b920bf1436ab87884b4dda4f2717753107",
+      "relations": [
+        "ledger_cursor",
+        "ledger_gap",
+        "ledger_ordinary_seal",
+        "ledger_ordinary_seal_violation",
+        "ledger_restore_gap_operation",
+        "maintenance_pause",
+        "operator_event",
+        "organization",
+        "plan_version",
+        "plan_window_credit",
+        "subscription",
+        "usage_adjustment",
+        "usage_ledger",
+        "usage_open"
+      ],
+      "sensitive_access": [
+        "ledger_cursor.ordinary_certificate_id:read_projection",
+        "ledger_ordinary_seal.certificate_id:read_predicate",
+        "ledger_ordinary_seal_violation.adjustment_id:read_predicate",
+        "ledger_ordinary_seal_violation.certificate_id:read_predicate",
+        "subscription.provider_ref:read_predicate",
+        "subscription.provider_ref:write_null"
+      ]
+    },
+    "usage_adjustment_insert": {
+      "source_sha256": "f7a07e4928186b434221156fb2cc32d17bfcd87114d6e49ddf498b3194a590c5",
+      "relations": [
+        "environment",
+        "operator_event",
+        "project",
+        "usage_adjustment"
+      ],
+      "sensitive_access": [
+        "usage_adjustment.ref:write_value"
+      ]
+    },
+    "lifecycle_subscription_resumed": {
+      "source_sha256": "9864b5d98ff5cda55a02718f2eaf43804264230b7671f02989d1bc26dc378bd7",
+      "relations": [
+        "deletion_job",
+        "organization"
+      ],
+      "sensitive_access": []
+    },
+    "export_open": {
+      "source_sha256": "cec1f2ce2b9f715096085de648dc289c13ca5a62cb7085db4f68e03914cc108d",
+      "relations": [
+        "export",
+        "membership",
+        "registry_hold"
+      ],
+      "sensitive_access": [
+        "export.enc_identity:read_projection"
+      ]
+    },
+    "lifecycle_fence_effects": {
+      "source_sha256": "5b7318239a6233273d4a4b5dc5762f32f5589c10ee7a3089172108235a37ad07",
+      "relations": [
+        "audit_event",
+        "backend_key",
+        "deletion_job",
+        "deletion_registry_insert",
+        "environment",
+        "membership",
+        "organization",
+        "project",
+        "provider_outbox",
+        "public_identifier",
+        "subscription"
+      ],
+      "sensitive_access": [
+        "provider_outbox.provider_ref:write_value",
+        "subscription.provider_ref:read_projection"
+      ]
+    },
+    "lifecycle_fence": {
+      "source_sha256": "aab502e2012d2c453d6dc790d359fd5c7ae385a3e056b84fe4ea3875e2793e96",
+      "relations": [
+        "deletion_job",
+        "lifecycle_fence_effects",
+        "membership",
+        "organization",
+        "project",
+        "registry_hold",
+        "subscription"
+      ],
+      "sensitive_access": []
+    },
+    "lifecycle_cancel_from_copy": {
+      "source_sha256": "6e44da207e8b45d8ab48a299695e60badf3149fab4abbb7cb7ba040e3a014d17",
+      "relations": [
+        "audit_event",
+        "backend_key",
+        "deletion_job",
+        "environment",
+        "lifecycle_event",
+        "membership",
+        "organization",
+        "project",
+        "provider_outbox",
+        "public_identifier",
+        "subscription",
+        "user"
+      ],
+      "sensitive_access": [
+        "provider_outbox.provider_ref:write_value",
+        "subscription.provider_ref:read_projection"
+      ]
+    },
+    "lifecycle_cancel_operator": {
+      "source_sha256": "8cb132fecdb38f15b70954ae2fa714daa9a667c212714be9efb5fff182feab36",
+      "relations": [
+        "audit_event",
+        "backend_key",
+        "deletion_job",
+        "environment",
+        "lifecycle_apply",
+        "membership",
+        "operator_event",
+        "organization",
+        "project",
+        "provider_outbox",
+        "public_identifier",
+        "subscription",
+        "user"
+      ],
+      "sensitive_access": [
+        "provider_outbox.provider_ref:write_value",
+        "subscription.provider_ref:read_projection"
+      ]
+    },
+    "lifecycle_fence_break_glass": {
+      "source_sha256": "9e9467a0da71581992f2ada1bd91fa387a2bf215e73cf4121ea72e3434d27db4",
+      "relations": [
+        "audit_event",
+        "deletion_job",
+        "deletion_registry",
+        "lifecycle_fence_effects",
+        "membership",
+        "operator_event",
+        "organization",
+        "project",
+        "registry_hold",
+        "subscription"
+      ],
+      "sensitive_access": []
+    },
+    "lifecycle_advance": {
+      "source_sha256": "a5ca3a38029e3c8d766e09e07f97fd2596d3ed3684eec481172b6147ffaa6ebb",
+      "relations": [
+        "audit_event",
+        "deletion_job",
+        "lifecycle_apply",
+        "notification_outbox",
+        "organization",
+        "project",
+        "user"
+      ],
+      "sensitive_access": []
+    },
+    "salt_restore_check": {
+      "source_sha256": "c8b036fd16a682c1be55b4497795e7214e79df8830972793f0ce9d58d870f61c",
+      "relations": [
+        "visitor_salt"
+      ],
+      "sensitive_access": []
+    },
+    "export_keys_shred": {
+      "source_sha256": "f509e52d298aae4c275138dcc2475f6140f0f442d4f9c8155211b329fdfb4634",
+      "relations": [
+        "deletion_registry",
+        "export",
+        "organization",
+        "project"
+      ],
+      "sensitive_access": [
+        "export.enc_identity:write_null"
+      ]
+    },
+    "account_delete_reapply": {
+      "source_sha256": "1ecb67be7850f65a2ed48f70a3cfc87b8eaf59b16ad6c193b95f8626da941b69",
+      "relations": [
+        "account_delete_core"
+      ],
+      "sensitive_access": []
+    },
+    "restore_notify": {
+      "source_sha256": "1e9428d55469de6c67d85c18ce65356ae169d4d3923a02369ae6bc2601a2d2b9",
+      "relations": [
+        "membership",
+        "notification_outbox",
+        "organization",
+        "registry_hold",
+        "user"
+      ],
+      "sensitive_access": []
+    },
+    "deletion_registry_restore": {
+      "source_sha256": "82b31ac7bec9f1b40ce30f90bd7ec7ee38d92b79fc3489d73891717d924373e2",
+      "relations": [
+        "account_delete_core",
+        "backend_key",
+        "deletion_job",
+        "deletion_registry",
+        "deletion_registry_seq",
+        "environment",
+        "lifecycle_seq",
+        "membership",
+        "operator_event",
+        "organization",
+        "project",
+        "project_settings",
+        "property_key_registry",
+        "public_identifier",
+        "user"
+      ],
+      "sensitive_access": []
+    },
+    "lifecycle_reconcile_apply": {
+      "source_sha256": "3b4c8ba9a6fd64e11b244af59a116b6a6f1465767cae733df1ade936a32d8a24",
+      "relations": [
+        "audit_event",
+        "backend_key",
+        "deletion_job",
+        "environment",
+        "lifecycle_event",
+        "lifecycle_seq",
+        "membership",
+        "notification_outbox",
+        "organization",
+        "project",
+        "provider_outbox",
+        "public_identifier",
+        "subscription",
+        "user"
+      ],
+      "sensitive_access": [
+        "provider_outbox.provider_ref:write_value",
+        "subscription.provider_ref:read_projection"
+      ]
+    },
+    "registry_orphan_insert": {
+      "source_sha256": "ade393b074c5f0b5d5bcbddb315d149bdb1b79024fa3d32b95d0be45c478f14e",
+      "relations": [
+        "deletion_registry",
+        "deletion_registry_insert",
+        "operator_event",
+        "project"
+      ],
+      "sensitive_access": []
+    },
+    "deletion_registry_seq_floor": {
+      "source_sha256": "75b7b6c1a0e365e205f67d4da87399d8ba86dd176c6cc7fbf8cdaf966bf8ada7",
+      "relations": [
+        "deletion_registry_seq"
+      ],
+      "sensitive_access": []
+    }
+  },
+  "views": {
+    "ingest_project": {
+      "relations": [
+        "environment",
+        "project",
+        "project_domain",
+        "project_settings",
+        "registry_hold"
+      ],
+      "source_sha256": "b2d818e059fb2ed375971811b7a789a65f6eae13d1631135b1addaa3930efa7b"
+    },
+    "ingest_environment": {
+      "relations": [
+        "environment"
+      ],
+      "source_sha256": "159be1d50cd74a90586f4acfe29ab8d7bfe7d3a874a3d00aac9f6e77b8f2b520"
+    },
+    "organization_billing_state": {
+      "relations": [
+        "organization",
+        "plan_version",
+        "subscription"
+      ],
+      "source_sha256": "f7a277dda051626760a2563ceccc3b5f3a3da692924f122b5aab0bc076dd59e1"
+    },
+    "organization_plan_view": {
+      "relations": [
+        "organization",
+        "plan_version",
+        "plan_window_credit",
+        "project",
+        "project_domain",
+        "registry_hold"
+      ],
+      "source_sha256": "b631126b791fa225774f2afbba69c5423dfe6bb8319579209f6d95ea0669bf46"
+    }
+  },
+  "fail_closed_functions": {}
+}

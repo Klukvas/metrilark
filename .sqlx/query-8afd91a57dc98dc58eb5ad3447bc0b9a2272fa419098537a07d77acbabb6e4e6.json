@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_insert*/ INSERT INTO public.project (organization_id,name,timezone,first_analytic_date) VALUES ($1,$2,$3,$4) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "project",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8afd91a57dc98dc58eb5ad3447bc0b9a2272fa419098537a07d77acbabb6e4e6"
+}

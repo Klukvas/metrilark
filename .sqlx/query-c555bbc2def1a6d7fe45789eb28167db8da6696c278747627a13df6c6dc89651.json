@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:export_downloaded_audit*/ INSERT INTO public.audit_event (organization_id,actor_kind,actor_user_id,action,target_type,target_id) VALUES ($1,'user',$2,'export.downloaded','export',$3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c555bbc2def1a6d7fe45789eb28167db8da6696c278747627a13df6c6dc89651"
+}

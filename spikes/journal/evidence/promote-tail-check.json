@@ -1,0 +1,8 @@
+{
+  "run_id": 1794508416885968000,
+  "version": "180006",
+  "receiver_pid": 19,
+  "process_state": "exited",
+  "oldtail_count_before_promote": "0",
+  "outcome": "PASS"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_public_rotate*/ UPDATE public.public_identifier SET rotated_at=now(),valid_until=now()+interval '24 hours' WHERE environment_id=$1 AND rotated_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2253c3264aec5bdd7d83b707d0eb1af49cbc5093743639ad28f140c13ef2aaeb"
+}

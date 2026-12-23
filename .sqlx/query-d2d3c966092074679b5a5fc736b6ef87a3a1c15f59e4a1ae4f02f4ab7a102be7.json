@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_invitation_insert*/ INSERT INTO public.invitation (organization_id,email,email_canonical,role,invited_by) VALUES ($1,$2,$3,$4,$5) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invitation",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d2d3c966092074679b5a5fc736b6ef87a3a1c15f59e4a1ae4f02f4ab7a102be7"
+}

@@ -1,0 +1,82 @@
+# Alerting rules «Обработка и учёт» and the periodic control-plane tasks of
+# docs/operations/README.md «Алерты» (4-08 S10). Prometheus format: promtool
+# tests them, scripts/ci/alert_rules_convert.py turns them into Grafana rules.
+# The alert name is the id of its row; only rows whose series exist today are
+# here (the rest wait for their metrics, see the S10 report).
+#
+# Event counters are not zero-initialised: a series appears with its first
+# increment, which increase() alone cannot see (it needs two samples). Such a
+# rule reads `increase(x[1h]) > 0 or (x unless (x <= last_over_time(x[1d] offset
+# 1h)))`: growth inside the hour, or a series born inside the hour. The second
+# arm compares the value with the last one seen before the window (a range
+# lookup over a day, so a scrape gap does not hide it): no earlier value, or a
+# larger value now, counts as born; a flat counter after a gap does not. A
+# reset to a value not above the earlier one is missed by this arm. A gap
+# longer than the one-day lookup still trips it. Aggregated rules apply the arm
+# per series inside the sum: `sum(x unless (x <= last_over_time(...))) > 0`.
+groups:
+  - name: processing
+    interval: 30s
+    rules:
+      # ADR-0006 п. 9: transient errors retry the whole packet without limit,
+      # so they show as a watermark that stops. It moves without events too
+      # (README «Свежесть отчётов»). Only the leader sets the gauge and a former
+      # leader keeps its last value, hence max over instances; no series at all
+      # means no instance has led since start.
+      - alert: worker_transient_errors_alert
+        expr: >-
+          (max(processing_processed_until_timestamp_seconds)
+            <= max(processing_processed_until_timestamp_seconds offset 1m))
+          or absent(processing_processed_until_timestamp_seconds)
+        for: 1m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Worker watermark has not advanced for more than 2 min"
+      - alert: worker_transient_errors_page
+        expr: >-
+          (max(processing_processed_until_timestamp_seconds)
+            <= max(processing_processed_until_timestamp_seconds offset 1m))
+          or absent(processing_processed_until_timestamp_seconds)
+        for: 14m
+        labels:
+          severity: page
+        annotations:
+          summary: "Worker watermark has not advanced for more than 15 min"
+          runbook_url: docs/operations/runbooks/clickhouse-unavailable.md
+      # The night verify of agg_day (ADR-0006 п. 6) counts every mismatching day.
+      - alert: agg_day_reconcile_mismatch
+        expr: >-
+          increase(agg_day_verify_mismatch_total[1h]) > 0
+          or (agg_day_verify_mismatch_total unless (agg_day_verify_mismatch_total <= last_over_time(agg_day_verify_mismatch_total[1d] offset 1h)))
+        labels:
+          severity: alert
+        annotations:
+          summary: "Night agg_day verify found a mismatching day"
+  - name: periodic_tasks
+    interval: 30s
+    rules:
+      # Every API instance runs the pass; one at a time holds the task lock and
+      # the others skip, which also stamps the gauge. Per instance, so the one
+      # stuck on the lock still shows. Zero from the start: a pass that never
+      # succeeds reads as an old stamp (4-08 D-6).
+      - alert: quota_mail_job_stale
+        expr: time() - quota_notice_pass_last_success_timestamp_seconds > 900
+        for: 2m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Quota and anomaly letter pass has not succeeded for more than 15 min"
+      # The gauge is already the earliest end of salt coverage over the zones.
+      # Every rotator instance publishes what it last read; one that lost the
+      # database keeps an older, smaller value, so max over instances is the
+      # freshest view. Zero means no zone to cover (decisions.md 4-08 S10).
+      - alert: visitor_salt_next_missing
+        expr: >-
+          max(salt_rotator_next_salt_ready_timestamp_seconds) < time() + 1800
+          and max(salt_rotator_next_salt_ready_timestamp_seconds) > 0
+        for: 1m
+        labels:
+          severity: alert
+        annotations:
+          summary: "Visitor salt for the next local date is missing 30 min before it starts"

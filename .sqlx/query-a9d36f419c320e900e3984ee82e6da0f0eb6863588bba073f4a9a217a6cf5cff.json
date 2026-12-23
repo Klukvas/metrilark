@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_sessions_revoke_others*/ UPDATE public.auth_session SET revoked_at=now(),revoke_reason='user' WHERE user_id=$1 AND public_id<>$2 AND revoked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a9d36f419c320e900e3984ee82e6da0f0eb6863588bba073f4a9a217a6cf5cff"
+}

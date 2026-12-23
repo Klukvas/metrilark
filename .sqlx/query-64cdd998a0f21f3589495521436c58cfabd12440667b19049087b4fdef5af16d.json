@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_purge_quota_state_project*/ DELETE FROM public.quota_state_project WHERE organization_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "64cdd998a0f21f3589495521436c58cfabd12440667b19049087b4fdef5af16d"
+}

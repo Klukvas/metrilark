@@ -1,0 +1,174 @@
+{
+  "rule_source": "adr/0008-retention-backup-restore.md п. 7 «CSV»; threat-model.md (CSV-инъекция)",
+  "$comment": "Ячейки CSV экспорта: column text — текстовое поле (путь, источник, UTM, имя события, значение свойства), number — числовая колонка, которую формирует сервер. expected — ячейка как она записана в файл. Порядок: префикс ' по исходному значению после ведущих пробелов, затем CR и LF → пробел, затем кавычки RFC 4180. Общие fixtures заводит 0-28; 4-06 S1 добавил ведущие пробелы перед TAB и полноширинным символом и мутанты кодировщика в checks/csv_cells.py. Рамка файла (BOM, CRLF, заголовок, имена в zip) — docs/contracts/README.md, «Состав архива экспорта»; по ячейкам пишется тест экспорта csv_cells_match_fixtures (4-06 S10).",
+  "cases": [
+    {
+      "id": "trigger-equals",
+      "title": "Начинается с =",
+      "column": "text",
+      "input": "=HYPERLINK(\"https://evil.example\",\"x\")",
+      "expected": "\"'=HYPERLINK(\"\"https://evil.example\"\",\"\"x\"\")\""
+    },
+    {
+      "id": "trigger-plus",
+      "title": "Начинается с +",
+      "column": "text",
+      "input": "+1+1",
+      "expected": "\"'+1+1\""
+    },
+    {
+      "id": "trigger-minus",
+      "title": "Начинается с -",
+      "column": "text",
+      "input": "-2+3",
+      "expected": "\"'-2+3\""
+    },
+    {
+      "id": "trigger-at",
+      "title": "Начинается с @",
+      "column": "text",
+      "input": "@SUM(A1:A2)",
+      "expected": "\"'@SUM(A1:A2)\""
+    },
+    {
+      "id": "trigger-tab",
+      "title": "Начинается с TAB",
+      "column": "text",
+      "input": "\t=1",
+      "expected": "\"'\t=1\""
+    },
+    {
+      "id": "trigger-cr",
+      "title": "Начинается с CR: префикс, затем CR → пробел",
+      "column": "text",
+      "input": "\r=1",
+      "expected": "\"' =1\""
+    },
+    {
+      "id": "trigger-lf",
+      "title": "Начинается с LF: префикс, затем LF → пробел",
+      "column": "text",
+      "input": "\nabc",
+      "expected": "\"' abc\""
+    },
+    {
+      "id": "trigger-fullwidth-equals",
+      "title": "Полноширинный ＝",
+      "column": "text",
+      "input": "＝1+1",
+      "expected": "\"'＝1+1\""
+    },
+    {
+      "id": "trigger-fullwidth-plus",
+      "title": "Полноширинный ＋",
+      "column": "text",
+      "input": "＋1",
+      "expected": "\"'＋1\""
+    },
+    {
+      "id": "trigger-fullwidth-minus",
+      "title": "Полноширинный －",
+      "column": "text",
+      "input": "－1",
+      "expected": "\"'－1\""
+    },
+    {
+      "id": "trigger-fullwidth-at",
+      "title": "Полноширинный ＠",
+      "column": "text",
+      "input": "＠cmd",
+      "expected": "\"'＠cmd\""
+    },
+    {
+      "id": "leading-spaces",
+      "title": "Ведущие пробелы не прячут формулу; пробелы сохраняются после префикса",
+      "column": "text",
+      "input": "  =1+1",
+      "expected": "\"'  =1+1\""
+    },
+    {
+      "id": "leading-spaces-fullwidth",
+      "title": "Ведущие пробелы перед полноширинным ＠",
+      "column": "text",
+      "input": "  ＠cmd",
+      "expected": "\"'  ＠cmd\""
+    },
+    {
+      "id": "leading-spaces-tab",
+      "title": "Ведущий пробел перед TAB: пробел пропускается, TAB — триггер",
+      "column": "text",
+      "input": " \t=1",
+      "expected": "\"' \t=1\""
+    },
+    {
+      "id": "text-negative",
+      "title": "Отрицательное число в текстовой ячейке (значение свойства) — текст с префиксом",
+      "column": "text",
+      "input": "-5",
+      "expected": "\"'-5\""
+    },
+    {
+      "id": "minus-inside",
+      "title": "Минус не в начале — без префикса",
+      "column": "text",
+      "input": "/sale-2026",
+      "expected": "\"/sale-2026\""
+    },
+    {
+      "id": "inner-newlines",
+      "title": "Внутренние CR и LF — по пробелу на каждый",
+      "column": "text",
+      "input": "a\r\nb\nc",
+      "expected": "\"a  b c\""
+    },
+    {
+      "id": "quote-comma",
+      "title": "Кавычка удваивается, запятая внутри кавычек",
+      "column": "text",
+      "input": "say \"hi\", ok",
+      "expected": "\"say \"\"hi\"\", ok\""
+    },
+    {
+      "id": "cyrillic",
+      "title": "Кириллица без изменений (файл — UTF-8 с BOM)",
+      "column": "text",
+      "input": "Главная / цены",
+      "expected": "\"Главная / цены\""
+    },
+    {
+      "id": "empty",
+      "title": "Пустая строка",
+      "column": "text",
+      "input": "",
+      "expected": "\"\""
+    },
+    {
+      "id": "number-negative-int",
+      "title": "Отрицательное число в числовой колонке сервера — число без кавычек и префикса",
+      "column": "number",
+      "input": -3,
+      "expected": "-3"
+    },
+    {
+      "id": "number-negative-fraction",
+      "title": "Отрицательное изменение доли",
+      "column": "number",
+      "input": -0.0525,
+      "expected": "-0.0525"
+    },
+    {
+      "id": "number-zero",
+      "title": "Ноль",
+      "column": "number",
+      "input": 0,
+      "expected": "0"
+    },
+    {
+      "id": "number-positive",
+      "title": "Положительный счётчик",
+      "column": "number",
+      "input": 1520,
+      "expected": "1520"
+    }
+  ]
+}

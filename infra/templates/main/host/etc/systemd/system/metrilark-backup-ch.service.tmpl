@@ -1,0 +1,14 @@
+# ClickHouse copy and its rotation (4-09 S15c; ADR-0008). Root: it runs docker and reads the key files.
+[Unit]
+Description=Metrilark ClickHouse copy and its rotation
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash ${METRILARK_HOST_DEPLOY_DIR}/host/backup.sh ch
+TimeoutStartSec=4h
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes

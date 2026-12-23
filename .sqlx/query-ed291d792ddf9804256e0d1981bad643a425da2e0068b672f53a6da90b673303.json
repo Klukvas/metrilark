@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_invitation_letters_recent*/ SELECT created_at FROM public.notification_outbox WHERE invitation_id=$1 AND created_at>now()-interval '1 hour' AND state NOT IN ('cancelled','failed') ORDER BY created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notification_outbox",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ed291d792ddf9804256e0d1981bad643a425da2e0068b672f53a6da90b673303"
+}

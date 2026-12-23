@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:salt_rows*/ SELECT timezone,local_date,created_at FROM public.visitor_salt WHERE created_at IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "162eef20c385001f18189432ff3348ddcdfba2f3eb62560e14604e40ee0354cb"
+}

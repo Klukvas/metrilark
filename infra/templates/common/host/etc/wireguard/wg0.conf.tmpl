@@ -1,0 +1,17 @@
+# WireGuard between the two nodes (4-09 S13, ADR-0009); the Hetzner Firewall
+# admits no one else (S3), so the operator works over SSH. The
+# private key never leaves the node: host/apply.sh generates
+# /etc/wireguard/private.key (0600) on first run, and the operator records
+# the public key in values.toml (nodes.<node>.wireguard_public_key).
+# host/apply.sh does not bring wg0 up while a key is PENDING.
+[Interface]
+Address = ${METRILARK_SELF_WIREGUARD_ADDRESS}/32
+ListenPort = ${METRILARK_HOST_WIREGUARD_PORT}
+PostUp = wg set %i private-key /etc/wireguard/private.key
+
+# The other node.
+[Peer]
+PublicKey = ${METRILARK_PEER_WIREGUARD_PUBLIC_KEY}
+Endpoint = ${METRILARK_PEER_PUBLIC_IPV4}:${METRILARK_HOST_WIREGUARD_PORT}
+AllowedIPs = ${METRILARK_PEER_WIREGUARD_ADDRESS}/32
+PersistentKeepalive = 25

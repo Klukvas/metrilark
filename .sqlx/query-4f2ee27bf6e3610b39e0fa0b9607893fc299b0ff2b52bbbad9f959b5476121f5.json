@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:mail_invitation_park*/ UPDATE public.notification_outbox SET state='deferred',attempts=attempts-1 WHERE id=$1 AND state='sending' AND attempts=$2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4f2ee27bf6e3610b39e0fa0b9607893fc299b0ff2b52bbbad9f959b5476121f5"
+}

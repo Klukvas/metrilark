@@ -1,0 +1,152 @@
+{
+  "screen": "1-06",
+  "schema": "ProjectList",
+  "cases": [
+    {
+      "operation": "listProjects",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "items": [
+          {
+            "created_at": "2026-03-01T08:00:00Z",
+            "deletion": null,
+            "id": "prj_01j3tw4000e008000000000051",
+            "lifecycle_state": "active",
+            "name": "Блог Metrilark",
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "primary_goal_id": null,
+            "registry_hold": null,
+            "timezone": "Europe/Kyiv",
+            "timezone_change": null
+          },
+          {
+            "created_at": "2026-03-01T08:00:00Z",
+            "deletion": null,
+            "id": "prj_01j3tw4000e008000000000052",
+            "lifecycle_state": "active",
+            "name": "Интернет-магазин «Северный ветер» — очень длинное название проекта для проверки переноса строк",
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "primary_goal_id": null,
+            "registry_hold": null,
+            "timezone": "America/Los_Angeles",
+            "timezone_change": null
+          },
+          {
+            "created_at": "2026-03-01T08:00:00Z",
+            "deletion": null,
+            "id": "prj_01j3tw4000e008000000000053",
+            "lifecycle_state": "active",
+            "name": "Документация",
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "primary_goal_id": null,
+            "registry_hold": null,
+            "timezone": "Asia/Tokyo",
+            "timezone_change": null
+          },
+          {
+            "created_at": "2026-03-01T08:00:00Z",
+            "deletion": null,
+            "id": "prj_01j3tw4000e008000000000054",
+            "lifecycle_state": "active",
+            "name": "Лендинг",
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "primary_goal_id": null,
+            "registry_hold": null,
+            "timezone": "Etc/UTC",
+            "timezone_change": null
+          },
+          {
+            "created_at": "2026-03-01T08:00:00Z",
+            "deletion": null,
+            "id": "prj_01j3tw4000e008000000000055",
+            "lifecycle_state": "active",
+            "name": "Портфолио дизайнера",
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "primary_goal_id": null,
+            "registry_hold": null,
+            "timezone": "Europe/Warsaw",
+            "timezone_change": null
+          },
+          {
+            "created_at": "2026-03-01T08:00:00Z",
+            "deletion": null,
+            "id": "prj_01j3tw4000e008000000000056",
+            "lifecycle_state": "active",
+            "name": "Новый проект",
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "primary_goal_id": null,
+            "registry_hold": null,
+            "timezone": "America/Los_Angeles",
+            "timezone_change": null
+          }
+        ]
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h"
+      },
+      "id": "projects-1",
+      "title": "Sanitized API response: listProjects"
+    },
+    {
+      "operation": "listProjects",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000007a",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "items": [
+          {
+            "created_at": "2026-03-01T08:00:00Z",
+            "deletion": null,
+            "id": "prj_01j3tw4000e00800000000007b",
+            "lifecycle_state": "active",
+            "name": "Проект второй организации",
+            "organization_id": "org_01j3tw4000e00800000000007a",
+            "primary_goal_id": null,
+            "registry_hold": null,
+            "timezone": "Europe/Berlin",
+            "timezone_change": null
+          }
+        ]
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000007a"
+      },
+      "id": "projects-2",
+      "title": "Sanitized API response: listProjects"
+    },
+    {
+      "operation": "getProject",
+      "status": 200,
+      "request": {
+        "org_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051",
+        "now": "2026-11-11T10:00:00Z"
+      },
+      "response": {
+        "created_at": "2026-03-01T08:00:00Z",
+        "deletion": null,
+        "id": "prj_01j3tw4000e008000000000051",
+        "lifecycle_state": "active",
+        "name": "Блог Metrilark",
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "primary_goal_id": null,
+        "registry_hold": null,
+        "timezone": "Europe/Kyiv",
+        "timezone_change": null
+      },
+      "context": {
+        "organization_id": "org_01j3tw4000e00800000000005h",
+        "project_id": "prj_01j3tw4000e008000000000051"
+      },
+      "id": "project-current",
+      "title": "Sanitized API response: getProject",
+      "schema": "Project"
+    }
+  ]
+}

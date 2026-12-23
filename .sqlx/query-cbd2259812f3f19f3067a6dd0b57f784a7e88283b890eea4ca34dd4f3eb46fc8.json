@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:runner_job_recovered*/ UPDATE public.deletion_job SET attempts=0,last_error=NULL,last_failed_at=NULL WHERE id=$1 AND (attempts<>0 OR last_error IS NOT NULL OR last_failed_at IS NOT NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cbd2259812f3f19f3067a6dd0b57f784a7e88283b890eea4ca34dd4f3eb46fc8"
+}

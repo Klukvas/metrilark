@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_quota_anomalies_old*/ SELECT DISTINCT project_id FROM public.quota_anomaly WHERE hour_utc<=$1 AND project_id>$2 ORDER BY project_id LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "quota_anomaly",
+            "name": "project_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a33fc3f56c06d4d84678064c3234e9191b7e54fafec38e0528e3fbf32a95def3"
+}

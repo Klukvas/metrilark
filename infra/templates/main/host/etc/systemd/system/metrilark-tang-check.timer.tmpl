@@ -1,0 +1,10 @@
+# Every minute: Tang's absence must be known before the next reboot (4-09 S13b).
+[Unit]
+Description=Metrilark Tang reachability, every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target

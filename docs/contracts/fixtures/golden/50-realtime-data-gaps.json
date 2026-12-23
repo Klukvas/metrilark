@@ -1,0 +1,560 @@
+{
+  "case": 50,
+  "id": "realtime-data-gaps",
+  "title": "Консилиум 3-14: realtime-data-gaps",
+  "checks": [
+    "3-14/9"
+  ],
+  "why": "Ручной расчёт до сверки с моделью. M12:31:15Z,watermark12:30:44Z,окно[12:00,12:30). Production gaps: [12:02,12:03) и[12:03,12:04) одной причины сливаются; перекрытие[12:02:30,12:03:30) иной причины остаётся отдельной строкой. Минуты02,03=null/data_unavailable (покрытие объединением). Частичный gap[12:10:20,12:11:40):pv10:10 и11:50 доступны, обе минуты=1, не null. Ещё pv00:00 и04:00 (ровно to разрыва) дают total4; /a2,/b1,/c1; sources google2,bing1,null1. Staging gap[12:00,12:30) не виден production; staging имеет30 null, top пуст. Три production data_gaps, один staging; in_comparison нигде нет.",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "UTC",
+    "first_analytic_date": "2026-01-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    },
+    "data_gaps": [
+      {
+        "environment": "production",
+        "from": "2026-11-12T12:02:00Z",
+        "to": "2026-11-12T12:03:00Z",
+        "reason": "journal_new_epoch"
+      },
+      {
+        "environment": "production",
+        "from": "2026-11-12T12:03:00Z",
+        "to": "2026-11-12T12:04:00Z",
+        "reason": "journal_new_epoch"
+      },
+      {
+        "environment": "production",
+        "from": "2026-11-12T12:02:30Z",
+        "to": "2026-11-12T12:03:30Z",
+        "reason": "restore_backup_older_than_replay"
+      },
+      {
+        "environment": "production",
+        "from": "2026-11-12T12:10:20Z",
+        "to": "2026-11-12T12:11:40Z",
+        "reason": "journal_new_epoch"
+      },
+      {
+        "environment": "staging",
+        "from": "2026-11-12T12:00:00Z",
+        "to": "2026-11-12T12:30:00Z",
+        "reason": "journal_new_epoch"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-12T12:00:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_50_0000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-12T12:00:00Z",
+        "url": "https://example.com/a",
+        "referrer": "https://www.google.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "a"
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-12T12:04:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_50_0000000002",
+        "name": "pageview",
+        "occurred_at": "2026-11-12T12:04:00Z",
+        "url": "https://example.com/b",
+        "referrer": "https://www.bing.com/"
+      },
+      "client": {
+        "ip": "203.0.113.2",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "b"
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-12T12:10:10Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_50_0000000003",
+        "name": "pageview",
+        "occurred_at": "2026-11-12T12:10:10Z",
+        "url": "https://example.com/a",
+        "referrer": "https://www.google.com/"
+      },
+      "client": {
+        "ip": "203.0.113.1",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "a"
+    },
+    {
+      "seq": 4,
+      "received_at": "2026-11-12T12:11:50Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "body": {
+        "schema_version": 1,
+        "event_id": "golden_50_0000000004",
+        "name": "pageview",
+        "occurred_at": "2026-11-12T12:11:50Z",
+        "url": "https://example.com/c"
+      },
+      "client": {
+        "ip": "203.0.113.3",
+        "user_agent": "Golden/1.0"
+      },
+      "visitor": "c"
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_50_0000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_50_0000000002",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_50_0000000003",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "golden_50_0000000004",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 4,
+        "billable": 4
+      }
+    ],
+    "reports": [
+      {
+        "request": {
+          "operation": "getRealtimeReport",
+          "query": {
+            "environment": "production"
+          },
+          "now": "2026-11-12T12:31:15Z"
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "production"
+          },
+          "generated_at": "2026-11-12T12:31:15Z",
+          "window": {
+            "from": "2026-11-12T12:00:00Z",
+            "to": "2026-11-12T12:30:00Z"
+          },
+          "minutes": [
+            {
+              "minute": "2026-11-12T12:00:00Z",
+              "pageviews": 1
+            },
+            {
+              "minute": "2026-11-12T12:01:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:02:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:03:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:04:00Z",
+              "pageviews": 1
+            },
+            {
+              "minute": "2026-11-12T12:05:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:06:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:07:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:08:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:09:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:10:00Z",
+              "pageviews": 1
+            },
+            {
+              "minute": "2026-11-12T12:11:00Z",
+              "pageviews": 1
+            },
+            {
+              "minute": "2026-11-12T12:12:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:13:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:14:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:15:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:16:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:17:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:18:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:19:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:20:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:21:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:22:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:23:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:24:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:25:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:26:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:27:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:28:00Z",
+              "pageviews": 0
+            },
+            {
+              "minute": "2026-11-12T12:29:00Z",
+              "pageviews": 0
+            }
+          ],
+          "pages": [
+            {
+              "path": "/a",
+              "pageviews": 2
+            },
+            {
+              "path": "/b",
+              "pageviews": 1
+            },
+            {
+              "path": "/c",
+              "pageviews": 1
+            }
+          ],
+          "sources": [
+            {
+              "referrer_source": "Google",
+              "pageviews": 2
+            },
+            {
+              "referrer_source": "Bing",
+              "pageviews": 1
+            },
+            {
+              "referrer_source": null,
+              "pageviews": 1
+            }
+          ],
+          "data_gaps": [
+            {
+              "from": "2026-11-12T12:02:00Z",
+              "to": "2026-11-12T12:04:00Z",
+              "reason": "journal_new_epoch"
+            },
+            {
+              "from": "2026-11-12T12:02:30Z",
+              "to": "2026-11-12T12:03:30Z",
+              "reason": "restore_backup_older_than_replay"
+            },
+            {
+              "from": "2026-11-12T12:10:20Z",
+              "to": "2026-11-12T12:11:40Z",
+              "reason": "journal_new_epoch"
+            }
+          ]
+        }
+      },
+      {
+        "request": {
+          "operation": "getRealtimeReport",
+          "query": {
+            "environment": "staging"
+          },
+          "now": "2026-11-12T12:31:15Z"
+        },
+        "response": {
+          "version": 1,
+          "scope": {
+            "organization_id": "org_01j3tw4000e00800000000005h",
+            "project_id": "prj_01j3tw4000e008000000000051",
+            "environment": "staging"
+          },
+          "generated_at": "2026-11-12T12:31:15Z",
+          "window": {
+            "from": "2026-11-12T12:00:00Z",
+            "to": "2026-11-12T12:30:00Z"
+          },
+          "minutes": [
+            {
+              "minute": "2026-11-12T12:00:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:01:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:02:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:03:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:04:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:05:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:06:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:07:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:08:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:09:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:10:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:11:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:12:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:13:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:14:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:15:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:16:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:17:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:18:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:19:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:20:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:21:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:22:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:23:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:24:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:25:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:26:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:27:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:28:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            },
+            {
+              "minute": "2026-11-12T12:29:00Z",
+              "pageviews": null,
+              "reason": "data_unavailable"
+            }
+          ],
+          "pages": [],
+          "sources": [],
+          "data_gaps": [
+            {
+              "from": "2026-11-12T12:00:00Z",
+              "to": "2026-11-12T12:30:00Z",
+              "reason": "journal_new_epoch"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

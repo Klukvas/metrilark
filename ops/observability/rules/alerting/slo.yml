@@ -1,0 +1,78 @@
+# SLO alerts (4-08 S8). They read the series of
+# ops/observability/rules/recording/slo.yml, which Prometheus records; the
+# alert name is the id of its row in docs/operations/README.md «Алерты».
+# Window counts use 5m subquery steps: Prometheus aligns them to UTC multiples
+# of 5 minutes, the windows of «Соответствие SLO за период».
+groups:
+  - name: slo
+    interval: 1m
+    rules:
+      # Budget of the internal 99.9 % over rolling 28 days, burn measured in
+      # bad minutes: fast 14.4x over 1 h confirmed over 5 min, slow 6x over
+      # 6 h confirmed over 30 min. One bad minute in an hour already burns
+      # more than 14.4x (1/60 > 0.0144).
+      - alert: slo_budget_burn
+        expr: >-
+          label_replace(
+            (slo:ingest_minute_bad:ratio1h > 14.4 * 0.001) and on () (slo:ingest_minute_bad:ratio5m > 14.4 * 0.001),
+            "burn", "fast", "", "")
+          or label_replace(
+            (slo:ingest_minute_bad:ratio6h > 6 * 0.001) and on () (slo:ingest_minute_bad:ratio30m > 6 * 0.001),
+            "burn", "slow", "", "")
+        labels:
+          severity: page
+        annotations:
+          summary: "Ingest availability burns the 99.9 % budget ({{ $labels.burn }} burn)"
+          runbook_url: docs/operations/runbooks/journal-filling.md
+
+      # Compliance for a period, from the public targets.
+      - alert: slo_ack_latency_page
+        expr: sum_over_time(slo:ingest_ack_window:bad[15m:5m]) >= 3
+        labels:
+          severity: page
+        annotations:
+          summary: "ACK latency: 3 bad 5-minute windows in a row (under 95 % of good responses within 200 ms)"
+          runbook_url: docs/operations/runbooks/journal-allow-degraded.md
+      - alert: slo_ack_latency_alert
+        expr: sum_over_time(slo:ingest_ack_window:bad[24h:5m]) >= 9
+        labels:
+          severity: alert
+        annotations:
+          summary: "ACK latency: at least 9 bad 5-minute windows in 24 h"
+      - alert: slo_freshness_page
+        expr: sum_over_time(slo:processing_freshness_window:all_over_5m[15m:5m]) >= 3
+        labels:
+          severity: page
+        annotations:
+          summary: "Report freshness: 3 windows in a row with every measurement older than 5 min"
+          runbook_url: docs/operations/runbooks/clickhouse-unavailable.md
+      - alert: slo_freshness_alert
+        expr: sum_over_time(slo:processing_freshness_window:bad[24h:5m]) >= 18
+        labels:
+          severity: alert
+        annotations:
+          summary: "Report freshness: at least 18 bad 5-minute windows in 24 h"
+      # p95 above the class target <=> under 95 % of requests within it (the
+      # targets are bucket bounds), so no histogram_quantile.
+      - alert: slo_reports
+        expr: >-
+          label_replace(
+            (slo:report_requests_within_target:increase1h / slo:report_requests:increase1h < 0.95)
+            and (slo:report_requests:increase1h >= 20),
+            "condition", "p95", "", "")
+          or label_replace(slo:report_queue_rejected:ratio1h > 0.01, "condition", "queue_429", "", "")
+        labels:
+          severity: alert
+        annotations:
+          summary: "Reports over the last hour miss the {{ $labels.condition }} target"
+
+      # A contract code missing from the closed reason list of
+      # ingest_responses_total (2-29): any non-zero value. The first increment
+      # creates the series at 1, which increase() cannot see, so the value
+      # itself is the signal; it clears when the process restarts.
+      - alert: ingest_response_reason_other
+        expr: sum by (status) (ingest_responses_total{reason="other"}) > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "Ingest answered {{ $labels.status }} with a code outside the closed reason list"

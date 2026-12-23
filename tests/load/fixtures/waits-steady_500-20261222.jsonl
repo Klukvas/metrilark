@@ -1,0 +1,213 @@
+{"at":1797957828.072527,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","active",null,null,1],["writer","active","IO","WalSync",1],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",4]]}
+{"at":1797957828.172954,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","active",null,null,2],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",5]]}
+{"at":1797957828.273143,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",1],["writer","idle","Client","ClientRead",5]]}
+{"at":1797957828.371748,"a":[["writer","idle in transaction","Client","ClientRead",7],["writer","active","IO","WalSync",1],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957828.472798,"a":[["writer","idle in transaction","Client","ClientRead",5],["writer","idle","Client","ClientRead",6]]}
+{"at":1797957828.572005,"a":[["writer","idle in transaction","Client","ClientRead",7],["writer","active",null,null,1],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957828.673184,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","active",null,null,1],["writer","idle","Client","ClientRead",9]]}
+{"at":1797957828.772133,"a":[["writer","idle in transaction","Client","ClientRead",2],["writer","active",null,null,1],["writer","active","IO","WalSync",1],["writer","active","IPC","SyncRep",1],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",5]]}
+{"at":1797957828.872524,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","active","Client","ClientRead",1],["writer","idle","Client","ClientRead",6]]}
+{"at":1797957828.973336,"a":[["writer","idle in transaction","Client","ClientRead",5],["writer","idle","Client","ClientRead",6]]}
+{"at":1797957829.071556,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","active",null,null,4],["writer","active","IO","WalSync",1],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957829.171232,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","active",null,null,2],["writer","idle","Client","ClientRead",6]]}
+{"at":1797957829.271984,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","idle",null,null,1],["writer","active",null,null,2],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957829.370957,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957829.47114,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957829.57116,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957829.671565,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957829.770945,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957829.871064,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957829.970985,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]],"io":[670150,7101.920000000001,668271,120829.79999999999]}
+{"at":1797957830.070919,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957830.171329,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957830.271003,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957830.371074,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957830.471262,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957830.571192,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957830.674228,"a":[["writer","idle in transaction","Client","ClientRead",5],["writer","idle",null,null,1],["writer","active",null,null,1],["writer","active","IO","WalSync",1],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957830.771909,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","active",null,null,2],["writer","active","IO","WalSync",1],["writer","active","IPC","SyncRep",2],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957830.874229,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","idle",null,null,1],["writer","active","LWLock","WALWrite",1],["writer","idle in transaction",null,null,2],["writer","idle","Client","ClientRead",4]]}
+{"at":1797957830.971277,"a":[["writer","idle in transaction","Client","ClientRead",2],["writer","idle",null,null,1],["writer","active",null,null,3],["writer","idle","Client","ClientRead",5]]}
+{"at":1797957831.071504,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","active",null,null,1],["writer","idle","Client","ClientRead",7]]}
+{"at":1797957831.171863,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","active",null,null,1],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957831.272874,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","idle",null,null,1],["writer","active",null,null,1],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",4]]}
+{"at":1797957831.371907,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","idle","Client","ClientRead",7]]}
+{"at":1797957831.471409,"a":[["writer","idle in transaction","Client","ClientRead",10],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957831.571547,"a":[["writer","idle in transaction","Client","ClientRead",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957831.671755,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","idle","Client","ClientRead",5]]}
+{"at":1797957831.773647,"a":[["writer","active",null,null,5],["writer","idle","Client","ClientRead",5],["writer","idle in transaction","IO","WalSync",1]]}
+{"at":1797957831.871652,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","active",null,null,3],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",4]]}
+{"at":1797957831.972427,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","active",null,null,1],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957832.071032,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",2],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",7]]}
+{"at":1797957832.17137,"a":[["writer","idle",null,null,2],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",8]]}
+{"at":1797957832.274625,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","active",null,null,4],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957832.371325,"a":[["writer","idle in transaction","Client","ClientRead",7],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957832.471052,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957832.571905,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",7],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957832.672244,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","active",null,null,2],["writer","active","IO","WalSync",1],["writer","idle","Client","ClientRead",7]]}
+{"at":1797957832.771241,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",2],["writer","idle","Client","ClientRead",4]]}
+{"at":1797957832.872982,"a":[["writer","idle in transaction","Client","ClientRead",8],["writer","active",null,null,2],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957832.972142,"a":[["writer","idle in transaction","Client","ClientRead",9],["writer","active",null,null,1],["writer","idle","Client","ClientRead",1]],"io":[670990,7135.924,669111,122870.36099999999]}
+{"at":1797957833.071038,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957833.171198,"a":[["writer","active","IPC","SyncRep",10],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957833.271233,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957833.371723,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957833.471212,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957833.571428,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957833.67142,"a":[["writer","active","LWLock","WALWrite",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797957833.77112,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957833.87111,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957833.97108,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957834.071125,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957834.171116,"a":[["writer","active","IPC","SyncRep",10],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957834.271267,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957834.371111,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957834.47115,"a":[["writer","active","IPC","SyncRep",10],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957834.571341,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957834.67112,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957834.771654,"a":[["writer","idle",null,null,1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797957834.871301,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957834.971373,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957835.07106,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957835.171186,"a":[["writer","active","LWLock","WALWrite",9],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957835.271366,"a":[["writer","active","IPC","SyncRep",10],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957835.372027,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957835.47168,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","idle",null,null,1],["writer","active",null,null,1],["writer","idle","Client","ClientRead",5]]}
+{"at":1797957835.572058,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","idle",null,null,1],["writer","active",null,null,2],["writer","idle","Client","ClientRead",5]]}
+{"at":1797957835.671478,"a":[["writer","idle in transaction","Client","ClientRead",8],["writer","idle in transaction",null,null,2],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957835.771127,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",5],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",4]]}
+{"at":1797957835.871776,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","active",null,null,2],["writer","active","IO","WalSync",1],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957835.971305,"a":[["writer","idle in transaction","Client","ClientRead",2],["writer","active",null,null,1],["writer","active","IPC","SyncRep",3],["writer","idle","Client","ClientRead",5]]}
+{"at":1797957836.071606,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","active",null,null,3],["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",1],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",1]],"io":[671340,7152.388000000001,669461,124543.574]}
+{"at":1797957836.17163,"a":[["writer","idle in transaction","Client","ClientRead",8],["writer","active",null,null,2],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957836.271576,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","active",null,null,1],["writer","active","IPC","SyncRep",1],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",4]]}
+{"at":1797957836.371271,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","idle",null,null,1],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957836.472185,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","active",null,null,3],["writer","active","IPC","SyncRep",1],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957836.572065,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle",null,null,1],["writer","active",null,null,3],["writer","active","IO","WalSync",1],["writer","idle in transaction",null,null,4],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957836.671808,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","active",null,null,1],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",8]]}
+{"at":1797957836.772204,"a":[["writer","idle in transaction","Client","ClientRead",2],["writer","active",null,null,1],["writer","idle in transaction",null,null,1],["writer","active","Client","ClientRead",1],["writer","idle","Client","ClientRead",6]]}
+{"at":1797957836.872694,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","active","IO","WalSync",1],["writer","idle","Client","ClientRead",4]]}
+{"at":1797957836.971989,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",3],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957837.072453,"a":[["writer","active","IPC","SyncRep",8],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957837.171718,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","active",null,null,3],["writer","idle","Client","ClientRead",5]]}
+{"at":1797957837.274473,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",7]]}
+{"at":1797957837.371952,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",6]]}
+{"at":1797957837.471403,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",3],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957837.571631,"a":[["writer","idle in transaction","Client","ClientRead",2],["writer","idle",null,null,1],["writer","active","IPC","SyncRep",3],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",4]]}
+{"at":1797957837.67108,"a":[["writer","active","LWLock","WALWrite",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797957837.771478,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957837.871196,"a":[["writer","active","IPC","SyncRep",8],["writer","idle","Client","ClientRead",3]]}
+{"at":1797957837.971942,"a":[["writer","active","IPC","SyncRep",10],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957838.071188,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957838.171171,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957838.27109,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957838.371401,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957838.471127,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957838.571409,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957838.671203,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957838.771406,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957838.871412,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957838.971208,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957839.07116,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957839.171428,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]],"io":[672092,7176.926,670213,126625.09499999999]}
+{"at":1797957839.271134,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957839.371526,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957839.47116,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957839.571253,"a":[["writer","active","IO","WalSync",1],["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957839.671091,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957839.771059,"a":[["writer","active",null,null,1],["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957839.871241,"a":[["writer","active","IO","DataFileRead",1],["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957839.971098,"a":[["writer","active","IO","WalSync",1],["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957840.071172,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957840.171449,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957840.271378,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957840.37096,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",9],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957840.471248,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957840.571044,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957840.671145,"a":[["writer","idle in transaction","Client","ClientRead",7],["writer","idle in transaction",null,null,3],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957840.771462,"a":[["writer","active","IPC","SyncRep",10],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957840.871095,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957840.971645,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957841.071083,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957841.171926,"a":[["writer","active","IPC","SyncRep",10],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957841.271131,"a":[["writer","active","IPC","SyncRep",9],["writer","idle","Client","ClientRead",2]]}
+{"at":1797957841.371134,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957841.470983,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957841.571197,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957841.671295,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957841.771415,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957841.871385,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957841.9713,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957842.071265,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797957842.173473,"a":[["writer","idle","Client","ClientRead",11]],"io":[672153,7180.880000000001,670274,128019.305]}
+{"at":1797957842.273185,"a":[["writer","idle in transaction","Client","ClientRead",2],["writer","active",null,null,3],["writer","idle","Client","ClientRead",6]]}
+{"at":1797957842.372234,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","active",null,null,1],["writer","idle","Client","ClientRead",6]]}
+{"at":1797957842.471627,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","active",null,null,2],["writer","idle","Client","ClientRead",3]]}
+{"at":1797958004.072581,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","active",null,null,1],["writer","idle","Client","ClientRead",9]]}
+{"at":1797958004.172766,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]],"io":[751381,8506.116000000002,749375,150947.61499999996]}
+{"at":1797958004.272713,"a":[["writer","active","IO","WalSync",1],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",9]]}
+{"at":1797958004.372748,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958004.472804,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958004.572807,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958004.672506,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958004.772692,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958004.874001,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958004.973251,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958005.074157,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958005.175164,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958005.273968,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958005.374344,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958005.473267,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958005.573919,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958005.67295,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958005.772939,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958005.873031,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958005.973222,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle","Client","ClientRead",10]]}
+{"at":1797958006.072853,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","active",null,null,2],["writer","active","IPC","SyncRep",1],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",6]]}
+{"at":1797958006.172581,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","active",null,null,1],["writer","active","LWLock","SyncRep",1],["writer","idle","Client","ClientRead",3]]}
+{"at":1797958006.273273,"a":[["writer","idle in transaction","Client","ClientRead",5],["writer","active",null,null,2],["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",1],["writer","idle","Client","ClientRead",2]]}
+{"at":1797958062.073337,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","active",null,null,1],["writer","idle","Client","ClientRead",9]]}
+{"at":1797958062.173392,"a":[["writer","idle in transaction","Client","ClientRead",2],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",8]],"io":[779302,8857.818,777293,157689.61399999997]}
+{"at":1797958062.273371,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","active","IO","WalSync",1],["writer","idle","Client","ClientRead",7]]}
+{"at":1797958062.373315,"a":[["writer","idle in transaction","Client","ClientRead",3],["writer","idle","Client","ClientRead",8]]}
+{"at":1797958062.47327,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","active",null,null,1],["writer","idle","Client","ClientRead",9]]}
+{"at":1797958062.573242,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",9]]}
+{"at":1797958062.674128,"a":[["writer","idle in transaction","Client","ClientRead",8],["writer","active","IPC","SyncRep",2],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958062.773757,"a":[["writer","idle in transaction","Client","ClientRead",2],["writer","active",null,null,1],["writer","idle","Client","ClientRead",8]]}
+{"at":1797958062.873343,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",2],["writer","active","IPC","SyncRep",6],["writer","idle in transaction",null,null,1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958062.973315,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",3],["writer","active","IPC","SyncRep",6],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958063.073717,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",3],["writer","active","IPC","SyncRep",6],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958063.173214,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",3],["writer","active","IPC","SyncRep",6],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958063.273369,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",3],["writer","active","IPC","SyncRep",6],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958063.373486,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",3],["writer","active","IPC","SyncRep",6],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958063.473348,"a":[["writer","idle in transaction","Client","ClientRead",6],["writer","active",null,null,1],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",3]]}
+{"at":1797958147.573886,"a":[["writer","idle",null,null,1],["writer","active",null,null,1],["writer","idle","Client","ClientRead",9]]}
+{"at":1797958147.673889,"a":[["writer","idle in transaction","Client","ClientRead",2],["writer","idle","Client","ClientRead",9]]}
+{"at":1797958147.773821,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","idle",null,null,1],["writer","active",null,null,1],["writer","idle","Client","ClientRead",8]]}
+{"at":1797958147.873652,"a":[["writer","idle in transaction","Client","ClientRead",1],["writer","active","IO","WalSync",1],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",8]]}
+{"at":1797958147.97385,"a":[["writer","active",null,null,1],["writer","idle","Client","ClientRead",10]],"io":[821953,9366.800000000001,819941,166647.66399999996]}
+{"at":1797958148.073775,"a":[["writer","active","IO","DataFileExtend",1],["writer","active","LWLock","WALWrite",5],["writer","active","IPC","SyncRep",3],["writer","active","IO","WalWrite",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958148.174,"a":[["writer","idle in transaction","Client","ClientRead",9],["writer","active",null,null,1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958148.273865,"a":[["writer","idle in transaction","Client","ClientRead",2],["writer","active",null,null,1],["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",4],["writer","idle","Client","ClientRead",3]]}
+{"at":1797958148.373839,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958148.473912,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958148.574087,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958148.67409,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958148.77404,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958148.874277,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958148.974106,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958149.07474,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958149.176302,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958149.275575,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958149.376897,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958149.475823,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958149.574248,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958149.674782,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958149.774361,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958149.874105,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958149.974361,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958150.074165,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958150.174001,"a":[["writer","active","IO","WalSync",1],["writer","active","LWLock","WALWrite",8],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",1]]}
+{"at":1797958150.27489,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","idle",null,null,1],["writer","active",null,null,3],["writer","idle","Client","ClientRead",3]]}
+{"at":1797958150.37413,"a":[["writer","idle in transaction","Client","ClientRead",5],["writer","active",null,null,1],["writer","active","IPC","SyncRep",1],["writer","idle","Client","ClientRead",4]]}
+{"at":1797958150.473941,"a":[["writer","idle in transaction","Client","ClientRead",4],["writer","idle",null,null,1],["writer","active",null,null,1],["writer","idle","Client","ClientRead",5]]}

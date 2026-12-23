@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:ledger_gap_exclusions*/ SELECT organization_id,from_hour,to_hour FROM public.ledger_gap WHERE id IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_gap",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "from_hour",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ledger_gap",
+            "name": "from_hour"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "to_hour",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ledger_gap",
+            "name": "to_hour"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "cf79313c242c650eee05ced092e043a60d56837af266a463f419ca06904acea3"
+}

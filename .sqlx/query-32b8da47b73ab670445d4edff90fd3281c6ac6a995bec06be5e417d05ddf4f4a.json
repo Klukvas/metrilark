@@ -1,0 +1,137 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:projects_property_keys_list*/ SELECT key,status,value_types,events_7d,max_daily_cardinality,probable_identifier,high_cardinality,redacted_values_7d,first_seen_on,last_seen_on FROM public.property_key_registry WHERE project_id=$1 ORDER BY events_7d DESC,key LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "key"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "value_types",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "value_types"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "events_7d",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "events_7d"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "max_daily_cardinality",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "max_daily_cardinality"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "probable_identifier",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "probable_identifier"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "high_cardinality",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "high_cardinality"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "redacted_values_7d",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "redacted_values_7d"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "first_seen_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "first_seen_on"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "last_seen_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "property_key_registry",
+            "name": "last_seen_on"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "32b8da47b73ab670445d4edff90fd3281c6ac6a995bec06be5e417d05ddf4f4a"
+}

@@ -401,7 +401,7 @@ pub fn start_and_stop_in(binary: &str, env: &str, extra_env: &[(&str, &str)]) ->
     let mut process = Process::spawn(command);
     process.listener_addr("ops");
     process.terminate();
-    assert!(process.wait().success(), "binary stopped cleanly");
+    process.assert_stopped_cleanly("binary stopped cleanly");
     process.stdout()
 }
 

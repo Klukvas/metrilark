@@ -12,6 +12,8 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -21,6 +23,7 @@ from types import ModuleType
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
+HOST_DEPLOY = ROOT / "scripts/deploy/host-deploy.sh"
 
 
 def load(name: str, path: str) -> ModuleType:
@@ -125,6 +128,37 @@ class RenderTests(unittest.TestCase):
         self.assertEqual((limits["clickhouse"], limits["control-pg"], limits["journal-pg-a"], limits["worker"]),
                          ("6g", "1536m", "1536m", "768m"))
         self.assertIn("5368709120", small[f"single/{SERVER_FRAGMENT}"])
+
+    @unittest.skipUnless(HAS_YAML, "the repository render needs PyYAML")
+    def test_the_real_renders_pass_the_hosts_memory_sum_only_against_their_own_budget(self) -> None:
+        """What host-deploy's preflight sums (COMPOSE_MEMORY) on the compose.json of the real
+        bundle of each size, against the budget the same render announces for that size."""
+        rendered = {}
+        for size in ("", SMALL):
+            values = RENDER.profile_values(RENDER.SINGLE, None, {}, size=size)
+            files = RENDER.render(values, profile=RENDER.SINGLE, size=size)
+            compose = self.scratch / f"compose-{size or 'full'}.json"
+            compose.write_text(files["single/compose.json"])
+            rendered[size or "full"] = (compose, int(values["single.memory_budget_mib"]))
+        self.assertLess(rendered[SMALL][1], rendered["full"][1])
+        cases = (("full", "full", True), (SMALL, SMALL, True), ("full", SMALL, False))
+        for compose_of, budget_of, fits in cases:
+            with self.subTest(compose=compose_of, budget=budget_of):
+                result = self.memory_sum(rendered[compose_of][0], rendered[budget_of][1])
+                self.assertEqual(result.returncode == 0, fits, result.stderr)
+                if fits:
+                    self.assertLessEqual(int(result.stdout), rendered[budget_of][1])
+                else:
+                    self.assertIn("together, over the budget", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
+    @staticmethod
+    def memory_sum(compose: Path, budget: int) -> subprocess.CompletedProcess[str]:
+        """The preflight's own snippet, taken from host-deploy.sh, on a compose.json and a budget."""
+        return subprocess.run(
+            ["bash", "-c", 'source "$1"; python3 -I -c "$COMPOSE_MEMORY" "$2" "$3"', "t", str(HOST_DEPLOY),
+             str(compose), str(budget)], capture_output=True, text=True, timeout=60, check=False,
+            env={"PATH": os.environ.get("PATH", "")})
 
 
 class ParityTests(unittest.TestCase):

@@ -36,7 +36,7 @@ run_bash_checks() {
 step_ci_lib() {
   # Stage 6: the floors of the suites the work packages add, set from the
   # merged tree (a floor only goes up).
-  local HOST_DEPLOY_TESTS=60 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
+  local HOST_DEPLOY_TESTS=64 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
   local SINGLE_BOOTSTRAP_CHECKS=163
   bash scripts/ci/tests/ci_lock_test.sh
   run_offline_tests 15 scripts/ci/tests 'ci_lib_test.py'
@@ -120,7 +120,7 @@ step_ci_lib() {
   run_offline_tests 21 scripts/ci/tests 'infra_single_pins_test.py'
   # Stage 6 (п. 16): the host sizes of the single profile, category host-size
   # of infra-parity and memory-budget and database-memory at a size.
-  run_offline_tests 54 scripts/ci/tests 'infra_size_test.py'
+  run_offline_tests 55 scripts/ci/tests 'infra_size_test.py'
   # Stage 6: the deploy's placeholder scan against the single render's copied list and a real release render.
   run_offline_tests 3 scripts/ci/tests 'placeholder_scan_render_test.py'
   # Stage 6 (single host): host/single-bootstrap.sh and the escrow on stubs; a
@@ -1197,7 +1197,7 @@ step_infra_policy() {
   run_venv_tests 32 'infra_app_rules_test.py'
   run_venv_tests 85 'infra_single_test.py'
   run_venv_tests 21 'infra_single_pins_test.py'
-  run_venv_tests 54 'infra_size_test.py'
+  run_venv_tests 55 'infra_size_test.py'
   run_venv_tests 3 'placeholder_scan_render_test.py'
 }
 

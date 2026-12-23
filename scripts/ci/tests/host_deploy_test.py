@@ -750,7 +750,7 @@ class ReleaseSecretsSingleTests(unittest.TestCase):
 class MemoryCheckTests(unittest.TestCase):
     """step preflight, memory_fits: the release's budget (release.json) plus a 2 GiB reserve against MemTotal."""
 
-    def check(self, meminfo: str | None, release: dict | None,
+    def check(self, meminfo: str | None, release: dict | str | None,
               limits: dict[str, object] | str | None = None) -> subprocess.CompletedProcess[str]:
         """`limits`: the mem_limit of each service of the release's single/compose.json (text is written as is);
         by default one service far under any budget, so the tests of MemTotal stay about MemTotal."""
@@ -760,7 +760,8 @@ class MemoryCheckTests(unittest.TestCase):
             (root / "proc/meminfo").write_text(meminfo)
         release_dir = root / "release"
         release_dir.mkdir()
-        (release_dir / "release.json").write_text(json.dumps({"sha": SHA, "files": {}, **(release or {})}))
+        (release_dir / "release.json").write_text(
+            release if isinstance(release, str) else json.dumps({"sha": SHA, "files": {}, **(release or {})}))
         (release_dir / "single").mkdir()
         if isinstance(limits, str):
             compose = limits
@@ -874,6 +875,54 @@ class MemoryCheckTests(unittest.TestCase):
                 result = self.check(self.meminfo(64), release, text)
                 self.assertEqual(result.returncode, 77)
                 self.assertIn("do not fit the release's memory budget", result.stderr)
+
+    # What a hostile bundle can hold in a JSON file the preflight reads as root: a top level that is
+    # not an object, nesting deeper than the parser allows, and text that is not JSON (it carries the
+    # canary to show that nothing of the file is echoed).
+    HOSTILE_JSON = {"a top-level list": "[]", "deep nesting": "[" * 200000 + "]" * 200000,
+                    "not JSON": f"{CANARY} {{"}
+
+    def assertRefusedWithoutTraceback(self, result: subprocess.CompletedProcess[str]) -> None:
+        self.assertEqual(result.returncode, 77, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn(CANARY, result.stderr)
+
+    def test_a_hostile_release_json_refuses_the_memory_check_without_a_traceback(self) -> None:
+        for label, text in self.HOSTILE_JSON.items():
+            with self.subTest(label):
+                result = self.check(self.meminfo(64), text)
+                self.assertRefusedWithoutTraceback(result)
+                self.assertIn("names no host size and memory budget", result.stderr)
+
+    def test_a_hostile_compose_json_refuses_the_memory_check_without_a_traceback(self) -> None:
+        release = {"host_size": "small", "memory_budget_mib": 13312}
+        for label, text in self.HOSTILE_JSON.items():
+            with self.subTest(label):
+                result = self.check(self.meminfo(64), release, text)
+                self.assertRefusedWithoutTraceback(result)
+                self.assertIn("do not fit the release's memory budget", result.stderr)
+
+    def test_a_hostile_release_json_refuses_the_bundle_check_without_a_traceback(self) -> None:
+        for label, text in self.HOSTILE_JSON.items():
+            with self.subTest(label):
+                root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+                (root / "release.json").write_text(text)
+                result = host_function(f'RELEASE_DIR="$1"; SHA={SHA}; ( bundle_complete )', str(root))
+                self.assertRefusedWithoutTraceback(result)
+                self.assertIn("does not match its release.json", result.stderr)
+
+    def test_a_hostile_compose_json_refuses_the_sdk_version_check_without_a_traceback(self) -> None:
+        for label, text in self.HOSTILE_JSON.items():
+            with self.subTest(label):
+                root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+                (root / "sdk/browser").mkdir(parents=True)
+                (root / "sdk/browser/package.json").write_text('{"version": "1.0.0"}')
+                (root / "deploy/local-staging/bootstrap").mkdir(parents=True)
+                (root / "deploy/local-staging/bootstrap/sdk_release.sql").write_text("select 1;")
+                (root / "compose.json").write_text(text)
+                result = host_function('RELEASE_DIR="$1"; NODE_DIR="$1"; ( sdk_versions_agree )', str(root))
+                self.assertRefusedWithoutTraceback(result)
+                self.assertIn("the SDK versions disagree", result.stderr)
 
     def test_the_preflight_checks_memory_and_the_plan_says_so(self) -> None:
         source = host_source()

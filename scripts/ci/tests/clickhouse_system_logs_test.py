@@ -79,7 +79,7 @@ class ClickhouseSystemLogsTest(unittest.TestCase):
         ):
             self.assertRegex("\n".join(self.problems(GOOD.replace(marker, marker + extra, 1))), pattern)
         incl = GOOD.replace("<error_log>", '<error_log incl="x">', 1)
-        self.assertRegex("\n".join(self.problems(incl)), r"incl= is refused")
+        self.assertRegex("\n".join(self.problems(incl)), r"incl= on <error_log>")
         root_include = GOOD.replace("</clickhouse>", "<include_from>x</include_from></clickhouse>")
         self.assertRegex("\n".join(self.problems(root_include)), r"include_from: refused")
 
@@ -96,6 +96,40 @@ class ClickhouseSystemLogsTest(unittest.TestCase):
             found = "\n".join(CHECK.check_overlays(Path(tmp)))
             self.assertIn("deploy/local-staging/x.xml", found)
             self.assertIn("infra/sizes/s/clickhouse/config.d/y.xml", found)
+
+    def test_substitution_attributes_on_a_section_or_child_are_red(self) -> None:
+        for attribute in ("incl", "from_env", "from_zk"):
+            on_section = GOOD.replace("<error_log>", f'<error_log {attribute}="x">', 1)
+            self.assertRegex("\n".join(self.problems(on_section)), rf"{attribute}= on <error_log>")
+            on_child = GOOD.replace("<ttl>event_date + INTERVAL 7 DAY DELETE</ttl>", f'<ttl {attribute}="x">event_date + INTERVAL 7 DAY DELETE</ttl>', 1)
+            self.assertRegex("\n".join(self.problems(on_child)), rf"{attribute}= on <ttl>")
+        on_removed = GOOD.replace('<metric_log remove="1"/>', '<metric_log remove="1" incl="x"/>')
+        self.assertRegex("\n".join(self.problems(on_removed)), r"incl= on <metric_log>")
+
+    def test_a_repeated_child_inside_a_section_is_red(self) -> None:
+        for tag, body in (("ttl", "<ttl>event_date + INTERVAL 90 DAY DELETE</ttl>"),
+                          ("partition_by", "<partition_by>toYYYYMM(event_date)</partition_by>"),
+                          ("settings", "<settings>ttl_only_drop_parts=0</settings>")):
+            marker = f"</{tag}>"
+            broken = GOOD.replace(marker, marker + body, 1)
+            self.assertRegex("\n".join(self.problems(broken)), rf"<{tag}> appears more than once")
+
+    def test_drop_parts_name_is_matched_case_insensitively(self) -> None:
+        broken = GOOD.replace("<settings>ttl_only_drop_parts=1</settings>", "<settings>ttl_only_drop_parts=1, TTL_ONLY_DROP_PARTS=0</settings>", 1)
+        self.assertRegex("\n".join(self.problems(broken)), r"exactly once")
+
+    def test_overlays_refuse_substitution(self) -> None:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay = Path(tmp) / "deploy/local-staging"
+            overlay.mkdir(parents=True)
+            for index, text in enumerate((
+                '<clickhouse><a incl="x"/></clickhouse>', '<clickhouse><a from_env="X"/></clickhouse>',
+                '<clickhouse><a from_zk="/x"/></clickhouse>', "<clickhouse><include_from>/x</include_from></clickhouse>",
+            )):
+                (overlay / f"{index}.xml").write_text(text)
+            found = CHECK.check_overlays(Path(tmp))
+            self.assertEqual(len(found), 4, found)
 
 
 if __name__ == "__main__":

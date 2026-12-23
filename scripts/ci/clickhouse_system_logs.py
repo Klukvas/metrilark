@@ -67,14 +67,24 @@ OVERLAY_GLOBS = (
 )
 LOG_ELEMENT = re.compile(r"<\s*[A-Za-z_]+_log[\s/>]")
 
+# Attributes that make the server take a value from elsewhere than this text.
+SUBSTITUTION_ATTRIBUTES = ("incl", "from_env", "from_zk")
+SUBSTITUTION_TEXT = re.compile(r"\b(?:incl|from_env|from_zk)\s*=|<\s*include_from[\s/>]", re.IGNORECASE)
+
 TTL_FORM = re.compile(r"event_date \+ INTERVAL (\d+) DAY DELETE")
 
 
 def check_section(section: ElementTree.Element) -> list[str]:
     name = section.tag
-    if section.get("remove") == "1":
-        return []
     problems: list[str] = []
+    for element in section.iter():
+        for attribute in SUBSTITUTION_ATTRIBUTES:
+            if attribute in element.attrib:
+                problems.append(f"{name}: {attribute}= on <{element.tag}> is refused: the value must be readable here")
+    if section.get("remove") == "1":
+        return problems
+    for tag in sorted({child.tag for child in section if [c.tag for c in section].count(child.tag) > 1}):
+        problems.append(f"{name}: <{tag}> appears more than once")
     ttl = (section.findtext("ttl") or "").strip()
     match = TTL_FORM.fullmatch(ttl)
     if match is None:
@@ -83,7 +93,7 @@ def check_section(section: ElementTree.Element) -> list[str]:
         problems.append(f"{name}: TTL of {match.group(1)} days is outside 1..{MAX_TTL_DAYS}")
     if (section.findtext("partition_by") or "").strip() != "toDate(event_date)":
         problems.append(f"{name}: <partition_by> must be toDate(event_date), or whole parts never drop")
-    settings = [part.strip() for part in (section.findtext("settings") or "").split(",")]
+    settings = [part.strip().lower() for part in (section.findtext("settings") or "").split(",")]
     if settings.count("ttl_only_drop_parts=1") != 1 or any(
         part.startswith("ttl_only_drop_parts") and part != "ttl_only_drop_parts=1" for part in settings
     ):
@@ -91,8 +101,6 @@ def check_section(section: ElementTree.Element) -> list[str]:
     for tag in ("engine", "include_from"):
         if section.find(tag) is not None:
             problems.append(f"{name}: <{tag}> is refused: retention is set by <ttl> alone")
-    if "incl" in section.attrib:
-        problems.append(f"{name}: incl= is refused: the section must be readable here")
     return problems
 
 
@@ -123,8 +131,13 @@ def check_overlays(root: Path) -> list[str]:
     problems = []
     for pattern in OVERLAY_GLOBS:
         for path in sorted(root.glob(pattern)):
-            if path.is_file() and LOG_ELEMENT.search(path.read_text()):
+            if not path.is_file():
+                continue
+            text = path.read_text()
+            if LOG_ELEMENT.search(text):
                 problems.append(f"{path.relative_to(root)}: a *_log section here would override server.xml unchecked")
+            if SUBSTITUTION_TEXT.search(text):
+                problems.append(f"{path.relative_to(root)}: incl=, from_env=, from_zk= and include_from are refused in overlays")
     return problems
 
 

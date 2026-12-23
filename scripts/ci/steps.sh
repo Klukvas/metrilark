@@ -257,7 +257,7 @@ step_ch_templates() {
   run_offline_tests 31 scripts/ci/tests 'ch_template_lint_test.py'
   python3 -I scripts/ci/ch_template_lint.py crates tests/e2e-golden
   # Every system log table the image creates is off or has a TTL in server.xml.
-  run_offline_tests 12 scripts/ci/tests 'clickhouse_system_logs_test.py'
+  run_offline_tests 16 scripts/ci/tests 'clickhouse_system_logs_test.py'
   python3 -I scripts/ci/clickhouse_system_logs.py
 }
 

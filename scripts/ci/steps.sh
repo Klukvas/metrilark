@@ -118,6 +118,9 @@ step_ci_lib() {
   # overrides, the pair production/single and the single rule variants.
   run_offline_tests 85 scripts/ci/tests 'infra_single_test.py'
   run_offline_tests 21 scripts/ci/tests 'infra_single_pins_test.py'
+  # Stage 6 (п. 16): the host sizes of the single profile, category host-size
+  # of infra-parity and memory-budget and database-memory at a size.
+  run_offline_tests 54 scripts/ci/tests 'infra_size_test.py'
   # Stage 6: the deploy's placeholder scan against the single render's copied list and a real release render.
   run_offline_tests 3 scripts/ci/tests 'placeholder_scan_render_test.py'
   # Stage 6 (single host): host/single-bootstrap.sh and the escrow on stubs; a
@@ -211,7 +214,7 @@ step_release_label() { python3 -I scripts/ci/release_label.py; }
 
 step_workflows() {
   # Stage 6 (WP3): the floors of its two suites, set from the merged tree.
-  local WORKFLOW_LINT_TESTS=43 RELEASE_WORKFLOW_TESTS=60
+  local WORKFLOW_LINT_TESTS=44 RELEASE_WORKFLOW_TESTS=63
   ensure_venv
   py scripts/ci/workflow_lint.py .github/workflows
   # Stage 6 (WP3): the workflow lint's rules and the release workflow of the
@@ -1191,6 +1194,7 @@ step_infra_policy() {
   run_venv_tests 32 'infra_app_rules_test.py'
   run_venv_tests 85 'infra_single_test.py'
   run_venv_tests 21 'infra_single_pins_test.py'
+  run_venv_tests 54 'infra_size_test.py'
   run_venv_tests 3 'placeholder_scan_render_test.py'
 }
 

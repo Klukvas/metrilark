@@ -21,6 +21,11 @@ with other values, and only the values the allowlist names.
      not_rendered ones plus its own (infra/templates/single/), each identical
      but the derived ones; its compose.json runs main's services but the absent
      ones, each main's outside the rewired fields.
+  5. host-size (stage 6, п. 16): each size of the single profile
+     (`infra/render.py single --size`) is listed in infra/single-allowlist.yml
+     host_sizes and differs from the full single host only in smaller [memory]
+     values and budget and in its database memory files, each setting no larger
+     than the full host's (scripts/ci/infra_size_rules.py).
 
     python3 scripts/ci/infra_parity.py              (needs PyYAML: the CI venv)
 """
@@ -54,6 +59,20 @@ def load_render() -> ModuleType:
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def load_size_rules() -> ModuleType:
+    """scripts/ci/infra_size_rules.py: the rules of category host-size, shared with infra-policy."""
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location("infra_size_rules", Path(__file__).with_name("infra_size_rules.py"))
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+SIZE = load_size_rules()
 
 
 # single/ holds only the single host's own files (stage 6); infra-parity holds
@@ -320,6 +339,61 @@ def compare_single_renders(production: Mapping[str, str], single: Mapping[str, s
     return problems + compare_single_compose(main["compose.json"], mine["compose.json"], spec)
 
 
+def without_config_labels(compose: str) -> dict[str, object]:
+    """A compose.json without the config-hash labels, which follow the mounted files."""
+    document = json.loads(compose)
+    return {**document, "services": without_rewired(document.get("services") or {}, [])}
+
+
+def compare_sized_renders(full: Mapping[str, str], sized: Mapping[str, str], size: str) -> list[str]:
+    """The single host at a size against the full one, both canonical: the same
+    files, identical but compose.json's config-hash labels and the files of
+    category host-size, each changed only as its rule allows."""
+    where = f"single --size {size}"
+    problems = [f"{where}: {path} only in {name}" for name, mine, other in (("the full host", full, sized),
+                                                                             (f"size {size}", sized, full))
+                for path in sorted(set(mine) - set(other))]
+    for path in sorted(set(full) & set(sized)):
+        relative = path.removeprefix(f"{SINGLE}/")
+        if full[path] == sized[path]:
+            continue
+        if relative == "compose.json":
+            if without_config_labels(full[path]) != without_config_labels(sized[path]):
+                problems.append(f"{where}: compose.json differs from the full host's outside the [memory] values")
+        elif relative in SIZE.PG_FILES:
+            problems += SIZE.pg_file_problems(f"{where}: {relative}", full[path], sized[path])
+        elif relative in SIZE.XML_SETTINGS:
+            problems += SIZE.xml_fragment_problems(f"{where}: {relative}", relative, full, sized)
+        else:
+            diff = list(difflib.unified_diff(full[path].splitlines(), sized[path].splitlines(),
+                                             f"single/{relative}", f"{where}/{relative}", lineterm="", n=1))
+            problems.append(f"{where}: {relative} differs from the full host outside category {SIZE.HOST_SIZE}:\n"
+                            + "\n".join(diff[:DIFF_LINES]))
+    return problems
+
+
+def run_host_sizes(render: ModuleType, root: Path, load: Callable[[str], object], allowlist: object,
+                   single: Mapping[str, str], patterns: list[str]) -> list[str]:
+    """Category host-size: every size of the single profile is listed with a
+    reason, sets only smaller [memory] values and budget, and changes the
+    render only in the database memory files, each no larger than the full host's."""
+    problems = SIZE.allowlist_problems(allowlist, render.SINGLE_SIZES)
+    problems += SIZE.size_folder_problems(root, render.SINGLE_SIZES)
+    for size in render.SINGLE_SIZES:
+        sized = render.with_size(single, size, root)
+        found = SIZE.value_problems(single, sized, size)
+        if found:
+            problems += found
+            continue
+        compose = render.render(sized, root, load, profile=SINGLE, size=size)[f"{SINGLE}/compose.json"]
+        problems += SIZE.budget_problems(f"single --size {size}", compose, sized[SIZE.BUDGET_KEY])
+        keys = patterns + sorted(key for key in sized if sized[key] != single[key])
+        problems += compare_sized_renders(render.render(canonical(single, keys), root, load, profile=SINGLE),
+                                          render.render(canonical(sized, keys), root, load, profile=SINGLE,
+                                                        size=size), size)
+    return problems
+
+
 def run_single(root: Path, load: Callable[[str], object]) -> list[str]:
     """Pair production/single (stage 6). A tree without the profile (the
     synthetic ones of the tests) has neither file; one without the other is a
@@ -340,7 +414,9 @@ def run_single(root: Path, load: Callable[[str], object]) -> list[str]:
     spec = render.load_single_spec(root, load)
     renders = (render.render(canonical(production, patterns), root, load),
                render.render(canonical(single, patterns), root, load, profile=SINGLE))
-    return compare_single_renders(*renders, spec, single_own_files(render, root))
+    # Both pairs report, so a red full pair does not hide a size's findings.
+    problems = compare_single_renders(*renders, spec, single_own_files(render, root))
+    return problems + run_host_sizes(render, root, load, allowlist, single, patterns)
 
 
 def main() -> int:
@@ -354,7 +430,8 @@ def main() -> int:
     if problems:
         return 1
     print("infra-parity: staging and production render identically outside the allowlist; "
-          "the single host is production's main outside infra/single-allowlist.yml")
+          "the single host is production's main outside infra/single-allowlist.yml, and each host size "
+          "the full single host outside category host-size")
     return 0
 
 

@@ -87,6 +87,10 @@ class DeployWorkflowRules(unittest.TestCase):
     def test_expression_in_run_rejected(self) -> None:
         self.assert_rejected(changed('"deploy $SHA"', '"deploy ${{ github.sha }}"'), "expression inside run")
 
+    def test_host_size_inline_in_run_rejected(self) -> None:
+        self.assert_rejected(changed('"deploy $SHA"', '"deploy $SHA --size ${{ vars.HOST_SIZE }}"'),
+                             "expression inside run")
+
     def test_widened_top_level_permissions_rejected(self) -> None:
         self.assert_rejected(changed("  contents: read\nconcurrency", "  contents: write\nconcurrency"),
                              "top-level permissions")

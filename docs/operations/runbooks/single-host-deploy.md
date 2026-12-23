@@ -21,6 +21,10 @@
 
 Smoke после деплоя (job `smoke`, п. 7): `https://app.<domain>/login` → 200; `http://app.<domain>/` → 308 на https; `POST https://ingest.<domain>/v1/events` с пустым телом → 4xx и JSON с полем `code`; `GET https://ingest.<domain>/js/script.js` → 200; заголовок `Strict-Transport-Security: max-age=63072000` без `includeSubDomains`. Красный smoke при коде деплоя 0 → один `rollback <предыдущий sha>`.
 
+## Размер хоста
+
+Variable `HOST_SIZE` окружения `production` ([план](../../plans/stage-6/single-host.md) п. 16): пусто или нет — полный размер (32 ГБ); `small` — сервер на 16 ГБ (ClickHouse 6g, control-pg 1536m, journal-pg-a 1536m, worker 768m; лимиты в сумме 13 184 MiB при бюджете 13 312 MiB). Вне контейнеров на ОС, Docker и page cache остаётся ≈ 2 GiB (сервер «16 ГБ» видит ≈ 15,2–15,6 GiB), swap бутстрап не настраивает; лимиты — потолки, не расход. Любое другое значение валит шаг рендера в CI до сборки образов. Размер задаётся **до первого деплоя** и совпадает с рендером бутстрапа: смена на живом хосте меняет compose-хеш ClickHouse (data-шаг откажет, `clickhouse_compose_guard`, runbook [clickhouse-lts](clickhouse-lts.md)) и файлы памяти control-pg (нужен `--restart-control-plane`) и journal-pg-a. Проверено только локально, в одноразовом контейнере (план, п. 16.8). Не проверено на стенде: память под реальными слияниями и бэкапами, память бэкендов PostgreSQL над партициями, задержка записи журнала на shared vCPU. Системные логи ClickHouse без TTL растут на диске (п. 16.9) — следить за свободным местом.
+
 ## Ключ деплоя = root на хосте
 
 Шлюз запускает от root скрипты из загруженного бандла (`host-deploy.sh`, `host/apply.sh`, compose-файл). `release.json` хеширует только сам бандл и ни к чему внешнему не привязан. Значит, **кто держит ключ деплоя CI, тот root на этом хосте**: он может загрузить свой бандл и выполнить его.

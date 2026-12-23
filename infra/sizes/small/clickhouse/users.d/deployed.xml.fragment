@@ -1,0 +1,14 @@
+  <!-- The small size (16 GB host): query_ro may hold 2 GiB across its
+       queries at once (6 GiB on the full host), under the 5 GiB server cap;
+       one query still stops at 1 GiB (users.xml). -->
+  <profiles>
+    <query_ro>
+      <max_memory_usage_for_user replace="replace">2147483648</max_memory_usage_for_user>
+      <constraints>
+        <max_memory_usage_for_user replace="replace">
+          <min replace="replace">2147483648</min>
+          <max replace="replace">2147483648</max>
+        </max_memory_usage_for_user>
+      </constraints>
+    </query_ro>
+  </profiles>

@@ -1,0 +1,21 @@
+# The `small` host size of the single profile (docs/plans/stage-6/single-host.md
+# п. 16): a 16 GB shared-vCPU server for the owner's own low-traffic projects.
+# `infra/render.py single --size small` overlays these values on
+# infra/envs/single/values.toml; every key not here stays the full host's.
+# infra-parity (category host-size) holds each value at most the full host's;
+# infra-policy holds the limits to the budget and the budget to 16 GiB less 3 GiB.
+
+[memory.main]
+# shared_buffers 384MB (postgresql/control-memory.conf.tmpl), a quarter as on production.
+control_pg = "1536m"
+# Slot A is the journal primary: shared_buffers 256MB as on the standby, and
+# the rest of 1536m for its ~20 client backends over ~480 hourly partitions.
+journal_pg = "1536m"
+# max_server_memory_usage 5 GiB under it (clickhouse/config.d/deployed.xml.fragment).
+clickhouse = "6g"
+worker = "768m"
+
+[single]
+# 16 GiB less 3 GiB for the kernel, dockerd, sshd and the page cache. The
+# limits sum to 13,184 MiB with clickhouse-backup's 256m.
+memory_budget_mib = "13312"

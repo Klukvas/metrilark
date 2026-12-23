@@ -3,7 +3,10 @@
 # renders the `single` profile with the real names from Environment variables,
 # bundles it (scripts/deploy/bundle.sh), hands it to the host's deploy gate
 # over SSH and runs the smoke check. Manual dispatch with rollback_sha rolls
-# the host back instead.
+# the host back instead. The optional Environment variable HOST_SIZE picks a
+# host size of the single profile (§16: `small` for a 16 GB server); empty or
+# absent renders the full host, any other value fails the render step before
+# an image is built.
 #
 # Who can reach a secret or a deploy: only `workflow_run` of a green `ci` run
 # for a push to main of this repository, or a manual dispatch on main by
@@ -201,6 +204,7 @@ jobs:
           METRILARK_OVERRIDE__BUCKETS_EXPORTS: ${{ vars.BUCKET_EXPORTS }}
           METRILARK_OVERRIDE__BUCKETS_EVIDENCE: ${{ vars.BUCKET_EVIDENCE }}
           METRILARK_OVERRIDE__SINGLE_REGISTRY_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+          HOST_SIZE: ${{ vars.HOST_SIZE }}
         run: |
           set -euo pipefail
           for pair in DOMAINS_APP:DOMAIN_APP DOMAINS_INGEST:DOMAIN_INGEST APP_MAIL_FROM:MAIL_FROM \
@@ -209,7 +213,9 @@ jobs:
             override="METRILARK_OVERRIDE__${pair%%:*}"
             [ -n "${!override}" ] || { echo "::error::Environment production lacks the variable ${pair#*:}"; exit 1; }
           done
-          python3 -I infra/render.py single --release "$SHA" --out "$RUNNER_TEMP/render" >/dev/null
+          # HOST_SIZE empty: the full host; otherwise infra/render.py refuses any size it does not know.
+          python3 -I infra/render.py single --release "$SHA" ${HOST_SIZE:+--size "$HOST_SIZE"} \
+            --out "$RUNNER_TEMP/render" >/dev/null
           : >"$RUNNER_TEMP/images.refs"
           for key in app journal web caddy control_pg ch_backup; do
             echo "$key $(python3 -I infra/render.py single --release "$SHA" --image "$key")" >>"$RUNNER_TEMP/images.refs"

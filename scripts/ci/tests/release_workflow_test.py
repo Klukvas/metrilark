@@ -9,8 +9,10 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -488,6 +490,60 @@ class ReviewRoundOne(unittest.TestCase):
             self.assertIn("DOMAIN_APP", first["env"])
             self.assertIn("DOMAIN_INGEST", first["env"])
         self.assertNotIn('cat "$lock"', WORKFLOW.read_text())
+
+
+RENDER_STEP = "Render the single profile with the real names"
+OWNER_NAMES = {
+    "DOMAIN_APP": "app.example.org", "DOMAIN_INGEST": "ingest.example.org", "MAIL_FROM": "robot@example.org",
+    "SMTP_HOST": "smtp.example.org", "BUCKET_PG": "owner-pg", "BUCKET_CH": "owner-ch",
+    "BUCKET_EXPORTS": "owner-exports", "BUCKET_EVIDENCE": "owner-evidence", "DOCKERHUB_NAMESPACE": "ownerspace",
+}
+
+
+class HostSize(unittest.TestCase):
+    """The optional Environment variable HOST_SIZE (stage 6, п. 16): empty or
+    absent renders the full host; a known size renders it; anything else
+    fails the render step, which comes before any image is built."""
+
+    def render_step(self, host_size: str | None) -> tuple[subprocess.CompletedProcess, Path]:
+        scratch = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, scratch)
+        (scratch / "bin").mkdir()
+        # Not a symlink: an interpreter started through a link named python3 runs as the base
+        # interpreter and loses the virtual environment's packages (PyYAML on the CI runner).
+        interpreter = scratch / "bin/python3"
+        interpreter.write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} \"$@\"\n")
+        interpreter.chmod(0o755)
+        env = {"PATH": f"{scratch / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}", "SHA": SHA,
+               "RUNNER_TEMP": str(scratch), **{key: OWNER_NAMES[name] for key, name in OVERRIDES.items()}}
+        if host_size is not None:
+            env["HOST_SIZE"] = host_size
+        result = subprocess.run(["bash", "-c", step("release", RENDER_STEP)["run"]], cwd=ROOT, env=env,
+                                capture_output=True, text=True, check=False)
+        return result, scratch / "render/single/compose.json"
+
+    def test_host_size_comes_from_the_environment_through_env_only(self) -> None:
+        render = step("release", RENDER_STEP)
+        self.assertEqual(render["env"]["HOST_SIZE"], "${{ vars.HOST_SIZE }}")
+        self.assertIn('${HOST_SIZE:+--size "$HOST_SIZE"}', render["run"])
+        names = [item.get("name") for item in steps("release")]
+        self.assertLess(names.index(RENDER_STEP), names.index("Build images"))
+
+    def test_empty_or_absent_renders_the_full_host_and_small_the_small_one(self) -> None:
+        for host_size, clickhouse in ((None, "14g"), ("", "14g"), ("small", "6g")):
+            with self.subTest(host_size=host_size):
+                result, compose = self.render_step(host_size)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                limit = json.loads(compose.read_text())["services"]["clickhouse"]["mem_limit"]
+                self.assertEqual(limit, clickhouse)
+
+    def test_an_unknown_size_fails_the_render_step_with_a_clear_error(self) -> None:
+        for host_size in ("medium", "Small", "small "):
+            with self.subTest(host_size=host_size):
+                result, compose = self.render_step(host_size)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("is not a size of the single profile", result.stderr)
+                self.assertFalse(compose.exists())
 
 
 PREVIOUS = "1" * 40

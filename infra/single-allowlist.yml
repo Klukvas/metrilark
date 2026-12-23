@@ -29,6 +29,11 @@
 #             infra-policy rules skipped for single, or judged by a single
 #             variant at least as strict as production's
 #             (scripts/ci/infra_compose_policy.py holds both lists equal to these).
+# host_sizes: the sizes `infra/render.py single --size` knows (category
+#             host-size, docs/plans/stage-6/single-host.md п. 16): each may set
+#             only smaller [memory] values and memory budget and change only the
+#             database memory files; scripts/ci/infra_size_rules.py holds both
+#             checkers' rules, and this list equal to the render's.
 
 allow:
   - key: buckets.pg
@@ -342,3 +347,8 @@ rule_variants:
     reason: no LUKS; the journal keeps its own XFS LV of the values' size and no free extents.
   - rule: standby-worker
     reason: one worker reaches the primary as journal-pg and the standby as journal-standby on one host.
+
+host_sizes:
+  - size: small
+    category: host-size
+    reason: the owner's first server has 16 GB (2026-12-23); the full size stays for a 32 GB one.

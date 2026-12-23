@@ -8,7 +8,11 @@ infra/single-allowlist.yml, each entry with its reason. Added for single only:
 
   memory-budget   the mem_limit of every service sums to at most the host's
                   budget, values single.memory_budget_mib (the server's RAM less
-                  what the kernel, Docker and the page cache keep);
+                  what the kernel, Docker and the page cache keep); at a host
+                  size, the budget is at most that size's RAM less 3 GiB;
+  database-memory PostgreSQL's and ClickHouse's own memory settings fit their
+                  containers' limits in production's proportions
+                  (scripts/ci/infra_size_rules.py);
   fixed-addresses the data network's dynamic pool (ip_range) holds none of the
                   fixed addresses pg_hba and the trusted proxy name;
   rewired-values  every field the spec rewires holds exactly its PINNED value
@@ -133,7 +137,7 @@ def check_single_data_ports(node: Any) -> list[str]:
 
 
 def mebibytes(size: str) -> float | None:
-    match = MEMORY_SIZE.match(str(size).strip().lower())
+    match = MEMORY_SIZE.fullmatch(str(size).lower())  # no strip: Compose gets the value as written
     return int(match["amount"]) * MEBIBYTES[match["unit"]] if match else None
 
 
@@ -141,11 +145,16 @@ def check_memory_budget(node: Any) -> list[str]:
     """memory-budget: the containers' limits fit the host, so none of them is
     killed by the kernel before its own limit (one host has no peer to fail to)."""
     budget = node.values.get(MEMORY_BUDGET, "")
-    if not budget.isdigit():
+    if not policy.SIZE.NUMBER.fullmatch(str(budget)):
         return [f"{node.label}: values {MEMORY_BUDGET} must be a number of MiB, not {budget!r}"]
     if int(budget) > MEMORY_CEILING_MIB:
         return [f"{node.label}: values {MEMORY_BUDGET} {budget} MiB is over the server's "
                 f"{MEMORY_CEILING_MIB} MiB (MEMORY_CEILING_MIB)"]
+    if node.size:
+        ceiling = policy.SIZE.memory_ceiling_mib(node.size)
+        if ceiling is None or int(budget) > ceiling:
+            return [f"{node.label}: values {MEMORY_BUDGET} {budget} MiB is over size {node.size}'s server less "
+                    f"{policy.SIZE.RESERVED_MIB} MiB ({ceiling}, infra_size_rules.SIZE_RAM_MIB)"]
     sizes = {name: mebibytes(service.get("mem_limit", "")) for name, service in node.services.items()}
     unreadable = sorted(name for name, size in sizes.items() if size is None)
     if unreadable:
@@ -156,6 +165,10 @@ def check_memory_budget(node: Any) -> list[str]:
         return [f"{node.label}: mem_limit sums to {total:.0f} MiB, over the host's {budget} MiB "
                 f"({MEMORY_BUDGET}); largest {largest}"]
     return []
+
+
+def check_database_memory(node: Any) -> list[str]:
+    return policy.SIZE.database_memory_problems(node.label, node.services, node.files, node.size)
 
 
 def fixed_address(service: Mapping) -> str | None:
@@ -362,14 +375,15 @@ def networks_spec_problems(document: object) -> list[str]:
 
 def node_rules() -> tuple[tuple[str, Callable[[Any], list[str]]], ...]:
     """The node rules of the single host: production's, data-ports and pg-hba
-    in their single variants, plus memory-budget, fixed-addresses,
-    rewired-values and primary-alias."""
+    in their single variants, plus memory-budget, database-memory,
+    fixed-addresses, rewired-values and primary-alias."""
     return (("hardening", policy.check_hardening),
             ("data-ports", check_single_data_ports),
             ("clickhouse-auth", policy.check_clickhouse_auth),
             ("pg-logging", policy.check_pg_logging),
             ("pg-hba", check_single_pg_hba),
             ("memory-budget", check_memory_budget),
+            ("database-memory", check_database_memory),
             ("fixed-addresses", check_fixed_addresses),
             ("rewired-values", check_rewired_values),
             ("primary-alias", check_primary_alias))
@@ -394,13 +408,15 @@ def single_spec_problems(load: Callable[[str], object], root: Path | None = None
     return problems
 
 
-def single_node(render: ModuleType) -> Any:
-    """The single host as the release renders it, with the placeholders of git (no override)."""
+def single_node(render: ModuleType, size: str = "") -> Any:
+    """The single host as the release renders it, with the placeholders of git
+    (no override), at a host size or (without one) the full host."""
     single = policy.SINGLE
-    values = render.profile_values(single, None, {})
-    files = render.render(values, profile=single)
+    values = render.profile_values(single, None, {}, size=size)
+    files = render.render(values, profile=single, size=size)
     return policy.Node("production", single, values,
-                       {path.removeprefix(f"{single}/"): text for path, text in files.items()}, profile=single)
+                       {path.removeprefix(f"{single}/"): text for path, text in files.items()}, profile=single,
+                       size=size)
 
 
 def single_observability_problems(node: Any, inputs: Any) -> list[str]:

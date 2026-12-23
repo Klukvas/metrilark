@@ -13,6 +13,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import tomllib
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
@@ -73,6 +74,23 @@ DISTINCT_OVERRIDES = (("domains.app", "domains.ingest"),)
 # one is not deployable (the host deploy's preflight refuses it).
 PLACEHOLDER_MARKS = (".invalid", "registry-namespace-placeholder")
 SPEC_SECTIONS = ("rewired", "absent", "added", "not_rendered", "extra_mounts", "networks")
+# Host sizes of the single profile (docs/plans/stage-6/single-host.md п. 16):
+# `--size <size>` overlays the [memory] values and the memory budget from
+# infra/sizes/<size>/size.toml and changes the database memory files below,
+# nothing else. Without a size the host is the full one, byte for byte.
+# infra-parity (category host-size) and infra-policy hold every size.
+SIZES_DIR = "infra/sizes"
+SINGLE_SIZES = ("small",)
+SIZE_VALUES_FILE = "size.toml"
+SIZE_KEY = re.compile(r"memory\.(?:main|secondary)\.[a-z_]+|single\.memory_budget_mib")
+# A size's own file replaces one of these whole: infra/sizes/<size>/<path>.tmpl.
+SIZE_REPLACED = ("postgresql/control-memory.conf", "postgresql/journal-memory.conf")
+# Or goes into one of these, just before the closing tag: infra/sizes/<size>/<path>.fragment.
+# ClickHouse reads the settings there after config/clickhouse/server.xml and
+# users.xml, which stay shared with the dev compose and the other profiles.
+SIZE_FRAGMENTS = ("clickhouse/config.d/deployed.xml", "clickhouse/users.d/deployed.xml")
+FRAGMENT_SUFFIX = ".fragment"
+CLICKHOUSE_CLOSE = "</clickhouse>\n"
 # The only (service, path) pairs the spec may rewire, closed: each is held by a
 # rule of its own (data-ports, the volumes swap, memory-budget, single-journal's
 # exact entrypoint, standby-worker, caddy-upstreams). Any other field, a server's
@@ -149,6 +167,74 @@ def with_registry_namespace(values: Mapping[str, str]) -> dict[str, str]:
     """The Metrilark images of the single host under single.registry_namespace, where the release pushes them."""
     namespace = values["single.registry_namespace"]
     return {**values, **{key: f"{namespace}/{values[key]}" for key in base.RELEASED_IMAGES}}
+
+
+def check_size(size: str) -> None:
+    """An unknown size fails before anything is rendered: no typo deploys the full host by accident."""
+    if size not in SINGLE_SIZES:
+        raise base.RenderError(f"--size {size!r} is not a size of the single profile ({', '.join(SINGLE_SIZES)}); "
+                               "leave it out (HOST_SIZE empty) for the full host")
+
+
+def size_overlay(size: str, root: Path) -> dict[str, str]:
+    """The values infra/sizes/<size>/size.toml sets: only [memory] keys and the memory budget."""
+    check_size(size)
+    path = root / SIZES_DIR / size / SIZE_VALUES_FILE
+    overlay = base.flatten(tomllib.loads(base.read_text(path)))
+    foreign = sorted(key for key in overlay if not SIZE_KEY.fullmatch(key))
+    if foreign:
+        raise base.RenderError(f"{path}: {foreign} are not [memory] values or single.memory_budget_mib")
+    return overlay
+
+
+def with_size(values: Mapping[str, str], size: str, root: Path) -> dict[str, str]:
+    """values with the size's overlay; each key it sets must already be a value of the profile."""
+    overlay = size_overlay(size, root)
+    unknown = sorted(set(overlay) - set(values))
+    if unknown:
+        raise base.RenderError(f"{SIZES_DIR}/{size}/{SIZE_VALUES_FILE}: {unknown} are no values of the profile")
+    return {**values, **overlay}
+
+
+def size_sources(size: str, root: Path) -> dict[str, tuple[str, Path]]:
+    """Each file of infra/sizes/<size>/ but size.toml, by the node path it changes:
+    ("replace", template) or ("fragment", text). A file for any other path fails."""
+    base_dir = root / SIZES_DIR / size
+    sources: dict[str, tuple[str, Path]] = {}
+    for path in base.tree_files(base_dir):
+        relative = path.relative_to(base_dir).as_posix()
+        if relative == SIZE_VALUES_FILE:
+            continue
+        if relative.removesuffix(base.TEMPLATE_SUFFIX) in SIZE_REPLACED and relative.endswith(base.TEMPLATE_SUFFIX):
+            sources[relative.removesuffix(base.TEMPLATE_SUFFIX)] = ("replace", path)
+        elif relative.removesuffix(FRAGMENT_SUFFIX) in SIZE_FRAGMENTS and relative.endswith(FRAGMENT_SUFFIX):
+            sources[relative.removesuffix(FRAGMENT_SUFFIX)] = ("fragment", path)
+        else:
+            raise base.RenderError(f"{SIZES_DIR}/{size}/{relative}: a size changes only "
+                                   f"{list(SIZE_REPLACED)} (.tmpl) and {list(SIZE_FRAGMENTS)} ({FRAGMENT_SUFFIX})")
+    return sources
+
+
+def with_size_files(files: Mapping[str, str], size: str, root: Path, names: Mapping[str, str]) -> dict[str, str]:
+    """The render with the size's files: a .tmpl replaces the rendered file, a
+    fragment goes in just before its closing </clickhouse>."""
+    check_size(size)
+    result = dict(files)
+    for relative, (kind, path) in sorted(size_sources(size, root).items()):
+        target = f"{SINGLE}/{relative}"
+        if target not in result:
+            raise base.RenderError(f"{path}: the render has no {relative} to change")
+        if kind == "replace":
+            result[target] = base.render_template(path, names)
+            continue
+        text = result[target]
+        if not text.endswith(CLICKHOUSE_CLOSE) or text.count(CLICKHOUSE_CLOSE) != 1:
+            raise base.RenderError(f"{relative}: does not end in one {CLICKHOUSE_CLOSE.strip()} to put {path} before")
+        fragment = base.read_text(path)
+        if not fragment.endswith("\n") or CLICKHOUSE_CLOSE.strip() in fragment:
+            raise base.RenderError(f"{path}: a fragment ends in a newline and never closes the document")
+        result[target] = text.removesuffix(CLICKHOUSE_CLOSE) + fragment + CLICKHOUSE_CLOSE
+    return result
 
 
 def single_installimage_config(values: Mapping[str, str]) -> str:
@@ -362,8 +448,10 @@ def single_templates(root: Path) -> dict[str, Path]:
     return templates
 
 
-def render_single(values: Mapping[str, str], root: Path, load: Callable[[str], object]) -> dict[str, str]:
-    """Every rendered file of the single host, by its path under build/infra/single/."""
+def render_single(values: Mapping[str, str], root: Path, load: Callable[[str], object],
+                  size: str = "") -> dict[str, str]:
+    """Every rendered file of the single host, by its path under build/infra/single/;
+    with a size, its database memory files (the values come sized from profile_values)."""
     spec = load_single_spec(root, load)
     names = base.variables(values)
     document = load(base.read_text(root / SINGLE_SOURCE_COMPOSE))
@@ -392,5 +480,7 @@ def render_single(values: Mapping[str, str], root: Path, load: Callable[[str], o
     if foreign:
         raise base.RenderError(f"{SINGLE_SPEC}: a volumes swap names {foreign}, not a rendered file of the single "
                                "host's own (infra/templates/single/ or SINGLE_EXTRA_TEMPLATES)")
+    if size:
+        files = with_size_files(files, size, root, base.node_variables(names, values, SINGLE_SELF))
     files[f"{SINGLE}/compose.json"] = base.with_config_labels(files, SINGLE)
     return files

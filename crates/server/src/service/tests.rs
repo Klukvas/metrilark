@@ -388,7 +388,8 @@ async fn a_failed_job_stops_service_and_cancels_sibling_jobs() {
 
 /// The interleaving itself needs two runtime threads to line up, so the
 /// verdict is checked here and the process tests cover the rest: a job that
-/// ended while shutdown was requested is the stop; before it, a failure.
+/// ended cleanly while shutdown was requested is the stop; before it, a
+/// failure.
 #[tokio::test]
 async fn a_job_that_ends_on_the_shutdown_request_is_not_a_failure() {
     let (request, requested) = oneshot::channel::<()>();
@@ -397,19 +398,46 @@ async fn a_job_that_ends_on_the_shutdown_request_is_not_a_failure() {
     });
     assert!(!shutdown.is_requested());
     assert!(matches!(
-        Stop::JobEnded.or_requested(shutdown.is_requested()),
-        Stop::JobEnded
+        Stop::JobEnded(Some(Ok(Ok(())))).or_requested(shutdown.is_requested()),
+        Stop::JobEnded(_)
     ));
     request.send(()).expect("trigger is waiting");
     shutdown.clone().requested().await;
     assert!(shutdown.is_requested());
     assert!(matches!(
-        Stop::JobEnded.or_requested(shutdown.is_requested()),
+        Stop::JobEnded(Some(Ok(Ok(())))).or_requested(shutdown.is_requested()),
         Stop::Requested
     ));
     assert!(matches!(
         Stop::Served(Err(std::io::Error::other("x"))).or_requested(true),
         Stop::Served(Err(_))
+    ));
+}
+
+#[tokio::test]
+async fn a_job_that_failed_stays_a_failure_when_shutdown_is_requested() {
+    assert!(matches!(
+        Stop::JobEnded(Some(Ok(Err(())))).or_requested(true),
+        Stop::JobEnded(Some(Ok(Err(()))))
+    ));
+}
+
+#[tokio::test]
+async fn a_job_that_panicked_stays_a_failure_when_shutdown_is_requested() {
+    let panicked = tokio::spawn(async { panic!("job panicked") })
+        .await
+        .expect_err("the task panicked");
+    assert!(matches!(
+        Stop::JobEnded(Some(Err(panicked))).or_requested(true),
+        Stop::JobEnded(Some(Err(_)))
+    ));
+}
+
+#[tokio::test]
+async fn a_job_that_ends_cleanly_without_a_request_is_still_a_failure() {
+    assert!(matches!(
+        Stop::JobEnded(Some(Ok(Ok(())))).or_requested(false),
+        Stop::JobEnded(Some(Ok(Ok(()))))
     ));
 }
 

@@ -1,10 +1,14 @@
 //! Graceful shutdown on SIGTERM (Docker stop) or Ctrl-C.
 //!
-//! [`Shutdown::install`] registers the handlers before it returns, so before
-//! anything binds: a signal during start-up is not lost and is logged once.
-//! Registering them inside the spawned listener task instead left a window,
-//! until a runtime thread first polled that task, in which SIGTERM still had
-//! its default action and killed the process without a drain.
+//! On Unix [`Shutdown::install`] registers the handlers before it returns, so
+//! before anything binds: a signal during start-up is not lost and is logged
+//! once. Registering them inside the spawned listener task instead left a
+//! window, until a runtime thread first polled that task, in which SIGTERM
+//! still had its default action and killed the process without a drain.
+//! Elsewhere the Ctrl-C registration is still lazy, inside the listener task.
+//!
+//! A signal that arrives before `install` is called still gets the default
+//! action, so nothing that needs a drain is started before it.
 
 use tokio::sync::watch;
 

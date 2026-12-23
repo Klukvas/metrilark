@@ -74,6 +74,11 @@ jobs:
           # Through env, never inlined into the script: labels are user input.
           CI_BASE_REF: origin/${{ github.base_ref || 'main' }}
           CI_RELEASE_LABEL: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          # A cold build is never rebuilt incrementally here, and the incremental
+          # caches of the debug trees take over a quarter of their size: a run
+          # that kept them ran out of disk 80 minutes in. Release builds are
+          # never incremental, so no shipped binary changes.
+          CARGO_INCREMENTAL: "0"
 
   advisories:
     if: github.event_name == 'schedule'

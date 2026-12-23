@@ -101,17 +101,20 @@ class OperatorAudit(unittest.TestCase):
     def hba(self, address: str, *, invalid: bool = False) -> None:
         # Exercise the inherited-command path too. The new rules go to the
         # active HBA only after rendering and validating the explicit address.
+        # The active file is postgres's own in the sticky /tmp: root may not
+        # open it for writing where fs.protected_regular is on (Ubuntu; not
+        # Docker Desktop's VM), so its owner rewrites it.
         target = self.sql("SHOW hba_file")
         result = subprocess.run(
-            ["docker", "exec", "-e", f"STAND_JOURNAL_OPERATOR_IPV4={address}", "-e", f"TARGET={target}",
-             self.container, "/bin/bash", "-c", HBA.read_text(), "stand", "command",
+            ["docker", "exec", "--user", "postgres", "-e", f"STAND_JOURNAL_OPERATOR_IPV4={address}",
+             "-e", f"TARGET={target}", self.container, "/bin/bash", "-c", HBA.read_text(), "stand", "command",
              'cat "$STAND_JOURNAL_HBA" > "$TARGET"'], capture_output=True, timeout=5,
         )
         if invalid:
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(b"must name one IPv4 host", result.stderr)
             return
-        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.sql("SELECT count(*) FROM pg_hba_file_rules WHERE error IS NOT NULL"), "0")
         before = self.sql("SELECT pg_conf_load_time()")
         self.assertEqual(self.sql("SELECT pg_reload_conf()"), "t")

@@ -32,8 +32,7 @@ SERVER = ROOT / "config" / "clickhouse" / "server.xml"
 
 MAX_TTL_DAYS = 30
 
-# Sections of the image's config.xml (commented ones too) and s3queue_log, which
-# the server code creates without a section there.
+# Sections of the image's config.xml, commented ones too.
 KNOWN_LOGS = frozenset({
     "aggregated_zookeeper_log", "asynchronous_insert_log", "asynchronous_metric_log",
     "background_schedule_pool_log", "backup_log", "blob_storage_log", "crash_log",
@@ -55,6 +54,19 @@ CREATED_BY_IMAGE = frozenset({
     "query_views_log", "s3queue_log", "trace_log", "zookeeper_connection_log",
 })
 
+# Other files the server merges over server.xml (config.d mounts of the deploy,
+# the stand and the test stands). A log section in any of them would win
+# unchecked, so none may carry one. Globs are relative to the repository root;
+# infra/sizes arrives with another branch and is read where it exists.
+OVERLAY_GLOBS = (
+    "infra/templates/main/clickhouse/config.d/*",
+    "deploy/local-staging/*.xml",
+    "infra/sizes/*/clickhouse/config.d/*",
+    "tests/e2e-golden/clickhouse-ttl.xml",
+    "crates/worker/tests/deletion_e2e_live/clickhouse_fast_parts.xml",
+)
+LOG_ELEMENT = re.compile(r"<\s*[A-Za-z_]+_log[\s/>]")
+
 TTL_FORM = re.compile(r"event_date \+ INTERVAL (\d+) DAY DELETE")
 
 
@@ -71,15 +83,30 @@ def check_section(section: ElementTree.Element) -> list[str]:
         problems.append(f"{name}: TTL of {match.group(1)} days is outside 1..{MAX_TTL_DAYS}")
     if (section.findtext("partition_by") or "").strip() != "toDate(event_date)":
         problems.append(f"{name}: <partition_by> must be toDate(event_date), or whole parts never drop")
-    if "ttl_only_drop_parts=1" not in (section.findtext("settings") or "").replace(" ", ""):
-        problems.append(f"{name}: <settings> must carry ttl_only_drop_parts=1")
+    settings = [part.strip() for part in (section.findtext("settings") or "").split(",")]
+    if settings.count("ttl_only_drop_parts=1") != 1 or any(
+        part.startswith("ttl_only_drop_parts") and part != "ttl_only_drop_parts=1" for part in settings
+    ):
+        problems.append(f"{name}: <settings> must carry ttl_only_drop_parts=1 exactly once")
+    for tag in ("engine", "include_from"):
+        if section.find(tag) is not None:
+            problems.append(f"{name}: <{tag}> is refused: retention is set by <ttl> alone")
+    if "incl" in section.attrib:
+        problems.append(f"{name}: incl= is refused: the section must be readable here")
     return problems
 
 
 def check_text(text: str) -> list[str]:
     root = ElementTree.fromstring(text)
-    sections = {child.tag: child for child in root if child.tag.endswith("_log")}
+    tags = [child.tag for child in root]
     problems = [
+        f"{tag}: appears {tags.count(tag)} times at the root; the server may use either copy"
+        for tag in sorted({tag for tag in tags if tags.count(tag) > 1})
+    ]
+    if root.find("include_from") is not None:
+        problems.append("include_from: refused, an included file is not checked here")
+    sections = {child.tag: child for child in root if child.tag.endswith("_log")}
+    problems += [
         f"{name}: unknown system log section; classify it in KNOWN_LOGS (and CREATED_BY_IMAGE)"
         for name in sorted(set(sections) - KNOWN_LOGS)
     ]
@@ -92,8 +119,17 @@ def check_text(text: str) -> list[str]:
     return problems
 
 
+def check_overlays(root: Path) -> list[str]:
+    problems = []
+    for pattern in OVERLAY_GLOBS:
+        for path in sorted(root.glob(pattern)):
+            if path.is_file() and LOG_ELEMENT.search(path.read_text()):
+                problems.append(f"{path.relative_to(root)}: a *_log section here would override server.xml unchecked")
+    return problems
+
+
 def main() -> int:
-    problems = check_text(SERVER.read_text())
+    problems = check_text(SERVER.read_text()) + check_overlays(ROOT)
     for problem in problems:
         print(f"clickhouse-system-logs: {problem}", file=sys.stderr)
     if problems:

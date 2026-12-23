@@ -61,6 +61,42 @@ class ClickhouseSystemLogsTest(unittest.TestCase):
         broken = GOOD.replace("INTERVAL 7 DAY DELETE", "INTERVAL 7 DAY TO DISK 'x'", 1)
         self.assertRegex("\n".join(self.problems(broken)), r"neither remove")
 
+    def test_a_repeated_section_is_red(self) -> None:
+        broken = GOOD.replace("</clickhouse>", '  <trace_log remove="1"/>\n</clickhouse>').replace(
+            '<trace_log remove="1"/>', "<trace_log><ttl>x</ttl></trace_log>", 1)
+        self.assertRegex("\n".join(self.problems(broken)), r"trace_log: appears 2 times")
+
+    def test_drop_parts_setting_must_be_exactly_one_once(self) -> None:
+        for value in ("ttl_only_drop_parts=10", "ttl_only_drop_parts=1, ttl_only_drop_parts=0"):
+            broken = GOOD.replace("<settings>ttl_only_drop_parts=1</settings>", f"<settings>{value}</settings>", 1)
+            self.assertRegex("\n".join(self.problems(broken)), r"exactly once", value)
+
+    def test_engine_include_and_incl_are_red(self) -> None:
+        marker = "<ttl>event_date + INTERVAL 7 DAY DELETE</ttl>"
+        for extra, pattern in (
+            ("<engine>ENGINE = MergeTree</engine>", r"<engine> is refused"),
+            ("<include_from>x</include_from>", r"<include_from> is refused"),
+        ):
+            self.assertRegex("\n".join(self.problems(GOOD.replace(marker, marker + extra, 1))), pattern)
+        incl = GOOD.replace("<error_log>", '<error_log incl="x">', 1)
+        self.assertRegex("\n".join(self.problems(incl)), r"incl= is refused")
+        root_include = GOOD.replace("</clickhouse>", "<include_from>x</include_from></clickhouse>")
+        self.assertRegex("\n".join(self.problems(root_include)), r"include_from: refused")
+
+    def test_overlay_files_are_clean_and_a_log_section_in_one_is_red(self) -> None:
+        import tempfile
+        self.assertEqual(CHECK.check_overlays(ROOT), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay = Path(tmp) / "deploy/local-staging"
+            overlay.mkdir(parents=True)
+            (overlay / "x.xml").write_text("<clickhouse><trace_log><ttl>a</ttl></trace_log></clickhouse>")
+            sizes = Path(tmp) / "infra/sizes/s/clickhouse/config.d"
+            sizes.mkdir(parents=True)
+            (sizes / "y.xml").write_text("<clickhouse><metric_log/></clickhouse>")
+            found = "\n".join(CHECK.check_overlays(Path(tmp)))
+            self.assertIn("deploy/local-staging/x.xml", found)
+            self.assertIn("infra/sizes/s/clickhouse/config.d/y.xml", found)
+
 
 if __name__ == "__main__":
     unittest.main()

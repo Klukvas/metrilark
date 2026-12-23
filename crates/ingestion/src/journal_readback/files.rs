@@ -3,7 +3,7 @@
 //! relative to an open directory (`AT_SYMLINK_NOFOLLOW`). A symlink, a
 //! non-regular file or any error other than ENOENT is never an absence.
 use rustix::fd::{AsFd, OwnedFd};
-use rustix::fs::{AtFlags, FileType, Mode, OFlags};
+use rustix::fs::{AtFlags, FileType, Mode, OFlags, RawMode};
 use rustix::io::Errno;
 use std::collections::BTreeSet;
 use std::path::{Component, Path};
@@ -91,10 +91,11 @@ pub fn open_child_directory(
     })
 }
 
-/// Owner and mode of an open directory (PGDATA: 0700 or 0750).
-pub fn directory_owner_mode(fd: &impl AsFd) -> Result<(u32, u32), FileError> {
+/// Owner and mode of an open directory (PGDATA: 0700 or 0750). The mode
+/// keeps the platform's `mode_t` width (16 bits on macOS, 32 on Linux).
+pub fn directory_owner_mode(fd: &impl AsFd) -> Result<(u32, RawMode), FileError> {
     let stat = rustix::fs::fstat(fd).map_err(|e| FileError::new("path_stat", e))?;
-    Ok((stat.st_uid, u32::from(stat.st_mode) & 0o7777))
+    Ok((stat.st_uid, stat.st_mode & 0o7777))
 }
 
 pub fn observe(directory: &impl AsFd, name: &str) -> Result<Observation, FileError> {

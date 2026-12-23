@@ -150,7 +150,7 @@ pub fn load(path: &Path, euid: u32) -> Result<ActorConfig, ConfigError> {
     if stat.st_uid != euid {
         return Err(ConfigError("config_owner"));
     }
-    if u32::from(stat.st_mode) & 0o077 != 0 {
+    if stat.st_mode & 0o077 != 0 {
         return Err(ConfigError("config_mode"));
     }
     let bytes =

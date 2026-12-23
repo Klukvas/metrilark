@@ -747,5 +747,81 @@ class ReleaseSecretsSingleTests(unittest.TestCase):
         self.assertEqual(secrets.github_name("dns-acme-token"), "HETZNER_DNS_TOKEN")
 
 
+class MemoryCheckTests(unittest.TestCase):
+    """step preflight, memory_fits: the release's budget (release.json) plus a 2 GiB reserve against MemTotal."""
+
+    def check(self, meminfo: str | None, release: dict | None) -> subprocess.CompletedProcess[str]:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        if meminfo is not None:
+            (root / "proc").mkdir()
+            (root / "proc/meminfo").write_text(meminfo)
+        release_dir = root / "release"
+        release_dir.mkdir()
+        (release_dir / "release.json").write_text(json.dumps({"sha": SHA, "files": {}, **(release or {})}))
+        body = f'HOST_ROOT="$1"; RELEASE_DIR="$2"; SHA={SHA}; ( memory_fits )'
+        return host_function(body, str(root), str(release_dir))
+
+    @staticmethod
+    def meminfo(gib: float) -> str:
+        return f"MemTotal:       {int(gib * 1024 * 1024)} kB\nMemFree:         1234 kB\n"
+
+    def test_the_four_sizes_of_the_contract(self) -> None:
+        small = {"host_size": "small", "memory_budget_mib": 13312}
+        full = {"host_size": "full", "memory_budget_mib": 28672}
+        cases = [("small on a 16 GB server, the least it shows", 15.2, small, True),
+                 ("small on a 16 GB server, the most it shows", 15.6, small, True),
+                 ("full on a 32 GB server, the least it shows", 30.5, full, True),
+                 ("full on a 32 GB server, the most it shows", 31.3, full, True),
+                 ("full on a 16 GB server", 15.6, full, False),
+                 ("small on an 8 GB server", 7.6, small, False)]
+        for label, gib, release, fits in cases:
+            with self.subTest(label):
+                result = self.check(self.meminfo(gib), release)
+                self.assertEqual(result.returncode == 0, fits, result.stderr)
+                if not fits:
+                    self.assertEqual(result.returncode, 77)
+
+    def test_the_refusal_names_the_size_the_budget_the_memory_found_and_the_way_out(self) -> None:
+        result = self.check(self.meminfo(15.6), {"host_size": "full", "memory_budget_mib": 28672})
+        for part in ("host size 'full'", "28672 MiB", "30720 MiB", "this server has 15974 MiB", "HOST_SIZE", "more memory"):
+            self.assertIn(part, result.stderr)
+
+    def test_memory_that_cannot_be_read_refuses(self) -> None:
+        small = {"host_size": "small", "memory_budget_mib": 13312}
+        garbled = {"no file": None, "empty": "", "no MemTotal": "MemFree: 99999999 kB\n",
+                   "not a number": "MemTotal: lots kB\n", "zero": "MemTotal: 0 kB\n",
+                   "another unit": "MemTotal: 99999999 MB\n", "no unit": "MemTotal: 99999999\n",
+                   "negative": "MemTotal: -99999999 kB\n", "a decimal": "MemTotal: 99999999.5 kB\n"}
+        for label, text in garbled.items():
+            with self.subTest(label):
+                result = self.check(text, small)
+                self.assertEqual(result.returncode, 77)
+                self.assertIn("cannot be read", result.stderr)
+
+    def test_a_release_without_a_budget_refuses(self) -> None:
+        enough = self.meminfo(64)
+        wrong = {"missing": {}, "no size": {"memory_budget_mib": 13312}, "no budget": {"host_size": "small"},
+                 "zero": {"host_size": "small", "memory_budget_mib": 0},
+                 "text": {"host_size": "small", "memory_budget_mib": "13312"},
+                 "a float": {"host_size": "small", "memory_budget_mib": 13312.5},
+                 "a bool": {"host_size": "small", "memory_budget_mib": True},
+                 "a bad size": {"host_size": "Small!", "memory_budget_mib": 13312}}
+        for label, release in wrong.items():
+            with self.subTest(label):
+                result = self.check(enough, release)
+                self.assertEqual(result.returncode, 77)
+                self.assertIn("names no host size and memory budget", result.stderr)
+
+    def test_the_preflight_checks_memory_and_the_plan_says_so(self) -> None:
+        source = host_source()
+        preflight = source.split("\npreflight() {", 1)[1].split("\n}\n")[0]
+        self.assertIn("memory_fits", preflight)
+        self.assertIn('"$(at /proc/meminfo)"', source)
+        result = subprocess.run(["bash", str(HOST_DEPLOY), "--dry-run", SHA], capture_output=True, text=True,
+                                env=TEST_PATH, timeout=60, check=False)
+        line = next(line for line in result.stdout.splitlines() if line.startswith("step preflight:"))
+        self.assertIn("MemTotal", line)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -70,6 +70,12 @@ ACTOR_BIN=/usr/local/lib/metrilark/bin
 ACTOR_CONFIG_ROOT=/etc/metrilark
 KEEP_RELEASES=3
 MIN_FREE_GIB=10
+# Memory left to the system beside the release's memory budget: the budget already
+# leaves 3-4 GiB of the nominal size for the kernel, dockerd and the page cache, and
+# a server shows 0.4-1.5 GiB less than its nominal size (a 16 GB one 15.2-15.6 GiB, a
+# 32 GB one 30.5-31.3 GiB); 2 GiB keeps small (13,312 MiB) on 16 GB and full
+# (28,672 MiB) on 32 GB, and refuses full on 16 GB and small on 8 GB (п. 16).
+MEMORY_RESERVE_MIB=2048
 CONTROL_PG_UID=999
 APP_UID=65532
 CONTROL_DATABASE=metrilark
@@ -218,7 +224,7 @@ auto_rollback() {
 release_plan() {
   local control="refused unless --restart-control-plane (then refused while a pgBackRest copy runs)"
   ((RESTART_CONTROL_PLANE == 0)) || control="accepted by --restart-control-plane, refused while a pgBackRest copy runs"
-  step preflight "release $SHA in $RELEASES/$SHA matches the sha256 of every file in its release.json and is complete; no PENDING, .invalid or registry placeholder in the render; compose-profiles=$PROFILE; escrow pin; every issued secret present; SDK version = app.sdk_releases = sdk_release.sql; >= $MIN_FREE_GIB GiB free; ClickHouse image guard" preflight
+  step preflight "release $SHA in $RELEASES/$SHA matches the sha256 of every file in its release.json and is complete; no PENDING, .invalid or registry placeholder in the render; compose-profiles=$PROFILE; escrow pin; every issued secret present; SDK version = app.sdk_releases = sdk_release.sql; >= $MIN_FREE_GIB GiB free; the server's MemTotal >= the release's memory budget (release.json) + $MEMORY_RESERVE_MIB MiB; ClickHouse image guard" preflight
   step pull "docker pull of each images.lock entry by digest, tagged as compose.json names it, image IDs compared; the render's other pinned images; control-pg guard: a recreate is $control, a PostgreSQL major change refused" pull
   step secrets "$(secrets_text)" secrets
   step install "$DEPLOY_DIR -> $RELEASES/$SHA/single (link, by rename); actor binaries -> $ACTOR_BIN; host/apply.sh through $DEPLOY_DIR" install_release

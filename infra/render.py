@@ -13,6 +13,7 @@ and the rendered templates. Staging and production share every input except
 values.toml; the step infra-parity compares their renders. For scripts/release.sh
 and deploy/images/build.sh, without writing anything:
   python3 infra/render.py <env> --release <sha> --image <name>        the released images.<name>
+  python3 infra/render.py single [--size <size>] --budget              the host size's memory budget in MiB
   python3 infra/render.py <env> --release <sha> --identity <node>/<service>
                                                 image, config hash label, PostgreSQL major
   python3 infra/render.py content-tag <caddy|control-pg>                the content tag of an image set
@@ -604,6 +605,8 @@ def main(argv: list[str] | None = None) -> int:
                         help=f"single only: a host size ({', '.join(SINGLE_PART.SINGLE_SIZES)}); "
                              "without it the full host")
     parser.add_argument("--image", metavar="NAME", help="print the released images.NAME and write nothing")
+    parser.add_argument("--budget", action="store_true",
+                        help="single only: print single.memory_budget_mib of the size and write nothing")
     parser.add_argument("--identity", metavar="NODE/SERVICE",
                         help="print `<image> <config hash> <PostgreSQL major or ->` of one service and write nothing")
     arguments = parser.parse_args(argv)
@@ -618,6 +621,11 @@ def main(argv: list[str] | None = None) -> int:
             if f"images.{arguments.image}" not in values:
                 raise RenderError(f"values.toml has no images.{arguments.image}")
             print(values[f"images.{arguments.image}"])
+            return 0
+        if arguments.budget:
+            if "single.memory_budget_mib" not in values:
+                raise RenderError(f"--budget applies to the single profile only, not {profile}")
+            print(values["single.memory_budget_mib"])
             return 0
         files = render(values, profile=profile, size=arguments.size)
         if arguments.identity:

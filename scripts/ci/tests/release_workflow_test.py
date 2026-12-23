@@ -195,12 +195,13 @@ class FakeRepository:
         (single / "host/backup.env").write_text("PG_BUCKET=example-bucket\n")
         self.lock.write_text("".join(f"images.{key} {ref}@{DIGEST}\n" for key, ref in refs.items()))
 
-    def run(self, *extra: str, dry_run: bool = True, **env: str) -> subprocess.CompletedProcess:
+    def run(self, *extra: str, dry_run: bool = True, size: tuple[str, str] = ("full", "28672"),
+            **env: str) -> subprocess.CompletedProcess:
         args = ["bash", str(self.root / "scripts/deploy/bundle.sh")]
         if dry_run:
             args.append("--dry-run")
         args += [*extra, "--sha", SHA, "--render", str(self.render), "--images-lock", str(self.lock),
-                 "--out", str(self.out)]
+                 "--out", str(self.out), "--host-size", size[0], "--memory-budget-mib", size[1]]
         return subprocess.run(args, capture_output=True, text=True, check=False, env=os.environ | env)
 
 
@@ -265,6 +266,7 @@ class Bundle(unittest.TestCase):
         release = json.loads(contents["release.json"])
         self.assertEqual(release["sha"], SHA)
         self.assertEqual(release["tracker_version"], "0.1.0")
+        self.assertEqual((release["host_size"], release["memory_budget_mib"]), ("full", 28672))
         self.assertEqual(sorted(release["files"]), [name for name in EXPECTED_MEMBERS if name != "release.json"])
         for name, digest in release["files"].items():
             self.assertEqual(hashlib.sha256(contents[name]).hexdigest(), digest, name)
@@ -356,9 +358,20 @@ class Bundle(unittest.TestCase):
     def test_short_sha_refused(self) -> None:
         result = subprocess.run(["bash", str(self.repo.root / "scripts/deploy/bundle.sh"), "--dry-run",
                                  "--sha", SHA[:12], "--render", str(self.repo.render),
-                                 "--images-lock", str(self.repo.lock), "--out", str(self.repo.out)],
+                                 "--images-lock", str(self.repo.lock), "--out", str(self.repo.out),
+                                 "--host-size", "full", "--memory-budget-mib", "28672"],
                                 capture_output=True, text=True, check=False)
         self.assert_refused(result, "full lowercase git sha")
+
+    def test_size_and_budget_are_required_and_checked(self) -> None:
+        for size in (("Full", "28672"), ("full", "0"), ("full", "-1"), ("full", "13.5"), ("full", "x")):
+            with self.subTest(size=size):
+                self.assert_refused(self.repo.run(size=size), "takes")
+        without = subprocess.run(["bash", str(self.repo.root / "scripts/deploy/bundle.sh"), "--dry-run",
+                                  "--sha", SHA, "--render", str(self.repo.render), "--images-lock",
+                                  str(self.repo.lock), "--out", str(self.repo.out)],
+                                 capture_output=True, text=True, check=False)
+        self.assert_refused(without, "usage")
 
 
 class BuildTools(unittest.TestCase):
@@ -536,6 +549,10 @@ class HostSize(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 limit = json.loads(compose.read_text())["services"]["clickhouse"]["mem_limit"]
                 self.assertEqual(limit, clickhouse)
+                # The size and its budget go to the bundle step, which writes them into release.json.
+                recorded = (compose.parents[2] / "host-size").read_text()
+                self.assertEqual(recorded, "full 28672\n" if clickhouse == "14g" and not host_size else
+                                 "small 13312\n")
 
     def test_an_unknown_size_fails_the_render_step_with_a_clear_error(self) -> None:
         for host_size in ("medium", "Small", "small "):

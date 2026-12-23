@@ -3,7 +3,13 @@
 # one tar.zst for the deploy gate's `upload <sha>` verb.
 #
 #   scripts/deploy/bundle.sh [--dry-run] [--allow-placeholders] \
-#     --sha <40 hex> --render <dir holding single/> --images-lock <file> --out <file.tar.zst>
+#     --sha <40 hex> --render <dir holding single/> --images-lock <file> --out <file.tar.zst> \
+#     --host-size <full|size> --memory-budget-mib <MiB>
+#
+# --host-size and --memory-budget-mib name the host size the render was made for
+# (`full` without HOST_SIZE) and its single.memory_budget_mib
+# (infra/render.py single [--size S] --budget); they go into release.json, where the
+# host's preflight reads them to refuse a server too small for the release.
 #
 # The bundle keeps the repository layout, because scripts/release_secrets.py
 # finds the manifest at parents[1]/deploy/secrets/manifest.toml and takes
@@ -22,7 +28,7 @@
 #   host-bin/<slot actors and metrilark-host>  from deploy/images/build.sh rust
 #   tracker/v<version>/script.js, tracker-version
 #   images.lock                                images.<key> <ref>:<tag>@sha256:<digest>
-#   release.json                               sha, tracker version, sha256 of every other member
+#   release.json                               sha, host size and memory budget, tracker version, sha256 of every other member
 #
 # No secret is ever packed: only the files listed above are copied, and a
 # symbolic link anywhere in the stage is refused (it would point outside the
@@ -79,6 +85,8 @@ SHA=""
 RENDER=""
 IMAGES_LOCK=""
 OUT=""
+HOST_SIZE=""
+MEMORY_BUDGET_MIB=""
 STAGE=""
 
 die() { echo "bundle.sh: $*" >&2; exit 1; }
@@ -86,7 +94,7 @@ cleanup() { if [[ -n "$STAGE" ]]; then rm -rf "$STAGE"; fi; }
 trap cleanup EXIT
 
 usage() {
-  die "usage: scripts/deploy/bundle.sh [--dry-run] [--allow-placeholders] --sha <40 hex> --render <dir> --images-lock <file> --out <file.tar.zst>"
+  die "usage: scripts/deploy/bundle.sh [--dry-run] [--allow-placeholders] --sha <40 hex> --render <dir> --images-lock <file> --out <file.tar.zst> --host-size <full|size> --memory-budget-mib <MiB>"
 }
 
 parse_args() {
@@ -94,21 +102,25 @@ parse_args() {
     case "$1" in
       --dry-run) DRY_RUN=1; shift ;;
       --allow-placeholders) ALLOW_PLACEHOLDERS=1; shift ;;
-      --sha | --render | --images-lock | --out)
+      --sha | --render | --images-lock | --out | --host-size | --memory-budget-mib)
         (($# >= 2)) || usage
         case "$1" in
           --sha) SHA="$2" ;;
           --render) RENDER="$2" ;;
           --images-lock) IMAGES_LOCK="$2" ;;
           --out) OUT="$2" ;;
+          --host-size) HOST_SIZE="$2" ;;
+          --memory-budget-mib) MEMORY_BUDGET_MIB="$2" ;;
         esac
         shift 2
         ;;
       *) usage ;;
     esac
   done
-  [[ -n "$SHA" && -n "$RENDER" && -n "$IMAGES_LOCK" && -n "$OUT" ]] || usage
+  [[ -n "$SHA" && -n "$RENDER" && -n "$IMAGES_LOCK" && -n "$OUT" && -n "$HOST_SIZE" && -n "$MEMORY_BUDGET_MIB" ]] || usage
   [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || die "--sha takes a full lowercase git sha, got '$SHA'"
+  [[ "$HOST_SIZE" =~ ^[a-z][a-z0-9-]{0,31}$ ]] || die "--host-size takes full or a size name, got '$HOST_SIZE'"
+  [[ "$MEMORY_BUDGET_MIB" =~ ^[1-9][0-9]{0,7}$ ]] || die "--memory-budget-mib takes a positive whole number of MiB, got '$MEMORY_BUDGET_MIB'"
 }
 
 check_render() {
@@ -204,7 +216,7 @@ write_release_json() {
   # The host's preflight checks the bundle is whole against these digests.
   python3 -I -c '
 import hashlib, json, os, sys
-stage, sha, version = sys.argv[1], sys.argv[2], sys.argv[3]
+stage, sha, version, size, budget = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5])
 files = {}
 for directory, _, names in os.walk(stage):
     for name in names:
@@ -212,11 +224,12 @@ for directory, _, names in os.walk(stage):
         relative = os.path.relpath(path, stage)
         with open(path, "rb") as handle:
             files[relative] = hashlib.sha256(handle.read()).hexdigest()
-release = {"sha": sha, "profile": "single", "tracker_version": version, "files": dict(sorted(files.items()))}
+release = {"sha": sha, "profile": "single", "host_size": size, "memory_budget_mib": budget,
+           "tracker_version": version, "files": dict(sorted(files.items()))}
 with open(os.path.join(stage, "release.json"), "w") as handle:
     json.dump(release, handle, indent=2)
     handle.write("\n")
-' "$STAGE" "$SHA" "$1"
+' "$STAGE" "$SHA" "$1" "$HOST_SIZE" "$MEMORY_BUDGET_MIB"
 }
 
 list_members() {

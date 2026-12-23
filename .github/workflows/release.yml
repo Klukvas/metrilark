@@ -216,6 +216,9 @@ jobs:
           # HOST_SIZE empty: the full host; otherwise infra/render.py refuses any size it does not know.
           python3 -I infra/render.py single --release "$SHA" ${HOST_SIZE:+--size "$HOST_SIZE"} \
             --out "$RUNNER_TEMP/render" >/dev/null
+          # The size and its memory budget travel in release.json: the host refuses a server too small for them.
+          budget="$(python3 -I infra/render.py single --release "$SHA" ${HOST_SIZE:+--size "$HOST_SIZE"} --budget)"
+          echo "${HOST_SIZE:-full} $budget" >"$RUNNER_TEMP/host-size"
           : >"$RUNNER_TEMP/images.refs"
           for key in app journal web caddy control_pg ch_backup; do
             echo "$key $(python3 -I infra/render.py single --release "$SHA" --image "$key")" >>"$RUNNER_TEMP/images.refs"
@@ -291,8 +294,10 @@ jobs:
           SHA: ${{ steps.plan.outputs.sha }}
         run: |
           set -euo pipefail
+          read -r host_size memory_budget <"$RUNNER_TEMP/host-size"
           scripts/deploy/bundle.sh --sha "$SHA" --render "$RUNNER_TEMP/render" \
-            --images-lock "$RUNNER_TEMP/images.lock" --out "$RUNNER_TEMP/bundle.tar.zst"
+            --images-lock "$RUNNER_TEMP/images.lock" --out "$RUNNER_TEMP/bundle.tar.zst" \
+            --host-size "$host_size" --memory-budget-mib "$memory_budget"
 
       - name: SSH to the host
         if: steps.plan.outputs.mode != 'skip'

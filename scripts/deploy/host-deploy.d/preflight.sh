@@ -86,6 +86,36 @@ free_space() {
   ((free_kib >= MIN_FREE_GIB * 1024 * 1024)) || refuse "less than $MIN_FREE_GIB GiB free for images"
 }
 
+# The host size and memory budget bundle.sh wrote into release.json (--host-size,
+# --memory-budget-mib): `<size> <MiB>`, or a failure for anything else.
+RELEASE_MEMORY='import json, re, sys
+release = json.load(open(sys.argv[1]))
+size, budget = release.get("host_size"), release.get("memory_budget_mib")
+if not isinstance(size, str) or not re.fullmatch("[a-z][a-z0-9-]{0,31}", size):
+    sys.exit("host_size is missing or not a size name")
+if type(budget) is not int or budget <= 0:
+    sys.exit("memory_budget_mib is missing or not a positive whole number")
+print(size, budget)'
+
+memory_total_mib() {
+  # The server's MemTotal in whole MiB; nothing, and a failure, when it cannot be read as one number.
+  local kib
+  kib="$(awk '$1 == "MemTotal:" && $3 == "kB" && $2 ~ /^[0-9]+$/ {print $2; exit}' "$(at /proc/meminfo)" 2>/dev/null)" || return 1
+  [[ "$kib" =~ ^[1-9][0-9]{0,11}$ ]] || return 1
+  echo $((kib / 1024))
+}
+
+memory_fits() {
+  # Refuse before anything on the host changes when the release's memory budget plus the
+  # system's reserve does not fit in the server (the kernel would stop databases otherwise).
+  local size budget found needed
+  read -r size budget < <(python3 -I -c "$RELEASE_MEMORY" "$RELEASE_DIR/release.json") \
+    || refuse "the release $SHA names no host size and memory budget in release.json: upload a bundle made by the current bundle.sh"
+  found="$(memory_total_mib)" || refuse "the server's memory cannot be read from /proc/meminfo: the release is not deployed unchecked"
+  needed=$((budget + MEMORY_RESERVE_MIB))
+  ((found >= needed)) || refuse "host size '$size' budgets $budget MiB for the containers and needs $needed MiB with $MEMORY_RESERVE_MIB MiB for the system, but this server has $found MiB: set the Environment variable HOST_SIZE to the size of this server (small is for 16 GB) or use a server with more memory"
+}
+
 host_ready() {
   [[ "$(cat "$PROFILES_FILE" 2>/dev/null || true)" == "$PROFILE" ]] || refuse "$PROFILES_FILE must say $PROFILE (host/single-bootstrap.sh)"
   [[ -s "$ESCROW_PIN" ]] || refuse "$ESCROW_PIN is missing: run host/single-bootstrap.sh with --escrow-recipient first"
@@ -99,6 +129,7 @@ preflight() {
   render_resolved
   host_ready
   sdk_versions_agree
+  memory_fits
   free_space
   clickhouse_image_guard
 }

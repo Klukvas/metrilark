@@ -738,6 +738,29 @@ class HashProbeTests(unittest.TestCase):
         self.assertIn("could not be created", result.stderr)
         self.assertEqual(sorted(p.name for p in scratch.iterdir()), ["bin", "opt"])
 
+    def probe_result(self, wanted: str, running: str) -> subprocess.CompletedProcess[str]:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (scratch / "bin").mkdir()
+        (scratch / "bin/docker").write_text(
+            "#!/bin/sh\ncase \"$*\" in\n"
+            f"  *\" config \"*) printf 'control-pg %s\\n' '{wanted}' ;;\n"
+            f"  \"ps \"*) printf '%s\\n' '{running}' ;;\nesac\n")
+        (scratch / "bin/docker").chmod(stat.S_IRWXU)
+        (scratch / "opt").mkdir()
+        (scratch / "opt/compose.json").write_text(json.dumps({"services": {"control-pg": {"image": "pg"}}}))
+        return host_function('STATE_DIR="$1"; DEPLOY_DIR="$1/opt"; ( set -e; compose_hash_self_test )', str(scratch),
+                             env={"PATH": f"{scratch / 'bin'}{os.pathsep}{TEST_PATH['PATH']}"})
+
+    def test_a_hash_mismatch_names_hashes_and_never_prints_hostile_text(self) -> None:
+        result = self.probe_result("a" * 64, "b" * 64)
+        self.assertEqual(result.returncode, 77)
+        self.assertIn("prints 'aaaaaaaaaaaa' for a fresh container labelled 'bbbbbbbbbbbb'", result.stderr)
+        result = self.probe_result("c" * 64, "\x1b[31mforged")
+        self.assertEqual(result.returncode, 77)
+        self.assertNotIn("\x1b", result.stderr)
+        self.assertNotIn("forged", result.stderr)
+        self.assertIn("labelled '?'", result.stderr)
+
 
 class ReleaseSecretsSingleTests(unittest.TestCase):
     def test_single_takes_the_entries_of_main(self) -> None:

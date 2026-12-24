@@ -195,6 +195,7 @@ describe("retained event limits", () => {
         requests.push(request);
         started.resolve(undefined);
         await network.promise;
+        networkReleased = true;
         return accepted(request);
       },
     });
@@ -203,13 +204,24 @@ describe("retained event limits", () => {
     const waiting = Array.from({ length: 1000 }, () =>
       client.send({ name: "waiting" }, { signal: new AbortController().signal }),
     );
+    let sentinel: ReturnType<typeof setTimeout> | undefined;
     try {
-      // Why no clock: how fast flush returns depends on the runner's load. What the
+      // Why no tight clock: how fast flush returns depends on the runner's load. What the
       // deadline guarantees is the order of events: flush has resolved, with an empty
       // report, while the one request is still held by the network and was aborted by
-      // the deadline. A flush that waited for the network would never resolve here
-      // (the test's own timeout fails it).
-      const report = await client.flush({ timeoutMs: 5 });
+      // the deadline. The 2000 ms sentinel is 400 times the 5 ms deadline: no runner is that
+      // slow, but a deadline that stopped being honoured (a timer a thousand times longer,
+      // a flush waiting for the network) loses the race instead of passing inside the
+      // test's own 10 s timeout.
+      const outcome = await Promise.race([
+        client.flush({ timeoutMs: 5 }),
+        new Promise<"late">((resolve) => {
+          sentinel = setTimeout(() => resolve("late"), 2000);
+        }),
+      ]);
+      clearTimeout(sentinel);
+      expect(outcome).not.toBe("late");
+      const report = outcome;
       expect(networkReleased).toBe(false);
       expect(report).toEqual({ batches: [] });
       expect(requests.map((request) => request.signal.aborted)).toEqual([true]);
@@ -217,7 +229,7 @@ describe("retained event limits", () => {
       expect((await Promise.all(waiting)).every((result) => result.requeued === 1)).toBe(true);
       expect(client.pending).toBe(1001);
     } finally {
-      networkReleased = true;
+      clearTimeout(sentinel);
       network.resolve(undefined);
       await Promise.all([running, ...waiting]);
     }

@@ -271,6 +271,12 @@ hash_probe() {
   echo "${wanted#control-pg } ${running:-?}"
 }
 
+hash_prefix() {
+  # The first 12 characters of a Compose hash for a message, or `?` when the value (it comes from
+  # docker, a label and the bundle's files) does not have the shape of a hash: never printed raw.
+  if [[ "$1" =~ $COMPOSE_HASH ]]; then echo "${1:0:12}"; else echo '?'; fi
+}
+
 compose_hash_self_test() {
   # release.sh recreates node-exporter as its sentinel; the single host has
   # none and no service it may restart before the migrations. A copy of the
@@ -282,7 +288,7 @@ compose_hash_self_test() {
   probe="$( (hash_probe) )" || refuse "the Compose hash probe could not be created"
   read -r wanted running <<<"$probe"
   [[ "$wanted" =~ $COMPOSE_HASH && "$wanted" == "$running" ]] \
-    || refuse "Compose $(docker compose version --short) prints '${wanted:0:12}' for a fresh container labelled '${running:0:12}': the data step cannot compare hashes"
+    || refuse "Compose $(docker compose version --short) prints '$(hash_prefix "$wanted")' for a fresh container labelled '$(hash_prefix "$running")': the data step cannot compare hashes"
 }
 
 clickhouse_compose_guard() {

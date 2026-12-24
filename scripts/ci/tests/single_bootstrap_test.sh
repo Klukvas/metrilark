@@ -581,6 +581,13 @@ test_bootstrap_shared_key() {
   run_sandbox --shared-key --deploy-key "$KEY_B" --operator-key "$commented"
   [[ $BOOT_STATUS -eq 0 ]] && has "$BOOT_OUT" "result: ok changed=0" \
     && pass "a re-run with --shared-key changes nothing" || { fail "shared key re-run"; echo "$BOOT_OUT" | tail -6; }
+  local trace_before
+  trace_before="$(wc -l <"$TRACE")"
+  run_sandbox --deploy-key "$KEY_B" --operator-key "$commented"
+  refused_by "same key" && pass "a host bootstrapped with --shared-key, re-run without it and with the same keys, is refused" \
+    || { fail "shared host re-run without the option"; echo "$BOOT_OUT" | tail -4; }
+  assert "...and the refusal changed nothing (key file as before, no command run)" \
+    bash -c "grep -qxF '$commented' '$ROOT_FAKE/home/metrilark-ops/.ssh/authorized_keys' && [ \"\$(wc -l <'$TRACE')\" = '$trace_before' ]"
   run_sandbox --deploy-key "$KEY_B" --operator-key "$KEY_A"
   [[ $BOOT_STATUS -eq 0 ]] && assert "a re-run without the option and with a new operator key replaces the operator key" \
     grep -qxF "$KEY_A" "$ROOT_FAKE/home/metrilark-ops/.ssh/authorized_keys" || fail "re-run with a new operator key"

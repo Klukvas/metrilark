@@ -39,7 +39,7 @@ step_ci_lib() {
   local HOST_DEPLOY_TESTS=65 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
   local SINGLE_BOOTSTRAP_CHECKS=163
   bash scripts/ci/tests/ci_lock_test.sh
-  run_offline_tests 15 scripts/ci/tests 'ci_lib_test.py'
+  run_offline_tests 22 scripts/ci/tests 'ci_lib_test.py'
   run_offline_tests 8 scripts/ci/tests 'journal_paths_test.py'
   # 2026-12-22: orphaned cargo cache volumes of deleted worktrees (dry run in CI, never --apply).
   run_offline_tests 18 scripts/ci/tests 'cache_prune_test.py'

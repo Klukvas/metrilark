@@ -61,11 +61,21 @@ CREATED_BY_IMAGE = frozenset({
 OVERLAY_GLOBS = (
     "infra/templates/main/clickhouse/config.d/*",
     "deploy/local-staging/*.xml",
+    "deploy/local-staging/*.yaml",
+    "deploy/local-staging/*.yml",
     "infra/sizes/*/clickhouse/config.d/*",
     "tests/e2e-golden/clickhouse-ttl.xml",
     "crates/worker/tests/deletion_e2e_live/clickhouse_fast_parts.xml",
 )
 LOG_ELEMENT = re.compile(r"<\s*[A-Za-z_]+_log[\s/>]")
+
+# The server reads `.yaml`/`.yml` files from the same directories. No YAML
+# parser is available to this check (standard library only), so a YAML overlay
+# is refused on any mention of a log section or a substitution attribute, in any
+# quoting (`'@incl'`, `"metric_log"`), and on any backslash escape that could
+# spell such a name without writing it.
+YAML_SUFFIXES = (".yaml", ".yml")
+YAML_FORBIDDEN_TEXT = re.compile(r"_log\b|\b(?:incl|from_env|from_zk|include_from)\b|\\", re.IGNORECASE)
 
 # Attributes that make the server take a value from elsewhere than this text.
 SUBSTITUTION_ATTRIBUTES = ("incl", "from_env", "from_zk")
@@ -93,11 +103,11 @@ def check_section(section: ElementTree.Element) -> list[str]:
         problems.append(f"{name}: TTL of {match.group(1)} days is outside 1..{MAX_TTL_DAYS}")
     if (section.findtext("partition_by") or "").strip() != "toDate(event_date)":
         problems.append(f"{name}: <partition_by> must be toDate(event_date), or whole parts never drop")
+    # Any other setting could stop TTL from running (merge_with_ttl_timeout,
+    # max_number_of_merges_with_ttl_in_pool=0, ...), so this is the whole list.
     settings = [part.strip().lower() for part in (section.findtext("settings") or "").split(",")]
-    if settings.count("ttl_only_drop_parts=1") != 1 or any(
-        part.startswith("ttl_only_drop_parts") and part != "ttl_only_drop_parts=1" for part in settings
-    ):
-        problems.append(f"{name}: <settings> must carry ttl_only_drop_parts=1 exactly once")
+    if settings != ["ttl_only_drop_parts=1"]:
+        problems.append(f"{name}: <settings> must be exactly ttl_only_drop_parts=1 and nothing else")
     for tag in ("engine", "include_from"):
         if section.find(tag) is not None:
             problems.append(f"{name}: <{tag}> is refused: retention is set by <ttl> alone")
@@ -134,6 +144,13 @@ def check_overlays(root: Path) -> list[str]:
             if not path.is_file():
                 continue
             text = path.read_text()
+            if path.suffix.lower() in YAML_SUFFIXES:
+                if YAML_FORBIDDEN_TEXT.search(text):
+                    problems.append(
+                        f"{path.relative_to(root)}: a YAML overlay may not mention a *_log section, "
+                        "incl, from_env, from_zk, include_from or a backslash escape (it is not parsed here)"
+                    )
+                continue
             if LOG_ELEMENT.search(text):
                 problems.append(f"{path.relative_to(root)}: a *_log section here would override server.xml unchecked")
             if SUBSTITUTION_TEXT.search(text):

@@ -212,6 +212,9 @@ def flatten(table: Mapping[str, object], prefix: str = "") -> dict[str, str]:
     return flat
 
 
+ACME_DNS_PROVIDERS = ("hetzner", "cloudflare")
+
+
 def load_values(profile: str, root: Path = ROOT) -> dict[str, str]:
     """The values of a render profile; their environment.name is the profile's
     environment (`single` is production's)."""
@@ -222,6 +225,11 @@ def load_values(profile: str, root: Path = ROOT) -> dict[str, str]:
     environment = PROFILES[profile][0]
     if values.get("environment.name") != environment:
         raise RenderError(f"{path}: environment.name must be {environment!r}")
+    # The Caddyfile template splices this word into a directive, and the policy check only searches
+    # for one good line: a value with a newline would add directives. Whole-value match, no pattern.
+    provider = values.get("domains.acme_dns_provider")
+    if provider not in ACME_DNS_PROVIDERS:
+        raise RenderError(f"{path}: domains.acme_dns_provider must be one of {', '.join(ACME_DNS_PROVIDERS)}, not {provider!r}")
     return values
 
 

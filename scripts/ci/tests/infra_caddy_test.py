@@ -168,6 +168,29 @@ class EdgeTests(unittest.TestCase):
         self.assertEqual(len(self.check("single", caddy(METRILARK_DASHBOARD="off"))), 1)
 
 
+class AcmeProviderValueTests(unittest.TestCase):
+    """domains.acme_dns_provider is spliced into the Caddyfile: only the two known words render."""
+
+    render = load("infra_render_for_caddy_provider", "infra/render.py")
+
+    def render_with(self, text: str) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            target = Path(scratch) / "infra/envs/single"
+            target.mkdir(parents=True)
+            source = (ROOT / "infra/envs/single/values.toml").read_text()
+            (target / "values.toml").write_text(source.replace('acme_dns_provider = "cloudflare"', text))
+            self.render.load_values("single", Path(scratch))
+
+    def test_only_known_providers_render(self) -> None:
+        self.render_with('acme_dns_provider = "hetzner"')
+        self.render_with('acme_dns_provider = "cloudflare"')
+        for text in ('acme_dns_provider = "route53"', 'acme_dns_provider = ""',
+                     'acme_dns_provider = "cloudflare\\nimport evil"', 'acme_dns_provider = "x\\ncloudflare"',
+                     'acme_dns_provider = """\ncloudflare\n"""', 'acme_dns_provider = 5'):
+            with self.subTest(value=text), self.assertRaisesRegex(self.render.RenderError, "acme_dns_provider must be one of"):
+                self.render_with(text)
+
+
 IMAGE = os.environ.get("METRILARK_CADDY_IMAGE")
 
 

@@ -105,8 +105,12 @@ def check_section(section: ElementTree.Element) -> list[str]:
         problems.append(f"{name}: <partition_by> must be toDate(event_date), or whole parts never drop")
     # Any other setting could stop TTL from running (merge_with_ttl_timeout,
     # max_number_of_merges_with_ttl_in_pool=0, ...), so this is the whole list.
-    settings = [part.strip().lower() for part in (section.findtext("settings") or "").split(",")]
-    if settings != ["ttl_only_drop_parts=1"]:
+    # findtext reads only the text before a first child element, so the whole text is joined and a child
+    # (`ttl_only_drop_parts=1<x/>, merge_with_ttl_timeout=1`) is refused outright.
+    settings_element = section.find("settings")
+    settings_text = "".join(settings_element.itertext()) if settings_element is not None else ""
+    settings = [part.strip().lower() for part in settings_text.split(",")]
+    if settings != ["ttl_only_drop_parts=1"] or (settings_element is not None and len(settings_element) > 0):
         problems.append(f"{name}: <settings> must be exactly ttl_only_drop_parts=1 and nothing else")
     for tag in ("engine", "include_from"):
         if section.find(tag) is not None:

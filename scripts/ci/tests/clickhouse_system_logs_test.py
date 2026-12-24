@@ -130,6 +130,14 @@ class ClickhouseSystemLogsTest(unittest.TestCase):
         spaced = GOOD.replace("<settings>ttl_only_drop_parts=1</settings>", "<settings>  ttl_only_drop_parts=1 </settings>", 1)
         self.assertEqual(self.problems(spaced), [])
 
+    def test_a_child_element_inside_settings_is_red(self) -> None:
+        for value in (
+            "ttl_only_drop_parts=1<x/>, merge_with_ttl_timeout=1",
+            "ttl_only_drop_parts=1<x>y</x>",
+        ):
+            broken = GOOD.replace("<settings>ttl_only_drop_parts=1</settings>", f"<settings>{value}</settings>", 1)
+            self.assertRegex("\n".join(self.problems(broken)), r"exactly ttl_only_drop_parts=1", value)
+
     def test_a_yaml_overlay_naming_a_log_section_or_include_is_red(self) -> None:
         import tempfile
         bodies = {

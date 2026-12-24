@@ -41,10 +41,11 @@ for directory, _, names in os.walk(tree):
             with open(path, "rb") as handle:
                 found[relative] = hashlib.sha256(handle.read()).hexdigest()
 if set(found) != set(listed) or any(not re.fullmatch("[0-9a-f]{64}", str(v)) for v in listed.values()):
-    sys.exit("the files differ from release.json: " + " ".join(sorted(set(found) ^ set(listed)))[:300])
+    # File names and versions come from the bundle: they are printed as an ascii literal, never raw.
+    sys.exit("the files differ from release.json: " + ascii(" ".join(sorted(set(found) ^ set(listed)))[:300]))
 changed = sorted(name for name in found if found[name] != listed[name])
 if changed:
-    sys.exit("changed since packing: " + " ".join(changed)[:300])'
+    sys.exit("changed since packing: " + ascii(" ".join(changed)[:300]))'
 
 bundle_complete() {
   local file
@@ -84,9 +85,9 @@ rows = re.findall(r"\x27browser\x27,\s*(\d+),\s*(\d+),\s*(\d+)", open(sys.argv[3
 inserted = [".".join(row) for row in rows]
 problems = []
 if f"browser/{version}" not in announced:
-    problems.append(f"app.sdk_releases {announced} lacks browser/{version}")
+    problems.append(f"app.sdk_releases {announced!a} lacks browser/{version!a}")
 if inserted != [version]:
-    problems.append(f"sdk_release.sql inserts browser {inserted}, the bundle ships {version}")
+    problems.append(f"sdk_release.sql inserts browser {inserted!a}, the bundle ships {version!a}")
 print("; ".join(problems))
 sys.exit(1 if problems else 0)' "$RELEASE_DIR/sdk/browser/package.json" "$NODE_DIR/compose.json" \
     "$RELEASE_DIR/deploy/local-staging/bootstrap/sdk_release.sql" >&2 || refuse "the SDK versions disagree"

@@ -933,6 +933,39 @@ class MemoryCheckTests(unittest.TestCase):
                 self.assertRefusedWithoutTraceback(result)
                 self.assertIn("the SDK versions disagree", result.stderr)
 
+    HOSTILE_NAME = "evil\nforged line\x1b[31m"
+
+    def assertOneLineWithoutRawControls(self, result: subprocess.CompletedProcess[str], needle: str) -> None:
+        self.assertEqual(result.returncode, 77, result.stderr)
+        self.assertNotIn("\x1b", result.stderr)
+        self.assertIn(needle, result.stderr)
+        self.assertEqual([line for line in result.stderr.splitlines() if line.startswith("forged line")], [])
+
+    def test_file_names_from_a_bundle_are_printed_escaped(self) -> None:
+        digest = "0" * 64
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / "release.json").write_text(json.dumps({"sha": SHA, "files": {self.HOSTILE_NAME: digest}}))
+        result = host_function(f'RELEASE_DIR="$1"; SHA={SHA}; ( bundle_complete )', str(root))
+        self.assertOneLineWithoutRawControls(result, r"evil\nforged line\x1b[31m")
+        (root / self.HOSTILE_NAME).write_text("content")
+        (root / "release.json").write_text(json.dumps({"sha": SHA, "files": {self.HOSTILE_NAME: digest}}))
+        result = host_function(f'RELEASE_DIR="$1"; SHA={SHA}; ( bundle_complete )', str(root))
+        self.assertOneLineWithoutRawControls(result, "changed since packing")
+        self.assertIn(r"evil\nforged line\x1b[31m", result.stderr)
+
+    def test_versions_from_a_bundle_are_printed_escaped(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / "sdk/browser").mkdir(parents=True)
+        (root / "sdk/browser/package.json").write_text(json.dumps({"version": self.HOSTILE_NAME}))
+        (root / "deploy/local-staging/bootstrap").mkdir(parents=True)
+        (root / "deploy/local-staging/bootstrap/sdk_release.sql").write_text("select 1;")
+        announced = json.dumps("browser/9.9.9\nforged line\x1b[0m")
+        compose = {"services": {"ingest": {"environment": {"METRILARK__INGEST__SDK_RELEASES": announced}}}}
+        (root / "compose.json").write_text(json.dumps(compose))
+        result = host_function('RELEASE_DIR="$1"; NODE_DIR="$1"; ( sdk_versions_agree )', str(root))
+        self.assertOneLineWithoutRawControls(result, "the SDK versions disagree")
+        self.assertIn(r"evil\nforged line\x1b[31m", result.stderr)
+
     def test_the_preflight_checks_memory_and_the_plan_says_so(self) -> None:
         source = host_source()
         preflight = source.split("\npreflight() {", 1)[1].split("\n}\n")[0]

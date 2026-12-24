@@ -35,7 +35,7 @@ fn serves_ops_endpoints_while_dependencies_are_down_and_stops_on_sigterm() {
     assert_eq!(report["checks"]["salt_storage"], "failed");
     assert_eq!(metrilark_testkit::get(ops, "/healthz").0, 200);
     process.terminate();
-    assert!(process.wait().success());
+    process.assert_stopped_cleanly("graceful shutdown");
 }
 
 const BIN: &str = env!("CARGO_BIN_EXE_ingest");
@@ -245,7 +245,7 @@ fn an_unreachable_journal_leaves_the_sampler_retrying_and_the_process_up() {
     assert_eq!(status, 200, "the process serves while the journal is away");
 
     process.terminate();
-    assert!(process.wait().success(), "graceful shutdown exits with 0");
+    process.assert_stopped_cleanly("graceful shutdown exits with 0");
     // Sampler events are catalog lines on stdout (4-08 S6); stderr has none.
     let stdout = process.stdout();
     let events: Vec<serde_json::Value> = stdout

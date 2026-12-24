@@ -29,7 +29,7 @@ fn public_listener_answers_404_until_routes_exist() {
     let (status, _) = metrilark_testkit::get(public, "/healthz?token=secret-value");
     assert_eq!(status, 404, "ops endpoints are not on the public listener");
     process.terminate();
-    assert!(process.wait().success());
+    process.assert_stopped_cleanly("graceful shutdown exits with 0");
     let logs = process.stdout();
     assert!(
         logs.contains(r#""route":"[unmatched]""#),
@@ -358,7 +358,7 @@ fn ops_listener_serves_request_durations_by_route_template() {
     let (status, _) = metrilark_testkit::get(public, "/metrics");
     assert_eq!(status, 404, "metrics stay off the public listener");
     process.terminate();
-    assert!(process.wait().success());
+    process.assert_stopped_cleanly("graceful shutdown");
 }
 
 #[test]
@@ -432,7 +432,7 @@ fn direct_auth_errors_correlate_valid_or_generated_ids_without_echoing_invalid_i
         assert_eq!(metrilark_testkit::get(ops, "/readyz").0, 503);
     }
     process.terminate();
-    assert!(process.wait().success());
+    process.assert_stopped_cleanly("graceful shutdown");
     let logs = process.stdout();
     assert!(!logs.contains("canary-private-invalid"));
     assert!(logs.contains("request_id_generated"));

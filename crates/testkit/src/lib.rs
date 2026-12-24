@@ -234,6 +234,21 @@ impl Process {
         }
     }
 
+    /// Waits and asserts a zero exit. On failure the message carries the
+    /// status and the end of both streams, so a CI log says why.
+    pub fn assert_stopped_cleanly(&mut self, context: &str) {
+        let status = self.wait();
+        if !status.success() {
+            let stdout = self.stdout();
+            let stderr = self.stderr();
+            panic!(
+                "{context}: {status}\nstdout tail:\n{}\nstderr tail:\n{}",
+                tail(&stdout),
+                tail(&stderr)
+            );
+        }
+    }
+
     /// Everything the binary printed to stdout. Call after `wait`.
     pub fn stdout(&mut self) -> String {
         if let Some(reader) = self.stdout_reader.take() {
@@ -260,6 +275,13 @@ impl Drop for Process {
             let _ = self.child.wait();
         }
     }
+}
+
+/// The last lines of a captured stream, for failure messages.
+fn tail(text: &str) -> String {
+    const LINES: usize = 40;
+    let lines: Vec<&str> = text.lines().collect();
+    lines[lines.len().saturating_sub(LINES)..].join("\n")
 }
 
 /// `GET path` over plain HTTP/1.1; returns status and body.
@@ -319,7 +341,7 @@ pub fn assert_serves_ops_and_stops(
     }
 
     process.terminate();
-    assert!(process.wait().success(), "graceful shutdown exits with 0");
+    process.assert_stopped_cleanly("graceful shutdown exits with 0");
 }
 
 /// What `binary` logs about a build with test hooks (ticket 1-11).
@@ -379,7 +401,7 @@ pub fn start_and_stop_in(binary: &str, env: &str, extra_env: &[(&str, &str)]) ->
     let mut process = Process::spawn(command);
     process.listener_addr("ops");
     process.terminate();
-    assert!(process.wait().success(), "binary stopped cleanly");
+    process.assert_stopped_cleanly("binary stopped cleanly");
     process.stdout()
 }
 

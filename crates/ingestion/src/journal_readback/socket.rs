@@ -23,6 +23,8 @@ pub const MAX_REQUEST_BYTES: usize = 256;
 pub const MAX_HEADER_BYTES: usize = 128;
 /// A peer that does not send its request in this time loses the run.
 const REQUEST_WAIT: Duration = Duration::from_secs(10);
+/// After the answer, how long unread input is waited for before the close.
+const DISCARD_WAIT: Duration = Duration::from_secs(2);
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -108,9 +110,10 @@ pub async fn serve(
         }),
     };
     let (reader, mut writer) = stream.into_split();
+    let mut reader = tokio::io::BufReader::new(reader);
     let outcome = match refusal {
         Some(refusal) => Err(refusal),
-        None => run_request(tokio::io::BufReader::new(reader), slot, euid).await,
+        None => run_request(&mut reader, slot, euid).await,
     };
     let (exit, receipt, refused) = match outcome {
         Ok(outcome) => {
@@ -129,7 +132,28 @@ pub async fn serve(
             code: "socket_write",
         });
     }
+    discard_unread(reader.into_inner()).await;
     refused.map_or(Ok(exit), Err)
+}
+
+/// Linux resets a Unix stream that is closed with unread input, and the
+/// peer then reads `ECONNRESET` instead of the end after the answer (macOS
+/// does not). Once the answer is out, input that was never parsed (a refused
+/// peer's request) is discarded so the peer sees a clean end on both
+/// systems. `socket` is the raw read half, not the request's buffered
+/// reader: what that buffer already holds has left the socket, and the
+/// `take` then bounds the reads from the socket itself to
+/// `MAX_REQUEST_BYTES`, within `DISCARD_WAIT`.
+async fn discard_unread<R: tokio::io::AsyncRead + Unpin>(socket: R) {
+    let limit = u64::try_from(MAX_REQUEST_BYTES).unwrap_or(u64::MAX);
+    let drained = tokio::time::timeout(
+        DISCARD_WAIT,
+        tokio::io::copy(&mut socket.take(limit), &mut tokio::io::sink()),
+    )
+    .await;
+    // The answer is already sent; a peer that stalls or errors here only
+    // loses its clean end, so there is nothing left to report.
+    drop(drained);
 }
 
 async fn run_request<R: AsyncBufRead + Unpin>(

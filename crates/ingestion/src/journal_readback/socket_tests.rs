@@ -48,6 +48,26 @@ async fn a_peer_other_than_the_worker_uid_gets_identity_before_its_request_is_re
     );
 }
 
+/// The worker's own client against a refusing actor: the refusal arrives as
+/// an answer with a clean end, never as a reset of the unread request
+/// (Linux resets a stream closed with unread input).
+#[tokio::test]
+async fn the_client_reads_the_identity_refusal_of_a_serve_that_refuses_it() {
+    let (server, client) = UnixStream::pair().expect("socket pair");
+    let served = tokio::spawn(serve(server, NodeSlot::A, own_uid(), Ok(own_uid() + 1)));
+    assert_eq!(
+        call(client, request()).await,
+        Ok((Exit::Identity as i32, vec![]))
+    );
+    assert_eq!(
+        served
+            .await
+            .expect("served")
+            .map_err(|refusal| refusal.code),
+        Err("peer_uid")
+    );
+}
+
 #[tokio::test]
 async fn only_the_closed_request_line_is_accepted() {
     for sent in [

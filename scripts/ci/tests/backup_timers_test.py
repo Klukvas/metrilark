@@ -42,6 +42,21 @@ BACKUP_ENV = ('ENVIRONMENT="staging"\nSTANZA="metrilark"\nEVIDENCE_ENDPOINT="htt
               'BACKUP_REGION="fsn1"\nPG_BUCKET="m-pg"\nCH_BUCKET="m-ch"\n')
 
 
+def host_tools() -> dict[str, Path]:
+    """Each runnable tool of /usr/bin and /bin once, by name.
+
+    With a merged /usr, /bin is the same directory as /usr/bin, and a host
+    whose toolchains were removed (a CI runner freeing disk) keeps dangling
+    links to them; neither may decide what the test sees.
+    """
+    tools: dict[str, Path] = {}
+    for directory in dict.fromkeys(Path(path).resolve() for path in ("/usr/bin", "/bin")):
+        for tool in sorted(directory.iterdir()):
+            if tool.name not in tools and tool.is_file() and os.access(tool, os.X_OK):
+                tools[tool.name] = tool
+    return tools
+
+
 def units() -> dict[str, str]:
     return {f"{RULES.UNITS}/{path.name.removesuffix('.tmpl')}":
             path.read_text().replace("${METRILARK_HOST_DEPLOY_DIR}", "/opt/metrilark")
@@ -437,14 +452,15 @@ class RepoToolTests(unittest.TestCase):
             with self.subTest(missing=name):
                 for entry in system.iterdir():
                     entry.unlink()
-                for directory in (Path("/usr/bin"), Path("/bin")):
-                    for tool in directory.iterdir():
-                        if tool.name != name and not (system / tool.name).exists():
-                            (system / tool.name).symlink_to(tool)
+                for tool_name, tool in host_tools().items():
+                    if tool_name != name:
+                        (system / tool_name).symlink_to(tool)
                 stubs = self.work / f"stubs-{name}"
                 shutil.copytree(self.work / "bin", stubs)
                 (stubs / name).unlink(missing_ok=True)
-                result = self.tool("detach", "2", "repo2 молчит", PATH=f"{stubs}:{Path(sys.executable).parent}:{system}")
+                # Not the interpreter's directory: a distribution's python3 lives
+                # in /usr/bin beside the tool left out (the stubs name it by path).
+                result = self.tool("detach", "2", "repo2 молчит", PATH=f"{stubs}:{system}")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(f"{name} is not installed", result.stderr)
                 self.assertNotIn("holds", result.stderr)

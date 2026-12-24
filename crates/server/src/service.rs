@@ -446,26 +446,29 @@ impl Service {
             }
         };
         tokio::pin!(serving);
-        let result = tokio::select! {
+        let stop = tokio::select! {
             biased;
-            () = shutdown.clone().requested() => {
+            () = shutdown.clone().requested() => Stop::Requested,
+            result = &mut serving => Stop::Served(result),
+            ended = jobs.join_next(), if !jobs.is_empty() => Stop::JobEnded(ended),
+        };
+        let result = match stop.or_requested(shutdown.is_requested()) {
+            Stop::Requested => {
                 let deadline = tokio::time::Instant::now() + self.drain_timeout;
                 match tokio::time::timeout_at(deadline, &mut serving).await {
                     Ok(result) => result,
                     Err(_) => {
                         tracing::warn!(
-                            timeout_ms = u64::try_from(self.drain_timeout.as_millis()).unwrap_or(u64::MAX),
+                            timeout_ms =
+                                u64::try_from(self.drain_timeout.as_millis()).unwrap_or(u64::MAX),
                             "drain timed out, closing open requests"
                         );
                         Ok(())
-                    },
+                    }
                 }
-            },
-            result = &mut serving => result,
-            job = jobs.join_next(), if !jobs.is_empty() => {
-                let _ = job;
-                Err(std::io::Error::other("background_job_stopped"))
-            },
+            }
+            Stop::Served(result) => result,
+            Stop::JobEnded(_) => Err(std::io::Error::other("background_job_stopped")),
         };
         let _ = cancel.send(());
         let _ = post_drain.send(true);
@@ -492,6 +495,33 @@ impl Service {
         result?;
         tracing::info!(service = self.name, "shut down");
         Ok(())
+    }
+}
+
+/// What ended the serving phase of [`Service::run`].
+#[derive(Debug)]
+enum Stop {
+    Requested,
+    Served(std::io::Result<()>),
+    /// A job ended; carries how, so a failure is never taken for a stop.
+    JobEnded(JobEnd),
+}
+
+/// How the first job to end did, as the join set reports it.
+type JobEnd = Option<Result<Result<(), ()>, tokio::task::JoinError>>;
+
+impl Stop {
+    /// A job that ended cleanly once shutdown is requested is part of the
+    /// stop, not a failure. On a multi-thread runtime the select can poll its
+    /// shutdown branch just before the request and the jobs just after one
+    /// ended on it: a SIGTERM right after start-up then exited with a failure.
+    /// A job that returned an error or panicked stays a failure, requested or
+    /// not: its exit status and log line must not depend on that timing.
+    fn or_requested(self, requested: bool) -> Self {
+        match self {
+            Self::JobEnded(Some(Ok(Ok(())))) if requested => Self::Requested,
+            other => other,
+        }
     }
 }
 

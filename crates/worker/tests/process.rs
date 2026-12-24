@@ -120,7 +120,7 @@ fn release_build_starts_in_production_without_the_marker() {
     let mut process = metrilark_testkit::Process::spawn(command);
     process.listener_addr("ops");
     process.terminate();
-    assert!(process.wait().success(), "binary stopped cleanly");
+    process.assert_stopped_cleanly("binary stopped cleanly");
     let logs = process.stdout();
     assert!(logs.contains("\"service\":\"salt-rotator\""), "{logs}");
     assert!(
@@ -237,7 +237,7 @@ fn worker_rounds_enabled_with_node_aware_standby() {
             let mut process = metrilark_testkit::Process::spawn(command);
             process.listener_addr("ops");
             process.terminate();
-            assert!(process.wait().success(), "{env} {slots}: graceful shutdown");
+            process.assert_stopped_cleanly(&format!("{env} {slots}: graceful shutdown"));
         }
     }
 }
@@ -253,7 +253,7 @@ fn staging_local_starts_forward_only_with_a_loud_warning() {
     let mut process = start_with_rounds("staging-local", Some("forward_only"));
     process.listener_addr("ops");
     process.terminate();
-    assert!(process.wait().success(), "graceful shutdown exits with 0");
+    process.assert_stopped_cleanly("graceful shutdown exits with 0");
     let logs = process.stdout();
     let warning = logs
         .lines()
@@ -355,10 +355,7 @@ fn forward_only_maintenance_survives_an_unreachable_journal() {
         // Several more passes: a failure that lasts is still one report.
         std::thread::sleep(std::time::Duration::from_secs(4));
         process.terminate();
-        assert!(
-            process.wait().success(),
-            "{env}: graceful shutdown exits with 0"
-        );
+        process.assert_stopped_cleanly(&format!("{env}: graceful shutdown exits with 0"));
 
         let logs = process.stdout();
         assert!(
@@ -495,7 +492,7 @@ fn salt_rotator_mode_serves_its_own_ops_port_and_reports_failed_cycles() {
     }
 
     process.terminate();
-    assert!(process.wait().success(), "graceful shutdown exits with 0");
+    process.assert_stopped_cleanly("graceful shutdown exits with 0");
     let logs = process.stdout();
     assert!(logs.contains("\"service\":\"salt-rotator\""), "{logs}");
     let failure = logs

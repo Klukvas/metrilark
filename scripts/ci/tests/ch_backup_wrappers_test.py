@@ -53,6 +53,12 @@ STUBS = {"curl": CURL, "clickhouse-backup": CLICKHOUSE_BACKUP, "age": "#!/bin/sh
          "timeout": '#!/bin/sh\nshift\nexec "$@"\n'}
 
 
+# The sidecar runs ch_backup.sh under busybox ash, which has `set -o pipefail`.
+# `sh` is dash on Debian and Ubuntu (no pipefail) and bash on macOS, so the
+# test names a shell with pipefail that every CI host has instead of `sh`.
+SIDECAR_SHELL = ("bash", "--posix")
+
+
 def metric(text: str) -> int:
     return int(next(line.split()[1] for line in text.splitlines() if line.startswith("clickhouse_backup_shadow_bytes ")))
 
@@ -75,8 +81,8 @@ class Sandbox:
                     "CHECKPOINT": CHECKPOINT, "FINGERPRINT": "ab" * 32}
 
     def backup(self, backup_id: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(["sh", str(BACKUP / "ch_backup.sh"), backup_id], env=self.env, text=True,
-                              capture_output=True, timeout=60, check=False)
+        return subprocess.run([*SIDECAR_SHELL, str(BACKUP / "ch_backup.sh"), backup_id], env=self.env,
+                              text=True, capture_output=True, timeout=60, check=False)
 
 
 class ShadowTest(unittest.TestCase):

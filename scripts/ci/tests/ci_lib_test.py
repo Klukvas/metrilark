@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def run_stub(body: str) -> subprocess.CompletedProcess[str]:
     with tempfile.TemporaryDirectory(prefix="ci-lib-test-") as directory:
+        # A stub is a local run unless its body says otherwise.
         script = '''set -Eeuo pipefail
+unset CI GITHUB_ACTIONS
 ROOT="$1"
 source "$ROOT/scripts/ci/lib.sh"
 CI_WORK="$2"
@@ -163,6 +165,57 @@ class CiLibTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertNotIn("live-ran", result.stdout)
 
+
+    def reclaim_stub(self, runner: str, extra: str = "") -> tuple[subprocess.CompletedProcess[str], str]:
+        body = (runner + 'CI_TARGET="$CI_WORK/target"\n'
+                'mkdir -p "$CI_TARGET/test-hooks" "$CI_TARGET/release" "$CI_TARGET/debug"\n'
+                'CI_RECLAIM="release-features:test-hooks tzdata:release release-features:debug"\n'
+                'STEPS=("release-features:stub" "fmt:stub")\nMANDATORY_STEPS=""\nDEFERRED_STEPS=""\n'
+                'step_release_features() { :; }\nstep_fmt() { :; }\n' + extra +
+                'run_steps\nls "$CI_TARGET" | paste -s -d " " -')
+        result = run_stub(body)
+        return result, result.stdout.strip().splitlines()[-1]
+
+    def test_a_local_run_never_reclaims_build_directories(self) -> None:
+        result, left = self.reclaim_stub("")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(left, "debug release test-hooks")
+        self.assertNotIn("reclaimed", result.stdout)
+        self.assertRegex(result.stdout, r"disk after release-features: [0-9.]+ GiB free of [0-9.]+ GiB\n")
+
+    def test_a_ci_runner_reclaims_after_the_last_reader_and_never_debug(self) -> None:
+        result, left = self.reclaim_stub("CI=true\nGITHUB_ACTIONS=true\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(left, "debug release", "tzdata, the last reader of release, did not run")
+        self.assertIn("reclaimed target/test-hooks after release-features", result.stdout)
+        self.assertIn("not reclaiming target/debug", result.stderr)
+        self.assertLess(result.stdout.index("reclaimed target/test-hooks"),
+                        result.stdout.index("disk after release-features"))
+
+    def test_the_disk_report_never_fails_a_step(self) -> None:
+        result, _ = self.reclaim_stub("CI=true\nGITHUB_ACTIONS=true\n", "df() { return 1; }\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("<== fmt: ok", result.stdout)
+        self.assertIn("disk after fmt: unknown\n", result.stdout)
+
+    def test_docker_totals_only_on_a_runner_and_after_a_docker_step(self) -> None:
+        body = ('docker() { echo "docker $*" >> "$CI_WORK/calls"; if [[ "$1" == system ]]; then echo "Images 1.5GB"; '
+                'else command date +%s; fi; }\nSTEPS=("fmt:stub" "postgres-schema:stub")\n'
+                'MANDATORY_STEPS="postgres-schema"\nDEFERRED_STEPS=""\n'
+                'step_fmt() { :; }\n')
+        local = run_stub(body + 'run_steps\ncat "$CI_WORK/calls"')
+        self.assertEqual(local.returncode, 0, local.stderr)
+        self.assertNotIn("docker system", local.stdout)
+        self.assertNotIn("prune", local.stdout)
+        runner = run_stub('CI=true\nGITHUB_ACTIONS=true\n' + body + 'run_steps\ncat "$CI_WORK/calls"')
+        self.assertEqual(runner.returncode, 0, runner.stderr)
+        self.assertRegex(runner.stdout, r"disk after fmt: [0-9.]+ GiB free of [0-9.]+ GiB\n")
+        self.assertIn("disk after postgres-schema: ", runner.stdout)
+        self.assertIn("; docker: Images 1.5GB", runner.stdout)
+        calls = runner.stdout[runner.stdout.index("==== summary"):]
+        self.assertIn("docker image prune --force", calls)
+        self.assertIn("docker volume prune --force", calls)
+        self.assertNotIn("volume rm", calls)
 
 if __name__ == "__main__":
     unittest.main()

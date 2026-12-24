@@ -24,8 +24,16 @@ jobs:
   ci:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # A cold run (no build cache) takes about 80 minutes on this runner:
+    # three workspace builds (debug, test-hooks, release) and the live gates.
+    timeout-minutes: 120
     steps:
+      - name: Free runner disk
+        # The three build directories and the OpenTofu providers do not fit
+        # into the runner's default free space; same list as release.yml.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -66,6 +74,11 @@ jobs:
           # Through env, never inlined into the script: labels are user input.
           CI_BASE_REF: origin/${{ github.base_ref || 'main' }}
           CI_RELEASE_LABEL: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          # A cold build is never rebuilt incrementally here, and the incremental
+          # caches of the debug trees take over a quarter of their size: a run
+          # that kept them ran out of disk 80 minutes in. Release builds are
+          # never incremental, so no shipped binary changes.
+          CARGO_INCREMENTAL: "0"
 
   advisories:
     if: github.event_name == 'schedule'

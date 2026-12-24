@@ -150,7 +150,7 @@ step_ci_lib() {
   run_offline_tests 14 scripts/ci/tests 'release_ingest_gate_test.py'
   # 5 (api and web gates): /readyz of api and a page answer of web before the later steps; ssh failure is not ready.
   run_offline_tests 14 scripts/ci/tests 'release_app_gate_test.py'
-  run_offline_tests 256 tests/stage1_gate '*_test.py'
+  run_offline_tests 267 tests/stage1_gate '*_test.py'
   # 4-11: the upgrade smoke's snapshot comparison, target handling and cleanup (no Docker).
   run_offline_tests 41 tests/upgrade '*_test.py'
   # 5-02: the load harness's profiles against the documents, the traffic shape
@@ -166,6 +166,9 @@ step_clippy() { cargo clippy --workspace --all-targets --all-features --locked -
 
 step_test() {
   require_tool_version cargo-nextest "$NEXTEST_VERSION"
+  # Every target's packages, not only the host's: the tracing-lint fixtures run
+  # `cargo metadata --offline`, which needs redox/windows-only crates too.
+  cargo fetch --locked
   cargo nextest run --workspace --locked --profile ci
   cargo nextest run -p metrilark-ingestion --lib --features test-hooks --locked --profile ci
   # 4-08 S19a: both actors as their socket units start them; offline.
@@ -1148,6 +1151,8 @@ step_adr0008() {
 
 # Pure source/runtime logging checks: no databases, venv, or ensure_services.
 step_tracing_macros() {
+  # Its fixtures resolve offline (see step_test); also when run with --only.
+  cargo fetch --locked
   python3 -I scripts/ci/log_canary.py --tracing
 }
 

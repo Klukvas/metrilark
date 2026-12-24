@@ -129,13 +129,35 @@ async fn a_stray_connection_is_dropped_and_the_expected_peer_still_admitted() {
     assert!(rest.is_empty(), "the stray connection is closed");
 }
 
+/// The pid of a `ready <pid>` line. With `--nocapture --test-threads=1`
+/// libtest has already printed `test <name> ... ` without a newline when the
+/// test body writes, so the marker is found anywhere in the line, not only at
+/// its start.
+#[cfg(target_os = "linux")]
+fn ready_pid(line: &str) -> Option<i32> {
+    let (_, pid) = line.split_once("ready ")?;
+    pid.trim().parse().ok()
+}
+
+/// Whether `pid` still runs. A killed child is a zombie until whoever
+/// inherited it reaps it, and a container's init may never do so; the kernel
+/// kill is what is checked, so a zombie counts as ended.
+#[cfg(target_os = "linux")]
+fn is_running(pid: i32) -> bool {
+    std::fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|stat| {
+        // The state follows the command name, which may itself hold ") ".
+        stat.rsplit_once(") ")
+            .is_some_and(|(_, rest)| !rest.starts_with('Z'))
+    })
+}
+
 /// The kernel kills a child whose launcher dies after the child set its
 /// parent-death signal (item 2). Linux only; it re-runs this test binary
 /// as a launcher and as its child.
 #[test]
 #[cfg(target_os = "linux")]
 fn a_child_dies_with_its_launcher() {
-    use std::io::{BufRead as _, BufReader};
+    use std::io::{BufRead as _, BufReader, Write as _};
     use std::process::{Command, Stdio};
     const ROLE: &str = "METRILARK_TEST_PARENT_DEATH_ROLE";
     const NAME: &str =
@@ -152,14 +174,29 @@ fn a_child_dies_with_its_launcher() {
     match std::env::var(ROLE).as_deref() {
         Ok("child") => {
             die_with_parent().unwrap();
-            println!("ready {}", std::process::id());
+            // The launcher's reader is a pipe, not a test harness: write the
+            // line directly so the workspace's print lints stay on.
+            let mut stdout = std::io::stdout().lock();
+            writeln!(stdout, "ready {}", std::process::id()).unwrap();
+            stdout.flush().unwrap();
+            drop(stdout);
             std::thread::sleep(std::time::Duration::from_secs(60));
             return;
         }
         Ok("launcher") => {
-            let child = again("child").stdout(Stdio::inherit()).spawn().unwrap();
+            let mut child = again("child").stdout(Stdio::piped()).spawn().unwrap();
+            // Passes the line on only once the child has set its signal, so
+            // the launcher never dies before that (a fixed sleep raced a
+            // slow child start on a loaded runner).
+            let pid = BufReader::new(child.stdout.take().unwrap())
+                .lines()
+                .map_while(Result::ok)
+                .find_map(|line| ready_pid(&line))
+                .unwrap();
+            let mut stdout = std::io::stdout().lock();
+            writeln!(stdout, "ready {pid}").unwrap();
+            stdout.flush().unwrap();
             // Leaves without reaping: the kernel must end the child.
-            std::thread::sleep(std::time::Duration::from_secs(1));
             std::mem::forget(child);
             std::process::exit(0);
         }
@@ -169,13 +206,11 @@ fn a_child_dies_with_its_launcher() {
     let child = BufReader::new(launcher.stdout.take().unwrap())
         .lines()
         .map_while(Result::ok)
-        .find_map(|line| line.strip_prefix("ready ").map(str::to_owned))
-        .and_then(|pid| pid.parse::<i32>().ok())
-        .and_then(rustix::process::Pid::from_raw)
+        .find_map(|line| ready_pid(&line))
         .unwrap();
     launcher.wait().unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-    while rustix::process::test_kill_process(child).is_ok() {
+    while is_running(child) {
         assert!(
             std::time::Instant::now() < deadline,
             "the child outlived its launcher"

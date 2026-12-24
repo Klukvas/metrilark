@@ -31,6 +31,13 @@ MANDATORY_STEPS="postgres-schema,journal-schema"
 # fail misleadingly when the VM clock drifts (it does after the Mac sleeps).
 HOST_ONLY_STEPS="ci-lib,fmt,clippy,test,doctest,deny,release-features,release-label,workflows,openapi,fixtures,ch-templates,tracing-macros,log-canary"
 CLOCK_SKEW_LIMIT_SECONDS=5
+# On a disposable CI runner only: build directories under target/ that no step
+# after the named one reads, removed once that step ends (<step>:<directory>).
+# target/test-hooks is release_features.py's control build; target/release is
+# its release build, which tzdata_offsets.py reuses for its tz_grid example.
+# target/debug is read until the last step and is never on this list.
+CI_TARGET="$ROOT/target"
+CI_RECLAIM="release-features:test-hooks tzdata:release"
 # Already pulled by every PostgreSQL step; `date` is all the probe runs.
 CLOCK_PROBE_IMAGE="postgres:18.6-bookworm"
 
@@ -173,6 +180,7 @@ run_steps() {
   fi
   local -a passed=() failed=() skipped=()
   local clock_checked=0
+  report_disk "at start" || true
   for entry in "${STEPS[@]}"; do
     name="${entry%%:*}"
     if [[ -n "$ONLY" ]] && ! in_list "$name" "$ONLY"; then continue; fi
@@ -209,6 +217,7 @@ run_steps() {
       failed+=("$name"); printf '<== %s: FAILED (exit %s, %ss)\n' "$name" "$status" "$elapsed"
     fi
     rm -f "$CI_SKIP_FILE"
+    after_step "$name" || true
   done
   printf '\n==== summary\n'
   [[ -z "$ONLY" ]] || printf 'partial: --only %s\n' "$ONLY"
@@ -261,6 +270,53 @@ clock_skew_verdict() {
 skip_because() {
   printf '%s' "$1" > "$CI_SKIP_FILE"
   return 3
+}
+
+# ------------------------------------------------------------ disk between steps
+
+# A GitHub Actions runner is thrown away after the job; a developer's tree is
+# not, and its incremental build directories are never removed here.
+ci_runner_is_disposable() { [[ "${CI:-}" == true && "${GITHUB_ACTIONS:-}" == true ]]; }
+
+# After every step, failed or not: reclaim on a disposable runner, then one
+# line of free space, so a run that fills the disk shows the curve. Docker is
+# looked at only after a step that may use it (host-only steps never call it).
+after_step() {
+  local name="$1" uses_docker=""
+  in_list "$name" "$HOST_ONLY_STEPS" || uses_docker=docker
+  if ci_runner_is_disposable; then reclaim_after "$name" "$uses_docker"; fi
+  report_disk "after $name" "$uses_docker"
+}
+
+reclaim_after() {
+  local name="$1" uses_docker="$2" entry directory
+  for entry in $CI_RECLAIM; do
+    [[ "${entry%%:*}" == "$name" ]] || continue
+    directory="${entry#*:}"
+    case "$directory" in
+      ""|.|..|*/*|debug) echo "ci.sh: not reclaiming target/$directory" >&2; continue ;;
+    esac
+    if [[ -d "$CI_TARGET/$directory" ]]; then
+      rm -rf -- "${CI_TARGET:?}/$directory"
+      echo "reclaimed target/$directory after $name"
+    fi
+  done
+  # Dangling images and anonymous volumes no container uses: what finished
+  # test containers leave. Named volumes and running services stay.
+  if [[ -n "$uses_docker" ]] && command -v docker >/dev/null 2>&1; then
+    docker image prune --force >/dev/null 2>&1 || true
+    docker volume prune --force >/dev/null 2>&1 || true
+  fi
+}
+
+# Numbers only: no path, name or label of anything on the disk.
+report_disk() {
+  local label="$1" uses_docker="${2:-}" free docker_usage=""
+  free="$(df -Pk "$ROOT" 2>/dev/null | awk 'NR == 2 { printf "%.1f GiB free of %.1f GiB", $4 / 1048576, $2 / 1048576 }')" || free=""
+  if [[ -n "$uses_docker" ]] && ci_runner_is_disposable && command -v docker >/dev/null 2>&1; then
+    docker_usage="$(docker system df --format '{{.Type}} {{.Size}}' 2>/dev/null | paste -s -d ',' -)" || docker_usage=""
+  fi
+  printf 'disk %s: %s%s\n' "$label" "${free:-unknown}" "${docker_usage:+; docker: $docker_usage}"
 }
 
 # ------------------------------------------------------------ environment

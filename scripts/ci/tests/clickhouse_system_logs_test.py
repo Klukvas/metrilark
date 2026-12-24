@@ -69,7 +69,7 @@ class ClickhouseSystemLogsTest(unittest.TestCase):
     def test_drop_parts_setting_must_be_exactly_one_once(self) -> None:
         for value in ("ttl_only_drop_parts=10", "ttl_only_drop_parts=1, ttl_only_drop_parts=0"):
             broken = GOOD.replace("<settings>ttl_only_drop_parts=1</settings>", f"<settings>{value}</settings>", 1)
-            self.assertRegex("\n".join(self.problems(broken)), r"exactly once", value)
+            self.assertRegex("\n".join(self.problems(broken)), r"exactly ttl_only_drop_parts=1", value)
 
     def test_engine_include_and_incl_are_red(self) -> None:
         marker = "<ttl>event_date + INTERVAL 7 DAY DELETE</ttl>"
@@ -116,7 +116,57 @@ class ClickhouseSystemLogsTest(unittest.TestCase):
 
     def test_drop_parts_name_is_matched_case_insensitively(self) -> None:
         broken = GOOD.replace("<settings>ttl_only_drop_parts=1</settings>", "<settings>ttl_only_drop_parts=1, TTL_ONLY_DROP_PARTS=0</settings>", 1)
-        self.assertRegex("\n".join(self.problems(broken)), r"exactly once")
+        self.assertRegex("\n".join(self.problems(broken)), r"exactly ttl_only_drop_parts=1")
+
+    def test_any_other_setting_beside_the_drop_setting_is_red(self) -> None:
+        for extra in (
+            "max_number_of_merges_with_ttl_in_pool=0",
+            "merge_with_ttl_timeout=999999999",
+            "index_granularity=8192",
+        ):
+            for value in (f"ttl_only_drop_parts=1, {extra}", f"{extra},ttl_only_drop_parts=1"):
+                broken = GOOD.replace("<settings>ttl_only_drop_parts=1</settings>", f"<settings>{value}</settings>", 1)
+                self.assertRegex("\n".join(self.problems(broken)), r"exactly ttl_only_drop_parts=1", value)
+        spaced = GOOD.replace("<settings>ttl_only_drop_parts=1</settings>", "<settings>  ttl_only_drop_parts=1 </settings>", 1)
+        self.assertEqual(self.problems(spaced), [])
+
+    def test_a_child_element_inside_settings_is_red(self) -> None:
+        for value in (
+            "ttl_only_drop_parts=1<x/>, merge_with_ttl_timeout=1",
+            "ttl_only_drop_parts=1<x>y</x>",
+        ):
+            broken = GOOD.replace("<settings>ttl_only_drop_parts=1</settings>", f"<settings>{value}</settings>", 1)
+            self.assertRegex("\n".join(self.problems(broken)), r"exactly ttl_only_drop_parts=1", value)
+
+    def test_a_yaml_overlay_naming_a_log_section_or_include_is_red(self) -> None:
+        import tempfile
+        bodies = {
+            "plain": "metric_log:\n  ttl: x\n",
+            "quoted-key": "clickhouse:\n  'trace_log':\n    ttl: x\n",
+            "incl-attribute": "clickhouse:\n  query_log:\n    '@incl': other\n",
+            "from-env": "clickhouse:\n  a:\n    '@from_env': X\n",
+            "escaped-name": 'clickhouse:\n  "metric\\x5flog": {}\n',
+            "include-from": "clickhouse:\n  include_from: /x\n",
+        }
+        for directory in (
+            "infra/templates/main/clickhouse/config.d", "deploy/local-staging", "infra/sizes/s/clickhouse/config.d",
+        ):
+            for suffix in (".yaml", ".yml"):
+                with tempfile.TemporaryDirectory() as tmp:
+                    overlay = Path(tmp) / directory
+                    overlay.mkdir(parents=True)
+                    for name, text in bodies.items():
+                        (overlay / f"{name}{suffix}").write_text(text)
+                    found = CHECK.check_overlays(Path(tmp))
+                    self.assertEqual(len(found), len(bodies), (directory, suffix, found))
+
+    def test_a_yaml_overlay_without_log_sections_is_not_a_finding(self) -> None:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay = Path(tmp) / "deploy/local-staging"
+            overlay.mkdir(parents=True)
+            (overlay / "memory.yaml").write_text("clickhouse:\n  max_server_memory_usage: 1\n")
+            self.assertEqual(CHECK.check_overlays(Path(tmp)), [])
 
     def test_overlays_refuse_substitution(self) -> None:
         import tempfile

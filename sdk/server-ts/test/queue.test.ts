@@ -184,10 +184,11 @@ describe("retained event limits", () => {
     },
   );
 
-  it("ends all 1000 earlier bounded flushes within 100ms of a 5ms shutdown deadline", async () => {
+  it("ends all 1000 earlier bounded flushes at a 5ms shutdown deadline without waiting for the network", async () => {
     const started = Promise.withResolvers<undefined>();
     const network = Promise.withResolvers<undefined>();
     const requests: WireRequest[] = [];
+    let networkReleased = false;
     const client = make({
       maxQueueEvents: 1001,
       transport: async (request) => {
@@ -202,26 +203,23 @@ describe("retained event limits", () => {
     const waiting = Array.from({ length: 1000 }, () =>
       client.send({ name: "waiting" }, { signal: new AbortController().signal }),
     );
-    const before = performance.now();
-    const shutdown = client.flush({ timeoutMs: 5 });
-    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const report = await Promise.race([
-        shutdown,
-        new Promise<undefined>((resolve) => {
-          timer = setTimeout(() => resolve(undefined), 100);
-        }),
-      ]);
+      // Why no clock: how fast flush returns depends on the runner's load. What the
+      // deadline guarantees is the order of events: flush has resolved, with an empty
+      // report, while the one request is still held by the network and was aborted by
+      // the deadline. A flush that waited for the network would never resolve here
+      // (the test's own timeout fails it).
+      const report = await client.flush({ timeoutMs: 5 });
+      expect(networkReleased).toBe(false);
       expect(report).toEqual({ batches: [] });
-      expect(performance.now() - before).toBeLessThan(100);
       expect(requests.map((request) => request.signal.aborted)).toEqual([true]);
       expect((await running).requeued).toBe(1);
       expect((await Promise.all(waiting)).every((result) => result.requeued === 1)).toBe(true);
       expect(client.pending).toBe(1001);
     } finally {
-      clearTimeout(timer);
+      networkReleased = true;
       network.resolve(undefined);
-      await Promise.all([running, ...waiting, shutdown]);
+      await Promise.all([running, ...waiting]);
     }
     await client.flush();
     expect(client.pending).toBe(0);

@@ -5,7 +5,7 @@
 #
 #   bash single-bootstrap.sh --deploy-key '<ed25519 public key>' --operator-key '<public key>' \
 #     --escrow-recipient '<age1... public key of the owner>' \
-#     [--node-dir <rendered single/ directory>] [--deploy-gate <deploy-gate.sh>] [--dry-run]
+#     [--shared-key] [--node-dir <rendered single/ directory>] [--deploy-gate <deploy-gate.sh>] [--dry-run]
 #
 # --dry-run (alias --check) prints the ordered actions and changes nothing; it
 # also runs every check that needs no root (catalog, firewall ruleset, keys).
@@ -50,6 +50,7 @@ NODE_DIR=""
 DEPLOY_GATE=""
 DEPLOY_KEY=""
 OPERATOR_KEY=""
+SHARED_KEY=0
 CHANGED=0
 STEP_NUMBER=0
 CURRENT_STEP=start
@@ -89,7 +90,7 @@ act() {
 }
 
 usage() {
-  echo "usage: single-bootstrap.sh --deploy-key <pub|@file> --operator-key <pub|@file> --escrow-recipient <age1...> [--node-dir DIR] [--deploy-gate FILE] [--dry-run|--check]" >&2
+  echo "usage: single-bootstrap.sh --deploy-key <pub|@file> --operator-key <pub|@file> --escrow-recipient <age1...> [--shared-key] [--node-dir DIR] [--deploy-gate FILE] [--dry-run|--check]" >&2
   exit 1
 }
 
@@ -115,6 +116,7 @@ parse_arguments() {
   while (($#)); do
     case "$1" in
       --dry-run | --check) DRY_RUN=1 ;;
+      --shared-key) SHARED_KEY=1 ;;
       --deploy-key) (($# >= 2)) || usage; DEPLOY_KEY="$2"; shift ;;
       --operator-key) (($# >= 2)) || usage; OPERATOR_KEY="$2"; shift ;;
       --escrow-recipient) (($# >= 2)) || usage; ESCROW_RECIPIENT="$2"; shift ;;
@@ -136,8 +138,15 @@ parse_arguments() {
   [[ -f "$DEPLOY_GATE" ]] || die "no deploy-gate.sh (--deploy-gate FILE)"
   DEPLOY_KEY="$(key_argument deploy "$DEPLOY_KEY")"
   OPERATOR_KEY="$(key_argument operator "$OPERATOR_KEY")"
-  # The CI key must not also be a login of the account that has sudo without a password.
-  [[ "$(key_blob "$DEPLOY_KEY")" != "$(key_blob "$OPERATOR_KEY")" ]] || die "the deploy key and the operator key are the same key"
+  # The CI key must not also be a login of the account that has sudo without a password,
+  # unless the owner says so with --shared-key (one key for everything on a one-person host).
+  # The keys are compared by their key data: comments and surrounding whitespace do not count.
+  if [[ "$(key_blob "$DEPLOY_KEY")" == "$(key_blob "$OPERATOR_KEY")" ]]; then
+    ((SHARED_KEY)) || die "the deploy key and the operator key are the same key (--shared-key accepts that on purpose: the deploy key is then also an unrestricted operator login)"
+    [[ "$OPERATOR_KEY" == ssh-ed25519\ * ]] || die "the shared key must be ssh-ed25519"
+  elif ((SHARED_KEY)); then
+    die "--shared-key was given but the deploy key and the operator key differ: the option must describe the host"
+  fi
 }
 
 # Files of the catalog, the gate and the refusals share apply.sh's code: it is the one place that names the gate files.
@@ -232,6 +241,9 @@ step_preflight() {
   check_machine
   echo "  ok: deploy key $(key_fingerprint "$DEPLOY_KEY")"
   echo "  ok: operator key $(key_fingerprint "$OPERATOR_KEY")"
+  if ((SHARED_KEY)); then
+    echo "  warn: --shared-key: the deploy key is also an unrestricted operator login on this host (sudo without a password)"
+  fi
 }
 
 key_fingerprint() {

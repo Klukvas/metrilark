@@ -561,10 +561,44 @@ test_bootstrap_machine_refusals() {
   [[ $BOOT_STATUS -eq 0 ]] && pass "...and accepts the same catalog on an xfs volume of the right size" || { fail "good machine"; echo "$BOOT_OUT" | tail -5; }
 }
 
+test_bootstrap_shared_key() {
+  new_sandbox_case
+  local commented="$KEY_B shared-comment"
+  run_sandbox --deploy-key "$KEY_B" --operator-key "$commented"
+  refused_by "same key" && has "$BOOT_OUT" "--shared-key accepts" \
+    && pass "equal keys without --shared-key are refused, and the refusal names the option (comment ignored)" || { fail "equal keys without the option"; echo "$BOOT_OUT" | tail -3; }
+  assert "...and nothing was changed" test ! -s "$STATE/users"
+  run_sandbox --dry-run --shared-key --deploy-key "$KEY_B" --operator-key "$commented"
+  [[ $BOOT_STATUS -eq 0 ]] && has "$BOOT_OUT" "also an unrestricted operator login" \
+    && pass "--shared-key with equal keys passes the dry run and says the deploy key is an operator login" || { fail "shared dry run"; echo "$BOOT_OUT" | tail -5; }
+  run_sandbox --shared-key --deploy-key "$KEY_B" --operator-key "$commented"
+  [[ $BOOT_STATUS -eq 0 ]] && has "$BOOT_OUT" "also an unrestricted operator login" && has "$BOOT_OUT" "result: ok changed=" \
+    && pass "--shared-key with equal keys is accepted" || { fail "shared key accepted"; echo "$BOOT_OUT" | tail -8; }
+  assert "the operator keeps its own authorized_keys with the key" grep -qxF "$commented" "$ROOT_FAKE/home/metrilark-ops/.ssh/authorized_keys"
+  assert "the deploy account keeps its restricted forced-command file" \
+    grep -qxF "restrict,command=\"sudo -n $ROOT_FAKE/usr/local/sbin/metrilark-deploy-gate\" $KEY_B" "$ROOT_FAKE/etc/ssh/authorized_keys.d/metrilark-deploy"
+  assert "the deploy user still has no key file in its home" test ! -e "$ROOT_FAKE/home/metrilark-deploy/.ssh/authorized_keys"
+  run_sandbox --shared-key --deploy-key "$KEY_B" --operator-key "$commented"
+  [[ $BOOT_STATUS -eq 0 ]] && has "$BOOT_OUT" "result: ok changed=0" \
+    && pass "a re-run with --shared-key changes nothing" || { fail "shared key re-run"; echo "$BOOT_OUT" | tail -6; }
+  local trace_before
+  trace_before="$(wc -l <"$TRACE")"
+  run_sandbox --deploy-key "$KEY_B" --operator-key "$commented"
+  refused_by "same key" && pass "a host bootstrapped with --shared-key, re-run without it and with the same keys, is refused" \
+    || { fail "shared host re-run without the option"; echo "$BOOT_OUT" | tail -4; }
+  assert "...and the refusal changed nothing (key file as before, no command run)" \
+    bash -c "grep -qxF '$commented' '$ROOT_FAKE/home/metrilark-ops/.ssh/authorized_keys' && [ \"\$(wc -l <'$TRACE')\" = '$trace_before' ]"
+  run_sandbox --deploy-key "$KEY_B" --operator-key "$KEY_A"
+  [[ $BOOT_STATUS -eq 0 ]] && assert "a re-run without the option and with a new operator key replaces the operator key" \
+    grep -qxF "$KEY_A" "$ROOT_FAKE/home/metrilark-ops/.ssh/authorized_keys" || fail "re-run with a new operator key"
+}
+
 test_bootstrap_key_refusals() {
   new_sandbox_case
   run_sandbox --deploy-key "$KEY_B"
   refused_by "same key" && pass "bootstrap refuses equal deploy and operator keys" || { fail "equal keys"; echo "$BOOT_OUT" | tail -3; }
+  run_sandbox --deploy-key "$KEY_B" --shared-key --operator-key "$KEY_A"
+  refused_by "--shared-key was given but" && pass "bootstrap refuses --shared-key when the keys differ" || { fail "shared key with different keys"; echo "$BOOT_OUT" | tail -3; }
   local garbage="ssh-ed25519 AAAAnotakeyatall"
   run_sandbox --deploy-key "$garbage"
   refused_by "ssh-keygen does not accept the deploy key" && pass "bootstrap refuses a garbage deploy key (ssh-keygen must read it)" || { fail "garbage deploy key"; echo "$BOOT_OUT" | tail -3; }
@@ -790,6 +824,7 @@ main() {
   test_bootstrap_sshd_restore
   test_bootstrap_machine_refusals
   test_bootstrap_key_refusals
+  test_bootstrap_shared_key
   test_escrow
   test_escrow_refusals
   test_escrow_real_age

@@ -36,10 +36,10 @@ run_bash_checks() {
 step_ci_lib() {
   # Stage 6: the floors of the suites the work packages add, set from the
   # merged tree (a floor only goes up).
-  local HOST_DEPLOY_TESTS=64 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
-  local SINGLE_BOOTSTRAP_CHECKS=163
+  local HOST_DEPLOY_TESTS=67 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
+  local SINGLE_BOOTSTRAP_CHECKS=175
   bash scripts/ci/tests/ci_lock_test.sh
-  run_offline_tests 15 scripts/ci/tests 'ci_lib_test.py'
+  run_offline_tests 22 scripts/ci/tests 'ci_lib_test.py'
   run_offline_tests 8 scripts/ci/tests 'journal_paths_test.py'
   # 2026-12-22: orphaned cargo cache volumes of deleted worktrees (dry run in CI, never --apply).
   run_offline_tests 18 scripts/ci/tests 'cache_prune_test.py'
@@ -257,7 +257,7 @@ step_ch_templates() {
   run_offline_tests 31 scripts/ci/tests 'ch_template_lint_test.py'
   python3 -I scripts/ci/ch_template_lint.py crates tests/e2e-golden
   # Every system log table the image creates is off or has a TTL in server.xml.
-  run_offline_tests 16 scripts/ci/tests 'clickhouse_system_logs_test.py'
+  run_offline_tests 20 scripts/ci/tests 'clickhouse_system_logs_test.py'
   python3 -I scripts/ci/clickhouse_system_logs.py
 }
 

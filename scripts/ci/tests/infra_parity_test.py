@@ -36,9 +36,9 @@ HAS_YAML = importlib.util.find_spec("yaml") is not None
 DISKS = ('[nodes.main]\ndisks = "/dev/sda"\n[nodes.secondary]\ndisks = "/dev/sda"\n[journal]\nroot = "/srv/journal"\n'
          '[host]\njournal_lv_size = "40G"\ninstallimage_image = "/root/images/debian.tar.gz"\n')
 VALUES = {
-    "staging": '[environment]\nname = "staging"\n[domains]\napp = "app.s.invalid"\n[sizes]\nworker_mem = "512m"\n'
+    "staging": '[environment]\nname = "staging"\n[domains]\napp = "app.s.invalid"\nacme_dns_provider = "hetzner"\n[sizes]\nworker_mem = "512m"\n'
                '[ports]\napi = "8080"\n' + DISKS,
-    "production": '[environment]\nname = "production"\n[domains]\napp = "app.p.invalid"\n[sizes]\nworker_mem = "1g"\n'
+    "production": '[environment]\nname = "production"\n[domains]\napp = "app.p.invalid"\nacme_dns_provider = "hetzner"\n[sizes]\nworker_mem = "1g"\n'
                   '[ports]\napi = "8080"\n' + DISKS,
 }
 ALLOW = {"allow": [

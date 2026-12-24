@@ -372,7 +372,7 @@ docker_engine() {
     mv "$key.new" "$key"
     chmod 0644 "$key"
   fi
-  fingerprint="$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "fpr" {print $10; exit}')"
+  fingerprint="$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "fpr" && !seen++ {print $10}')"
   if [[ "$fingerprint" != "$DOCKER_KEY_FINGERPRINT" ]]; then
     rm -f "$key"
     die "Docker's apt key has fingerprint '$fingerprint', values pin $DOCKER_KEY_FINGERPRINT"

@@ -54,6 +54,9 @@ S="${STATE:-}"
 enc() { printf '%s' "$1" | tr '/' '_'; }
 meta_set() { [ -n "$S" ] || return 0; mkdir -p "$S/meta"; printf '%s' "$2" >"$S/meta/$(enc "$1").$3"; }
 meta_get() { cat "$S/meta/$(enc "$1").$2" 2>/dev/null || true; }
+# The real sshd -T prints a few KB and sudo -l more: with FAKE_BULK the stand-in keeps writing ~400 KB after
+# its answer, slowly, so a consumer that quits at the first match (`grep -q`) kills it with SIGPIPE.
+fake_bulk() { [ -n "${FAKE_BULK:-}" ] || return 0; local i line; line="$(printf 'x%.0s' $(seq 1 1000))"; for i in $(seq 1 400); do echo "$line"; [ $((i % 20)) -ne 0 ] || sleep 0.02; done; }
 owner_norm() { case "$1" in 0:0 | 0) echo root:root ;; *) echo "$1" ;; esac; }
 case "$name" in
   getent)
@@ -98,14 +101,14 @@ case "$name" in
       *"-f "*) ;;
       -t) [ -z "${FAKE_SSHD_T_FAIL:-}" ] || exit 1 ;;
       "-T -C user=root"*) [ -z "${FAKE_SSHD_LEAK:-}" ] || echo "authorizedkeysfile $ROOT_FAKE/etc/ssh/authorized_keys.d/%u" ;;
-      "-T -C"*) echo "authorizedkeysfile $ROOT_FAKE/etc/ssh/authorized_keys.d/%u" ;;
-      -T) printf 'permitrootlogin no\npasswordauthentication no\n' ;;
+      "-T -C"*) echo "authorizedkeysfile $ROOT_FAKE/etc/ssh/authorized_keys.d/%u"; fake_bulk ;;
+      -T) printf 'permitrootlogin no\npasswordauthentication no\n'; fake_bulk ;;
     esac ;;
   lsblk)
     # tree mode prefixes glyphs; list mode (-l) prints bare paths
     case "$*" in *-l*) pre="" ;; *) pre="└─" ;; esac
     echo "$pre${!#}"; [ -z "${FAKE_LSBLK_PARENT:-}" ] || echo "$pre$FAKE_LSBLK_PARENT" ;;
-  sudo) echo "(root) NOPASSWD: ${GATE_PATH:-}" ;;
+  sudo) echo "(root) NOPASSWD: ${GATE_PATH:-}"; fake_bulk ;;
   nft) case "$*" in *list*) cat "$ROOT_FAKE/etc/nftables.conf" ;; esac ;;
   findmnt) echo "${FAKE_FSTYPE:-xfs} ${FAKE_SOURCE:-$ROOT_FAKE/dev/mapper/vg0-journal}" ;;
   df)
@@ -545,6 +548,15 @@ test_bootstrap_sshd_restore() {
     && pass "a good re-run writes the drop-in again and leaves no .prev" || fail "good re-run after restore"
 }
 
+test_bootstrap_long_producers() {
+  # A producer still writing when the consumer is done must not fail the step under pipefail.
+  new_sandbox_case
+  FAKE_BULK=1 run_sandbox
+  [[ $BOOT_STATUS -eq 0 ]] && has "$BOOT_OUT" "result: ok changed=" \
+    && pass "bootstrap passes when sshd -T and sudo -l keep writing after the line it looks for" \
+    || { fail "long sshd -T / sudo -l output"; echo "$BOOT_OUT" | tail -5; }
+}
+
 test_bootstrap_machine_refusals() {
   new_sandbox_case
   FAKE_FSTYPE=ext4 run_sandbox
@@ -835,6 +847,7 @@ main() {
   test_bootstrap_refusals
   test_bootstrap_sandbox
   test_bootstrap_sshd_restore
+  test_bootstrap_long_producers
   test_bootstrap_machine_refusals
   test_bootstrap_key_refusals
   test_bootstrap_shared_key

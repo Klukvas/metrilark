@@ -120,15 +120,18 @@ class Node:
     files: Mapping[str, str]
     # The render profile when it is not the environment's own (single).
     profile: str = ""
+    # The host size of a single render (`render.py single --size`), "" for the full host.
+    size: str = ""
 
     @property
     def label(self) -> str:
-        return f"{self.profile or self.environment}/{self.name}"
+        return f"{self.group}/{self.name}"
 
     @property
     def group(self) -> str:
-        """The nodes judged together (ingest instances, standby workers)."""
-        return self.profile or self.environment
+        """The nodes judged together (ingest instances, standby workers); each
+        size of the single host is a host of its own."""
+        return (self.profile or self.environment) + (f"+{self.size}" if self.size else "")
 
     @property
     def role(self) -> str:
@@ -419,6 +422,8 @@ OBSERVABILITY = load_rules("infra_observability_rules")
 HOST = load_rules("infra_host_rules")
 DISK = load_rules("infra_disk_rules")
 BACKUP = load_rules("infra_backup_rules")
+# Host sizes of the single profile (stage 6, п. 16): memory-budget and database-memory.
+SIZE = load_rules("infra_size_rules")
 GUARD = load_rules("infra_guard_rules")
 # The pg_hba parser and first-match evaluator live with the host rules.
 HbaRule, HbaRoles, hba_roles, parse_hba, hba_verdict = (HOST.HbaRule, HOST.HbaRoles, HOST.hba_roles, HOST.parse_hba,
@@ -758,6 +763,7 @@ def main() -> int:
             values = render.load_values(environment)
             nodes += nodes_of(environment, values, render.render(values))
         nodes.append(single_node(render))
+        nodes += [single_node(render, size) for size in render.SINGLE_SIZES]
     except render.RenderError as error:
         print(f"infra-policy: render: {error}", file=sys.stderr)
         return 1

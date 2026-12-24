@@ -10,10 +10,23 @@ take_lock() {
   flock -n 8 || { echo "host-deploy: busy: another deploy holds $LOCK" >&2; return 1; }
 }
 
+# Every snippet below reads a JSON file of the bundle as root. A file that is not JSON, nests
+# deeper than the parser allows, or has another top level than the snippet expects must end in
+# one fixed line and a failing status (the preflight refuses), never in a traceback, and
+# nothing from the file is repeated: only the name of the exception class.
+PY_GUARD='import os, sys
+def refuse_unreadable(kind, value, trace):
+    sys.stdout.flush()
+    sys.stderr.write("host-deploy: a JSON file of the release cannot be read (" + kind.__name__ + ")\n")
+    sys.stderr.flush()
+    os._exit(1)
+sys.excepthook = refuse_unreadable
+'
+
 # The bundle's release.json (scripts/deploy/bundle.sh): this sha and the sha256
 # of every other file; the tree must hold exactly those files, unchanged. The
 # gate checks the same at upload; this repeats it before anything is used.
-VERIFY_RELEASE='import hashlib, json, os, re, sys
+VERIFY_RELEASE="$PY_GUARD"'import hashlib, json, os, re, sys
 tree, sha = sys.argv[1], sys.argv[2]
 release = json.load(open(os.path.join(tree, "release.json")))
 listed = release.get("files")
@@ -64,7 +77,7 @@ render_resolved() {
 sdk_versions_agree() {
   # The shipped SDK, the versions ingest announces (app.sdk_releases) and the
   # sdk_release rows must name one browser version.
-  python3 -I -c 'import json, re, sys
+  python3 -I -c "$PY_GUARD"'import json, re, sys
 version = json.load(open(sys.argv[1]))["version"]
 announced = json.loads(json.load(open(sys.argv[2]))["services"]["ingest"]["environment"]["METRILARK__INGEST__SDK_RELEASES"])
 rows = re.findall(r"\x27browser\x27,\s*(\d+),\s*(\d+),\s*(\d+)", open(sys.argv[3]).read())
@@ -86,6 +99,58 @@ free_space() {
   ((free_kib >= MIN_FREE_GIB * 1024 * 1024)) || refuse "less than $MIN_FREE_GIB GiB free for images"
 }
 
+# The host size and memory budget bundle.sh wrote into release.json (--host-size,
+# --memory-budget-mib): `<size> <MiB>`, or a failure for anything else. The budget
+# is at most 8 digits, as bundle.sh bounds it, so the sums below cannot overflow.
+RELEASE_MEMORY="$PY_GUARD"'import json, re, sys
+release = json.load(open(sys.argv[1]))
+size, budget = release.get("host_size"), release.get("memory_budget_mib")
+if not isinstance(size, str) or not re.fullmatch("[a-z][a-z0-9-]{0,31}", size):
+    sys.exit("host_size is missing or not a size name")
+if type(budget) is not int or not 0 < budget <= 99999999:
+    sys.exit("memory_budget_mib is missing or not a positive whole number of at most 8 digits")
+print(size, budget)'
+
+# The compose.json this node runs: the services' mem_limit summed in MiB, against the
+# release's budget. A service without a limit, or a limit that is not <number>m or
+# <number>g, fails: the limits are what the kernel enforces, so each must be known.
+COMPOSE_MEMORY="$PY_GUARD"'import json, re, sys
+services = json.load(open(sys.argv[1])).get("services")
+budget = int(sys.argv[2])
+if not isinstance(services, dict) or not services:
+    sys.exit("compose.json names no services")
+total = 0
+for name, service in services.items():
+    limit = service.get("mem_limit") if isinstance(service, dict) else None
+    match = re.fullmatch("([1-9][0-9]{0,8})([mg])", limit) if isinstance(limit, str) else None
+    if match is None:
+        sys.exit(f"service {name} has no mem_limit of the form <number>m or <number>g")
+    total += int(match[1]) * (1024 if match[2] == "g" else 1)
+if total > budget:
+    sys.exit(f"the services limit {total} MiB together, over the budget of {budget} MiB")
+print(total)'
+
+memory_total_mib() {
+  # The server's MemTotal in whole MiB; nothing, and a failure, when it cannot be read as one number.
+  local kib
+  kib="$(awk '$1 == "MemTotal:" && $3 == "kB" && $2 ~ /^[0-9]+$/ {print $2; exit}' "$(at /proc/meminfo)" 2>/dev/null)" || return 1
+  [[ "$kib" =~ ^[1-9][0-9]{0,11}$ ]] || return 1
+  echo $((kib / 1024))
+}
+
+memory_fits() {
+  # Refuse before anything on the host changes when the release's memory budget plus the
+  # system's reserve does not fit in the server (the kernel would stop databases otherwise).
+  local size budget found needed
+  read -r size budget < <(python3 -I -c "$RELEASE_MEMORY" "$RELEASE_DIR/release.json") \
+    || refuse "the release $SHA names no host size and memory budget in release.json: upload a bundle made by the current bundle.sh"
+  python3 -I -c "$COMPOSE_MEMORY" "$NODE_DIR/compose.json" "$budget" >/dev/null \
+    || refuse "the memory limits in $NODE_DIR/compose.json do not fit the release's memory budget of $budget MiB (host size '$size'): render the release with the same HOST_SIZE as the budget"
+  found="$(memory_total_mib)" || refuse "the server's memory cannot be read from /proc/meminfo: the release is not deployed unchecked"
+  needed=$((budget + MEMORY_RESERVE_MIB))
+  ((found >= needed)) || refuse "host size '$size' budgets $budget MiB for the containers and needs $needed MiB with $MEMORY_RESERVE_MIB MiB for the system, but this server has $found MiB: set the Environment variable HOST_SIZE to the size of this server (small is for 16 GB) or use a server with more memory"
+}
+
 host_ready() {
   [[ "$(cat "$PROFILES_FILE" 2>/dev/null || true)" == "$PROFILE" ]] || refuse "$PROFILES_FILE must say $PROFILE (host/single-bootstrap.sh)"
   [[ -s "$ESCROW_PIN" ]] || refuse "$ESCROW_PIN is missing: run host/single-bootstrap.sh with --escrow-recipient first"
@@ -99,6 +164,7 @@ preflight() {
   render_resolved
   host_ready
   sdk_versions_agree
+  memory_fits
   free_space
   clickhouse_image_guard
 }
@@ -174,7 +240,7 @@ control_plane_guard() {
 # container_name. Top-level secrets and configs come along; top-level volumes
 # do not: control-pg mounts host paths only, and a named volume in the probe
 # would be one more thing to create and remove.
-PROBE_COMPOSE='import json, sys
+PROBE_COMPOSE="$PY_GUARD"'import json, sys
 document = json.load(open(sys.argv[1]))
 service = dict(document["services"]["control-pg"])
 for key in ("ports", "depends_on", "networks", "container_name", "hostname", "links", "network_mode"):

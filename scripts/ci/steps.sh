@@ -36,7 +36,7 @@ run_bash_checks() {
 step_ci_lib() {
   # Stage 6: the floors of the suites the work packages add, set from the
   # merged tree (a floor only goes up).
-  local HOST_DEPLOY_TESTS=50 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
+  local HOST_DEPLOY_TESTS=64 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
   local SINGLE_BOOTSTRAP_CHECKS=163
   bash scripts/ci/tests/ci_lock_test.sh
   run_offline_tests 15 scripts/ci/tests 'ci_lib_test.py'
@@ -118,6 +118,9 @@ step_ci_lib() {
   # overrides, the pair production/single and the single rule variants.
   run_offline_tests 85 scripts/ci/tests 'infra_single_test.py'
   run_offline_tests 21 scripts/ci/tests 'infra_single_pins_test.py'
+  # Stage 6 (п. 16): the host sizes of the single profile, category host-size
+  # of infra-parity and memory-budget and database-memory at a size.
+  run_offline_tests 55 scripts/ci/tests 'infra_size_test.py'
   # Stage 6: the deploy's placeholder scan against the single render's copied list and a real release render.
   run_offline_tests 3 scripts/ci/tests 'placeholder_scan_render_test.py'
   # Stage 6 (single host): host/single-bootstrap.sh and the escrow on stubs; a
@@ -211,7 +214,7 @@ step_release_label() { python3 -I scripts/ci/release_label.py; }
 
 step_workflows() {
   # Stage 6 (WP3): the floors of its two suites, set from the merged tree.
-  local WORKFLOW_LINT_TESTS=43 RELEASE_WORKFLOW_TESTS=60
+  local WORKFLOW_LINT_TESTS=44 RELEASE_WORKFLOW_TESTS=69
   ensure_venv
   py scripts/ci/workflow_lint.py .github/workflows
   # Stage 6 (WP3): the workflow lint's rules and the release workflow of the
@@ -253,6 +256,9 @@ step_tzdata() {
 step_ch_templates() {
   run_offline_tests 31 scripts/ci/tests 'ch_template_lint_test.py'
   python3 -I scripts/ci/ch_template_lint.py crates tests/e2e-golden
+  # Every system log table the image creates is off or has a TTL in server.xml.
+  run_offline_tests 16 scripts/ci/tests 'clickhouse_system_logs_test.py'
+  python3 -I scripts/ci/clickhouse_system_logs.py
 }
 
 step_clickhouse_schema() {
@@ -354,13 +360,7 @@ print(items[0])')"
 
 step_frontend() {
   [[ -f frontend/package.json ]] || skip_because "no frontend/ yet (ticket 1-07)"
-  local want have
-  want="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["packageManager"].split("@")[1])' frontend/package.json)"
-  have="$(pnpm --version 2>/dev/null || true)"
-  if [[ "$have" != "$want" ]]; then
-    echo "need pnpm $want (frontend/package.json packageManager), have '${have:-nothing}'; corepack enable" >&2
-    return 1
-  fi
+  require_pinned_pnpm frontend
   (
     cd frontend
     # Order from frontend/README.md: the e2e gate runs against the mock build.
@@ -1197,6 +1197,7 @@ step_infra_policy() {
   run_venv_tests 32 'infra_app_rules_test.py'
   run_venv_tests 85 'infra_single_test.py'
   run_venv_tests 21 'infra_single_pins_test.py'
+  run_venv_tests 55 'infra_size_test.py'
   run_venv_tests 3 'placeholder_scan_render_test.py'
 }
 

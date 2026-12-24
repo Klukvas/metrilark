@@ -13,6 +13,7 @@ and the rendered templates. Staging and production share every input except
 values.toml; the step infra-parity compares their renders. For scripts/release.sh
 and deploy/images/build.sh, without writing anything:
   python3 infra/render.py <env> --release <sha> --image <name>        the released images.<name>
+  python3 infra/render.py single [--size <size>] --budget              the host size's memory budget in MiB
   python3 infra/render.py <env> --release <sha> --identity <node>/<service>
                                                 image, config hash label, PostgreSQL major
   python3 infra/render.py content-tag <caddy|control-pg>                the content tag of an image set
@@ -43,6 +44,9 @@ real domains, buckets, sender, SMTP host and registry namespace are not in
 git: with --release each key of OVERRIDABLE comes from the environment
 variable METRILARK_OVERRIDE__<KEY> (domains.app -> METRILARK_OVERRIDE__DOMAINS_APP),
 and the Metrilark images get the registry namespace as a prefix.
+`--size small` renders the single host for a smaller server (п. 16): the
+[memory] values and the budget of infra/sizes/small/size.toml, and its
+database memory files; release.yml passes it from the variable HOST_SIZE.
 """
 
 from __future__ import annotations
@@ -221,10 +225,14 @@ def load_values(profile: str, root: Path = ROOT) -> dict[str, str]:
 
 
 def profile_values(profile: str, release: str | None, environ: Mapping[str, str],
-                   root: Path = ROOT) -> dict[str, str]:
-    """What one profile renders with: its values, the overrides, the release's
-    image tags and, for single, the registry namespace."""
-    values = with_overrides(load_values(profile, root), environ, profile, release is not None)
+                   root: Path = ROOT, size: str = "") -> dict[str, str]:
+    """What one profile renders with: its values, for single the size's memory
+    values, the overrides, the release's image tags and, for single, the
+    registry namespace."""
+    if size and profile != SINGLE:
+        raise RenderError(f"--size applies to the single profile only, not {profile}")
+    values = with_size(load_values(profile, root), size, root) if size else load_values(profile, root)
+    values = with_overrides(values, environ, profile, release is not None)
     values = released(values, release, root) if release is not None else values
     return with_registry_namespace(values) if profile == SINGLE else values
 
@@ -445,11 +453,14 @@ def installimage_config(values: Mapping[str, str], node: str) -> str:
 
 
 def render(values: Mapping[str, str], root: Path = ROOT,
-           load: Callable[[str], object] = load_yaml, profile: str = "") -> dict[str, str]:
+           load: Callable[[str], object] = load_yaml, profile: str = "", size: str = "") -> dict[str, str]:
     """Every rendered file of one profile, by its path under build/infra/<profile>/.
-    Without a profile, the two nodes of staging or production."""
+    Without a profile, the two nodes of staging or production. A size (single
+    only) needs the values profile_values sized the same way."""
     if profile == SINGLE:
-        return SINGLE_PART.render_single(values, root, load)
+        return SINGLE_PART.render_single(values, root, load, size)
+    if size:
+        raise RenderError(f"--size applies to the single profile only, not {profile or 'staging/production'}")
     names = variables(values)
     files: dict[str, str] = {}
     for node in NODES:
@@ -575,6 +586,9 @@ override_name, with_overrides = SINGLE_PART.override_name, SINGLE_PART.with_over
 with_registry_namespace = SINGLE_PART.with_registry_namespace
 single_installimage_config, load_single_spec = SINGLE_PART.single_installimage_config, SINGLE_PART.load_single_spec
 rewire, single_compose = SINGLE_PART.rewire, SINGLE_PART.single_compose
+SINGLE_SIZES, SIZES_DIR = SINGLE_PART.SINGLE_SIZES, SINGLE_PART.SIZES_DIR
+SIZE_REPLACED, SIZE_FRAGMENTS = SINGLE_PART.SIZE_REPLACED, SINGLE_PART.SIZE_FRAGMENTS
+with_size, check_size = SINGLE_PART.with_size, SINGLE_PART.check_size
 single_copies, render_single = SINGLE_PART.single_copies, SINGLE_PART.render_single
 
 
@@ -587,7 +601,12 @@ def main(argv: list[str] | None = None) -> int:
                         help=f"one of {', '.join(PROFILES)}")
     parser.add_argument("--out", type=Path, help="default: build/infra/<profile>")
     parser.add_argument("--release", metavar="SHA", help="the Metrilark images at this commit's tag (release.sh)")
+    parser.add_argument("--size", metavar="SIZE", default="",
+                        help=f"single only: a host size ({', '.join(SINGLE_PART.SINGLE_SIZES)}); "
+                             "without it the full host")
     parser.add_argument("--image", metavar="NAME", help="print the released images.NAME and write nothing")
+    parser.add_argument("--budget", action="store_true",
+                        help="single only: print single.memory_budget_mib of the size and write nothing")
     parser.add_argument("--identity", metavar="NODE/SERVICE",
                         help="print `<image> <config hash> <PostgreSQL major or ->` of one service and write nothing")
     arguments = parser.parse_args(argv)
@@ -595,13 +614,20 @@ def main(argv: list[str] | None = None) -> int:
     profile = arguments.environment
     nodes = PROFILES[profile][1]
     try:
-        values = profile_values(profile, arguments.release or None, os.environ)
+        if arguments.size:
+            SINGLE_PART.check_size(arguments.size)
+        values = profile_values(profile, arguments.release or None, os.environ, size=arguments.size)
         if arguments.image:
             if f"images.{arguments.image}" not in values:
                 raise RenderError(f"values.toml has no images.{arguments.image}")
             print(values[f"images.{arguments.image}"])
             return 0
-        files = render(values, profile=profile)
+        if arguments.budget:
+            if "single.memory_budget_mib" not in values:
+                raise RenderError(f"--budget applies to the single profile only, not {profile}")
+            print(values["single.memory_budget_mib"])
+            return 0
+        files = render(values, profile=profile, size=arguments.size)
         if arguments.identity:
             node, _, service = arguments.identity.partition("/")
             if node not in nodes:
@@ -618,7 +644,8 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         print(f"infra/render.py: warning: {missing} not rendered: {list(SINGLE_COPIED.values())} is not in the "
               f"tree yet (it arrives with {ESCROW_ARRIVES_WITH})", file=sys.stderr)
-    print(f"infra/render.py: {len(files)} files of {profile} in {target}")
+    sized = f" (size {arguments.size})" if arguments.size else ""
+    print(f"infra/render.py: {len(files)} files of {profile}{sized} in {target}")
     return 0
 
 

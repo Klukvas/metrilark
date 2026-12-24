@@ -747,5 +747,193 @@ class ReleaseSecretsSingleTests(unittest.TestCase):
         self.assertEqual(secrets.github_name("dns-acme-token"), "HETZNER_DNS_TOKEN")
 
 
+class MemoryCheckTests(unittest.TestCase):
+    """step preflight, memory_fits: the release's budget (release.json) plus a 2 GiB reserve against MemTotal."""
+
+    def check(self, meminfo: str | None, release: dict | str | None,
+              limits: dict[str, object] | str | None = None) -> subprocess.CompletedProcess[str]:
+        """`limits`: the mem_limit of each service of the release's single/compose.json (text is written as is);
+        by default one service far under any budget, so the tests of MemTotal stay about MemTotal."""
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        if meminfo is not None:
+            (root / "proc").mkdir()
+            (root / "proc/meminfo").write_text(meminfo)
+        release_dir = root / "release"
+        release_dir.mkdir()
+        (release_dir / "release.json").write_text(
+            release if isinstance(release, str) else json.dumps({"sha": SHA, "files": {}, **(release or {})}))
+        (release_dir / "single").mkdir()
+        if isinstance(limits, str):
+            compose = limits
+        else:
+            services = {"api": "1g"} if limits is None else limits
+            compose = json.dumps({"services": {name: ({} if limit is None else {"mem_limit": limit})
+                                               for name, limit in services.items()}})
+        (release_dir / "single/compose.json").write_text(compose)
+        body = f'HOST_ROOT="$1"; RELEASE_DIR="$2"; NODE_DIR="$2/single"; SHA={SHA}; ( memory_fits )'
+        return host_function(body, str(root), str(release_dir))
+
+    @staticmethod
+    def meminfo(gib: float) -> str:
+        return f"MemTotal:       {int(gib * 1024 * 1024)} kB\nMemFree:         1234 kB\n"
+
+    def test_the_four_sizes_of_the_contract(self) -> None:
+        small = {"host_size": "small", "memory_budget_mib": 13312}
+        full = {"host_size": "full", "memory_budget_mib": 28672}
+        cases = [("small on a 16 GB server, the least it shows", 15.2, small, True),
+                 ("small on a 16 GB server, the most it shows", 15.6, small, True),
+                 ("full on a 32 GB server, the least it shows", 30.5, full, True),
+                 ("full on a 32 GB server, the most it shows", 31.3, full, True),
+                 ("full on a 16 GB server", 15.6, full, False),
+                 ("small on an 8 GB server", 7.6, small, False)]
+        for label, gib, release, fits in cases:
+            with self.subTest(label):
+                result = self.check(self.meminfo(gib), release)
+                self.assertEqual(result.returncode == 0, fits, result.stderr)
+                if not fits:
+                    self.assertEqual(result.returncode, 77)
+
+    def test_the_refusal_names_the_size_the_budget_the_memory_found_and_the_way_out(self) -> None:
+        result = self.check(self.meminfo(15.6), {"host_size": "full", "memory_budget_mib": 28672})
+        for part in ("host size 'full'", "28672 MiB", "30720 MiB", "this server has 15974 MiB", "HOST_SIZE", "more memory"):
+            self.assertIn(part, result.stderr)
+
+    def test_memory_that_cannot_be_read_refuses(self) -> None:
+        small = {"host_size": "small", "memory_budget_mib": 13312}
+        garbled = {"no file": None, "empty": "", "no MemTotal": "MemFree: 99999999 kB\n",
+                   "not a number": "MemTotal: lots kB\n", "zero": "MemTotal: 0 kB\n",
+                   "another unit": "MemTotal: 99999999 MB\n", "no unit": "MemTotal: 99999999\n",
+                   "negative": "MemTotal: -99999999 kB\n", "a decimal": "MemTotal: 99999999.5 kB\n"}
+        for label, text in garbled.items():
+            with self.subTest(label):
+                result = self.check(text, small)
+                self.assertEqual(result.returncode, 77)
+                self.assertIn("cannot be read", result.stderr)
+
+    def test_a_release_without_a_budget_refuses(self) -> None:
+        enough = self.meminfo(64)
+        wrong = {"missing": {}, "no size": {"memory_budget_mib": 13312}, "no budget": {"host_size": "small"},
+                 "zero": {"host_size": "small", "memory_budget_mib": 0},
+                 "text": {"host_size": "small", "memory_budget_mib": "13312"},
+                 "a float": {"host_size": "small", "memory_budget_mib": 13312.5},
+                 "a bool": {"host_size": "small", "memory_budget_mib": True},
+                 "a bad size": {"host_size": "Small!", "memory_budget_mib": 13312}}
+        for label, release in wrong.items():
+            with self.subTest(label):
+                result = self.check(enough, release)
+                self.assertEqual(result.returncode, 77)
+                self.assertIn("names no host size and memory budget", result.stderr)
+
+    def test_a_budget_of_nine_digits_or_more_refuses_and_nothing_wraps(self) -> None:
+        enough = self.meminfo(64)
+        for budget in (100000000, 9223372036854775807, 9223372036854775808, 10**30):
+            with self.subTest(budget=budget):
+                result = self.check(enough, {"host_size": "small", "memory_budget_mib": budget})
+                self.assertEqual(result.returncode, 77)
+                self.assertIn("names no host size and memory budget", result.stderr)
+        result = self.check(self.meminfo(107000), {"host_size": "small", "memory_budget_mib": 99999999})
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    # The mem_limit of every service in the renders of today (infra/render.py single [--size small]).
+    FULL_LIMITS = {"api": "512m", "caddy": "256m", "clickhouse": "14g", "clickhouse-backup": "256m", "control-pg": "4g",
+                   "ingest": "256m", "journal-guard-a": "128m", "journal-guard-b": "128m", "journal-pg-a": "3g",
+                   "journal-pg-b": "1g", "salt-rotator": "128m", "web": "512m", "worker": "1g"}
+    SMALL_LIMITS = {**FULL_LIMITS, "clickhouse": "6g", "control-pg": "1536m", "journal-pg-a": "1536m",
+                    "worker": "768m"}
+
+    def test_the_compose_limits_of_each_size_fit_its_budget(self) -> None:
+        # The sums the renders have today: 25,728 MiB (budget 28,672) and 13,184 MiB (budget 13,312).
+        cases = (("full", 28672, self.FULL_LIMITS, 25728), ("small", 13312, self.SMALL_LIMITS, 13184))
+        for size, budget, limits, total in cases:
+            with self.subTest(size):
+                self.assertEqual(sum(int(v[:-1]) * (1024 if v[-1] == "g" else 1) for v in limits.values()), total)
+                result = self.check(self.meminfo(64), {"host_size": size, "memory_budget_mib": budget}, limits)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_full_compose_with_the_small_budget_refuses_before_anything_changes(self) -> None:
+        result = self.check(self.meminfo(64), {"host_size": "small", "memory_budget_mib": 13312}, self.FULL_LIMITS)
+        self.assertEqual(result.returncode, 77)
+        self.assertIn("limit 25728 MiB together, over the budget of 13312 MiB", result.stderr)
+        self.assertIn("same HOST_SIZE", result.stderr)
+
+    def test_a_service_without_a_limit_or_with_a_garbled_one_refuses(self) -> None:
+        release = {"host_size": "small", "memory_budget_mib": 13312}
+        wrong = {"missing": None, "empty": "", "a number": 1024, "no unit": "512", "kibibytes": "512k",
+                 "upper case": "512M", "a decimal": "1.5g", "a sign": "-1g", "zero": "0m", "text": "lots",
+                 "a space": "512m ", "ten digits": "1234567890m", "non-ASCII digits": "٥١٢m"}
+        for label, limit in wrong.items():
+            with self.subTest(label):
+                result = self.check(self.meminfo(64), release, {"api": "1g", "worker": limit})
+                self.assertEqual(result.returncode, 77)
+                self.assertIn("service worker has no mem_limit", result.stderr)
+
+    def test_a_compose_that_cannot_be_read_as_services_refuses(self) -> None:
+        release = {"host_size": "small", "memory_budget_mib": 13312}
+        for label, text in {"not json": "{", "no services": "{}", "no services at all": '{"services": {}}',
+                            "services is a list": '{"services": []}', "a service is a string": '{"services": {"a": "1g"}}'}.items():
+            with self.subTest(label):
+                result = self.check(self.meminfo(64), release, text)
+                self.assertEqual(result.returncode, 77)
+                self.assertIn("do not fit the release's memory budget", result.stderr)
+
+    # What a hostile bundle can hold in a JSON file the preflight reads as root: a top level that is
+    # not an object, nesting deeper than the parser allows, and text that is not JSON (it carries the
+    # canary to show that nothing of the file is echoed).
+    HOSTILE_JSON = {"a top-level list": "[]", "deep nesting": "[" * 200000 + "]" * 200000,
+                    "not JSON": f"{CANARY} {{"}
+
+    def assertRefusedWithoutTraceback(self, result: subprocess.CompletedProcess[str]) -> None:
+        self.assertEqual(result.returncode, 77, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn(CANARY, result.stderr)
+
+    def test_a_hostile_release_json_refuses_the_memory_check_without_a_traceback(self) -> None:
+        for label, text in self.HOSTILE_JSON.items():
+            with self.subTest(label):
+                result = self.check(self.meminfo(64), text)
+                self.assertRefusedWithoutTraceback(result)
+                self.assertIn("names no host size and memory budget", result.stderr)
+
+    def test_a_hostile_compose_json_refuses_the_memory_check_without_a_traceback(self) -> None:
+        release = {"host_size": "small", "memory_budget_mib": 13312}
+        for label, text in self.HOSTILE_JSON.items():
+            with self.subTest(label):
+                result = self.check(self.meminfo(64), release, text)
+                self.assertRefusedWithoutTraceback(result)
+                self.assertIn("do not fit the release's memory budget", result.stderr)
+
+    def test_a_hostile_release_json_refuses_the_bundle_check_without_a_traceback(self) -> None:
+        for label, text in self.HOSTILE_JSON.items():
+            with self.subTest(label):
+                root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+                (root / "release.json").write_text(text)
+                result = host_function(f'RELEASE_DIR="$1"; SHA={SHA}; ( bundle_complete )', str(root))
+                self.assertRefusedWithoutTraceback(result)
+                self.assertIn("does not match its release.json", result.stderr)
+
+    def test_a_hostile_compose_json_refuses_the_sdk_version_check_without_a_traceback(self) -> None:
+        for label, text in self.HOSTILE_JSON.items():
+            with self.subTest(label):
+                root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+                (root / "sdk/browser").mkdir(parents=True)
+                (root / "sdk/browser/package.json").write_text('{"version": "1.0.0"}')
+                (root / "deploy/local-staging/bootstrap").mkdir(parents=True)
+                (root / "deploy/local-staging/bootstrap/sdk_release.sql").write_text("select 1;")
+                (root / "compose.json").write_text(text)
+                result = host_function('RELEASE_DIR="$1"; NODE_DIR="$1"; ( sdk_versions_agree )', str(root))
+                self.assertRefusedWithoutTraceback(result)
+                self.assertIn("the SDK versions disagree", result.stderr)
+
+    def test_the_preflight_checks_memory_and_the_plan_says_so(self) -> None:
+        source = host_source()
+        preflight = source.split("\npreflight() {", 1)[1].split("\n}\n")[0]
+        self.assertIn("memory_fits", preflight)
+        self.assertIn('"$(at /proc/meminfo)"', source)
+        result = subprocess.run(["bash", str(HOST_DEPLOY), "--dry-run", SHA], capture_output=True, text=True,
+                                env=TEST_PATH, timeout=60, check=False)
+        line = next(line for line in result.stdout.splitlines() if line.startswith("step preflight:"))
+        self.assertIn("MemTotal", line)
+
+
 if __name__ == "__main__":
     unittest.main()

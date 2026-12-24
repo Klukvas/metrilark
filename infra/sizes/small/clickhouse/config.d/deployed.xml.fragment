@@ -1,0 +1,9 @@
+  <!-- The small size (16 GB host, docs/plans/stage-6/single-host.md п. 16):
+       a 5 GiB server cap under the 6g container, and cache ceilings set
+       explicitly: the server defaults are 5 GiB for marks, index marks and
+       the primary index each, which a 6g container cannot hold. -->
+  <max_server_memory_usage replace="replace">5368709120</max_server_memory_usage>
+  <mark_cache_size replace="replace">67108864</mark_cache_size>
+  <index_mark_cache_size replace="replace">67108864</index_mark_cache_size>
+  <primary_index_cache_size replace="replace">134217728</primary_index_cache_size>
+  <query_condition_cache_size replace="replace">33554432</query_condition_cache_size>

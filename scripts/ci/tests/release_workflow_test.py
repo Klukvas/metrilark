@@ -9,8 +9,10 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -193,12 +195,13 @@ class FakeRepository:
         (single / "host/backup.env").write_text("PG_BUCKET=example-bucket\n")
         self.lock.write_text("".join(f"images.{key} {ref}@{DIGEST}\n" for key, ref in refs.items()))
 
-    def run(self, *extra: str, dry_run: bool = True, **env: str) -> subprocess.CompletedProcess:
+    def run(self, *extra: str, dry_run: bool = True, size: tuple[str, str] = ("full", "28672"),
+            **env: str) -> subprocess.CompletedProcess:
         args = ["bash", str(self.root / "scripts/deploy/bundle.sh")]
         if dry_run:
             args.append("--dry-run")
         args += [*extra, "--sha", SHA, "--render", str(self.render), "--images-lock", str(self.lock),
-                 "--out", str(self.out)]
+                 "--out", str(self.out), "--host-size", size[0], "--memory-budget-mib", size[1]]
         return subprocess.run(args, capture_output=True, text=True, check=False, env=os.environ | env)
 
 
@@ -263,6 +266,7 @@ class Bundle(unittest.TestCase):
         release = json.loads(contents["release.json"])
         self.assertEqual(release["sha"], SHA)
         self.assertEqual(release["tracker_version"], "0.1.0")
+        self.assertEqual((release["host_size"], release["memory_budget_mib"]), ("full", 28672))
         self.assertEqual(sorted(release["files"]), [name for name in EXPECTED_MEMBERS if name != "release.json"])
         for name, digest in release["files"].items():
             self.assertEqual(hashlib.sha256(contents[name]).hexdigest(), digest, name)
@@ -354,9 +358,20 @@ class Bundle(unittest.TestCase):
     def test_short_sha_refused(self) -> None:
         result = subprocess.run(["bash", str(self.repo.root / "scripts/deploy/bundle.sh"), "--dry-run",
                                  "--sha", SHA[:12], "--render", str(self.repo.render),
-                                 "--images-lock", str(self.repo.lock), "--out", str(self.repo.out)],
+                                 "--images-lock", str(self.repo.lock), "--out", str(self.repo.out),
+                                 "--host-size", "full", "--memory-budget-mib", "28672"],
                                 capture_output=True, text=True, check=False)
         self.assert_refused(result, "full lowercase git sha")
+
+    def test_size_and_budget_are_required_and_checked(self) -> None:
+        for size in (("Full", "28672"), ("full", "0"), ("full", "-1"), ("full", "13.5"), ("full", "x")):
+            with self.subTest(size=size):
+                self.assert_refused(self.repo.run(size=size), "takes")
+        without = subprocess.run(["bash", str(self.repo.root / "scripts/deploy/bundle.sh"), "--dry-run",
+                                  "--sha", SHA, "--render", str(self.repo.render), "--images-lock",
+                                  str(self.repo.lock), "--out", str(self.repo.out)],
+                                 capture_output=True, text=True, check=False)
+        self.assert_refused(without, "usage")
 
 
 class BuildTools(unittest.TestCase):
@@ -490,6 +505,145 @@ class ReviewRoundOne(unittest.TestCase):
         self.assertNotIn('cat "$lock"', WORKFLOW.read_text())
 
 
+RENDER_STEP = "Render the single profile with the real names"
+OWNER_NAMES = {
+    "DOMAIN_APP": "app.example.org", "DOMAIN_INGEST": "ingest.example.org", "MAIL_FROM": "robot@example.org",
+    "SMTP_HOST": "smtp.example.org", "BUCKET_PG": "owner-pg", "BUCKET_CH": "owner-ch",
+    "BUCKET_EXPORTS": "owner-exports", "BUCKET_EVIDENCE": "owner-evidence", "DOCKERHUB_NAMESPACE": "ownerspace",
+}
+
+
+class HostSize(unittest.TestCase):
+    """The optional Environment variable HOST_SIZE (stage 6, п. 16): empty or
+    absent renders the full host; a known size renders it; anything else
+    fails the render step, which comes before any image is built."""
+
+    def render_step(self, host_size: str | None) -> tuple[subprocess.CompletedProcess, Path]:
+        scratch = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, scratch)
+        (scratch / "bin").mkdir()
+        # Not a symlink: an interpreter started through a link named python3 runs as the base
+        # interpreter and loses the virtual environment's packages (PyYAML on the CI runner).
+        interpreter = scratch / "bin/python3"
+        interpreter.write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} \"$@\"\n")
+        interpreter.chmod(0o755)
+        env = {"PATH": f"{scratch / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}", "SHA": SHA,
+               "RUNNER_TEMP": str(scratch), **{key: OWNER_NAMES[name] for key, name in OVERRIDES.items()}}
+        if host_size is not None:
+            env["HOST_SIZE"] = host_size
+        result = subprocess.run(["bash", "-c", step("release", RENDER_STEP)["run"]], cwd=ROOT, env=env,
+                                capture_output=True, text=True, check=False)
+        return result, scratch / "render/single/compose.json"
+
+    def test_host_size_comes_from_the_environment_through_env_only(self) -> None:
+        render = step("release", RENDER_STEP)
+        self.assertEqual(render["env"]["HOST_SIZE"], "${{ vars.HOST_SIZE }}")
+        self.assertIn('${HOST_SIZE:+--size "$HOST_SIZE"}', render["run"])
+        names = [item.get("name") for item in steps("release")]
+        self.assertLess(names.index(RENDER_STEP), names.index("Build images"))
+
+    def test_empty_or_absent_renders_the_full_host_and_small_the_small_one(self) -> None:
+        for host_size, clickhouse in ((None, "14g"), ("", "14g"), ("small", "6g")):
+            with self.subTest(host_size=host_size):
+                result, compose = self.render_step(host_size)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                limit = json.loads(compose.read_text())["services"]["clickhouse"]["mem_limit"]
+                self.assertEqual(limit, clickhouse)
+                # The size and its budget go to the bundle step, which writes them into release.json.
+                recorded = (compose.parents[2] / "host-size").read_text()
+                self.assertEqual(recorded, "full 28672\n" if clickhouse == "14g" and not host_size else
+                                 "small 13312\n")
+
+    def test_an_unknown_size_fails_the_render_step_with_a_clear_error(self) -> None:
+        for host_size in ("medium", "Small", "small "):
+            with self.subTest(host_size=host_size):
+                result, compose = self.render_step(host_size)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("is not a size of the single profile", result.stderr)
+                self.assertFalse(compose.exists())
+
+
+EARLY_STEP = "Every Environment value the run needs is set"
+OPTIONAL_VALUES = {"HOST_SIZE"}
+SECRET_VALUE = "canary-secret-value-4c1e"
+
+
+class EarlyEnvironmentCheck(unittest.TestCase):
+    """One step before any build names every empty Environment value of the run, never a value."""
+
+    @staticmethod
+    def referenced() -> dict[str, set[str]]:
+        text = WORKFLOW.read_text()
+        return {kind: set(re.findall(rf"\b{kind}\.([A-Z][A-Z0-9_]*)\b", text)) - OPTIONAL_VALUES
+                for kind in ("vars", "secrets")}
+
+    def run_step(self, mode: str, empty: set[str]) -> subprocess.CompletedProcess:
+        env = {"PATH": os.environ.get("PATH", ""), "MODE": mode}
+        for name in step("release", EARLY_STEP)["env"]:
+            if name != "MODE":
+                env[name] = "" if name in empty else SECRET_VALUE
+        return subprocess.run(["bash", "-c", step("release", EARLY_STEP)["run"]], env=env, capture_output=True,
+                              text=True, check=False)
+
+    def test_the_step_comes_before_every_build_and_upload(self) -> None:
+        names = [item.get("name") for item in steps("release")]
+        position = names.index(EARLY_STEP)
+        self.assertEqual(position, names.index("Plan") + 1)
+        for later in ("Build tools", RENDER_STEP, "Build images", "Docker Hub login", "Bundle", "SSH to the host",
+                      "Upload the bundle", "Hand over the issued secrets"):
+            self.assertLess(position, names.index(later), later)
+
+    def test_it_covers_every_variable_and_secret_the_workflow_references(self) -> None:
+        referenced = self.referenced()
+        self.assertEqual(len(referenced["vars"]), 15)
+        self.assertEqual(len(referenced["secrets"]), 11)
+        env = step("release", EARLY_STEP)["env"]
+        for kind, names in referenced.items():
+            for name in names:
+                self.assertEqual(env.get(name), "${{ %s.%s }}" % (kind, name), name)
+        self.assertNotIn("HOST_SIZE", env)
+        script = step("release", EARLY_STEP)["run"]
+        for name in {*referenced["vars"], *referenced["secrets"]} - {"DEPLOY_HOST", "DEPLOY_PORT", "DEPLOY_USER",
+                                                                    "DEPLOY_KNOWN_HOSTS", "DEPLOY_SSH_KEY"}:
+            self.assertIn(name, script.split("fi\n", 1)[0], name)
+
+    def test_secrets_reach_it_through_env_only_and_no_value_is_echoed(self) -> None:
+        script = step("release", EARLY_STEP)["run"]
+        self.assertNotIn("${{", script)
+        self.assertNotIn("set -x", script)
+        self.assertEqual(re.findall(r'\$\{?!?\w+\}?', " ".join(line for line in script.splitlines()
+                                                              if "echo" in line)),
+                         ["$missing"])
+        self.assertIn('[ -z "${!name}" ]', script)
+
+    def test_each_empty_value_is_named_and_no_value_is_printed(self) -> None:
+        referenced = self.referenced()
+        every = {*referenced["vars"], *referenced["secrets"]}
+        for mode, required in (("deploy", every), ("rollback", HOST_AND_DOMAINS)):
+            with self.subTest(mode=mode, case="all empty"):
+                result = self.run_step(mode, every)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(set(re.findall(r"[A-Z][A-Z0-9_]{3,}", result.stdout.split("production):", 1)[1])),
+                                 required)
+            with self.subTest(mode=mode, case="one empty"):
+                for name in sorted(required):
+                    result = self.run_step(mode, {name})
+                    self.assertEqual(result.returncode, 1, name)
+                    self.assertTrue(result.stdout.rstrip().endswith(f" {name}"), result.stdout)
+        with self.subTest(case="all set"):
+            result = self.run_step("deploy", set())
+            self.assertEqual(result.returncode, 0, result.stdout)
+        with self.subTest(case="a rollback needs the host and the two domains of the smoke job, nothing else"):
+            self.assertEqual(self.run_step("rollback", every - HOST_AND_DOMAINS).returncode, 0)
+        for result in (self.run_step("deploy", every), self.run_step("deploy", set())):
+            self.assertNotIn(SECRET_VALUE, result.stdout + result.stderr)
+
+    def test_it_is_skipped_only_when_the_run_deploys_nothing(self) -> None:
+        self.assertEqual(step("release", EARLY_STEP)["if"], "steps.plan.outputs.mode != 'skip'")
+
+
+HOST_AND_DOMAINS = {"DEPLOY_HOST", "DEPLOY_PORT", "DEPLOY_USER", "DEPLOY_KNOWN_HOSTS", "DEPLOY_SSH_KEY",
+                    "DOMAIN_APP", "DOMAIN_INGEST"}
 PREVIOUS = "1" * 40
 FAKE_SSH = """#!/usr/bin/env bash
 # The deploy gate as the workflow sees it: verb on the command line, scripted answers.

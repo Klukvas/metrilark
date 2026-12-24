@@ -358,6 +358,18 @@ forward_bypass_cases() { #  good ruleset,  scratch file
   refute "firewall: the numeric form does not widen what is allowed" firewall_verdict "$bad"
 }
 
+# The listing of a real Debian 13 host (nftables 1.1.3, `nft -nn list table inet metrilark`): numbers for ct state, ct status and protocols.
+firewall_numeric_cases() { # $1 scratch file
+  local real="$ROOT/scripts/ci/tests/fixtures/nft-nn-debian13-metrilark.txt" bad="$1" mutation
+  assert "firewall: the real nft -nn listing of a Debian 13 host is accepted" firewall_verdict "$real"
+  for mutation in 's/ct state 0x2,0x4 accept/ct state 0x2,0x4,0x8 accept/' 's/ct state 0x1 drop/ct state 0x1 accept/' \
+    's/ct state 0x1 drop/ct state 0x3 drop/' 's/ct status 0x20 drop/ct status 0x20 accept/' 's/ct status 0x20 drop/ct status 0x40 drop/' \
+    's/ct status 0x20 meta l4proto 17/ct status 0x20 meta l4proto 7/' 's/meta l4proto { 1, 58 }/meta l4proto { 1, 59 }/'; do
+    sed "$mutation" "$real" >"$bad"
+    refute "firewall: the numeric listing mutated by '$mutation' is refused" firewall_verdict "$bad"
+  done
+}
+
 test_firewall() {
   local good="$WORK/fw-good.nft" bad="$WORK/fw-bad.nft"
   write_ruleset "$good" 80 443
@@ -373,6 +385,7 @@ test_firewall() {
   sed 's/policy drop;/policy accept;/' "$good" >"$bad"
   refute "firewall: a permissive input chain is refused" firewall_verdict "$bad"
   firewall_bypass_cases "$good" "$bad"
+  firewall_numeric_cases "$bad"
   { cat "$good"; echo 'set peers { type inet_service; elements = { 5432 } }'; } >"$bad"
   refute "firewall: a set of other ports is refused" firewall_verdict "$bad"
   { cat "$good"; echo 'udp dport { 51820 } accept'; } >"$bad"

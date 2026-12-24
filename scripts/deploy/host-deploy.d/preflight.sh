@@ -124,7 +124,7 @@ for name, service in services.items():
     limit = service.get("mem_limit") if isinstance(service, dict) else None
     match = re.fullmatch("([1-9][0-9]{0,8})([mg])", limit) if isinstance(limit, str) else None
     if match is None:
-        sys.exit(f"service {name} has no mem_limit of the form <number>m or <number>g")
+        sys.exit(f"service {name!r} has no mem_limit of the form <number>m or <number>g")
     total += int(match[1]) * (1024 if match[2] == "g" else 1)
 if total > budget:
     sys.exit(f"the services limit {total} MiB together, over the budget of {budget} MiB")

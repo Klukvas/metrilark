@@ -865,7 +865,16 @@ class MemoryCheckTests(unittest.TestCase):
             with self.subTest(label):
                 result = self.check(self.meminfo(64), release, {"api": "1g", "worker": limit})
                 self.assertEqual(result.returncode, 77)
-                self.assertIn("service worker has no mem_limit", result.stderr)
+                self.assertIn("service 'worker' has no mem_limit", result.stderr)
+
+    def test_a_service_name_with_a_newline_or_an_escape_sequence_stays_on_one_line(self) -> None:
+        release = {"host_size": "small", "memory_budget_mib": 13312}
+        name = "api\nforged line\x1b[31m"
+        result = self.check(self.meminfo(64), release, {name: None})
+        self.assertEqual(result.returncode, 77)
+        self.assertNotIn("\x1b", result.stderr)
+        self.assertIn(r"service 'api\nforged line\x1b[31m' has no mem_limit", result.stderr)
+        self.assertFalse([line for line in result.stderr.splitlines() if line.startswith("forged line")])
 
     def test_a_compose_that_cannot_be_read_as_services_refuses(self) -> None:
         release = {"host_size": "small", "memory_budget_mib": 13312}

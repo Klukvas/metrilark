@@ -2,16 +2,17 @@
 # (config/caddy/Caddyfile, copied next to this file by infra/render.py),
 # after the one snippet it leaves to the deployment.
 #
-# tls_dns: certificates by ACME DNS-01 through the zone's DNS API (D-4,
-# Hetzner Cloud DNS), so no node has to answer HTTP-01 or TLS-ALPN-01 for
+# tls_dns: certificates by ACME DNS-01 through the zone's DNS API (D-4:
+# Hetzner Cloud DNS; the single host, whose zone is at Cloudflare, uses
+# Cloudflare; values.toml domains.acme_dns_provider says which), so no node has to answer HTTP-01 or TLS-ALPN-01 for
 # the other, and ingest. on two addresses gets its certificate on both. The
-# token reaches only Caddy, as a file (dns-acme-token, K-10): a project token
+# token reaches only Caddy, as a file (dns-acme-token, K-10): a token
 # that can edit this one zone and nothing else. tls_staging and
 # tls_production import it; the snippet has to exist before the file that
 # uses it is read.
 (tls_dns) {
 	tls {
-		dns hetzner {file./run/secrets/dns-acme-token}
+		dns ${METRILARK_DOMAINS_ACME_DNS_PROVIDER} {file./run/secrets/dns-acme-token}
 	}
 }
 

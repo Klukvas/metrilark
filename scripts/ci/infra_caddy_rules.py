@@ -27,7 +27,7 @@ DEPLOYED = "caddy/Caddyfile"
 COMMON = "caddy/Caddyfile.common"
 COMMON_MOUNT = "/etc/caddy/Caddyfile.common"
 TOKEN_SECRET = "dns-acme-token"
-TOKEN_DIRECTIVE = re.compile(r"^\s*dns\s+hetzner\s+\{file\./run/secrets/dns-acme-token\}\s*$", re.M)
+TOKEN_DIRECTIVE = re.compile(r"^\s*dns\s+(?:hetzner|cloudflare)\s+\{file\./run/secrets/dns-acme-token\}\s*$", re.M)
 EDGE_PORTS = frozenset({("80", "tcp"), ("443", "tcp"), ("443", "udp")})
 METRICS_PORT = ("2020", "tcp")
 FORBIDDEN_HSTS = re.compile(r"includeSubDomains|preload", re.I)
@@ -123,7 +123,7 @@ def check_edge(label: str, node: str, caddy_address: str, files: Mapping[str, st
     deployed = without_comments(files.get(DEPLOYED, ""))
     tls_dns = snippet(deployed, "tls_dns")
     if tls_dns is None or not TOKEN_DIRECTIVE.search(tls_dns):
-        problems.append(f"{label} {DEPLOYED}: tls_dns must use dns hetzner with the {TOKEN_SECRET} file")
+        problems.append(f"{label} {DEPLOYED}: tls_dns must use dns hetzner or dns cloudflare with the {TOKEN_SECRET} file")
     imported = re.search(rf"^import\s+{re.escape(COMMON_MOUNT)}\s*$", deployed, re.M)
     if imported is None or (tls_dns is not None and deployed.index("(tls_dns)") > imported.start()):
         problems.append(f"{label} {DEPLOYED}: must define tls_dns, then import {COMMON_MOUNT}")

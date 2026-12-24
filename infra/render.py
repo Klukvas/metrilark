@@ -101,6 +101,7 @@ VERSIONS_FILE = "scripts/ci/versions.sh"
 CONTENT_TAGGED: Mapping[str, tuple[str, tuple[str, ...]]] = {
     "images.caddy": ("deploy/images/caddy.Dockerfile",
                      ("CADDY_BUILDER_IMAGE", "CADDY_RUNTIME_IMAGE", "CADDY_VERSION", "CADDY_DNS_MODULE",
+                      "CADDY_DNS_MODULE_CLOUDFLARE",
                       "IMAGE_REBUILD_EPOCH")),
     "images.control_pg": ("deploy/images/control-pg.Dockerfile",
                           ("JOURNAL_RUNTIME_IMAGE", "PGBACKREST_VERSION", "PGBACKREST_PACKAGE",

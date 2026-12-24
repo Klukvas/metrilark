@@ -107,7 +107,7 @@ step_ci_lib() {
   # 4-09 S10: the application rules of infra-policy.
   run_offline_tests 33 scripts/ci/tests 'infra_app_rules_test.py'
   # 4-09 S11: the Caddy rules of infra-policy.
-  run_offline_tests 22 scripts/ci/tests 'infra_caddy_test.py'
+  run_offline_tests 23 scripts/ci/tests 'infra_caddy_test.py'
   # 4-09 S12: the observability rules of infra-policy.
   run_offline_tests 23 scripts/ci/tests 'infra_observability_test.py'
   # 4-09 S13a: the host files of the render and the host rules of infra-policy.

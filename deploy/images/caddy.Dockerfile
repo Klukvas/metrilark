@@ -1,5 +1,5 @@
 # Caddy of staging and production (4-09 S11, ADR-0009 «Reverse proxy и TLS»):
-# Caddy with the DNS module of the D-4 provider, for DNS-01 (snippet tls_dns
+# Caddy with the DNS modules of Hetzner (D-4) and Cloudflare, for DNS-01 (snippet tls_dns
 # of infra/templates/common/caddy/Caddyfile.tmpl). Built by
 # deploy/images/build.sh caddy, which passes the pins of scripts/ci/versions.sh.
 # xcaddy runs on the build machine's own platform and cross-compiles for
@@ -11,12 +11,13 @@ ARG RUNTIME_IMAGE
 FROM --platform=$BUILDPLATFORM ${BUILDER_IMAGE} AS build
 ARG CADDY_VERSION
 ARG CADDY_DNS_MODULE
+ARG CADDY_DNS_MODULE_CLOUDFLARE
 # IMAGE_REBUILD_EPOCH of scripts/ci/versions.sh: a new value misses the build
 # cache here, so the build runs again from the pinned bases.
 ARG REBUILD_EPOCH
 RUN : "rebuild epoch ${REBUILD_EPOCH}" \
  && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 xcaddy build "$CADDY_VERSION" \
-      --with "$CADDY_DNS_MODULE" --output /out/caddy
+      --with "$CADDY_DNS_MODULE" --with "$CADDY_DNS_MODULE_CLOUDFLARE" --output /out/caddy
 
 # The base of docker-compose.dev.yml and the stand, with the binary replaced.
 # Its file capability goes with the old binary: the container binds 80 and

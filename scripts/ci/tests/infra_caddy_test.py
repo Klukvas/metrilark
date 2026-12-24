@@ -36,7 +36,9 @@ def load(name: str, path: str) -> ModuleType:
 
 
 RULES = load("infra_caddy_rules_under_test", "scripts/ci/infra_caddy_rules.py")
-DEPLOYED = (ROOT / "infra/templates/common/caddy/Caddyfile.tmpl").read_text()
+PROVIDER_VARIABLE = "${METRILARK_DOMAINS_ACME_DNS_PROVIDER}"
+TEMPLATE = (ROOT / "infra/templates/common/caddy/Caddyfile.tmpl").read_text()
+DEPLOYED = TEMPLATE.replace(PROVIDER_VARIABLE, "hetzner")
 COMMON = (ROOT / "config/caddy/Caddyfile").read_text()
 ADDRESS = "172.30.0.10"
 
@@ -134,9 +136,14 @@ class EdgeTests(unittest.TestCase):
         service["secrets"] = []
         self.assertEqual(self.check(service=service), ["x caddy: lacks the secret dns-acme-token"])
 
+    def test_cloudflare_is_accepted_and_another_provider_is_refused(self) -> None:
+        self.assertEqual(self.check(deployed=TEMPLATE.replace(PROVIDER_VARIABLE, "cloudflare")), [])
+        self.assertIn("tls_dns must use dns hetzner or dns cloudflare",
+                      self.check(deployed=TEMPLATE.replace(PROVIDER_VARIABLE, "route53"))[0])
+
     def test_token_in_the_environment_is_refused(self) -> None:
         deployed = DEPLOYED.replace("{file./run/secrets/dns-acme-token}", "{env.HETZNER_TOKEN}")
-        self.assertIn("tls_dns must use dns hetzner", self.check(deployed=deployed)[0])
+        self.assertIn("tls_dns must use dns hetzner or dns cloudflare", self.check(deployed=deployed)[0])
 
     def test_snippet_after_the_import_is_refused(self) -> None:
         start = DEPLOYED.index("(tls_dns)")

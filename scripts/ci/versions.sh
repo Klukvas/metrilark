@@ -55,11 +55,15 @@ PGBACKREST_VERSION="2.60.0"
 PGBACKREST_PACKAGE="2.60.0-1.pgdg12+1"
 NODE_IMAGE="node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8"
 RUST_IMAGE_TARGET="x86_64-unknown-linux-gnu.2.36"
-# Caddy of the nodes (4-09 S11): the dev compose base with the DNS module of
-# D-4 (Hetzner Cloud DNS API; v2 of the module, v1 spoke the retired DNS
-# Console API) built in by xcaddy from the official builder image.
+# Caddy of the nodes (4-09 S11): the dev compose base with the DNS modules
+# built in by xcaddy from the official builder image: Hetzner Cloud DNS API
+# (D-4; v2 of the module, v1 spoke the retired DNS Console API) for the two-node
+# environments, and Cloudflare (the zone of the single host is registered at
+# Cloudflare Registrar, which pins Cloudflare's name servers) for the single host.
+# The environment picks one in values.toml (domains.acme_dns_provider).
 CADDY_VERSION="v2.11.9"
 CADDY_DNS_MODULE="github.com/caddy-dns/hetzner/v2@v2.0.1"
+CADDY_DNS_MODULE_CLOUDFLARE="github.com/caddy-dns/cloudflare@v0.2.4"
 CADDY_BUILDER_IMAGE="caddy:2.11.9-builder-alpine@sha256:9b3b78b3c3217d80a9c3b1ed0bef225f88a08b13b6ab49d2acb9c25236ce2d8b"
 CADDY_RUNTIME_IMAGE="caddy:2.11.9-alpine@sha256:0bbb055bda6793c999bde78b1b5ce3e89f829fb031af2cf50056ea1246559fee"
 # The rebuild epoch of the images tagged by content (5, infra/render.py

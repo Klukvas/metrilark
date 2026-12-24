@@ -48,6 +48,9 @@ allow:
   - key: buckets.evidence
     category: bucket-names
     reason: the owner's evidence bucket; a placeholder in git, overlaid at render time.
+  - key: domains.acme_dns_provider
+    category: domains
+    reason: the single host's zone is registered at Cloudflare Registrar, which pins Cloudflare's name servers, and Hetzner DNS accepts no zone for a sub-domain; Caddy asks Cloudflare for the DNS-01 records.
   - key: single.journal_standby_address
     category: single-only
     reason: journal-pg-b's fixed data-network address, the only source of replication.

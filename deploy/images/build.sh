@@ -85,6 +85,7 @@ build_caddy() {
   package caddy caddy "metrilark-caddy:$tag" "$CADDY_CONTEXT" \
     --build-arg "BUILDER_IMAGE=$CADDY_BUILDER_IMAGE" --build-arg "RUNTIME_IMAGE=$CADDY_RUNTIME_IMAGE" \
     --build-arg "CADDY_VERSION=$CADDY_VERSION" --build-arg "CADDY_DNS_MODULE=$CADDY_DNS_MODULE" \
+    --build-arg "CADDY_DNS_MODULE_CLOUDFLARE=$CADDY_DNS_MODULE_CLOUDFLARE" \
     --build-arg "REBUILD_EPOCH=$IMAGE_REBUILD_EPOCH"
 }
 

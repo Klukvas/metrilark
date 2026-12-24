@@ -10,6 +10,7 @@ name = "staging"
 [domains]
 app = "app.metrilark-staging.invalid"
 ingest = "ingest.metrilark-staging.invalid"
+acme_dns_provider = "hetzner"
 
 [nodes.main]
 public_ipv4 = "192.0.2.30"

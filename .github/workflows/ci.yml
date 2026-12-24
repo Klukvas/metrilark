@@ -29,9 +29,10 @@ jobs:
   ci:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    # A cold run (no build cache) takes about 80 minutes on this runner:
-    # three workspace builds (debug, test-hooks, release) and the live gates.
-    timeout-minutes: 120
+    # A cold run (no build cache) takes about 80 minutes on this runner, and a slow
+    # runner reached 114: three workspace builds (debug, test-hooks, release) and the
+    # live gates. A cancelled run at the limit blocks the release.
+    timeout-minutes: 150
     steps:
       - name: Free runner disk
         # The three build directories and the OpenTofu providers do not fit

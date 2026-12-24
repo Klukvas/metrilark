@@ -41,7 +41,7 @@ OVERRIDES = {
 }
 ISSUED_SECRETS = {"SMTP_USERNAME", "SMTP_PASSWORD", "S3_EXPORTS_ACCESS_KEY_ID", "S3_EXPORTS_SECRET_KEY",
                   "S3_EVIDENCE_ACCESS_KEY_ID", "S3_EVIDENCE_SECRET_KEY", "S3_BACKUP_ACCESS_KEY_ID",
-                  "S3_BACKUP_SECRET_KEY", "HETZNER_DNS_TOKEN"}
+                  "S3_BACKUP_SECRET_KEY", "DNS_ACME_TOKEN"}
 
 
 def load_workflow() -> dict:
@@ -887,7 +887,7 @@ class GateScenarios(unittest.TestCase):
                                **self.issued_env(recipient))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         sent = dict(line.split("=", 1) for line in (self.fake / "issued").read_text().splitlines())
-        self.assertEqual(sent["dns-acme-token"], "value-hetzner_dns_token")
+        self.assertEqual(sent["dns-acme-token"], "value-dns_acme_token")
         self.assertEqual(sent["clickhouse-backup-age-recipient"], recipient)
         self.assertEqual(sent["smtp-username"], "value-smtp_username")
         self.assertEqual(len(sent), 10)

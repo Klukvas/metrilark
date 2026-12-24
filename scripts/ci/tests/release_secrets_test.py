@@ -120,7 +120,7 @@ class SingleNodeTests(unittest.TestCase):
 
     def test_a_missing_issued_secret_names_its_github_variable(self) -> None:
         manifest = [{"name": "dns-acme-token", "source": "issued", "nodes": ["main"]}]
-        with self.assertRaisesRegex(SECRETS.SecretsError, "set HETZNER_DNS_TOKEN in the GitHub Environment"):
+        with self.assertRaisesRegex(SECRETS.SecretsError, "set DNS_ACME_TOKEN in the GitHub Environment"):
             SECRETS.node_files(manifest, {}, "single", [])
         self.assertEqual(SECRETS.github_name("clickhouse-backup-age-recipient"), "OWNER_RECOVERY_AGE_RECIPIENT")
         self.assertEqual(SECRETS.github_name("smtp-password"), "SMTP_PASSWORD")

@@ -61,7 +61,7 @@ PLACEHOLDERS = {
 }
 # Manifest name -> GitHub Environment name, where the rule (upper case, `-` -> `_`) does not hold.
 GITHUB_EXCEPTIONS = {
-    "dns-acme-token": "HETZNER_DNS_TOKEN",
+    "dns-acme-token": "DNS_ACME_TOKEN",
     "clickhouse-backup-age-recipient": "OWNER_RECOVERY_AGE_RECIPIENT",
 }
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")

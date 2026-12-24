@@ -77,7 +77,7 @@ NODES = ("main", "secondary", "single")
 MANIFEST_NODE = {"main": "main", "secondary": "secondary", "single": "main"}
 # Manifest name -> GitHub Environment name where upper case with `_` does not hold (single-host.md п. 5).
 GITHUB_EXCEPTIONS = {
-    "dns-acme-token": "HETZNER_DNS_TOKEN",
+    "dns-acme-token": "DNS_ACME_TOKEN",
     "clickhouse-backup-age-recipient": "OWNER_RECOVERY_AGE_RECIPIENT",
 }
 

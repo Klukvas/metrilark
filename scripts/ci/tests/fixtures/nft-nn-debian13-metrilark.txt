@@ -1,0 +1,22 @@
+table inet metrilark {
+	chain input {
+		type filter hook input priority 0; policy drop;
+		ct state 0x2,0x4 accept
+		ct state 0x1 drop
+		iif "lo" accept
+		meta l4proto { 1, 58 } limit rate 10/second burst 5 packets accept
+		tcp dport 22 accept
+		tcp dport { 80, 443 } accept
+		udp dport 443 accept
+	}
+
+	chain forward {
+		type filter hook forward priority -10; policy drop;
+		ct state 0x2,0x4 accept
+		iifname "docker0" accept
+		iifname "br-*" accept
+		ct status 0x20 meta l4proto 6 ct original proto-dst { 80, 443 } accept
+		ct status 0x20 meta l4proto 17 ct original proto-dst 443 accept
+		ct status 0x20 drop
+	}
+}

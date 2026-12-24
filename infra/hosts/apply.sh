@@ -66,20 +66,21 @@ deployed_release() {
 
 # What the input chain of a single host may hold, whole rules and nothing else: a rule without a port
 # (an interface or an address accept) would open everything, so it is not a shape we know.
-# nft prints names or numbers (`nft list` vs `nft -nn list`), so both textual forms of a protocol are known.
+# nft prints names or numbers (`nft list` vs `nft -nn list`), so both textual forms are known: protocols (6, 17, 1, 58)
+# and the ct bit masks nft -nn prints for the names (established,related = 0x2,0x4; invalid = 0x1; dnat = 0x20).
 SINGLE_INPUT_RULES=(
-  '^ct state established,related accept$'
-  '^ct state invalid drop$'
+  '^ct state (established,related|0x2,0x4) accept$'
+  '^ct state (invalid|0x1) drop$'
   '^iif(name)? "lo" accept$'
   '^meta l4proto \{ (icmp|1), (ipv6-icmp|58) \}( limit rate [0-9]+/second( burst [0-9]+ packets)?)? accept$'
   '^(tcp|udp) dport ([0-9]+|\{ [0-9, ]+ \}) accept$'
 )
 # The forward chain: published container ports are DNATed and pass here, so only Caddy's ports may be accepted from a DNAT.
 SINGLE_FORWARD_RULES=(
-  '^ct state established,related accept$'
+  '^ct state (established,related|0x2,0x4) accept$'
   '^iif(name)? "(docker0|br-[a-z0-9*]+)" accept$'
-  '^ct status dnat meta l4proto (tcp|udp|6|17) ct original proto-dst (80|443|\{ (80|443)(, (80|443))* \}) accept$'
-  '^ct status dnat drop$'
+  '^ct status (dnat|0x20) meta l4proto (tcp|udp|6|17) ct original proto-dst (80|443|\{ (80|443)(, (80|443))* \}) accept$'
+  '^ct status (dnat|0x20) drop$'
 )
 SINGLE_HOOK_LINE='^type filter hook (input|forward) priority [^;]*; policy (drop|accept);$'
 
@@ -371,7 +372,7 @@ docker_engine() {
     mv "$key.new" "$key"
     chmod 0644 "$key"
   fi
-  fingerprint="$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "fpr" {print $10; exit}')"
+  fingerprint="$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "fpr" && !seen++ {print $10}')"
   if [[ "$fingerprint" != "$DOCKER_KEY_FINGERPRINT" ]]; then
     rm -f "$key"
     die "Docker's apt key has fingerprint '$fingerprint', values pin $DOCKER_KEY_FINGERPRINT"

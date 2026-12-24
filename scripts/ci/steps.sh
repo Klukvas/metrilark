@@ -37,7 +37,7 @@ step_ci_lib() {
   # Stage 6: the floors of the suites the work packages add, set from the
   # merged tree (a floor only goes up).
   local HOST_DEPLOY_TESTS=68 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
-  local SINGLE_BOOTSTRAP_CHECKS=175
+  local SINGLE_BOOTSTRAP_CHECKS=184
   bash scripts/ci/tests/ci_lock_test.sh
   run_offline_tests 22 scripts/ci/tests 'ci_lib_test.py'
   run_offline_tests 8 scripts/ci/tests 'journal_paths_test.py'
@@ -107,7 +107,7 @@ step_ci_lib() {
   # 4-09 S10: the application rules of infra-policy.
   run_offline_tests 33 scripts/ci/tests 'infra_app_rules_test.py'
   # 4-09 S11: the Caddy rules of infra-policy.
-  run_offline_tests 22 scripts/ci/tests 'infra_caddy_test.py'
+  run_offline_tests 24 scripts/ci/tests 'infra_caddy_test.py'
   # 4-09 S12: the observability rules of infra-policy.
   run_offline_tests 23 scripts/ci/tests 'infra_observability_test.py'
   # 4-09 S13a: the host files of the render and the host rules of infra-policy.

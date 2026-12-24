@@ -98,6 +98,10 @@ class CaddyImageTests(unittest.TestCase):
         self.assertTrue(pins["CADDY_BUILDER_IMAGE"].startswith(f"caddy:{version}-builder"))
         # v2 of the module speaks the Hetzner Cloud DNS API; v1 the retired DNS Console.
         self.assertRegex(pins["CADDY_DNS_MODULE"], r"^github\.com/caddy-dns/hetzner/v2@v\d+\.\d+\.\d+$")
+        # The single host's zone is at Cloudflare; the image carries both modules.
+        self.assertRegex(pins["CADDY_DNS_MODULE_CLOUDFLARE"], r"^github\.com/caddy-dns/cloudflare@v\d+\.\d+\.\d+$")
+        dockerfile = (ROOT / "deploy/images/caddy.Dockerfile").read_text()
+        self.assertIn('--with "$CADDY_DNS_MODULE" --with "$CADDY_DNS_MODULE_CLOUDFLARE"', dockerfile)
 
     def test_caddy_dockerfile_bases_and_user(self) -> None:
         build, final = stages("caddy.Dockerfile")

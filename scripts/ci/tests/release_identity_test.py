@@ -234,7 +234,7 @@ class RenderTree:
         self.root = Path(self.dir.name)
         images = "".join(f'{key.removeprefix("images.")} = "{value}"\n' for key, value in VALUES.items())
         self.write("infra/envs/production/values.toml",
-                   f'[environment]\nname = "production"\n[sizes]\nwork_mem = "4MB"\n[images]\n{images}' + DISKS)
+                   f'[environment]\nname = "production"\n[domains]\nacme_dns_provider = "hetzner"\n[sizes]\nwork_mem = "4MB"\n[images]\n{images}' + DISKS)
         for node in RENDER.NODES:
             self.write(f"deploy/{node}.yml", json.dumps(COMPOSE))
         self.write("infra/templates/common/postgresql/control.conf.tmpl", "work_mem = ${METRILARK_SIZES_WORK_MEM}\n")

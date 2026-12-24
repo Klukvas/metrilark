@@ -292,7 +292,7 @@ class HostSecretsTests(unittest.TestCase):
         (self.store / "issued.env").write_text("".join(f"{name}=v\n" for name in ISSUED if name != "dns-acme-token"))
         result = self.run_tool("check-issued", "--store", str(self.store))
         self.assertEqual(result.returncode, 2)
-        self.assertIn("HETZNER_DNS_TOKEN", result.stderr)
+        self.assertIn("DNS_ACME_TOKEN", result.stderr)
         (self.store / "issued.env").write_text("".join(f"{name}=v\n" for name in ISSUED))
         self.assertEqual(self.run_tool("check-issued", "--store", str(self.store)).returncode, 0)
 
@@ -767,7 +767,7 @@ class ReleaseSecretsSingleTests(unittest.TestCase):
         secrets = load("release_secrets_single", "scripts/release_secrets.py")
         single = [entry["name"] for entry in secrets.node_entries(MANIFEST, "single")]
         self.assertEqual(single, [entry["name"] for entry in secrets.node_entries(MANIFEST, "main")])
-        self.assertEqual(secrets.github_name("dns-acme-token"), "HETZNER_DNS_TOKEN")
+        self.assertEqual(secrets.github_name("dns-acme-token"), "DNS_ACME_TOKEN")
 
 
 class MemoryCheckTests(unittest.TestCase):

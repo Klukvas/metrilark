@@ -462,18 +462,20 @@ Match User '"$DEPLOY_USER"'
     echo "  would: sshd -t (the whole configuration), systemctl reload ssh"
     return
   fi
+  # No `grep -q` on these pipes: it exits at the first match, the long producer then dies of SIGPIPE
+  # and pipefail turns a correct answer into a failure. `>/dev/null` reads the whole output.
   # sshd_accepts only saw the drop-in alone; now the real configuration with it in place.
   sshd -t || restore_dropin "sshd rejects the configuration with the drop-in"
   # What sshd would do for each user: the Match block must reach the deploy user and nobody else.
-  sshd -T -C user=$DEPLOY_USER,host=localhost,addr=127.0.0.1 | grep -qx "authorizedkeysfile $DEPLOY_KEYS_DIR/%u" \
+  sshd -T -C user=$DEPLOY_USER,host=localhost,addr=127.0.0.1 | grep -x "authorizedkeysfile $DEPLOY_KEYS_DIR/%u" >/dev/null \
     || restore_dropin "sshd does not read the deploy key from $DEPLOY_KEYS_DIR for $DEPLOY_USER"
-  if sshd -T -C user=root,host=localhost,addr=127.0.0.1 | grep -q "authorizedkeysfile .*$DEPLOY_KEYS_DIR"; then
+  if sshd -T -C user=root,host=localhost,addr=127.0.0.1 | grep "authorizedkeysfile .*$DEPLOY_KEYS_DIR" >/dev/null; then
     restore_dropin "the Match block of the deploy user leaks to other users"
   fi
   rm -f "$SSHD_DROPIN.prev"
   systemctl reload ssh.service
-  sshd -T | grep -qx 'permitrootlogin no' || die "sshd still allows root login"
-  sshd -T | grep -qx 'passwordauthentication no' || die "sshd still allows passwords"
+  sshd -T | grep -x 'permitrootlogin no' >/dev/null || die "sshd still allows root login"
+  sshd -T | grep -x 'passwordauthentication no' >/dev/null || die "sshd still allows passwords"
   note "keep this session open and log in as $OPERATOR_USER from a second terminal before you close it"
 }
 
@@ -501,7 +503,7 @@ step_verify() {
   grep -q '"max-size"' /etc/docker/daemon.json || die "daemon.json has no max-size"
   systemctl is-active --quiet chrony.service || die "chrony is not active"
   systemctl is-active --quiet nftables.service || die "nftables is not active"
-  sudo -l -U "$DEPLOY_USER" | grep -q "$GATE_TARGET" || die "sudo does not offer $GATE_TARGET to $DEPLOY_USER"
+  sudo -l -U "$DEPLOY_USER" | grep "$GATE_TARGET" >/dev/null || die "sudo does not offer $GATE_TARGET to $DEPLOY_USER"
   echo "  ok: verified"
 }
 

@@ -54,6 +54,9 @@ S="${STATE:-}"
 enc() { printf '%s' "$1" | tr '/' '_'; }
 meta_set() { [ -n "$S" ] || return 0; mkdir -p "$S/meta"; printf '%s' "$2" >"$S/meta/$(enc "$1").$3"; }
 meta_get() { cat "$S/meta/$(enc "$1").$2" 2>/dev/null || true; }
+# The real sshd -T prints a few KB and sudo -l more: with FAKE_BULK the stand-in keeps writing ~400 KB after
+# its answer, slowly, so a consumer that quits at the first match (`grep -q`) kills it with SIGPIPE.
+fake_bulk() { [ -n "${FAKE_BULK:-}" ] || return 0; local i line; line="$(printf 'x%.0s' $(seq 1 1000))"; for i in $(seq 1 400); do echo "$line"; [ $((i % 20)) -ne 0 ] || sleep 0.02; done; }
 owner_norm() { case "$1" in 0:0 | 0) echo root:root ;; *) echo "$1" ;; esac; }
 case "$name" in
   getent)
@@ -98,14 +101,14 @@ case "$name" in
       *"-f "*) ;;
       -t) [ -z "${FAKE_SSHD_T_FAIL:-}" ] || exit 1 ;;
       "-T -C user=root"*) [ -z "${FAKE_SSHD_LEAK:-}" ] || echo "authorizedkeysfile $ROOT_FAKE/etc/ssh/authorized_keys.d/%u" ;;
-      "-T -C"*) echo "authorizedkeysfile $ROOT_FAKE/etc/ssh/authorized_keys.d/%u" ;;
-      -T) printf 'permitrootlogin no\npasswordauthentication no\n' ;;
+      "-T -C"*) echo "authorizedkeysfile $ROOT_FAKE/etc/ssh/authorized_keys.d/%u"; fake_bulk ;;
+      -T) printf 'permitrootlogin no\npasswordauthentication no\n'; fake_bulk ;;
     esac ;;
   lsblk)
     # tree mode prefixes glyphs; list mode (-l) prints bare paths
     case "$*" in *-l*) pre="" ;; *) pre="└─" ;; esac
     echo "$pre${!#}"; [ -z "${FAKE_LSBLK_PARENT:-}" ] || echo "$pre$FAKE_LSBLK_PARENT" ;;
-  sudo) echo "(root) NOPASSWD: ${GATE_PATH:-}" ;;
+  sudo) echo "(root) NOPASSWD: ${GATE_PATH:-}"; fake_bulk ;;
   nft) case "$*" in *list*) cat "$ROOT_FAKE/etc/nftables.conf" ;; esac ;;
   findmnt) echo "${FAKE_FSTYPE:-xfs} ${FAKE_SOURCE:-$ROOT_FAKE/dev/mapper/vg0-journal}" ;;
   df)
@@ -358,6 +361,18 @@ forward_bypass_cases() { #  good ruleset,  scratch file
   refute "firewall: the numeric form does not widen what is allowed" firewall_verdict "$bad"
 }
 
+# The listing of a real Debian 13 host (nftables 1.1.3, `nft -nn list table inet metrilark`): numbers for ct state, ct status and protocols.
+firewall_numeric_cases() { # $1 scratch file
+  local real="$ROOT/scripts/ci/tests/fixtures/nft-nn-debian13-metrilark.txt" bad="$1" mutation
+  assert "firewall: the real nft -nn listing of a Debian 13 host is accepted" firewall_verdict "$real"
+  for mutation in 's/ct state 0x2,0x4 accept/ct state 0x2,0x4,0x8 accept/' 's/ct state 0x1 drop/ct state 0x1 accept/' \
+    's/ct state 0x1 drop/ct state 0x3 drop/' 's/ct status 0x20 drop/ct status 0x20 accept/' 's/ct status 0x20 drop/ct status 0x40 drop/' \
+    's/ct status 0x20 meta l4proto 17/ct status 0x20 meta l4proto 7/' 's/meta l4proto { 1, 58 }/meta l4proto { 1, 59 }/'; do
+    sed "$mutation" "$real" >"$bad"
+    refute "firewall: the numeric listing mutated by '$mutation' is refused" firewall_verdict "$bad"
+  done
+}
+
 test_firewall() {
   local good="$WORK/fw-good.nft" bad="$WORK/fw-bad.nft"
   write_ruleset "$good" 80 443
@@ -373,6 +388,7 @@ test_firewall() {
   sed 's/policy drop;/policy accept;/' "$good" >"$bad"
   refute "firewall: a permissive input chain is refused" firewall_verdict "$bad"
   firewall_bypass_cases "$good" "$bad"
+  firewall_numeric_cases "$bad"
   { cat "$good"; echo 'set peers { type inet_service; elements = { 5432 } }'; } >"$bad"
   refute "firewall: a set of other ports is refused" firewall_verdict "$bad"
   { cat "$good"; echo 'udp dport { 51820 } accept'; } >"$bad"
@@ -530,6 +546,15 @@ test_bootstrap_sshd_restore() {
   run_sandbox
   [[ $BOOT_STATUS -eq 0 && "$(cat "$dropin")" == "$before" && ! -e "$dropin.prev" ]] \
     && pass "a good re-run writes the drop-in again and leaves no .prev" || fail "good re-run after restore"
+}
+
+test_bootstrap_long_producers() {
+  # A producer still writing when the consumer is done must not fail the step under pipefail.
+  new_sandbox_case
+  FAKE_BULK=1 run_sandbox
+  [[ $BOOT_STATUS -eq 0 ]] && has "$BOOT_OUT" "result: ok changed=" \
+    && pass "bootstrap passes when sshd -T and sudo -l keep writing after the line it looks for" \
+    || { fail "long sshd -T / sudo -l output"; echo "$BOOT_OUT" | tail -5; }
 }
 
 test_bootstrap_machine_refusals() {
@@ -822,6 +847,7 @@ main() {
   test_bootstrap_refusals
   test_bootstrap_sandbox
   test_bootstrap_sshd_restore
+  test_bootstrap_long_producers
   test_bootstrap_machine_refusals
   test_bootstrap_key_refusals
   test_bootstrap_shared_key

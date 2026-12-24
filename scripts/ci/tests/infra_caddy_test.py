@@ -36,7 +36,9 @@ def load(name: str, path: str) -> ModuleType:
 
 
 RULES = load("infra_caddy_rules_under_test", "scripts/ci/infra_caddy_rules.py")
-DEPLOYED = (ROOT / "infra/templates/common/caddy/Caddyfile.tmpl").read_text()
+PROVIDER_VARIABLE = "${METRILARK_DOMAINS_ACME_DNS_PROVIDER}"
+TEMPLATE = (ROOT / "infra/templates/common/caddy/Caddyfile.tmpl").read_text()
+DEPLOYED = TEMPLATE.replace(PROVIDER_VARIABLE, "hetzner")
 COMMON = (ROOT / "config/caddy/Caddyfile").read_text()
 ADDRESS = "172.30.0.10"
 
@@ -134,9 +136,14 @@ class EdgeTests(unittest.TestCase):
         service["secrets"] = []
         self.assertEqual(self.check(service=service), ["x caddy: lacks the secret dns-acme-token"])
 
+    def test_cloudflare_is_accepted_and_another_provider_is_refused(self) -> None:
+        self.assertEqual(self.check(deployed=TEMPLATE.replace(PROVIDER_VARIABLE, "cloudflare")), [])
+        self.assertIn("tls_dns must use dns hetzner or dns cloudflare",
+                      self.check(deployed=TEMPLATE.replace(PROVIDER_VARIABLE, "route53"))[0])
+
     def test_token_in_the_environment_is_refused(self) -> None:
         deployed = DEPLOYED.replace("{file./run/secrets/dns-acme-token}", "{env.HETZNER_TOKEN}")
-        self.assertIn("tls_dns must use dns hetzner", self.check(deployed=deployed)[0])
+        self.assertIn("tls_dns must use dns hetzner or dns cloudflare", self.check(deployed=deployed)[0])
 
     def test_snippet_after_the_import_is_refused(self) -> None:
         start = DEPLOYED.index("(tls_dns)")
@@ -159,6 +166,29 @@ class EdgeTests(unittest.TestCase):
     def test_the_single_host_serves_the_dashboard(self) -> None:
         self.assertEqual(self.check("single"), [])
         self.assertEqual(len(self.check("single", caddy(METRILARK_DASHBOARD="off"))), 1)
+
+
+class AcmeProviderValueTests(unittest.TestCase):
+    """domains.acme_dns_provider is spliced into the Caddyfile: only the two known words render."""
+
+    render = load("infra_render_for_caddy_provider", "infra/render.py")
+
+    def render_with(self, text: str) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            target = Path(scratch) / "infra/envs/single"
+            target.mkdir(parents=True)
+            source = (ROOT / "infra/envs/single/values.toml").read_text()
+            (target / "values.toml").write_text(source.replace('acme_dns_provider = "cloudflare"', text))
+            self.render.load_values("single", Path(scratch))
+
+    def test_only_known_providers_render(self) -> None:
+        self.render_with('acme_dns_provider = "hetzner"')
+        self.render_with('acme_dns_provider = "cloudflare"')
+        for text in ('acme_dns_provider = "route53"', 'acme_dns_provider = ""',
+                     'acme_dns_provider = "cloudflare\\nimport evil"', 'acme_dns_provider = "x\\ncloudflare"',
+                     'acme_dns_provider = """\ncloudflare\n"""', 'acme_dns_provider = 5'):
+            with self.subTest(value=text), self.assertRaisesRegex(self.render.RenderError, "acme_dns_provider must be one of"):
+                self.render_with(text)
 
 
 IMAGE = os.environ.get("METRILARK_CADDY_IMAGE")

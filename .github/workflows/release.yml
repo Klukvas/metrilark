@@ -178,7 +178,7 @@ jobs:
           S3_EVIDENCE_SECRET_KEY: ${{ secrets.S3_EVIDENCE_SECRET_KEY }}
           S3_BACKUP_ACCESS_KEY_ID: ${{ secrets.S3_BACKUP_ACCESS_KEY_ID }}
           S3_BACKUP_SECRET_KEY: ${{ secrets.S3_BACKUP_SECRET_KEY }}
-          HETZNER_DNS_TOKEN: ${{ secrets.HETZNER_DNS_TOKEN }}
+          DNS_ACME_TOKEN: ${{ secrets.DNS_ACME_TOKEN }}
         run: |
           set -euo pipefail
           # A rollback reaches the host and still runs the smoke job, which needs the two domains; a deploy
@@ -188,7 +188,7 @@ jobs:
             required="$required MAIL_FROM SMTP_HOST BUCKET_PG BUCKET_CH BUCKET_EXPORTS
               BUCKET_EVIDENCE DOCKERHUB_NAMESPACE DOCKERHUB_USERNAME OWNER_RECOVERY_AGE_RECIPIENT DOCKERHUB_TOKEN
               SMTP_USERNAME SMTP_PASSWORD S3_EXPORTS_ACCESS_KEY_ID S3_EXPORTS_SECRET_KEY S3_EVIDENCE_ACCESS_KEY_ID
-              S3_EVIDENCE_SECRET_KEY S3_BACKUP_ACCESS_KEY_ID S3_BACKUP_SECRET_KEY HETZNER_DNS_TOKEN"
+              S3_EVIDENCE_SECRET_KEY S3_BACKUP_ACCESS_KEY_ID S3_BACKUP_SECRET_KEY DNS_ACME_TOKEN"
           fi
           missing=""
           for name in $required; do
@@ -455,7 +455,7 @@ jobs:
           S3_EVIDENCE_SECRET_KEY: ${{ secrets.S3_EVIDENCE_SECRET_KEY }}
           S3_BACKUP_ACCESS_KEY_ID: ${{ secrets.S3_BACKUP_ACCESS_KEY_ID }}
           S3_BACKUP_SECRET_KEY: ${{ secrets.S3_BACKUP_SECRET_KEY }}
-          HETZNER_DNS_TOKEN: ${{ secrets.HETZNER_DNS_TOKEN }}
+          DNS_ACME_TOKEN: ${{ secrets.DNS_ACME_TOKEN }}
           OWNER_RECOVERY_AGE_RECIPIENT: ${{ vars.OWNER_RECOVERY_AGE_RECIPIENT }}
           BUSY_TRIES: "10"
           BUSY_WAIT_S: "60"
@@ -463,10 +463,10 @@ jobs:
           set -euo pipefail
           # GitHub name -> manifest name (§5): lower case, `_` -> `-`, two exceptions.
           names="SMTP_USERNAME SMTP_PASSWORD S3_EXPORTS_ACCESS_KEY_ID S3_EXPORTS_SECRET_KEY S3_EVIDENCE_ACCESS_KEY_ID
-            S3_EVIDENCE_SECRET_KEY S3_BACKUP_ACCESS_KEY_ID S3_BACKUP_SECRET_KEY HETZNER_DNS_TOKEN OWNER_RECOVERY_AGE_RECIPIENT"
+            S3_EVIDENCE_SECRET_KEY S3_BACKUP_ACCESS_KEY_ID S3_BACKUP_SECRET_KEY DNS_ACME_TOKEN OWNER_RECOVERY_AGE_RECIPIENT"
           manifest_name() {
             case "$1" in
-              HETZNER_DNS_TOKEN) echo dns-acme-token ;;
+              DNS_ACME_TOKEN) echo dns-acme-token ;;
               OWNER_RECOVERY_AGE_RECIPIENT) echo clickhouse-backup-age-recipient ;;
               *) echo "$1" | tr 'A-Z_' 'a-z-' ;;
             esac

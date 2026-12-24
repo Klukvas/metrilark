@@ -161,7 +161,8 @@ def files(compose: dict) -> dict[str, str]:
             "pgbackrest/pgbackrest.conf": PGBACKREST_CONF,
             "postgresql/control-hba.conf": rendered_hba("control"),
             "postgresql/journal-hba.conf": rendered_hba("journal"),
-            "caddy/Caddyfile": (ROOT / "infra/templates/common/caddy/Caddyfile.tmpl").read_text(),
+            "caddy/Caddyfile": (ROOT / "infra/templates/common/caddy/Caddyfile.tmpl").read_text().replace(
+                "${METRILARK_DOMAINS_ACME_DNS_PROVIDER}", "hetzner"),
             "caddy/Caddyfile.common": (ROOT / "config/caddy/Caddyfile").read_text(),
             # The host as S13 renders it; its own rules are tested in infra_host_test.py.
             "host/etc/nftables.conf": "set peer_ports {\n type inet_service\n elements = { 5433, 8123 }\n}\n",

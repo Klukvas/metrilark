@@ -1,8 +1,9 @@
 # Next.js image of staging and production (4-09 S7): the standalone server
 # of frontend/ (`output: "standalone"`). Built by deploy/images/build.sh with
 # the repository as the context (web.Dockerfile.dockerignore sends only
-# frontend/ and docs/contracts/fixtures, which the type check of `pnpm build`
-# imports as @fixtures/*) and the base pinned in scripts/ci/versions.sh.
+# frontend/ and what the type check of `pnpm build` imports from outside it:
+# docs/contracts/fixtures as @fixtures/*, the SDK sources of tests/contract)
+# and the base pinned in scripts/ci/versions.sh.
 #
 # Both stages run on linux/amd64: the dependencies with native parts (sharp,
 # the SWC compiler) are installed for the platform that runs them. On an
@@ -17,6 +18,9 @@ COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml 
 RUN corepack enable && pnpm install --frozen-lockfile
 COPY frontend/ ./
 COPY docs/contracts/fixtures/ /src/docs/contracts/fixtures/
+# tests/contract type-check the snippets against the SDK sources.
+COPY sdk/browser/src/ /src/sdk/browser/src/
+COPY sdk/server-ts/src/ /src/sdk/server-ts/src/
 # `pnpm build` also runs scripts/check-no-mocks-in-build.mjs: the mock
 # transport never reaches this image.
 RUN pnpm build && node scripts/prepare-standalone.mjs

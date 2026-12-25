@@ -185,11 +185,12 @@ class DockerfileTests(unittest.TestCase):
 
     def test_web_context_ignores_local_builds_and_dependencies(self) -> None:
         # The context is the repository: everything is ignored first, then only
-        # frontend/ and the contract fixtures come back, minus local builds.
+        # frontend/ and what its type check imports come back, minus local builds.
         lines = [line for line in (ROOT / "deploy/images/web.Dockerfile.dockerignore").read_text().splitlines()
                  if line and not line.startswith("#")]
         self.assertEqual(lines[0], "*")
-        self.assertEqual({line for line in lines if line.startswith("!")}, {"!frontend", "!docs/contracts/fixtures"})
+        restored_paths = {"!frontend", "!docs/contracts/fixtures", "!sdk/browser/src", "!sdk/server-ts/src"}
+        self.assertEqual({line for line in lines if line.startswith("!")}, restored_paths)
         self.assertTrue({"**/node_modules", "frontend/.next", "**/.env*"} <= set(lines))
         restored = max(index for index, line in enumerate(lines) if line.startswith("!"))
         self.assertLess(restored, lines.index("**/node_modules"))

@@ -11,7 +11,7 @@ before an image leaves the operator's machine:
   image_has_no_fake_providers_feature    no shipped binary carries the marker of a
                                          build-only feature (fake-providers or
                                          test-hooks, scripts/ci/release_features.py);
-  caddy_has_dns_provider                 the Caddy image lists the DNS-01 module of D-4;
+  caddy_has_dns_provider                 the Caddy image lists both DNS-01 modules;
   control_pg_has_pinned_pgbackrest       the control-pg image runs the pgBackRest of
                                          scripts/ci/versions.sh (S15b).
 
@@ -47,8 +47,11 @@ BINARIES: Mapping[str, tuple[str, ...]] = {
 # The slot actors' binaries and the operator's forced-command binary, installed
 # on the host rather than in an image (S14).
 HOST_BINARIES = ("metrilark-journal-readback", "metrilark-seed-sink", "metrilark-host")
-# The DNS-01 provider module of D-4 that the Caddy image must carry (S11).
-CADDY_DNS_PROVIDER = "dns.providers.hetzner"
+# The DNS-01 provider modules the one Caddy image must carry: Hetzner for the
+# two-node environments (D-4, S11) and Cloudflare for the single host, whose
+# zone is at Cloudflare. The environment picks one in values.toml
+# (domains.acme_dns_provider), so an image without either breaks ACME somewhere.
+CADDY_DNS_PROVIDERS = ("dns.providers.hetzner", "dns.providers.cloudflare")
 DOCKER_TIMEOUT_S = 120
 VERSIONS = ROOT / "scripts/ci/versions.sh"
 
@@ -115,9 +118,9 @@ def copy_binaries(image: str, names: Iterable[str], target: Path,
 
 
 def caddy_has_dns_provider(label: str, modules: str) -> list[str]:
-    if CADDY_DNS_PROVIDER in modules.split():
-        return []
-    return [f"{label}: lacks the module {CADDY_DNS_PROVIDER}, so DNS-01 cannot work"]
+    listed = set(modules.split())
+    return [f"{label}: lacks the module {module}, so DNS-01 cannot work with it"
+            for module in CADDY_DNS_PROVIDERS if module not in listed]
 
 
 def pinned_pgbackrest() -> str:
@@ -169,7 +172,7 @@ def main(argv: list[str]) -> int:
         return 1
     checked = "no build-only feature" if argv[0] in {"binaries", "host-binaries"} else "linux/amd64, non-root, no build-only feature"
     if argv[0] == "image" and argv[1] == "caddy":
-        checked = f"linux/amd64, non-root, {CADDY_DNS_PROVIDER}"
+        checked = f"linux/amd64, non-root, {', '.join(CADDY_DNS_PROVIDERS)}"
     if argv[0] == "image" and argv[1] == "control-pg":
         checked = f"linux/amd64, non-root, pgBackRest {pinned_pgbackrest()}"
     print(f"image-checks: {' '.join(argv[1:])}: {checked}")

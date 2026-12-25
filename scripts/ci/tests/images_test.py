@@ -143,8 +143,21 @@ class CaddyImageTests(unittest.TestCase):
         self.assertEqual(len(CHECKS.control_pg_has_pinned_pgbackrest("c", "pgBackRest 2.59.0\n")), 1)
 
     def test_dns_provider_check(self) -> None:
-        self.assertEqual(CHECKS.caddy_has_dns_provider("c", "http.handlers.file_server\ndns.providers.hetzner\n"), [])
-        self.assertEqual(len(CHECKS.caddy_has_dns_provider("c", "http.handlers.file_server\n")), 1)
+        both = "http.handlers.file_server\ndns.providers.cloudflare\ndns.providers.hetzner\n"
+        self.assertEqual(CHECKS.caddy_has_dns_provider("c", both), [])
+        self.assertEqual(len(CHECKS.caddy_has_dns_provider("c", "http.handlers.file_server\n")), 2)
+
+    def test_dns_provider_check_needs_both_modules(self) -> None:
+        # The single host issues through Cloudflare, the two-node environments through Hetzner.
+        for missing in ("dns.providers.cloudflare", "dns.providers.hetzner"):
+            with self.subTest(missing=missing):
+                modules = "\n".join(module for module in ("http.handlers.file_server", "dns.providers.cloudflare",
+                                                          "dns.providers.hetzner") if module != missing)
+                problems = CHECKS.caddy_has_dns_provider("c", modules)
+                self.assertEqual(len(problems), 1)
+                self.assertIn(missing, problems[0])
+        # A longer name that merely starts with the module's name does not count.
+        self.assertEqual(len(CHECKS.caddy_has_dns_provider("c", "dns.providers.hetzner\ndns.providers.cloudflare2\n")), 1)
 
 
 class DockerfileTests(unittest.TestCase):

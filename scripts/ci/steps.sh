@@ -98,7 +98,7 @@ step_ci_lib() {
   # 4-09 S6: infra/render.py and the infra-parity rules on synthetic trees.
   run_offline_tests 29 scripts/ci/tests 'infra_parity_test.py'
   # 4-09 S7: the application images' Dockerfiles, pins, build script and checks.
-  run_offline_tests 31 scripts/ci/tests 'images_test.py'
+  run_offline_tests 32 scripts/ci/tests 'images_test.py'
   # 4-09 S8: the compose rules of infra-policy on a synthetic node.
   # 5 (release data step): rule release-data-step; 5 (ingest gate): release-ingest-gate.
   run_offline_tests 82 scripts/ci/tests 'infra_compose_policy_test.py'

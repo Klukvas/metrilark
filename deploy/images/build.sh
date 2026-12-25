@@ -76,7 +76,9 @@ build_rust() {
 
 build_web() {
   local tag="$1"
-  package web web "metrilark-web:$tag" "$ROOT/frontend" --build-arg "NODE_IMAGE=$NODE_IMAGE"
+  # The repository as the context: `pnpm build` type-checks frontend/fixtures,
+  # which import docs/contracts/fixtures (web.Dockerfile.dockerignore keeps the rest out).
+  package web web "metrilark-web:$tag" "$ROOT" --build-arg "NODE_IMAGE=$NODE_IMAGE"
 }
 
 build_caddy() {

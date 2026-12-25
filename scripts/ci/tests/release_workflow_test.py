@@ -464,7 +464,8 @@ class BuildToolsFailClosed(unittest.TestCase):
         versions = (ROOT / "scripts/ci/versions.sh").read_text()
         zigbuild = re.search(r'^CARGO_ZIGBUILD_VERSION="([^"]+)"', versions, re.MULTILINE).group(1)
         self.stub("rustup", "exit 0")
-        self.stub("cargo", f'echo "cargo-zigbuild {zigbuild}"')
+        self.stub("cargo-zigbuild", f'echo "cargo-zigbuild {zigbuild}"')
+        self.stub("cargo", "exit 1")
         # Writes a tarball that is not the pinned one wherever -o points.
         self.stub("curl", 'while [ $# -gt 0 ]; do [ "$1" = -o ] && out="$2"; shift; done\n'
                           'printf "not the vendor tarball" > "$out"')

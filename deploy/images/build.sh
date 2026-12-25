@@ -45,7 +45,9 @@ require_version() {
 
 build_rust() {
   local tag="$1" bin_args=() name
-  require_version cargo-zigbuild "$CARGO_ZIGBUILD_VERSION" cargo zigbuild --version
+  # The binary itself, not the cargo subcommand: `cargo zigbuild --version`
+  # passes --version to the build arguments, which reject it.
+  require_version cargo-zigbuild "$CARGO_ZIGBUILD_VERSION" cargo-zigbuild --version
   require_version zig "$ZIG_VERSION" zig version
   for name in "${RUST_BINARIES[@]}" "${HOST_BINARIES[@]}"; do bin_args+=(--bin "$name"); done
   # SQLx reads the committed query data; no database at build time.

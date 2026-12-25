@@ -98,7 +98,7 @@ step_ci_lib() {
   # 4-09 S6: infra/render.py and the infra-parity rules on synthetic trees.
   run_offline_tests 29 scripts/ci/tests 'infra_parity_test.py'
   # 4-09 S7: the application images' Dockerfiles, pins, build script and checks.
-  run_offline_tests 31 scripts/ci/tests 'images_test.py'
+  run_offline_tests 32 scripts/ci/tests 'images_test.py'
   # 4-09 S8: the compose rules of infra-policy on a synthetic node.
   # 5 (release data step): rule release-data-step; 5 (ingest gate): release-ingest-gate.
   run_offline_tests 82 scripts/ci/tests 'infra_compose_policy_test.py'
@@ -215,12 +215,21 @@ step_release_label() { python3 -I scripts/ci/release_label.py; }
 step_workflows() {
   # Stage 6 (WP3): the floors of its two suites, set from the merged tree.
   local WORKFLOW_LINT_TESTS=44 RELEASE_WORKFLOW_TESTS=69
+  # 2026-12-25: the release job's build tools against stubs shaped like the real CLI.
+  local RELEASE_BUILD_TOOLS_TESTS=7
+  # 2026-12-25: the ci job release-build, which rehearses the release's build steps.
+  local RELEASE_REHEARSAL_TESTS=15
+  # 2026-12-25: the Plan step's ci gate and the owner's without_ci escape.
+  local RELEASE_PLAN_TESTS=7
   ensure_venv
   py scripts/ci/workflow_lint.py .github/workflows
   # Stage 6 (WP3): the workflow lint's rules and the release workflow of the
   # single host; both read YAML, so they run in the venv (the packing case also needs zstd).
   run_venv_tests "$WORKFLOW_LINT_TESTS" 'workflow_lint_test.py'
   run_venv_tests "$RELEASE_WORKFLOW_TESTS" 'release_workflow_test.py'
+  run_venv_tests "$RELEASE_BUILD_TOOLS_TESTS" 'release_build_tools_test.py'
+  run_venv_tests "$RELEASE_REHEARSAL_TESTS" 'release_rehearsal_test.py'
+  run_venv_tests "$RELEASE_PLAN_TESTS" 'release_plan_test.py'
 }
 
 step_openapi() {

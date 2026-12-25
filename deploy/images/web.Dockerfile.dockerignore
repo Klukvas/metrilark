@@ -1,10 +1,17 @@
-# Context of web.Dockerfile is frontend/: send the sources, never local
-# dependencies, builds or test results.
+# Context of web.Dockerfile is the repository: only frontend/ and what its type
+# check imports from outside it (@fixtures/* -> docs/contracts/fixtures; the
+# SDK sources of tests/contract) are sent, never local dependencies,
+# builds, test results or the Rust targets.
+*
+!frontend
+!docs/contracts/fixtures
+!sdk/browser/src
+!sdk/server-ts/src
 **/node_modules
-.next
-coverage
-playwright-report
-test-results
-e2e-live/.auth
-*.log
-.env*
+frontend/.next
+frontend/coverage
+frontend/playwright-report
+frontend/test-results
+frontend/e2e-live/.auth
+**/*.log
+**/.env*

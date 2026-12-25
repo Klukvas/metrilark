@@ -143,8 +143,21 @@ class CaddyImageTests(unittest.TestCase):
         self.assertEqual(len(CHECKS.control_pg_has_pinned_pgbackrest("c", "pgBackRest 2.59.0\n")), 1)
 
     def test_dns_provider_check(self) -> None:
-        self.assertEqual(CHECKS.caddy_has_dns_provider("c", "http.handlers.file_server\ndns.providers.hetzner\n"), [])
-        self.assertEqual(len(CHECKS.caddy_has_dns_provider("c", "http.handlers.file_server\n")), 1)
+        both = "http.handlers.file_server\ndns.providers.cloudflare\ndns.providers.hetzner\n"
+        self.assertEqual(CHECKS.caddy_has_dns_provider("c", both), [])
+        self.assertEqual(len(CHECKS.caddy_has_dns_provider("c", "http.handlers.file_server\n")), 2)
+
+    def test_dns_provider_check_needs_both_modules(self) -> None:
+        # The single host issues through Cloudflare, the two-node environments through Hetzner.
+        for missing in ("dns.providers.cloudflare", "dns.providers.hetzner"):
+            with self.subTest(missing=missing):
+                modules = "\n".join(module for module in ("http.handlers.file_server", "dns.providers.cloudflare",
+                                                          "dns.providers.hetzner") if module != missing)
+                problems = CHECKS.caddy_has_dns_provider("c", modules)
+                self.assertEqual(len(problems), 1)
+                self.assertIn(missing, problems[0])
+        # A longer name that merely starts with the module's name does not count.
+        self.assertEqual(len(CHECKS.caddy_has_dns_provider("c", "dns.providers.hetzner\ndns.providers.cloudflare2\n")), 1)
 
 
 class DockerfileTests(unittest.TestCase):
@@ -184,8 +197,16 @@ class DockerfileTests(unittest.TestCase):
         self.assertEqual(tuple(copied), CHECKS.BINARIES["app"])
 
     def test_web_context_ignores_local_builds_and_dependencies(self) -> None:
-        ignored = (ROOT / "deploy/images/web.Dockerfile.dockerignore").read_text().split()
-        self.assertTrue({"**/node_modules", ".next", ".env*"} <= set(ignored))
+        # The context is the repository: everything is ignored first, then only
+        # frontend/ and what its type check imports come back, minus local builds.
+        lines = [line for line in (ROOT / "deploy/images/web.Dockerfile.dockerignore").read_text().splitlines()
+                 if line and not line.startswith("#")]
+        self.assertEqual(lines[0], "*")
+        restored_paths = {"!frontend", "!docs/contracts/fixtures", "!sdk/browser/src", "!sdk/server-ts/src"}
+        self.assertEqual({line for line in lines if line.startswith("!")}, restored_paths)
+        self.assertTrue({"**/node_modules", "frontend/.next", "**/.env*"} <= set(lines))
+        restored = max(index for index, line in enumerate(lines) if line.startswith("!"))
+        self.assertLess(restored, lines.index("**/node_modules"))
 
 
 class BuildScriptTests(unittest.TestCase):

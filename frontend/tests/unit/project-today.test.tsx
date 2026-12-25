@@ -32,7 +32,10 @@ describe("msUntilNextDay", () => {
   });
 });
 
-describe("useProjectToday", () => {
+// Advancing 10-22.5 fake hours fires the 60 s recheck of every mounted zone
+// hundreds of times, each formatting dates with Intl: CPU work, no real waiting,
+// that has passed the 5 s default on a loaded runner.
+describe("useProjectToday", { timeout: 20_000 }, () => {
   it("is today in the project's zone and changes exactly at that zone's midnight", () => {
     vi.useFakeTimers({ now: new Date("2026-12-15T21:59:50Z") });
     const { result } = renderHook(() => useProjectToday(KYIV));

@@ -69,7 +69,9 @@ install_rust_target() {
 }
 
 install_cargo_zigbuild() {
-  if [[ "$(cargo zigbuild --version 2>/dev/null | head -1)" == *"$CARGO_ZIGBUILD_VERSION"* ]]; then
+  # The same probe as deploy/images/build.sh: `cargo zigbuild --version` is
+  # rejected by the build arguments and prints nothing on stdout.
+  if [[ "$(cargo-zigbuild --version 2>/dev/null | head -1)" == *"$CARGO_ZIGBUILD_VERSION"* ]]; then
     echo "cargo-zigbuild $CARGO_ZIGBUILD_VERSION already installed"
     return 0
   fi

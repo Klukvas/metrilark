@@ -61,7 +61,7 @@ class ReleaseWorkflow(unittest.TestCase):
         triggers = load_workflow()[True]
         self.assertEqual(set(triggers), {"workflow_run", "workflow_dispatch"})
         self.assertEqual(triggers["workflow_run"], {"workflows": ["ci"], "types": ["completed"], "branches": ["main"]})
-        self.assertEqual(set(triggers["workflow_dispatch"]["inputs"]), {"rollback_sha", "restart_control_plane"})
+        self.assertEqual(set(triggers["workflow_dispatch"]["inputs"]), {"rollback_sha", "restart_control_plane", "without_ci"})
 
     def test_first_job_condition_is_m8_exactly(self) -> None:
         condition = " ".join(load_workflow()["jobs"]["release"]["if"].split())
@@ -464,7 +464,8 @@ class BuildToolsFailClosed(unittest.TestCase):
         versions = (ROOT / "scripts/ci/versions.sh").read_text()
         zigbuild = re.search(r'^CARGO_ZIGBUILD_VERSION="([^"]+)"', versions, re.MULTILINE).group(1)
         self.stub("rustup", "exit 0")
-        self.stub("cargo", f'echo "cargo-zigbuild {zigbuild}"')
+        self.stub("cargo-zigbuild", f'echo "cargo-zigbuild {zigbuild}"')
+        self.stub("cargo", "exit 1")
         # Writes a tarball that is not the pinned one wherever -o points.
         self.stub("curl", 'while [ $# -gt 0 ]; do [ "$1" = -o ] && out="$2"; shift; done\n'
                           'printf "not the vendor tarball" > "$out"')

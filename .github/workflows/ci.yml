@@ -104,6 +104,84 @@ jobs:
         # so no browser is installed on the host. Same script as a local run.
         run: scripts/ci.sh --only frontend
 
+  release-build:
+    # The build half of release.yml's job `release`, before a merge: the same
+    # step scripts (scripts/ci/release_rehearsal.py runs them from release.yml
+    # as written) with placeholder names, no Environment, no secret, no Docker
+    # Hub login and no host. The images go to a registry on the runner, the
+    # bundle is packed and stays here. It stops before "SSH to the host".
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SHA: ${{ github.sha }}
+      REHEARSAL_REGISTRY: localhost:5000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rehearsal venv
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/rehearsal"
+          "$RUNNER_TEMP/rehearsal/bin/pip" install --quiet --disable-pip-version-check --no-deps --only-binary :all: \
+            "$(grep '^PyYAML==' scripts/ci/requirements.txt)"
+          echo "REHEARSE=$RUNNER_TEMP/rehearsal/bin/python -I scripts/ci/release_rehearsal.py run" >>"$GITHUB_ENV"
+      - name: "release: The checkout is the planned sha"
+        run: $REHEARSE "The checkout is the planned sha"
+      - name: "release: Free runner disk"
+        run: $REHEARSE "Free runner disk"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: "release: Build tools"
+        timeout-minutes: 30
+        run: $REHEARSE "Build tools"
+      - name: "release: Render the single profile with the real names"
+        env:
+          METRILARK_OVERRIDE__DOMAINS_APP: app.example.test
+          METRILARK_OVERRIDE__DOMAINS_INGEST: ingest.example.test
+          METRILARK_OVERRIDE__APP_MAIL_FROM: robot@example.test
+          METRILARK_OVERRIDE__APP_SMTP_HOST: smtp.example.test
+          METRILARK_OVERRIDE__BUCKETS_PG: rehearsal-pg
+          METRILARK_OVERRIDE__BUCKETS_CH: rehearsal-ch
+          METRILARK_OVERRIDE__BUCKETS_EXPORTS: rehearsal-exports
+          METRILARK_OVERRIDE__BUCKETS_EVIDENCE: rehearsal-evidence
+          METRILARK_OVERRIDE__SINGLE_REGISTRY_NAMESPACE: rehearsal
+          # The size of the first host.
+          HOST_SIZE: small
+        run: $REHEARSE "Render the single profile with the real names"
+      - name: Images go to the registry on the runner
+        run: |
+          set -euo pipefail
+          # shellcheck source=scripts/ci/versions.sh
+          source scripts/ci/versions.sh
+          docker run --detach --name rehearsal-registry --publish "127.0.0.1:5000:5000" "$REHEARSAL_REGISTRY_IMAGE"
+          "$RUNNER_TEMP/rehearsal/bin/python" -I scripts/ci/release_rehearsal.py local-refs \
+            "$REHEARSAL_REGISTRY" "$RUNNER_TEMP/images.refs"
+      - name: "release: Build images"
+        timeout-minutes: 90
+        run: $REHEARSE "Build images"
+      - name: "release: Push images and pin their digests"
+        timeout-minutes: 20
+        env:
+          NAMESPACE: localhost:5000/rehearsal
+        run: |
+          set -euo pipefail
+          $REHEARSE "Push images and pin their digests"
+          # The lock as the release writes it: Docker Hub references, the registry's digests.
+          "$RUNNER_TEMP/rehearsal/bin/python" -I scripts/ci/release_rehearsal.py hub-lock \
+            "$REHEARSAL_REGISTRY" "$RUNNER_TEMP/images.lock"
+      - name: "release: Bundle"
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          $REHEARSE "Bundle"
+          ls -l "$RUNNER_TEMP/bundle.tar.zst"
+
   advisories:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-24.04

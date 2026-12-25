@@ -78,6 +78,10 @@ IMAGE_REBUILD_EPOCH="2026-12-21"
 # releases are older than the 7 days of the supply-chain policy.
 CARGO_ZIGBUILD_VERSION="0.24.1"
 ZIG_VERSION="0.17.1"
+# The registry on the runner that the ci job release-build pushes the rehearsed
+# images to (scripts/ci/release_rehearsal.py): the official image by its
+# multi-arch index digest (Docker Hub, 3.1.3, published 2026-12-04).
+REHEARSAL_REGISTRY_IMAGE="registry:3.1.3@sha256:29172d09b5bc18e830ee72cb587f969766f6305b479daacab52575e1bbc27469"
 # Release binaries live apart from ~/.cargo/bin and Homebrew, so a pinned age
 # never shadows the owner's own one; scripts/ci and staging-up.sh put it first.
 TOOLS_BIN="${METRILARK_TOOLS_BIN:-$HOME/.local/share/metrilark/bin}"

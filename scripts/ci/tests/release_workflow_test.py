@@ -61,7 +61,7 @@ class ReleaseWorkflow(unittest.TestCase):
         triggers = load_workflow()[True]
         self.assertEqual(set(triggers), {"workflow_run", "workflow_dispatch"})
         self.assertEqual(triggers["workflow_run"], {"workflows": ["ci"], "types": ["completed"], "branches": ["main"]})
-        self.assertEqual(set(triggers["workflow_dispatch"]["inputs"]), {"rollback_sha", "restart_control_plane"})
+        self.assertEqual(set(triggers["workflow_dispatch"]["inputs"]), {"rollback_sha", "restart_control_plane", "without_ci"})
 
     def test_first_job_condition_is_m8_exactly(self) -> None:
         condition = " ".join(load_workflow()["jobs"]["release"]["if"].split())

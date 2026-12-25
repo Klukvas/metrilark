@@ -21,6 +21,14 @@
 
 Smoke после деплоя (job `smoke`, п. 7): `https://app.<domain>/login` → 200; `http://app.<domain>/` → 308 на https; `POST https://ingest.<domain>/v1/events` с пустым телом → 4xx и JSON с полем `code`; `GET https://ingest.<domain>/js/script.js` → 200; заголовок `Strict-Transport-Security: max-age=63072000` без `includeSubDomains`. Красный smoke при коде деплоя 0 → один `rollback <предыдущий sha>`.
 
+## Деплой без ожидания `ci` (`without_ci`)
+
+Ручной запуск `release` на `main` с пустым `rollback_sha` разворачивает HEAD `main`, только если для этого sha есть зелёный `ci` от push. Флаг `without_ci=true` пропускает эту проверку: в журнале появляется `::warning::without_ci: deploying <sha> WITHOUT a green ci run…`, в summary прогона — та же строка. Остальное не меняется: проверка переменных окружения, сборка, push в Docker Hub, бандл, деплой, smoke и откат. Флаг действует только при ручном запуске с `main` и пустом `rollback_sha`; автоматический запуск по `workflow_run` его не видит.
+
+Когда можно: до появления пользователей и данных (первый подъём хоста) или по прямому слову владельца в аварии. Команда: `gh workflow run release.yml --repo Klukvas/metrilark --ref main -f without_ci=true`.
+
+`ci` от push того же sha всё равно идёт. Если он зелёный, `workflow_run` запускает обычный автоматический релиз того же sha: образы собираются и пушатся заново под теми же тегами, шлюз отбрасывает загрузку бандла (`release <sha> is the deployed one: it is kept`), а `deploy <sha>` проходит весь план ещё раз на уже развёрнутом бандле: pull по тем же digest, backup, миграции без изменений, перезапуск worker, api, ingest, web и Caddy (короткий перерыв). Если `ci` красный, автоматический релиз не запускается, на хосте остаётся то, что развёрнуто вручную; исправление идёт обычным путём.
+
 ## Проверка переменных до сборки
 
 Первым после шага Plan идёт шаг «Every Environment value the run needs is set» в `release.yml`: до сборки образов он проверяет, что не пусты все переменные и секреты, которые workflow использует дальше, и при пустых падает одной строкой `Environment production lacks (…): ИМЯ ИМЯ …` — только имена, значения нигде не печатаются. Для деплоя это 15 переменных и 11 секретов окружения `production` ([план](../../plans/stage-6/single-host.md) п. 15.9); для отката (`rollback_sha`) — `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_SSH_KEY` и `DOMAIN_APP`, `DOMAIN_INGEST` (job `smoke` запускается и после отката и берёт оба домена); прогон, который ничего не развёртывает (`mode=skip`), его не запускает. `HOST_SIZE` необязателен и не проверяется. Проверки дальше по ходу (`DOCKERHUB_*`, `DEPLOY_*`, выданные секреты, форма `DEPLOY_KNOWN_HOSTS`, форма age-ключа владельца) остаются: этот шаг проверяет только пустоту.

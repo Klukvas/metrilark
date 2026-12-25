@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/release.yml"
 REGISTRY = re.compile(r"^(localhost|127\.0\.0\.1):[0-9]{1,5}$")
 LOCK_LINE = re.compile(r"^(images\.[a-z_]+) (\S+)$")
+UNSUPPORTED_KEYS = {"shell", "working-directory"}
 
 
 class RehearsalError(Exception):
@@ -44,6 +45,11 @@ def release_step(name: str, workflow: Path = WORKFLOW) -> dict:
     found = [step for step in steps if step.get("name") == name]
     if len(found) != 1 or "run" not in found[0]:
         raise RehearsalError(f"release.yml has no single run step named {name!r}")
+    # The rehearsal runs every script with bash -e from the checkout root: a step
+    # that sets its own shell or directory would run differently here.
+    unsupported = sorted(set(found[0]) & UNSUPPORTED_KEYS)
+    if unsupported:
+        raise RehearsalError(f"{name!r} sets {', '.join(unsupported)}, which the rehearsal does not reproduce")
     return found[0]
 
 

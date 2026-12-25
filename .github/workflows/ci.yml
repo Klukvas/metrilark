@@ -112,7 +112,10 @@ jobs:
     # bundle is packed and stays here. It stops before "SSH to the host".
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    # A cold run takes about 11 minutes. The step limits (tools 15, build 45,
+    # push 10, bundle 5 = 75) are below the release job's own, and the job
+    # limit covers their sum plus the short steps.
+    timeout-minutes: 80
     env:
       SHA: ${{ github.sha }}
       REHEARSAL_REGISTRY: localhost:5000
@@ -138,7 +141,7 @@ jobs:
         with:
           python-version: "3.14"
       - name: "release: Build tools"
-        timeout-minutes: 30
+        timeout-minutes: 15
         run: $REHEARSE "Build tools"
       - name: "release: Render the single profile with the real names"
         env:
@@ -163,10 +166,10 @@ jobs:
           "$RUNNER_TEMP/rehearsal/bin/python" -I scripts/ci/release_rehearsal.py local-refs \
             "$REHEARSAL_REGISTRY" "$RUNNER_TEMP/images.refs"
       - name: "release: Build images"
-        timeout-minutes: 90
+        timeout-minutes: 45
         run: $REHEARSE "Build images"
       - name: "release: Push images and pin their digests"
-        timeout-minutes: 20
+        timeout-minutes: 10
         env:
           NAMESPACE: localhost:5000/rehearsal
         run: |
@@ -176,7 +179,7 @@ jobs:
           "$RUNNER_TEMP/rehearsal/bin/python" -I scripts/ci/release_rehearsal.py hub-lock \
             "$REHEARSAL_REGISTRY" "$RUNNER_TEMP/images.lock"
       - name: "release: Bundle"
-        timeout-minutes: 15
+        timeout-minutes: 5
         run: |
           set -euo pipefail
           $REHEARSE "Bundle"

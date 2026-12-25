@@ -49,11 +49,17 @@ class ReleaseBuildJob(unittest.TestCase):
         workflow = yaml.safe_load(CI.read_text())
         job = ci_job()
         self.assertEqual(job["if"], workflow["jobs"]["ci"]["if"])
-        self.assertEqual(job["timeout-minutes"], 90)
+        self.assertEqual(job["timeout-minutes"], 80)
         self.assertEqual(job["runs-on"], "ubuntu-24.04")
         self.assertNotIn("environment", job)
         self.assertNotIn("permissions", job)
         self.assertNotIn("secrets", CI.read_text().split(f"\n  {JOB}:\n", 1)[1].split("\n  advisories:\n", 1)[0])
+
+    def test_the_job_limit_covers_every_step_limit(self) -> None:
+        # Short steps without a limit get a few minutes of the remainder.
+        step_limits = [item["timeout-minutes"] for item in ci_job()["steps"] if "timeout-minutes" in item]
+        self.assertEqual(step_limits, [15, 45, 10, 5])
+        self.assertGreaterEqual(ci_job()["timeout-minutes"], sum(step_limits) + 5)
 
     def test_rehearses_the_build_steps_in_release_order(self) -> None:
         self.assertEqual([name for name, _ in rehearsed_calls()], REHEARSED)
@@ -63,9 +69,14 @@ class ReleaseBuildJob(unittest.TestCase):
 
     def test_never_rehearses_a_login_a_host_step_or_a_secret(self) -> None:
         self.assertFalse(NEVER & {name for name, _ in rehearsed_calls()})
-        # The checkout is an action step: test_action_steps_match_the_release_job.
-        covered = set(REHEARSED) | NEVER | {"Checkout the commit ci tested"}
+        # The action steps are compared by test_action_steps_match_the_release_job.
+        covered = set(REHEARSED) | NEVER | {"Checkout the commit ci tested", "Set up Node", "Set up Python"}
         self.assertEqual({item["name"] for item in release_steps() if "name" in item}, covered)
+
+    def test_every_release_step_has_a_name(self) -> None:
+        # An unnamed step would escape the coverage check above.
+        unnamed = [item.get("uses") or item.get("run", "")[:40] for item in release_steps() if not item.get("name")]
+        self.assertEqual(unnamed, [])
 
     def test_every_value_a_rehearsed_step_reads_is_provided(self) -> None:
         job_env = set(ci_job().get("env", {}))
@@ -107,6 +118,19 @@ class Rehearsal(unittest.TestCase):
                                  "          VALUE: x\n        run: test \"$VALUE\" = given\n")
         self.assertEqual(rehearsal.run_step("Echo", {"PATH": "/usr/bin:/bin", "VALUE": "given"}, workflow), 0)
         self.assertNotEqual(rehearsal.run_step("Echo", {"PATH": "/usr/bin:/bin", "VALUE": "other"}, workflow), 0)
+
+    def test_a_step_with_its_own_shell_or_directory_is_refused(self) -> None:
+        for key, value in (("shell", "sh"), ("working-directory", "frontend")):
+            with self.subTest(key=key):
+                workflow = self.workflow(f"jobs:\n  release:\n    steps:\n      - name: Echo\n        {key}: {value}\n"
+                                         "        run: exit 0\n")
+                with self.assertRaisesRegex(rehearsal.RehearsalError, f"sets {key}, which the rehearsal"):
+                    rehearsal.run_step("Echo", {"PATH": "/usr/bin:/bin"}, workflow)
+
+    def test_no_rehearsed_release_step_sets_a_shell_or_directory(self) -> None:
+        for name in REHEARSED:
+            with self.subTest(step=name):
+                rehearsal.release_step(name)
 
     def test_a_value_the_step_reads_must_be_provided(self) -> None:
         workflow = self.workflow("jobs:\n  release:\n    steps:\n      - name: Echo\n        env:\n"

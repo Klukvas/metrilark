@@ -221,11 +221,13 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
 
-      - if: steps.plan.outputs.mode == 'deploy'
+      - name: Set up Node
+        if: steps.plan.outputs.mode == 'deploy'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-      - if: steps.plan.outputs.mode == 'deploy'
+      - name: Set up Python
+        if: steps.plan.outputs.mode == 'deploy'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"

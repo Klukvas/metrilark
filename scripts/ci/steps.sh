@@ -218,7 +218,7 @@ step_workflows() {
   # 2026-12-25: the release job's build tools against stubs shaped like the real CLI.
   local RELEASE_BUILD_TOOLS_TESTS=7
   # 2026-12-25: the ci job release-build, which rehearses the release's build steps.
-  local RELEASE_REHEARSAL_TESTS=11
+  local RELEASE_REHEARSAL_TESTS=15
   ensure_venv
   py scripts/ci/workflow_lint.py .github/workflows
   # Stage 6 (WP3): the workflow lint's rules and the release workflow of the

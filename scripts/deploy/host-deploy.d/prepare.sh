@@ -138,6 +138,26 @@ backup() {
 
 # --- step: data --------------------------------------------------------------
 
+# initdb resolves its effective uid through the passwd database and stops when
+# it has no entry; the postgres server and pg_isready -U do not. A journal
+# slot's uid (2101, 2102) has an account on the host but none in the image, so,
+# as the image's own docker-entrypoint.sh does, a one-line passwd in tmpfs is
+# given to initdb alone through libnss_wrapper (shipped by the Debian postgres
+# image). The uid, PGDATA's owner and its 0700 stay those of the service.
+# Expanded in the container.
+# shellcheck disable=SC2016
+INITDB_SCRIPT='if ! getent passwd "$(id -u)" >/dev/null; then
+  wrapper=""
+  for candidate in /usr/lib/*/libnss_wrapper.so /usr/lib/libnss_wrapper.so; do
+    if [ -s "$candidate" ]; then wrapper="$candidate"; break; fi
+  done
+  [ -n "$wrapper" ] || { echo "initdb: uid $(id -u) has no passwd entry and the image has no libnss_wrapper.so" >&2; exit 1; }
+  printf "postgres:x:%s:%s:PostgreSQL:/nonexistent:/usr/sbin/nologin\n" "$(id -u)" "$(id -g)" > /tmp/passwd
+  printf "postgres:x:%s:\n" "$(id -g)" > /tmp/group
+  export LD_PRELOAD="$wrapper" NSS_WRAPPER_PASSWD=/tmp/passwd NSS_WRAPPER_GROUP=/tmp/group
+fi
+exec initdb "$@"'
+
 initdb_once() {
   # $1 service, $2 host PGDATA, $3 PGDATA in the container, $4 the superuser's secret.
   local service="$1" host_dir="$2" inner="$3" secret="$4" uid image
@@ -148,8 +168,17 @@ initdb_once() {
   note "$service: initdb in $host_dir (uid $uid)"
   secret_value "$secret" | docker run --rm --interactive --network none --read-only --tmpfs /tmp \
     --cap-drop ALL --security-opt no-new-privileges --user "$uid:$uid" --volume "$host_dir:$inner" \
-    --entrypoint initdb "$image" --pgdata="$inner" --username=postgres --pwfile=/dev/stdin \
-    --encoding="$INITDB_ENCODING" --locale="$INITDB_LOCALE" --auth-local=trust --auth-host=reject >/dev/null
+    --entrypoint /bin/bash "$image" -euo pipefail -c "$INITDB_SCRIPT" initdb --pgdata="$inner" \
+    --username=postgres --pwfile=/dev/stdin --encoding="$INITDB_ENCODING" --locale="$INITDB_LOCALE" \
+    --auth-local=trust --auth-host=reject >/dev/null
+}
+
+create_database() {
+  # $1 control or journal, $2 the database: made once. initdb leaves only the
+  # system databases, and the image's entrypoint (POSTGRES_DB) is not used here.
+  printf '%s\n' "SELECT format('CREATE DATABASE %I', :'name') WHERE NOT EXISTS
+    (SELECT FROM pg_catalog.pg_database WHERE datname = :'name') \\gexec" \
+    | "$1_sql" -d postgres -v name="$2" -f - >/dev/null || die "creating the database $2 on the $1 cluster failed"
 }
 
 data_service_names() {
@@ -181,5 +210,7 @@ data_services() {
   local -a services
   mapfile -t services < <(data_service_names)
   bash "$DEPLOY_DIR/host/compose.sh" up --detach --wait --no-deps "${services[@]}"
+  create_database control "$CONTROL_DATABASE"
+  create_database journal "$(journal_database)"
   single_repository
 }

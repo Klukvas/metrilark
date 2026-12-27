@@ -97,6 +97,6 @@ if [[ "$actual" != "$fingerprint" ]]; then
 fi
 
 sidecar --volumes-from "$target" -v "$HERE:/opt/metrilark-backup:ro" -e CH_HOST="$target" \
-  --entrypoint /opt/metrilark-backup/ch_restore_attach.sh "$image" "$backup_id" "$object" "$size" "$sha256"
+  --entrypoint /bin/sh "$image" /opt/metrilark-backup/ch_restore_attach.sh "$backup_id" "$object" "$size" "$sha256"
 clickhouse_cli || die "forward migrate-clickhouse failed after the data was attached"
 echo "ch_restore_load: $backup_id restored at version $version, migrated to head"

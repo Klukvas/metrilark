@@ -514,6 +514,90 @@ class LostStandbyTests(unittest.TestCase):
         self.assertIn("standby.signal", block)
 
 
+# docker is a stub that keeps its arguments and its stdin.
+INITDB_STUBS = """
+CALLS="$1/calls"
+docker() { printf '%s\\n' "$@" >> "$CALLS"; cat > "$CALLS.stdin"; }
+service_uid() { echo 2101; }
+service_image() { echo postgres:test; }
+secret_value() { echo "password-of-$1"; }
+"""
+
+
+class InitdbTests(unittest.TestCase):
+    """step data's initdb of a slot whose uid the image does not know, and the databases after it."""
+
+    def setUp(self) -> None:
+        self.scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.pgdata = self.scratch / "pgdata"
+        self.pgdata.mkdir()
+
+    def initdb(self) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+        body = f'{INITDB_STUBS}\n( set -e; initdb_once journal-pg-a "$1/pgdata" /inner journal-admin )'
+        result = host_function(body, str(self.scratch))
+        calls = self.scratch / "calls"
+        return result, calls.read_text().splitlines() if calls.exists() else []
+
+    def in_container(self, known: bool, wrapper: bool) -> subprocess.CompletedProcess[str]:
+        """INITDB_SCRIPT itself, with stub getent, id and initdb, its paths moved under the scratch directory."""
+        tools = self.scratch / "bin"
+        tools.mkdir()
+        (self.scratch / "tmp").mkdir()
+        for name, text in (("getent", f"exit {0 if known else 2}"), ("id", "echo 2101"),
+                           ("initdb", 'echo "initdb $* wrapped=${NSS_WRAPPER_PASSWD:+yes}"')):
+            (tools / name).write_text(f"#!/bin/sh\n{text}\n")
+            (tools / name).chmod(stat.S_IRWXU)
+        if wrapper:
+            (self.scratch / "lib").mkdir()
+            (self.scratch / "lib/libnss_wrapper.so").write_text("stub")
+        # The stub is no library: LD_PRELOAD goes by another name here.
+        body = ('text="${INITDB_SCRIPT//\\/usr\\/lib/$1}"; text="${text//\\/tmp\\//$1/tmp/}"; '
+                'text="${text//LD_PRELOAD/PRELOADED}"; PATH="$1/bin:$PATH" bash -euo pipefail -c "$text" initdb --pgdata=/inner')
+        return host_function(body, str(self.scratch))
+
+    def test_initdb_keeps_the_service_uid_the_hardening_and_the_password_on_stdin(self) -> None:
+        result, calls = self.initdb()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(calls[calls.index("--user") + 1], "2101:2101")
+        for argument in ("--read-only", "--cap-drop", "no-new-privileges", "--pwfile=/dev/stdin", "--auth-host=reject"):
+            self.assertIn(argument, calls)
+        self.assertFalse([c for c in calls if "password-of" in c])
+        self.assertEqual((self.scratch / "calls.stdin").read_text(), "password-of-journal-admin\n")
+
+    def test_an_initialised_cluster_is_kept_and_unknown_files_stop_the_step(self) -> None:
+        (self.pgdata / "PG_VERSION").write_text("18\n")
+        result, calls = self.initdb()
+        self.assertEqual((result.returncode, calls), (0, []), result.stderr)
+        (self.pgdata / "PG_VERSION").rename(self.pgdata / "other")
+        result, calls = self.initdb()
+        self.assertEqual((result.returncode, calls), (1, []))
+        self.assertIn("look before anything is removed", result.stderr)
+
+    def test_a_uid_without_a_passwd_entry_gets_one_through_the_wrapper(self) -> None:
+        result = self.in_container(known=False, wrapper=True)
+        self.assertEqual(result.stdout, "initdb --pgdata=/inner wrapped=yes\n", result.stderr)
+        self.assertTrue((self.scratch / "tmp/passwd").read_text().startswith("postgres:x:2101:2101:"))
+
+    def test_a_known_uid_runs_initdb_unwrapped(self) -> None:
+        self.assertEqual(self.in_container(known=True, wrapper=False).stdout, "initdb --pgdata=/inner wrapped=\n")
+
+    def test_no_wrapper_in_the_image_stops_before_initdb(self) -> None:
+        result = self.in_container(known=False, wrapper=False)
+        self.assertEqual((result.returncode, result.stdout), (1, ""))
+        self.assertIn("no libnss_wrapper.so", result.stderr)
+
+    def test_the_databases_are_made_only_when_absent_before_pgbackrest(self) -> None:
+        body = 'control_sql() { echo "$*"; cat; } >&2; create_database control metrilark'
+        result = host_function(body)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("-d postgres -v name=metrilark -f -", result.stderr)
+        self.assertRegex(result.stderr, r"(?s)CREATE DATABASE %I.*WHERE NOT EXISTS.*\\gexec\n")
+        step = host_source().split("data_services() {", 1)[1].split("\n}", 1)[0]
+        order = [step.index(call) for call in ("up --detach", "create_database control", "create_database journal",
+                                              "single_repository")]
+        self.assertEqual(order, sorted(order))
+
+
 class BackupDecisionTests(unittest.TestCase):
     """step backup: copy, skip (a note) or die (exit 1, step backup -> exit 3), from the host's state."""
 

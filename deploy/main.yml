@@ -82,7 +82,9 @@ services:
         # Applications reach the active slot by one name.
         aliases: [journal-pg]
     healthcheck:
-      test: [CMD, pg_isready, -h, /var/run/postgresql, -d, "${METRILARK_JOURNAL_DATABASE:?values}"]
+      # -U: the slot's uid has no passwd entry in the image, and libpq without a
+      # user name stops before it connects ("no attempt", exit 3).
+      test: [CMD, pg_isready, -h, /var/run/postgresql, -U, postgres, -d, "${METRILARK_JOURNAL_DATABASE:?values}"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -151,7 +153,9 @@ services:
         # Applications reach the active slot by one name.
         aliases: [journal-pg]
     healthcheck:
-      test: [CMD, pg_isready, -h, /var/run/postgresql, -d, "${METRILARK_JOURNAL_DATABASE:?values}"]
+      # -U: the slot's uid has no passwd entry in the image, and libpq without a
+      # user name stops before it connects ("no attempt", exit 3).
+      test: [CMD, pg_isready, -h, /var/run/postgresql, -U, postgres, -d, "${METRILARK_JOURNAL_DATABASE:?values}"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -718,7 +722,8 @@ services:
     user: "101:101"
     mem_limit: 256m
     tmpfs: [/tmp]
-    entrypoint: [/opt/metrilark-backup/ch_backup.sh]
+    # Through sh: a rendered file is 0644, never executable.
+    entrypoint: [/bin/sh, /opt/metrilark-backup/ch_backup.sh]
     environment:
       CH_HOST: clickhouse
       CH_S3_BUCKET_URL: ${METRILARK_S3_BACKUP_ENDPOINT:?values}/${METRILARK_BUCKETS_CH:?values}

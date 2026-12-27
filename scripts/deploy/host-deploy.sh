@@ -278,6 +278,7 @@ data_text() {
   fi
   text+="up --wait --no-deps of the data services"
   standby_initialised && text+=" with journal-pg-b"
+  text+="; the databases of control-pg and the journal, created when absent"
   if [[ -f "$(at "$REPO2_MARKER")" ]]; then
     text+="; repo2 stays detached (marker); pgBackRest stanza-create and check"
   else

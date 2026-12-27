@@ -19,8 +19,8 @@ interface StartPageProps {
 
 export function StartPage({ isInert, onOpen, signInLinkRef }: StartPageProps) {
   // Real links, so opening in a new tab works; a plain click opens the dialog at once.
-  const linkTo = (tab: AuthTab) => ({
-    href: `/${tab}`, prefetch: false, scroll: false,
+  const opensDialog = (tab: AuthTab) => ({
+    prefetch: false, scroll: false,
     onNavigate: (event: { preventDefault: () => void }) => { event.preventDefault(); onOpen(tab); },
   });
   return <div inert={isInert}>
@@ -28,8 +28,8 @@ export function StartPage({ isInert, onOpen, signInLinkRef }: StartPageProps) {
       <div className="flex items-center justify-between gap-4">
         <p className="text-lg font-bold">Metrilark</p>
         <nav aria-label="Доступ к аккаунту" className="flex gap-3">
-          <Link {...linkTo("login")} ref={signInLinkRef} className={`${publicSecondaryButtonClass} min-h-11 px-5`}>Войти</Link>
-          <Link {...linkTo("register")} className={`${publicPrimaryButtonClass} min-h-11 px-5 max-sm:hidden`}>Регистрация</Link>
+          <Link href="/login" {...opensDialog("login")} ref={signInLinkRef} className={`${publicSecondaryButtonClass} min-h-11 px-5`}>Войти</Link>
+          <Link href="/register" {...opensDialog("register")} className={`${publicPrimaryButtonClass} min-h-11 px-5 max-sm:hidden`}>Регистрация</Link>
         </nav>
       </div>
     </header>
@@ -38,8 +38,8 @@ export function StartPage({ isInert, onOpen, signInLinkRef }: StartPageProps) {
         <h1 className="text-[2.0625rem] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[3.25rem] sm:text-balance">Аналитика сайтов и событий внутри приложений</h1>
         <p className="mt-4 max-w-[38rem] text-base leading-[1.55] text-text-secondary sm:mt-6 sm:text-lg sm:leading-[1.6]">Проекты, отчёты, цели и воронки в одном кабинете. Браузерный счётчик не использует cookies.</p>
         <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row">
-          <Link {...linkTo("register")} className={`${publicPrimaryButtonClass} min-h-12 px-6.5`}>Регистрация</Link>
-          <Link {...linkTo("login")} className={`${publicSecondaryButtonClass} min-h-12 px-6.5`}>Войти</Link>
+          <Link href="/register" {...opensDialog("register")} className={`${publicPrimaryButtonClass} min-h-12 px-6.5`}>Регистрация</Link>
+          <Link href="/login" {...opensDialog("login")} className={`${publicSecondaryButtonClass} min-h-12 px-6.5`}>Войти</Link>
         </div>
       </div>
       <div className="mt-8 grid sm:mt-26.5 sm:grid-cols-3 sm:gap-12 sm:border-t sm:border-border sm:pt-9">

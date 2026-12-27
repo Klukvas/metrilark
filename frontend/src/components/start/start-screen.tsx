@@ -13,9 +13,16 @@ import { sessionPresenceQueryOptions } from "@/lib/session/session-presence";
 
 type StartView = "start" | AuthTab;
 
+const AUTH_PATHS: Readonly<Record<AuthTab, string>> = { login: "/login", register: "/register" };
+
+/** `?next=` must survive a look at the other tab. */
+function withCurrentQuery(pathname: string): string {
+  return `${pathname}${window.location.search}`;
+}
+
 function viewOf(pathname: string): StartView {
-  if (pathname === "/login") return "login";
-  return pathname === "/register" ? "register" : "start";
+  if (pathname === AUTH_PATHS.login) return "login";
+  return pathname === AUTH_PATHS.register ? "register" : "start";
 }
 
 /**
@@ -40,9 +47,8 @@ function useStartView() {
   }, [current]);
 
   const show = (next: StartView, navigate: () => void) => startTransition(() => { setViewAhead(next); navigate(); });
-  const open = (tab: AuthTab) => show(tab, () => router.push(`/${tab}`, { scroll: false }));
-  // The query stays: `?next=` must survive a look at the other tab.
-  const switchTab = (tab: AuthTab) => show(tab, () => router.replace(`/${tab}${window.location.search}`, { scroll: false }));
+  const open = (tab: AuthTab) => show(tab, () => router.push(AUTH_PATHS[tab], { scroll: false }));
+  const switchTab = (tab: AuthTab) => show(tab, () => router.replace(withCurrentQuery(AUTH_PATHS[tab]), { scroll: false }));
   const close = () => {
     if (isClosing.current) return;
     isClosing.current = true;

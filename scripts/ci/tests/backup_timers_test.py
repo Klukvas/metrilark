@@ -585,6 +585,49 @@ class RepoToolTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("did NOT drain", result.stderr)
 
+    def secrets(self, text: str) -> None:
+        (self.work / "etc/conf.d").mkdir(exist_ok=True)
+        (self.work / "etc/conf.d/secrets.conf").write_text(text)
+
+    def test_a_failed_probe_shows_pgbackrest_error_without_the_keys(self) -> None:
+        values = ["KEYID-canary-1", "SECRET/canary+2=", "CIPHER-canary-3"]
+        self.secrets(f"[global]\nrepo1-s3-key={values[0]}\nrepo1-s3-key-secret={values[1]}\n"
+                     f"repo1-cipher-pass={values[2]}\n")
+        error = ("ERROR: [039]: HTTP request failed with 403 (Forbidden):\n"
+                 f"<AWSAccessKeyId>{values[0]}</AWSAccessKeyId>\nsecret {values[1]} here\n{values[2]}\n"
+                 "::add-mask::x\nlast line without newline")
+        result = self.detach(PROBE_FAIL="1", PROBE_ERROR=error)
+        self.assertNotEqual(result.returncode, 0)
+        output = result.stdout + result.stderr
+        for value in values:
+            self.assertNotIn(value, output)
+        self.assertIn("pgbackrest_repo: | ERROR: [039]: HTTP request failed with 403 (Forbidden):\n", result.stderr)
+        self.assertIn("pgbackrest_repo: | last line without newline\n", result.stderr)
+        self.assertEqual(output.count("line withheld"), 3)
+        self.assertNotRegex(output, r"(?m)^\s*::")
+        self.assertIn("repo1 did not answer", result.stderr)
+        self.assertEqual((self.conf.read_text(), self.marker()), (PGBACKREST_CONF, {}))
+
+    def test_a_long_probe_error_is_cut(self) -> None:
+        self.secrets("repo1-s3-key=KEYID-canary-1\n")
+        result = self.detach(PROBE_FAIL="1", PROBE_ERROR="".join(f"line-{number:03d}\n" for number in range(1, 101)))
+        self.assertEqual(result.stderr.count("pgbackrest_repo: | "), 40)
+        self.assertIn("line-001", result.stderr)
+
+    def test_an_error_that_cannot_be_checked_for_keys_is_withheld(self) -> None:
+        for case in ("no key configured", "a secrets file that cannot be read"):
+            with self.subTest(case=case):
+                if case != "no key configured":
+                    self.secrets("repo1-s3-key=KEYID-canary-1\n")
+                    (self.work / "etc/conf.d/secrets.conf").chmod(0)
+                    if os.geteuid() == 0:
+                        continue
+                result = self.detach(PROBE_FAIL="1", PROBE_ERROR="ERROR: provider-text-canary\n")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("message is withheld", result.stderr)
+                self.assertNotIn("provider-text-canary", result.stdout + result.stderr)
+
+
 SSH_STUB = """#!/bin/sh
 # ssh -n -o BatchMode=yes <host> <command>: the command runs on $REMOTE.
 shift 4

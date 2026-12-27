@@ -38,7 +38,8 @@
 # a reader sees the old file or the new one, never a part. The full config
 # (FULL) is the authority while a repository is detached: a truncated or empty
 # CONF is rebuilt from it. FULL never takes content without the repository the
-# marker names. Prints no keys: CONF holds none (infra-policy rule pg-archive).
+# marker names. Prints no keys: CONF holds none (infra-policy rule pg-archive),
+# and pgBackRest's own message of a failed probe is filtered (tool_error).
 set -euo pipefail
 
 : "${CONF:?CONF names the effective pgbackrest.conf}"
@@ -54,6 +55,9 @@ MARKER="$STATE_DIR/pgbackrest-detached"
 FULL="$STATE_DIR/pgbackrest.conf.full"
 LOCK="$STATE_DIR/pgbackrest-repo.lock"
 POLL_SECONDS=5
+# How much of a failed probe's own message is shown.
+ERROR_LINES=40
+ERROR_WIDTH=1000
 CHANGED=""
 
 fail() { echo "pgbackrest_repo: $*" >&2; exit 1; }
@@ -220,6 +224,37 @@ no_stanza_yet() {
   [[ "${state#* }" == - ]]
 }
 
+secret_values() {
+  # The keys and cipher passwords pgBackRest is configured with, one a line, as
+  # PostgreSQL's side reads them. Only for matching: never printed.
+  # The script runs where PostgreSQL does, so $1 and $2 are its own.
+  # shellcheck disable=SC2016
+  on_pg sh -c 'for file in "$1" "$2"/conf.d/*.conf; do [ ! -e "$file" ] || cat "$file" || exit 1; done' \
+    sh "$LIVE_CONF" "$(dirname "$LIVE_CONF")" \
+    | sed -nE 's/^repo[0-9]+-(s3-key|s3-key-secret|cipher-pass)=//p'
+}
+
+tool_error() {
+  # $1 what pgBackRest printed: to stderr, bounded, without any line that holds
+  # a key or password (the deploy log is public). pgBackRest redacts its request
+  # headers, but a provider's answer may name the key. Unreadable keys: nothing
+  # is shown, as it cannot be checked.
+  local secrets value line shown=0
+  local -a values=()
+  if ! secrets="$(secret_values 2>/dev/null)" || [[ -z "$secrets" ]]; then
+    echo "pgbackrest_repo: pgBackRest's message is withheld: the configured keys cannot be read, so it cannot be checked for them" >&2
+    return 0
+  fi
+  while IFS= read -r value; do values+=("$value"); done <<<"$secrets"
+  while IFS= read -r line && ((shown < ERROR_LINES)); do
+    for value in "${values[@]}"; do
+      [[ "$line" != *"$value"* ]] || line="(line withheld: it holds a configured secret)"
+    done
+    printf 'pgbackrest_repo: | %s\n' "${line:0:ERROR_WIDTH}" >&2
+    shown=$((shown + 1))
+  done <<<"$1"
+}
+
 reason_text() {
   # One line for the marker: control characters go (a newline would forge a
   # field), UTF-8 stays; at most 400 bytes, cut on a whole character.
@@ -253,9 +288,11 @@ detach() {
   complete "$CONF" || fail "$CONF is not a complete config (both repositories and [$STANZA]): run host/apply.sh before detaching"
   # The other repository must answer: it lists its archive within the bound.
   # That proves it is reachable and readable, not that a write will pass.
-  local listing
-  if ! listing="$(on_pg timeout "$PROBE_SECONDS" pgbackrest --stanza="$STANZA" --repo="$keep" repo-ls "archive/$STANZA" 2>/dev/null)"; then
-    fail "repo$keep did not answer within ${PROBE_SECONDS} s (repo-ls of archive/$STANZA): refusing to detach repo$repo, it would leave no repository known to answer"
+  local listing status=0
+  listing="$(on_pg timeout "$PROBE_SECONDS" pgbackrest --stanza="$STANZA" --repo="$keep" repo-ls "archive/$STANZA" 2>&1)" || status=$?
+  if ((status != 0)); then
+    tool_error "$listing"
+    fail "repo$keep did not answer within ${PROBE_SECONDS} s (repo-ls of archive/$STANZA, exit $status): refusing to detach repo$repo, it would leave no repository known to answer"
   fi
   say "repo$keep answers (it lists archive/$STANZA)"
   save_full "$CONF" "$repo"

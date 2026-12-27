@@ -186,8 +186,9 @@ jobs:
           $REHEARSE "Bundle"
           ls -l "$RUNNER_TEMP/bundle.tar.zst"
       - name: First install from the bundle and the built images
-        # The host script's own data, migrate and migrate-clickhouse steps, with
-        # the real uids and hardening, on this throwaway runner; no host, no secret.
+        # The host script's own steps from data to record, applications and Caddy
+        # included, and a real step backup before the second pass, with the real
+        # uids and hardening, on this throwaway runner; no host, no secret.
         timeout-minutes: 10
         run: |
           sudo --preserve-env=GITHUB_ACTIONS bash scripts/ci/first_install_rehearsal.sh "$RUNNER_TEMP/bundle.tar.zst"

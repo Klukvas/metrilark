@@ -158,6 +158,7 @@ Caddy заказывает сертификаты по ACME DNS-01 через AP
 
 - `step data` создаёт кластеры. Если в PGDATA есть файлы, но нет `PG_VERSION`, скрипт останавливается и ничего не удаляет: разобраться руками.
 - Слот B. «Готов» — строка `application_name = 'journal_standby'`, `state = 'streaming'` в `pg_stat_replication` на journal-pg-a. Одноразовый контейнер `pg_basebackup` берёт адрес `journal-pg-b` в сети `metrilark_data` (`--ip`), потому что hba журнала пускает `replication replicator` только с него.
+- Синхронный режим журнала. При первой установке шаг migrate сам включает `synchronous_standby_names = 'journal_standby'`, как только слот B догнал, и ждёт `sync_state = 'sync'`; guard стартует после этого. Если параметр остался пустым, guard пишет `degraded` и возвращается не раньше чем через 5 минут, а worker всё это время отвечает 503 на `/readyz` (`cycle_alive: failed`): ingest, который публикует режим, стартует после него.
 - Конфиги актёров: `node_incarnation` обоих слотов — `journal_meta.incarnation` активного источника. Актёр на standby этот ключ не сверяет (crates/ingestion/src/journal_readback/run.rs, `check_role`); копия квитанции bootstrap в `receipts_dir` слота B не нужна: `receipts_dir` — каталог, куда актёр пишет свои квитанции (владелец — uid слота, 0700).
 - Сертификат: первый заказ DNS-01 может занять минуты; шаг caddy ждёт до 300 попыток. Если проверка HTTPS не прошла или Caddy не стартовал, журнал прогона показывает конец его stderr (до 40 строк; без строк с частью DNS-токена и без имени зоны).
 - Приёмка (п. 6): хотя бы один раунд жизненного цикла журнала дошёл до `complete`.
@@ -166,7 +167,7 @@ Caddy заказывает сертификаты по ACME DNS-01 через AP
 
 - В Python хоста есть `tarfile` с `filter=` (без него шлюз отклоняет любую загрузку).
 - `config --hash` совпадает с меткой контейнера, когда `/opt/metrilark` — ссылка; проба `metrilark-hash-probe` создаётся и удаляется.
-- Шаги data (pgBackRest — с repo1 в одноразовом Garage на раннере), migrate и migrate-clickhouse прогоняет CI (`release-build`, `scripts/ci/first_install_rehearsal.sh`) на образах и бандле релиза; настоящий S3 и остальное ниже — нет.
+- Шаги от data до record (pgBackRest — с repo1 в одноразовом Garage на раннере, Caddy — со своим CA вместо DNS-01) и настоящую копию шага backup прогоняет CI (`release-build`, `scripts/ci/first_install_rehearsal.sh`) на образах и бандле релиза; настоящий S3, заказ сертификата и остальное ниже — нет.
 - `repo-idle` без control-pg; `stanza-create` на пустом repo1 после `repo-detach 2`; ответ `pgbackrest --repo=1 info --output=json` для отсутствующей stanza (код статуса 1) — при подключённом и при отсоединённом repo2.
 - Что `metrilark migrate`, `migrate-journal`, `migrate-clickhouse` и journal-init пишут в журнал прогона: ни секретов, ни текста SQL там быть не должно.
 - basebackup с hba журнала и pgpass standby; восстановление потерянного слота.

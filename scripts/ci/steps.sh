@@ -36,7 +36,7 @@ run_bash_checks() {
 step_ci_lib() {
   # Stage 6: the floors of the suites the work packages add, set from the
   # merged tree (a floor only goes up).
-  local HOST_DEPLOY_TESTS=85 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
+  local HOST_DEPLOY_TESTS=91 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
   local SINGLE_BOOTSTRAP_CHECKS=184
   bash scripts/ci/tests/ci_lock_test.sh
   run_offline_tests 22 scripts/ci/tests 'ci_lib_test.py'
@@ -98,7 +98,7 @@ step_ci_lib() {
   # 4-09 S6: infra/render.py and the infra-parity rules on synthetic trees.
   run_offline_tests 29 scripts/ci/tests 'infra_parity_test.py'
   # 4-09 S7: the application images' Dockerfiles, pins, build script and checks.
-  run_offline_tests 32 scripts/ci/tests 'images_test.py'
+  run_offline_tests 33 scripts/ci/tests 'images_test.py'
   # 4-09 S8: the compose rules of infra-policy on a synthetic node.
   # 5 (release data step): rule release-data-step; 5 (ingest gate): release-ingest-gate.
   run_offline_tests 82 scripts/ci/tests 'infra_compose_policy_test.py'
@@ -218,7 +218,7 @@ step_workflows() {
   # 2026-12-25: the release job's build tools against stubs shaped like the real CLI.
   local RELEASE_BUILD_TOOLS_TESTS=7
   # 2026-12-25: the ci job release-build, which rehearses the release's build steps.
-  local RELEASE_REHEARSAL_TESTS=19
+  local RELEASE_REHEARSAL_TESTS=22
   # 2026-12-25: the Plan step's ci gate and the owner's without_ci escape.
   local RELEASE_PLAN_TESTS=7
   ensure_venv

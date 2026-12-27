@@ -103,6 +103,31 @@ class ReleaseBuildJob(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn(message, result.stderr)
 
+    def test_the_first_install_starts_every_application_in_the_order_of_the_deploy(self) -> None:
+        # A step added to the deploy after the databases is rehearsed too, or this fails.
+        plan = (ROOT / "scripts/deploy/host-deploy.sh").read_text().split("\nrelease_plan() {\n", 1)[1].split("\n}\n", 1)[0]
+        steps = [line.split()[-1] for line in plan.splitlines() if line.startswith("  step ")]
+        rollout = steps[steps.index("migrate_clickhouse") + 1:]
+        self.assertEqual(rollout[0], "worker")
+        script = (ROOT / "scripts/ci/first_install_rehearsal.sh").read_text()
+        self.assertIn(f"  for step in {' '.join(rollout)}; do\n    run \"$step\"\n", script)
+        both_passes = script.split("\nfor pass in first second; do\n", 1)[1].split("\ndone\n", 1)[0]
+        self.assertRegex(both_passes, r"  run migrate_clickhouse\n  applications$")
+
+    def test_a_change_of_the_render_that_no_longer_applies_stops_the_rehearsal(self) -> None:
+        with tempfile.NamedTemporaryFile("w", suffix=".conf") as rendered:
+            for case, sed, status in (("applied", "echo verify=n >\"$3\"", 0), ("nothing matched", ":", 1)):
+                with self.subTest(case=case):
+                    call = f"sed() {{ {sed}; }}; changed {rendered.name} s/^verify=y/verify=n/ verify=n"
+                    self.assertEqual(self.run_check("changed", call, ":").returncode, status)
+                    Path(rendered.name).write_text("verify-tls=y\n")
+
+    def test_the_first_install_wants_one_more_copy_from_step_backup(self) -> None:
+        for after, status in ((1, 0), (0, 1)):
+            with self.subTest(after=after):
+                call = f"made=0; copies() {{ echo $made; }}; run() {{ made={after}; }}; copied"
+                self.assertEqual(self.run_check("copied", call, ":").returncode, status)
+
     def test_the_first_install_reads_the_log_before_it_says_no_restart(self) -> None:
         call = "never_restarted metrilark-control-pg-1"
         self.assertEqual(self.run_check("never_restarted", call, "echo ready").returncode, 0)

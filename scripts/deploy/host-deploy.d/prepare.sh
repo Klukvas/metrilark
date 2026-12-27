@@ -221,6 +221,19 @@ stanza_create() {
   die "pgBackRest's lock is still held after $STANZA_TRIES tries of stanza-create"
 }
 
+repository_check() {
+  # An archive-push hands the stanza's lock to a worker of its own. When
+  # stanza-create takes the lock in between, the worker gives up, the push waits
+  # out archive-timeout with nobody pushing, and this check with it. PostgreSQL
+  # then pushes the segment again: that timeout, and only that one, is checked
+  # once more. A repository that takes no segment fails the second check too.
+  local status=0
+  bash "$DEPLOY_DIR/host/backup.sh" check || status=$?
+  ((status == PGBACKREST_ARCHIVE_TIMEOUT)) || return "$status"
+  note "a WAL segment did not reach the archive in time: checking the repository once more"
+  bash "$DEPLOY_DIR/host/backup.sh" check
+}
+
 single_repository() {
   # repo2 is detached before stanza-create: create and check run on every
   # repository of the config, and repo2's keys are placeholders (M5).
@@ -229,7 +242,7 @@ single_repository() {
   fi
   grep -qx 'repo=2' "$REPO2_MARKER" || die "$REPO2_MARKER does not say repo=2: look at it before deploying"
   stanza_create
-  bash "$DEPLOY_DIR/host/backup.sh" check
+  repository_check
 }
 
 data_services() {

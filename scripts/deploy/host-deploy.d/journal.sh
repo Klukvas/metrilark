@@ -195,15 +195,37 @@ basebackup_standby() {
     -euo pipefail -c "$BASEBACKUP_SCRIPT" basebackup "$(standby_pgdata)" >&2
 }
 
-standby_streaming() {
-  local try
-  local streaming
+standby_replicating() {
+  # $1 what is awaited, $2 a condition on its pg_stat_replication row: journal-pg-b meets it.
+  local try found
   for ((try = 1; try <= STANDBY_TRIES; try++)); do
-    streaming="$(count_of journal "SELECT count(*) FROM pg_stat_replication WHERE application_name = '$STANDBY_SLOT' AND state = 'streaming'")"
-    ((streaming != 1)) || return 0
+    found="$(count_of journal "SELECT count(*) FROM pg_stat_replication WHERE application_name = '$STANDBY_SLOT' AND $2")"
+    ((found != 1)) || return 0
     sleep "$READY_INTERVAL_S"
   done
-  die "journal-pg-b is not streaming from journal-pg-a after $STANDBY_TRIES tries (pg_stat_replication)"
+  die "journal-pg-b is not $1 after $STANDBY_TRIES tries (pg_stat_replication on journal-pg-a)"
+}
+
+standby_streaming() { standby_replicating "streaming from journal-pg-a" "state = 'streaming'"; }
+
+# A journal no guard has ever switched: initdb left the parameter empty, and a
+# guard logs `degraded` before it empties it.
+MODE_NEVER_SET="SELECT count(*) WHERE current_setting('synchronous_standby_names') = ''
+  AND NOT EXISTS (SELECT FROM journal.durability_log)"
+
+first_synchronous() {
+  # The first install turns the synchronous mode on, as the dev and staging stands
+  # do. Left to the guard, the empty parameter reads as a lost standby: it logs
+  # `degraded` and returns no sooner than 5 minutes later. Until then the worker
+  # has no synchronous flush to wait for, and nobody publishes the degraded mode
+  # (ingest does, and it starts after the worker): no cycle succeeds and the worker
+  # is never ready in time. From here on the parameter is the guard's alone.
+  local never_set
+  never_set="$(count_of journal "$MODE_NEVER_SET")"
+  ((never_set == 1)) || return 0
+  note "first install: journal-pg-a commits synchronously to $STANDBY_SLOT from now on"
+  journal_sql -c "ALTER SYSTEM SET synchronous_standby_names = '$STANDBY_SLOT'" -c 'SELECT pg_reload_conf()' >/dev/null
+  standby_replicating "the synchronous standby of journal-pg-a" "state = 'streaming' AND sync_state = 'sync'"
 }
 
 standby() {
@@ -216,6 +238,7 @@ standby() {
   fi
   bash "$DEPLOY_DIR/host/compose.sh" up --detach --wait --no-deps journal-pg-b
   standby_streaming
+  first_synchronous
 }
 
 migrate() {

@@ -108,6 +108,8 @@ STANDBY_TRIES=60
 # pgbackrest exits 50 while another of its processes holds the stanza's lock.
 PGBACKREST_LOCKED=50
 STANZA_TRIES=30
+# pgbackrest exits 82 when a WAL segment did not reach the archive in archive-timeout.
+PGBACKREST_ARCHIVE_TIMEOUT=82
 # Exit codes (п. 6) and the internal code of a refusal inside a step.
 EXIT_USAGE=1
 EXIT_REFUSED=2
@@ -304,7 +306,7 @@ migrate_text() {
   if standby_initialised; then
     text+="slot B: slot $STANDBY_SLOT checked (lost -> wiped and copied again), streaming awaited; "
   else
-    text+="slot B: slot $STANDBY_SLOT, pg_basebackup -S, conninfo without password, streaming awaited; "
+    text+="slot B: slot $STANDBY_SLOT, pg_basebackup -S, conninfo without password, streaming awaited, then the first synchronous mode; "
   fi
   echo "${text}journal-guard-a and journal-guard-b"
 }

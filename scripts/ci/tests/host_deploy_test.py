@@ -105,6 +105,7 @@ class PlanTests(Scratch):
         self.assertIn("repo-detach 2", text["data"])
         self.assertIn("journal-init of slot A", text["migrate"])
         self.assertIn("pg_basebackup -S", text["migrate"])
+        self.assertIn("then the first synchronous mode", text["migrate"])
         self.assertIn("makes every generated secret", text["secrets"])
         self.no_tool_ran()
 
@@ -465,7 +466,29 @@ journal_sql() {
 }
 basebackup_standby() { echo basebackup >> "$CALLS"; mkdir -p "$(standby_pgdata)"; echo 18 > "$(standby_pgdata)/PG_VERSION"; : > "$(standby_pgdata)/standby.signal"; }
 standby_streaming() { echo streaming >> "$CALLS"; }
+first_synchronous() { echo first-synchronous >> "$CALLS"; }
 service_uid() { echo 2102; }
+"""
+
+# A journal-pg-a of files: mode (the parameter), log (one line a durability_log row) and
+# sync-after, the number of looks at pg_stat_replication before the standby is synchronous.
+MODE_STUBS = """
+sleep() { :; }
+note() { :; }
+STANDBY_TRIES=5
+journal_sql() {
+  case "$*" in
+    *"ALTER SYSTEM SET synchronous_standby_names"*"pg_reload_conf()"*)
+      echo "alter $2" >> "$DIR/calls"; echo journal_standby > "$DIR/mode" ;;
+    *durability_log*)
+      case "$*" in *"current_setting('synchronous_standby_names') = ''"*) ;; *) return 1 ;; esac
+      if [[ -s "$DIR/mode" || -s "$DIR/log" ]]; then echo 0; else echo 1; fi ;;
+    *pg_stat_replication*"sync_state = 'sync'"*)
+      echo look >> "$DIR/calls"
+      if [[ -s "$DIR/mode" ]] && (($(grep -c look "$DIR/calls") > $(cat "$DIR/sync-after"))); then echo 1; else echo 0; fi ;;
+    *) return 1 ;;
+  esac
+}
 """
 
 
@@ -506,12 +529,49 @@ class LostStandbyTests(unittest.TestCase):
                 self.assertTrue((pgdata / "old-wal").exists())
                 self.assertFalse([c for c in calls if c.startswith("compose") or "drop" in c or c == "basebackup"])
 
+    def test_the_first_synchronous_mode_comes_after_streaming_and_before_the_guards(self) -> None:
+        status, calls, _ = self.run_standby("f", signal=True)
+        self.assertEqual(status, 0)
+        self.assertEqual(calls[-2:], ["streaming", "first-synchronous"])
+        migrate = host_source().split("\nmigrate() {\n", 1)[1].split("\n}\n", 1)[0]
+        self.assertLess(migrate.index("  standby\n"), migrate.index("journal-guard-a journal-guard-b"))
+
     def test_basebackup_writes_no_connection_into_postgresql_auto_conf(self) -> None:
         script = host_source()
         block = script.split("BASEBACKUP_SCRIPT='", 1)[1].split("'\n", 1)[0]
         self.assertNotIn("--write-recovery-conf", block.replace("No\n# --write-recovery-conf", ""))
         self.assertNotIn("-R", block.split())
         self.assertIn("standby.signal", block)
+
+
+class FirstSynchronousTests(unittest.TestCase):
+    """The first install turns the synchronous mode on before a guard can read `''` as a lost standby."""
+
+    def first_synchronous(self, mode: str = "", log: str = "", sync_after: int = 0) -> tuple[int, list[str], str]:
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name, text in (("mode", mode), ("log", log), ("sync-after", str(sync_after)), ("calls", "")):
+            (scratch / name).write_text(text)
+        result = host_function(f'DIR="$1"\n{MODE_STUBS}\n( set -e; first_synchronous )', str(scratch))
+        return result.returncode, (scratch / "calls").read_text().splitlines(), result.stderr
+
+    def test_a_journal_without_any_mode_becomes_synchronous_and_the_standby_is_awaited(self) -> None:
+        status, calls, _ = self.first_synchronous(sync_after=2)
+        self.assertEqual(status, 0)
+        self.assertEqual(calls, ["alter ALTER SYSTEM SET synchronous_standby_names = 'journal_standby'", *["look"] * 3])
+
+    def test_a_mode_the_guard_keeps_is_never_touched(self) -> None:
+        for case, state in (("degraded by the guard", {"log": "degraded\n"}),
+                            ("returned by the guard", {"mode": "journal_standby\n", "log": "degraded\nsynchronous\n"}),
+                            ("set by an earlier install", {"mode": "journal_standby\n"})):
+            with self.subTest(case=case):
+                status, calls, _ = self.first_synchronous(**state)
+                self.assertEqual((status, calls), (0, []))
+
+    def test_a_standby_that_never_becomes_synchronous_stops_the_deploy(self) -> None:
+        status, calls, stderr = self.first_synchronous(sync_after=99)
+        self.assertEqual(status, 1)
+        self.assertEqual(calls.count("look"), 5)
+        self.assertIn("not the synchronous standby of journal-pg-a after 5 tries", stderr)
 
 
 # docker is a stub that keeps its arguments and its stdin.
@@ -720,6 +780,24 @@ class StanzaCreateTests(unittest.TestCase):
         result, calls = self.stanza_create("50")
         self.assertEqual((result.returncode, result.stdout, len(calls)), (1, "", 30))
         self.assertIn("lock is still held after 30 tries", result.stderr)
+
+    def repository_check(self, exits: str) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+        work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (work / "exits").write_text(f"{exits}\n")
+        stubs = f'{STANZA_STUBS}\nDEPLOY_DIR=/deploy; bash() {{ docker "$@"; }}'
+        result = host_function(f"{stubs}\n( set -e; repository_check; echo after )", str(work))
+        return result, (work / "calls").read_text().splitlines()
+
+    def test_a_push_that_lost_its_lock_to_stanza_create_is_checked_once_more(self) -> None:
+        result, calls = self.repository_check("82 0")
+        self.assertEqual((result.returncode, result.stdout), (0, "after\n"), result.stderr)
+        self.assertEqual(calls, ["/deploy/host/backup.sh check"] * 2)
+
+    def test_a_repository_that_takes_no_segment_still_stops_the_release(self) -> None:
+        for exits, status, count in (("82", 82, 2), ("82 39", 39, 2), ("39 0", 39, 1), ("0", 0, 1)):
+            with self.subTest(exits=exits):
+                result, calls = self.repository_check(exits)
+                self.assertEqual((result.returncode, len(calls)), (status, count), result.stderr)
 
 
 TOKEN = "Cf0ken-canary_7d41aa90bbfe2c15"

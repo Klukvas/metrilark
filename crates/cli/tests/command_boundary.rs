@@ -1,6 +1,7 @@
 //! Exercise the real process boundary: configuration and argv must never be reflected.
 
-use std::process::{Command, Output};
+use std::io::Write;
+use std::process::{Command, Output, Stdio};
 
 fn cli(args: &[&str], overrides: &[(&str, &str)]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_metrilark"))
@@ -413,6 +414,47 @@ fn database_failure_hides_connection_values_and_ignores_other_databases() {
     assert_eq!(stdout.lines().count(), 1);
     assert!(stdout.contains("control_plane_migration_connect_failed"));
     assert!(!stdout.contains("private-"));
+}
+
+/// The deploy's one-shot containers pass the password on stdin: a pipe answers
+/// only the first read, so the command must reach the database after one.
+#[test]
+fn a_password_piped_as_a_file_is_read_once() {
+    for (command, section, code) in [
+        (
+            "migrate",
+            "METRILARK__MIGRATION_DB",
+            "control_plane_migration_connect_failed",
+        ),
+        (
+            "migrate-journal",
+            "METRILARK__JOURNAL_MIGRATION_DB",
+            "journal_migration_connect_failed",
+        ),
+    ] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_metrilark"))
+            .env_clear()
+            .arg(command)
+            .env(format!("{section}__HOST"), "127.0.0.1")
+            .env(format!("{section}__PORT"), "1")
+            .env(format!("{section}__USER"), "postgres")
+            .env(format!("{section}__PASSWORD_FILE"), "/dev/stdin")
+            .env(format!("{section}__ACQUIRE_TIMEOUT_MS"), "100")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("run CLI process");
+        child
+            .stdin
+            .take()
+            .expect("stdin")
+            .write_all(b"private-password-canary\n")
+            .expect("write the password");
+        let result = child.wait_with_output().expect("CLI output");
+        assert!(!result.status.success(), "{command}");
+        assert_eq!(result.stderr, format!("{code}\n").as_bytes(), "{command}");
+    }
 }
 
 #[test]

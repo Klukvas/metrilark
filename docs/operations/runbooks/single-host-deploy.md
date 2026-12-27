@@ -166,7 +166,7 @@ Caddy заказывает сертификаты по ACME DNS-01 через AP
 
 - В Python хоста есть `tarfile` с `filter=` (без него шлюз отклоняет любую загрузку).
 - `config --hash` совпадает с меткой контейнера, когда `/opt/metrilark` — ссылка; проба `metrilark-hash-probe` создаётся и удаляется.
-- Шаги data (без pgBackRest: нужен настоящий S3), migrate и migrate-clickhouse прогоняет CI (`release-build`, `scripts/ci/first_install_rehearsal.sh`) на образах и бандле релиза; остальное ниже — нет.
+- Шаги data (pgBackRest — с repo1 в одноразовом Garage на раннере), migrate и migrate-clickhouse прогоняет CI (`release-build`, `scripts/ci/first_install_rehearsal.sh`) на образах и бандле релиза; настоящий S3 и остальное ниже — нет.
 - `repo-idle` без control-pg; `stanza-create` на пустом repo1 после `repo-detach 2`; ответ `pgbackrest --repo=1 info --output=json` для отсутствующей stanza (код статуса 1) — при подключённом и при отсоединённом repo2.
 - Что `metrilark migrate`, `migrate-journal`, `migrate-clickhouse` и journal-init пишут в журнал прогона: ни секретов, ни текста SQL там быть не должно.
 - basebackup с hba журнала и pgpass standby; восстановление потерянного слота.

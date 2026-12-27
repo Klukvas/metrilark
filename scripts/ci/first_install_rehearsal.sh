@@ -9,18 +9,22 @@
 # migrate and migrate-clickhouse, all twice. It starts from what the first real
 # deploy left behind: control-pg initialised and never started, the journal
 # slots empty (initdb could not look up uid 2101, which the image does not know).
+# Step data detaches repo2, makes the stanza and checks it against repo1 on a
+# throwaway Garage, with a WAL segment already queued.
 #
-# Not rehearsed: the escrow, pgBackRest's stanza and check (both need a real
-# S3), packages, sshd, the firewall, units, and the applications. Every secret
-# is generated here or a fixed word. It writes under /srv, /etc/metrilark,
-# /var/lib/metrilark and /opt/metrilark, so it refuses any machine but a runner
-# that has none of them.
+# Not rehearsed: the escrow (it needs a real S3), the backup itself (only the
+# decision to take one), packages, sshd, the firewall, units, and the
+# applications. Every secret is generated here or a fixed word. It writes under
+# /srv, /etc/metrilark, /var/lib/metrilark and /opt/metrilark, so it refuses any
+# machine but a runner that has none of them.
 set -euo pipefail
 
 SELF=first-install-rehearsal
 HOST_PATHS=(/etc/metrilark /var/lib/metrilark /opt/metrilark /srv/control-pg /srv/journal /srv/clickhouse)
 LOG_LINES=40
 SETTLE_S=5
+S3_TRIES=60
+SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 
 fail() { echo "$SELF: $*" >&2; exit 1; }
 
@@ -43,8 +47,69 @@ source "$RELEASE/scripts/deploy/host-deploy.sh"
 RELEASE_DIR="$BUNDLE"
 NODE_DIR="$RELEASE_DIR/single"
 exec </dev/null
-# The one stand-in: repo-detach, stanza-create and check need a real repository.
-single_repository() { note "pgBackRest is not rehearsed: no repository here"; }
+S3_GARAGE=rehearsal-s3-garage
+S3_TLS=rehearsal-s3-tls
+# repo1's throwaway keys, in the shape Garage imports.
+S3_KEY_ID="GK$(openssl rand -hex 12)"
+S3_SECRET="$(openssl rand -hex 32)"
+
+repository_setting() { sed -n "s/^$1=//p" "$NODE_DIR/pgbackrest/pgbackrest.conf"; }
+
+garage() { docker exec -e RUST_LOG=warn "$S3_GARAGE" /garage "$@"; }
+
+within() {
+  # $1 what is awaited, rest: the probe, tried once a second.
+  local what="$1" try
+  shift
+  for ((try = 1; try <= S3_TRIES; try++)); do
+    ! "$@" >/dev/null 2>&1 || return 0
+    sleep 1
+  done
+  fail "$what did not answer within $S3_TRIES tries"
+}
+
+tls_answers() {
+  # Any HTTP status line: Garage refuses the unsigned request, through the proxy,
+  # and wget fails on that refusal.
+  local answer
+  answer="$(docker exec "$S3_TLS" sh -c "wget -S -O /dev/null https://$1/ 2>&1 || true")" || return 1
+  grep -q 'HTTP/1.1 ' <<<"$answer"
+}
+
+local_repository() {
+  # repo1 as the render names it, served on this runner: a Garage behind Caddy's
+  # TLS on the data network, under the endpoint's own name. Made once.
+  [[ -z "$(docker ps -aq --filter "name=^$S3_TLS\$")" ]] || return 0
+  local endpoint bucket region image node
+  endpoint="$(repository_setting repo1-s3-endpoint)"
+  bucket="$(repository_setting repo1-s3-bucket)"
+  region="$(repository_setting repo1-s3-region)"
+  image="$(sed -n 's/^IMAGE = "\(.*\)"$/\1/p' "$SOURCE/scripts/ci/garage_fixture.py")"
+  [[ -n "$endpoint" && -n "$bucket" && -n "$region" && -n "$image" ]] || fail "repo1 of the render cannot be served here"
+  sed "s/^s3_region = .*/s3_region = \"$region\"/" "$SOURCE/config/garage/garage.toml" >"$RELEASE/garage.toml"
+  docker run --detach --name "$S3_GARAGE" --network "${PROJECT}_data" \
+    --env GARAGE_RPC_SECRET="$(openssl rand -hex 32)" --volume "$RELEASE/garage.toml:/etc/garage.toml:ro" "$image" >/dev/null
+  within Garage garage status
+  node="$(garage node id -q)"
+  garage layout assign -z dev -c 1G "${node%%@*}" >/dev/null
+  garage layout apply --version 1 >/dev/null
+  garage key import --yes -n rehearsal "$S3_KEY_ID" "$S3_SECRET" >/dev/null
+  garage bucket create "$bucket" >/dev/null
+  garage bucket allow --read --write --owner "$bucket" --key "$S3_KEY_ID" >/dev/null
+  docker run --detach --name "$S3_TLS" --user 0:0 --network "${PROJECT}_data" --network-alias "$endpoint" \
+    "$(service_image caddy)" caddy reverse-proxy --from "https://$endpoint" --to "http://$S3_GARAGE:3900" \
+    --internal-certs >/dev/null
+  within "the TLS proxy of $endpoint" tls_answers "$endpoint"
+}
+
+# The release's own single_repository, after the repository it needs exists and
+# with a segment queued before the stanza, as a first install can leave one.
+eval "release_$(declare -f single_repository)"
+single_repository() {
+  local_repository
+  control_sql -c 'SELECT pg_switch_wal()' >/dev/null
+  release_single_repository
+}
 
 show_logs() {
   local status=$? name
@@ -52,7 +117,7 @@ show_logs() {
   while read -r name; do
     echo "--- $name" >&2
     docker logs --tail "$LOG_LINES" "$name" >&2 || true
-  done < <(docker ps -a --filter "name=^$PROJECT-" --format '{{.Names}}')
+  done < <(docker ps -a --filter "name=^$PROJECT-" --filter "name=^rehearsal-s3-" --format '{{.Names}}')
 }
 trap show_logs EXIT
 
@@ -82,6 +147,10 @@ secret_files() {
   install -d -m 0700 "$STORE" "$SECRETS"
   python3 -I "$tool" generate --store "$STORE"
   python3 -I "$tool" issued-names | sed 's/$/=rehearsal/' >"$STORE/issued.env"
+  sed -i -e "s/^s3-backup-access-key-id=.*/s3-backup-access-key-id=$S3_KEY_ID/" \
+    -e "s/^s3-backup-secret-key=.*/s3-backup-secret-key=$S3_SECRET/" "$STORE/issued.env"
+  # The one change to the render: the runner's certificate is its own.
+  sed -i 's/^repo1-storage-verify-tls=y$/repo1-storage-verify-tls=n/' "$NODE_DIR/pgbackrest/pgbackrest.conf"
   install_secret_files
 }
 
@@ -136,16 +205,21 @@ if backup_needed; then fail "step backup would copy a cluster that never started
 for pass in first second; do
   echo "$SELF: $pass pass"
   run data_services
+  # A stanza and no migrated schema: what a first run that stopped at migrate leaves.
+  if [[ "$pass" == first ]]; then
+    [[ "$(stanza_state)" == present ]] || fail "step data left no pgBackRest stanza"
+    if backup_needed; then fail "step backup would copy a database that was never migrated"; fi
+  fi
   run migrate
   run migrate_clickhouse
 done
+backup_needed || fail "step backup would skip a migrated database"
 
 [[ "$(cluster_identity)" == "$before" ]] || fail "the initialised control-pg cluster was made again"
 owned_cluster control-pg "$CONTROL_PG_DIR"
 owned_cluster journal-pg-a "$JOURNAL_ROOT/slot_a/pgdata"
 owned_cluster journal-pg-b "$JOURNAL_ROOT/slot_b/pgdata"
 all_running
-# The archiver has no stanza here, so it fails all along, as in an outage of the bucket.
 never_restarted "$PROJECT-control-pg-1"
 # The copy timer's sidecar starts at all: its script comes from the render, 0644.
 [[ -n "$(compose run --rm --no-deps -T clickhouse-backup version)" ]] || fail "the ClickHouse copy sidecar printed no version"

@@ -304,7 +304,7 @@ migrate_text() {
   if standby_initialised; then
     text+="slot B: slot $STANDBY_SLOT checked (lost -> wiped and copied again), streaming awaited; "
   else
-    text+="slot B: slot $STANDBY_SLOT, pg_basebackup -S, conninfo without password, streaming awaited; "
+    text+="slot B: slot $STANDBY_SLOT, pg_basebackup -S, conninfo without password, streaming awaited, then the first synchronous mode; "
   fi
   echo "${text}journal-guard-a and journal-guard-b"
 }

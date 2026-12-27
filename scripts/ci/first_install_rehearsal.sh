@@ -14,11 +14,12 @@
 # pass its own gates within its own limits. Step backup makes a real copy before
 # the second pass, as it does before every later deploy.
 #
-# No public name or CA exists here, so the render is changed in three places:
+# No public name or CA exists here, so the render is changed in four places:
 # pgBackRest does not check the throwaway S3's certificate, the backup CLI trusts
-# its CA, and Caddy signs with a CA of its own instead of ordering by DNS-01 (the
-# release's own configuration is loaded once before that). Every S3 name of the
-# render is answered on the runner: nothing asks a real provider.
+# its CA, Caddy signs with a CA of its own instead of ordering by DNS-01 (the
+# release's own configuration is loaded once before that), and Caddy publishes on
+# 127.0.0.1 only. Every S3 name of the render is answered on the runner: nothing
+# asks a real provider.
 #
 # Not rehearsed: the escrow (it needs a real S3), a certificate order, packages,
 # sshd, the firewall and units. Every secret is generated here or a fixed word. It
@@ -169,6 +170,8 @@ single_repository() {
 show_logs() {
   local status=$? name
   ((status != 0)) || return 0
+  echo "--- listeners on 80 and 443" >&2
+  ss -Hltnup "( sport = :80 or sport = :443 )" >&2 || true
   while read -r name; do
     echo "--- $name" >&2
     docker logs --tail "$LOG_LINES" "$name" >&2 || true
@@ -247,6 +250,16 @@ owned_cluster() {
   [[ "$found" == "$uid:$uid 700 $uid:$uid" ]] || fail "$1: $2 is '$found', the service needs $uid:$uid 0700"
 }
 
+local_edge_ports() {
+  # Some hosted runners keep a proxy of their own on 127.0.0.2:443
+  # (actions/runner-images#15496): with it no container can publish 443 on every
+  # address. The gates of rollout.sh ask 127.0.0.1.
+  local port
+  for port in 80:80 443:443 443:443/udp; do
+    changed "$NODE_DIR/compose.json" "s#\"$port\"#\"127.0.0.1:$port\"#" "\"127.0.0.1:$port\""
+  done
+}
+
 applications() {
   # The rollout of host-deploy.sh after the databases, gate by gate, to its record.
   local step
@@ -296,6 +309,7 @@ secret_files
 local_s3_certificates
 host_directories
 local_edge_certificate
+local_edge_ports
 # Caddy's CA of this runner, for the routed checks over HTTPS (curl reads this variable).
 export CURL_CA_BUNDLE="$CADDY_DIR/caddy/pki/authorities/local/root.crt"
 

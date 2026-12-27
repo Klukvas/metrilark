@@ -101,7 +101,13 @@ WEB_PROBE_PATH=/login
 WEB_READY_TRIES=30
 EDGE_GATE_TRIES=30
 EDGE_GATE_ISSUE_TRIES=300
+# A failed edge check shows the end of Caddy's log: lines read, lines printed.
+CADDY_LOG_SCAN=400
+CADDY_LOG_LINES=40
 STANDBY_TRIES=60
+# pgbackrest exits 50 while another of its processes holds the stanza's lock.
+PGBACKREST_LOCKED=50
+STANZA_TRIES=30
 # Exit codes (п. 6) and the internal code of a refusal inside a step.
 EXIT_USAGE=1
 EXIT_REFUSED=2
@@ -263,7 +269,7 @@ secrets_text() {
 
 backup_text() {
   if control_pg_initialised; then
-    echo "host/backup.sh pg into repo1 before any migration (skipped only while repo2's detach marker or the stanza does not exist yet); a failure stops the release (exit 3)"
+    echo "host/backup.sh pg into repo1 before any migration (skipped only while repo2's detach marker or the stanza does not exist yet, or no migration has ever succeeded); a failure stops the release (exit 3)"
   else
     echo "skipped: control-pg has no PG_VERSION (first run, no data)"
   fi
@@ -278,6 +284,7 @@ data_text() {
   fi
   text+="up --wait --no-deps of the data services"
   standby_initialised && text+=" with journal-pg-b"
+  text+="; the databases of control-pg and the journal, created when absent"
   if [[ -f "$(at "$REPO2_MARKER")" ]]; then
     text+="; repo2 stays detached (marker); pgBackRest stanza-create and check"
   else

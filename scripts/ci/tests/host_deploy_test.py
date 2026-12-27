@@ -514,10 +514,105 @@ class LostStandbyTests(unittest.TestCase):
         self.assertIn("standby.signal", block)
 
 
+# docker is a stub that keeps its arguments and its stdin.
+INITDB_STUBS = """
+CALLS="$1/calls"
+docker() { printf '%s\\n' "$@" >> "$CALLS"; cat > "$CALLS.stdin"; }
+service_uid() { echo 2101; }
+service_image() { echo postgres:test; }
+secret_value() { echo "password-of-$1"; }
+"""
+
+
+class InitdbTests(unittest.TestCase):
+    """step data's initdb of a slot whose uid the image does not know, and the databases after it."""
+
+    def setUp(self) -> None:
+        self.scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.pgdata = self.scratch / "pgdata"
+        self.pgdata.mkdir()
+
+    def initdb(self) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+        body = f'{INITDB_STUBS}\n( set -e; initdb_once journal-pg-a "$1/pgdata" /inner journal-admin )'
+        result = host_function(body, str(self.scratch))
+        calls = self.scratch / "calls"
+        return result, calls.read_text().splitlines() if calls.exists() else []
+
+    def in_container(self, known: bool, wrapper: bool) -> subprocess.CompletedProcess[str]:
+        """INITDB_SCRIPT itself, with stub getent, id and initdb, its paths moved under the scratch directory."""
+        tools = self.scratch / "bin"
+        tools.mkdir()
+        (self.scratch / "tmp").mkdir()
+        for name, text in (("getent", f"exit {0 if known else 2}"), ("id", "echo 2101"),
+                           ("initdb", 'echo "initdb $* wrapped=${PRELOADED:+${NSS_WRAPPER_PASSWD:+yes}}"')):
+            (tools / name).write_text(f"#!/bin/sh\n{text}\n")
+            (tools / name).chmod(stat.S_IRWXU)
+        if wrapper:
+            (self.scratch / "lib").mkdir()
+            (self.scratch / "lib/libnss_wrapper.so").write_text("stub")
+        # The stub is no library: LD_PRELOAD goes by another name here.
+        # /tmp/ goes first: on Linux the scratch directory is under it, so rewriting
+        # it after /usr/lib would rewrite the path that substitution had put there.
+        body = ('text="${INITDB_SCRIPT//\\/tmp\\//$1/tmp/}"; text="${text//\\/usr\\/lib/$1}"; '
+                'text="${text//LD_PRELOAD/PRELOADED}"; PATH="$1/bin:$PATH" bash -euo pipefail -c "$text" initdb --pgdata=/inner')
+        return host_function(body, str(self.scratch))
+
+    def test_initdb_keeps_the_service_uid_the_hardening_and_the_password_on_stdin(self) -> None:
+        result, calls = self.initdb()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(calls[calls.index("--user") + 1], "2101:2101")
+        for argument in ("--read-only", "--cap-drop", "no-new-privileges", "--pwfile=/dev/stdin", "--auth-host=reject"):
+            self.assertIn(argument, calls)
+        self.assertFalse([c for c in calls if "password-of" in c])
+        self.assertEqual((self.scratch / "calls.stdin").read_text(), "password-of-journal-admin\n")
+
+    def test_an_initialised_cluster_is_kept_and_unknown_files_stop_the_step(self) -> None:
+        (self.pgdata / "PG_VERSION").write_text("18\n")
+        result, calls = self.initdb()
+        self.assertEqual((result.returncode, calls), (0, []), result.stderr)
+        (self.pgdata / "PG_VERSION").rename(self.pgdata / "other")
+        result, calls = self.initdb()
+        self.assertEqual((result.returncode, calls), (1, []))
+        self.assertIn("look before anything is removed", result.stderr)
+
+    def test_a_uid_without_a_passwd_entry_gets_one_through_the_wrapper(self) -> None:
+        result = self.in_container(known=False, wrapper=True)
+        self.assertEqual(result.stdout, "initdb --pgdata=/inner wrapped=yes\n", result.stderr)
+        self.assertTrue((self.scratch / "tmp/passwd").read_text().startswith("postgres:x:2101:2101:"))
+
+    def test_a_known_uid_runs_initdb_unwrapped(self) -> None:
+        self.assertEqual(self.in_container(known=True, wrapper=False).stdout, "initdb --pgdata=/inner wrapped=\n")
+
+    def test_no_wrapper_in_the_image_stops_before_initdb(self) -> None:
+        result = self.in_container(known=False, wrapper=False)
+        self.assertEqual((result.returncode, result.stdout), (1, ""))
+        self.assertIn("no libnss_wrapper.so", result.stderr)
+
+    def test_the_databases_are_made_only_when_absent_before_pgbackrest(self) -> None:
+        body = 'control_sql() { echo "$*"; cat; } >&2; create_database control metrilark'
+        result = host_function(body)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("-d postgres -v name=metrilark -f -", result.stderr)
+        self.assertRegex(result.stderr, r"(?s)CREATE DATABASE %I.*WHERE NOT EXISTS.*\\gexec\n")
+        step = host_source().split("data_services() {", 1)[1].split("\n}", 1)[0]
+        order = [step.index(call) for call in ("up --detach", "create_database control", "create_database journal",
+                                              "single_repository")]
+        self.assertEqual(order, sorted(order))
+
+
+# control-pg's two answers about its migrations: the ledger's table, its successful rows.
+SCHEMAS = {"migrated": "*pg_tables*) echo 1 ;; *) echo 3 ;;",
+           "no-ledger": "*pg_tables*) echo 0 ;; *) return 1 ;;",
+           "none-succeeded": "*pg_tables*) echo 1 ;; *) echo 0 ;;",
+           "unreadable": "*) return 2 ;;",
+           "rows-unreadable": "*pg_tables*) echo 1 ;; *) return 1 ;;"}
+
+
 class BackupDecisionTests(unittest.TestCase):
     """step backup: copy, skip (a note) or die (exit 1, step backup -> exit 3), from the host's state."""
 
-    def backup(self, pg_version: bool, marker: bool, stanza: str, log: str = "") -> tuple[str, str]:
+    def backup(self, pg_version: bool, marker: bool, stanza: str, log: str = "",
+               schema: str = "migrated") -> tuple[str, str]:
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / "srv/control-pg").mkdir(parents=True)
         (root / "var/lib/metrilark/backups").mkdir(parents=True)
@@ -530,10 +625,12 @@ class BackupDecisionTests(unittest.TestCase):
         (root / "opt/host").mkdir(parents=True)
         (root / "opt/host/backup.sh").write_text(f'echo "backup.sh $*" >> "{calls}"\n')
         answer = "return 1" if stanza == "error" else f"echo {stanza}"
-        body = f'stanza_state() {{ {answer}; }}; HOST_ROOT="$1"; DEPLOY_DIR="$1/opt"; RELEASE_LOG="$1/var/lib/metrilark/releases.log"; ( set -e; backup )'
+        body = (f'stanza_state() {{ {answer}; }}; control_sql() {{ case "$*" in {SCHEMAS[schema]} esac; }}; '
+                'HOST_ROOT="$1"; DEPLOY_DIR="$1/opt"; RELEASE_LOG="$1/var/lib/metrilark/releases.log"; ( set -e; backup )')
         result = host_function(body, str(root))
         if result.returncode != 0:
-            self.assertIn("cannot read the pgBackRest stanza", result.stderr)
+            self.assertIn("refusing to migrate without a backup", result.stderr)
+            self.assertFalse(calls.exists())
             return "die", result.stderr
         return ("copy" if calls.exists() and calls.read_text() == "backup.sh pg\n" else "skip"), result.stderr
 
@@ -556,6 +653,21 @@ class BackupDecisionTests(unittest.TestCase):
         self.assertEqual(self.backup(True, True, "error", f"{SHA}\n")[0], "die")
         self.assertEqual(self.backup(True, True, "error", "")[0], "die")
 
+    def test_a_first_install_stopped_after_stanza_create_reruns(self) -> None:
+        # The stanza exists and no migration ever succeeded: pg_backup.sh would fail on every later deploy.
+        for schema in ("no-ledger", "none-succeeded"):
+            with self.subTest(schema=schema):
+                outcome, stderr = self.backup(True, True, "present", schema=schema)
+                self.assertEqual(outcome, "skip")
+                self.assertIn("no migration of control-pg has ever succeeded", stderr)
+
+    def test_unreadable_migrations_stop_the_release(self) -> None:
+        for schema in ("unreadable", "rows-unreadable"):
+            with self.subTest(schema=schema):
+                outcome, stderr = self.backup(True, True, "present", schema=schema)
+                self.assertEqual(outcome, "die")
+                self.assertIn("cannot read the migrations of control-pg", stderr)
+
     def test_the_stanza_is_read_from_repo1_only(self) -> None:
         scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (scratch / "bin").mkdir()
@@ -570,6 +682,119 @@ class BackupDecisionTests(unittest.TestCase):
         arguments = (scratch / "args").read_text().split()
         self.assertIn("--repo=1", arguments)
         self.assertEqual(arguments[-1], "info")
+
+
+# docker exits with the next word of $1/exits, then with its last one.
+STANZA_STUBS = """
+WORK="$1"; READY_INTERVAL_S=0; CONTROL_PG_UID=999
+stanza() { echo metrilark; }
+docker() {
+  local first rest
+  read -r first rest <"$WORK/exits"
+  [[ -z "$rest" ]] || echo "$rest" >"$WORK/exits"
+  echo "$*" >>"$WORK/calls"
+  return "$first"
+}
+"""
+
+
+class StanzaCreateTests(unittest.TestCase):
+    """stanza-create beside an archive-push that holds the stanza's lock (exit 50)."""
+
+    def stanza_create(self, exits: str) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+        work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (work / "exits").write_text(f"{exits}\n")
+        result = host_function(f"{STANZA_STUBS}\n( set -e; stanza_create; echo after )", str(work))
+        return result, (work / "calls").read_text().splitlines()
+
+    def test_a_held_lock_is_tried_again(self) -> None:
+        result, calls = self.stanza_create("50 50 0")
+        self.assertEqual((result.returncode, result.stdout, len(calls)), (0, "after\n", 3), result.stderr)
+        self.assertTrue(calls[0].endswith("metrilark-control-pg-1 pgbackrest --stanza=metrilark stanza-create"))
+
+    def test_any_other_failure_stops_at_once(self) -> None:
+        result, calls = self.stanza_create("39 0")
+        self.assertEqual((result.returncode, result.stdout, len(calls)), (39, "", 1))
+
+    def test_a_lock_that_is_never_released_stops_the_release(self) -> None:
+        result, calls = self.stanza_create("50")
+        self.assertEqual((result.returncode, result.stdout, len(calls)), (1, "", 30))
+        self.assertIn("lock is still held after 30 tries", result.stderr)
+
+
+TOKEN = "Cf0ken-canary_7d41aa90bbfe2c15"
+# docker logs keeps the two streams apart; Caddy's access log is its stdout.
+CADDY_STUBS = """
+WORK="$1"; SECRETS="$1"; DEPLOY_DIR="$1"; READY_INTERVAL_S=0
+ingest_host() { echo ingest.example.test; }
+certificate() { :; }
+docker() { echo "$*" > "$WORK/args"; cat "$WORK/stdout"; cat "$WORK/stderr" >&2; }
+"""
+
+
+class CaddyLogTests(unittest.TestCase):
+    """What a failed edge check shows of Caddy's log in the public deploy log."""
+
+    def setUp(self) -> None:
+        self.work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (self.work / "dns-acme-token").write_text(f"{TOKEN}\n")
+        (self.work / "stdout").write_text('{"logger":"http.log.access.log0","msg":"stdout-access-canary"}\n')
+        (self.work / "stderr").write_text("obtaining certificate: propagation timed out\n")
+
+    def run_body(self, body: str) -> subprocess.CompletedProcess[str]:
+        return host_function(f"{CADDY_STUBS}\n{body}", str(self.work))
+
+    def test_a_failed_edge_check_shows_the_log_and_then_fails(self) -> None:
+        result = self.run_body("edge_probe() { echo 000; }; ( set -e; edge_gate 2 )")
+        self.assertEqual(result.returncode, 1)
+        self.assertLess(result.stderr.index("host-deploy: | obtaining certificate: propagation timed out"),
+                        result.stderr.index("Caddy does not reach an ingest over HTTPS after 2 tries"))
+        self.assertIn("metrilark-caddy-1", (self.work / "args").read_text())
+
+    def test_a_passing_edge_check_reads_no_log(self) -> None:
+        result = self.run_body("edge_probe() { echo 401; }; ( set -e; edge_gate 2 )")
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertFalse((self.work / "args").exists())
+
+    def test_a_caddy_that_does_not_start_shows_its_log(self) -> None:
+        (self.work / "host").mkdir()
+        (self.work / "host/compose.sh").write_text("exit 1\n")
+        result = self.run_body("edge_gate() { echo reached-edge-gate >&2; }; ( set -e; caddy )")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("propagation timed out", result.stderr)
+        self.assertIn("Caddy did not start", result.stderr)
+        self.assertNotIn("reached-edge-gate", result.stderr)
+
+    def test_the_token_the_access_log_and_the_zone_never_reach_the_deploy_log(self) -> None:
+        (self.work / "stderr").write_text("\n".join([
+            f"provision dns.providers.cloudflare: API token '{TOKEN}' appears invalid",
+            f'{{"level":"error","error":"API token \\"{TOKEN}\\" appears invalid"}}',
+            '{"logger":"http.log.access.log0","msg":"stderr-access-canary"}',
+            'no zone "example.test." for ingest.example.test',
+        ]) + "\n")
+        result = self.run_body("( set -e; caddy_log )")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for canary in (TOKEN, TOKEN[:12], "access-canary", "example.test"):
+            self.assertNotIn(canary, result.stdout + result.stderr)
+        self.assertIn('no zone "<zone>." for ingest.<zone>', result.stderr)
+
+    def test_only_the_end_of_the_log_is_shown(self) -> None:
+        (self.work / "stderr").write_text("".join(f"line-{number:03d}\n" for number in range(1, 101)))
+        result = self.run_body("( set -e; caddy_log )")
+        shown = re.findall(r"line-\d+", result.stderr)
+        self.assertEqual((len(shown), shown[0], shown[-1]), (40, "line-061", "line-100"))
+
+    def test_without_a_readable_token_nothing_of_the_log_is_shown(self) -> None:
+        for token in (None, "\n", "short\n"):
+            with self.subTest(token=token):
+                path = self.work / "dns-acme-token"
+                path.unlink(missing_ok=True)
+                if token is not None:
+                    path.write_text(token)
+                result = self.run_body("( set -e; caddy_log )")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("log is withheld", result.stderr)
+                self.assertNotIn("propagation", result.stderr)
 
 
 class RollbackTargetTests(unittest.TestCase):

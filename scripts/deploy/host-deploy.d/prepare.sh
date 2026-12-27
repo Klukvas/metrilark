@@ -113,21 +113,38 @@ if len(stanzas) != 1 or len(codes) != 1:
 print("missing" if codes == {1} else "present")' <<<"$answer"
 }
 
+schema_migrated() {
+  # yes once any migration of control-pg's database has succeeded, else no;
+  # a question that gets no answer is a failure, never "no".
+  local tables applied
+  tables="$(count_of control "SELECT count(*) FROM pg_catalog.pg_tables WHERE schemaname = 'public' AND tablename = '_sqlx_migrations'")" || return 1
+  ((tables > 0)) || { echo no; return 0; }
+  applied="$(count_of control "SELECT count(*) FROM public._sqlx_migrations WHERE success")" || return 1
+  if ((applied > 0)); then echo yes; else echo no; fi
+}
+
 backup_needed() {
   # From the system, never from the release log: no backup only while there is
-  # nothing to copy (control-pg never initialised) or nowhere yet to copy it to
-  # (no stanza: the data step creates it). Anything else copies. The data step
-  # writes the repo2 marker before stanza-create, so no marker means no stanza
-  # yet: a first run that stopped between initdb and stanza-create reruns.
-  local state
+  # nothing to copy (control-pg never initialised, or no migration ever
+  # succeeded: pg_backup.sh cannot record such a copy, so asking for one would
+  # stop every later deploy) or nowhere yet to copy it to (no stanza: the data
+  # step creates it). Anything else copies. The data step writes the repo2
+  # marker before stanza-create, so no marker means no stanza yet: a first run
+  # that stopped between initdb and stanza-create reruns.
+  local state migrated
   control_pg_initialised || { note "control-pg has no PG_VERSION: no data to copy yet"; return 1; }
   if [[ ! -f "$(at "$REPO2_MARKER")" ]]; then
     note "control-pg has data but repo2 is not detached yet, so no stanza exists: step data creates it; no backup is possible before"
     return 1
   fi
   state="$(stanza_state)" || die "cannot read the pgBackRest stanza of control-pg: refusing to migrate without a backup"
-  [[ "$state" == missing ]] || return 0
-  note "control-pg has data but no pgBackRest stanza yet: step data creates it; no backup is possible before"
+  if [[ "$state" == missing ]]; then
+    note "control-pg has data but no pgBackRest stanza yet: step data creates it; no backup is possible before"
+    return 1
+  fi
+  migrated="$(schema_migrated)" || die "cannot read the migrations of control-pg: refusing to migrate without a backup"
+  [[ "$migrated" == no ]] || return 0
+  note "no migration of control-pg has ever succeeded (a first install that stopped): there is no schema to back up yet"
   return 1
 }
 
@@ -137,6 +154,26 @@ backup() {
 }
 
 # --- step: data --------------------------------------------------------------
+
+# initdb resolves its effective uid through the passwd database and stops when
+# it has no entry; the postgres server and pg_isready -U do not. A journal
+# slot's uid (2101, 2102) has an account on the host but none in the image, so,
+# as the image's own docker-entrypoint.sh does, a one-line passwd in tmpfs is
+# given to initdb alone through libnss_wrapper (shipped by the Debian postgres
+# image). The uid, PGDATA's owner and its 0700 stay those of the service.
+# Expanded in the container.
+# shellcheck disable=SC2016
+INITDB_SCRIPT='if ! getent passwd "$(id -u)" >/dev/null; then
+  wrapper=""
+  for candidate in /usr/lib/*/libnss_wrapper.so /usr/lib/libnss_wrapper.so; do
+    if [ -s "$candidate" ]; then wrapper="$candidate"; break; fi
+  done
+  [ -n "$wrapper" ] || { echo "initdb: uid $(id -u) has no passwd entry and the image has no libnss_wrapper.so" >&2; exit 1; }
+  printf "postgres:x:%s:%s:PostgreSQL:/nonexistent:/usr/sbin/nologin\n" "$(id -u)" "$(id -g)" > /tmp/passwd
+  printf "postgres:x:%s:\n" "$(id -g)" > /tmp/group
+  export LD_PRELOAD="$wrapper" NSS_WRAPPER_PASSWD=/tmp/passwd NSS_WRAPPER_GROUP=/tmp/group
+fi
+exec initdb "$@"'
 
 initdb_once() {
   # $1 service, $2 host PGDATA, $3 PGDATA in the container, $4 the superuser's secret.
@@ -148,8 +185,17 @@ initdb_once() {
   note "$service: initdb in $host_dir (uid $uid)"
   secret_value "$secret" | docker run --rm --interactive --network none --read-only --tmpfs /tmp \
     --cap-drop ALL --security-opt no-new-privileges --user "$uid:$uid" --volume "$host_dir:$inner" \
-    --entrypoint initdb "$image" --pgdata="$inner" --username=postgres --pwfile=/dev/stdin \
-    --encoding="$INITDB_ENCODING" --locale="$INITDB_LOCALE" --auth-local=trust --auth-host=reject >/dev/null
+    --entrypoint /bin/bash "$image" -euo pipefail -c "$INITDB_SCRIPT" initdb --pgdata="$inner" \
+    --username=postgres --pwfile=/dev/stdin --encoding="$INITDB_ENCODING" --locale="$INITDB_LOCALE" \
+    --auth-local=trust --auth-host=reject >/dev/null
+}
+
+create_database() {
+  # $1 control or journal, $2 the database: made once. initdb leaves only the
+  # system databases, and the image's entrypoint (POSTGRES_DB) is not used here.
+  printf '%s\n' "SELECT format('CREATE DATABASE %I', :'name') WHERE NOT EXISTS
+    (SELECT FROM pg_catalog.pg_database WHERE datname = :'name') \\gexec" \
+    | "$1_sql" -d postgres -v name="$2" -f - >/dev/null || die "creating the database $2 on the $1 cluster failed"
 }
 
 data_service_names() {
@@ -161,6 +207,20 @@ data_service_names() {
   echo "$services"
 }
 
+stanza_create() {
+  # A running archive-push holds the stanza's lock: a segment queued before the
+  # first stanza, or ordinary archiving on a later deploy. It lets go when it
+  # ends, so that refusal, and only that one, is tried again.
+  local try status
+  for ((try = 1; try <= STANZA_TRIES; try++)); do
+    status=0
+    docker exec -u "$CONTROL_PG_UID" "$PROJECT-control-pg-1" pgbackrest --stanza="$(stanza)" stanza-create || status=$?
+    ((status == PGBACKREST_LOCKED)) || return "$status"
+    ((try == STANZA_TRIES)) || sleep "$READY_INTERVAL_S"
+  done
+  die "pgBackRest's lock is still held after $STANZA_TRIES tries of stanza-create"
+}
+
 single_repository() {
   # repo2 is detached before stanza-create: create and check run on every
   # repository of the config, and repo2's keys are placeholders (M5).
@@ -168,7 +228,7 @@ single_repository() {
     bash "$DEPLOY_DIR/host/backup.sh" repo-detach 2 "$REPO2_REASON"
   fi
   grep -qx 'repo=2' "$REPO2_MARKER" || die "$REPO2_MARKER does not say repo=2: look at it before deploying"
-  docker exec -u "$CONTROL_PG_UID" "$PROJECT-control-pg-1" pgbackrest --stanza="$(stanza)" stanza-create
+  stanza_create
   bash "$DEPLOY_DIR/host/backup.sh" check
 }
 
@@ -181,5 +241,7 @@ data_services() {
   local -a services
   mapfile -t services < <(data_service_names)
   bash "$DEPLOY_DIR/host/compose.sh" up --detach --wait --no-deps "${services[@]}"
+  create_database control "$CONTROL_DATABASE"
+  create_database journal "$(journal_database)"
   single_repository
 }

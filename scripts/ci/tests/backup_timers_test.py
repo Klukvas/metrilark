@@ -283,11 +283,12 @@ archive-push-queue-max=8GiB
 [metrilark]
 pg1-path=/var/lib/postgresql/data
 """
-# pgbackrest: repo-ls fails with PROBE_FAIL, check with CHECK_FAIL, stanza-upgrade
-# with UPGRADE_FAIL; psql: the archiver state.
+# pgbackrest: repo-ls prints LISTING and PROBE_ERROR and fails with PROBE_FAIL, check
+# fails with CHECK_FAIL, stanza-upgrade with UPGRADE_FAIL; psql: the archiver state.
 TOOL_STUBS = {
     "pgbackrest": '#!/bin/sh\necho "pgbackrest $*" >> "$CALLS"\n'
-                  'case "$*" in *repo-ls*) [ -z "$PROBE_FAIL" ] ;; *" check") [ -z "$CHECK_FAIL" ] ;;'
+                  'case "$*" in *repo-ls*) printf "%s" "$LISTING"; printf "%s" "$PROBE_ERROR" >&2; [ -z "$PROBE_FAIL" ] ;;'
+                  ' *" check") [ -z "$CHECK_FAIL" ] ;;'
                   ' *stanza-upgrade) [ -z "$UPGRADE_FAIL" ] ;; esac\n',
     "psql": '#!/bin/sh\necho "${ARCHIVER:-0 000000010000000000000009}"\n',
     "timeout": '#!/bin/sh\necho "timeout $1" >> "$CALLS"\nshift\nexec "$@"\n',
@@ -564,6 +565,67 @@ class RepoToolTests(unittest.TestCase):
         self.assertIn("did NOT drain within 1 s", result.stderr)
         self.assertEqual(self.marker()["repo"], "2", "the detach itself is done")
         self.assertNotIn("repo2-", self.conf.read_text())
+
+    def test_before_the_first_stanza_the_queue_is_not_waited_for(self) -> None:
+        # A segment queued before stanza-create can never drain: waiting would fail a first install.
+        result = self.detach(ARCHIVER="2 -", LISTING="")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("holds no stanza yet", result.stdout)
+        self.assertNotIn("archive queue", result.stdout)
+        self.assertEqual(self.marker()["repo"], "2")
+
+    def test_a_queue_is_still_waited_for_once_a_stanza_or_an_archive_exists(self) -> None:
+        cases = {"a stanza, nothing archived yet": ("2 -", "18-1\narchive.info\narchive.info.copy\n"),
+                 "no archive.info, segments archived before": ("2 000000010000000000000009", "")}
+        for case, (archiver, listing) in cases.items():
+            with self.subTest(case=case):
+                (self.state / "pgbackrest-detached").unlink(missing_ok=True)
+                self.conf.write_text(PGBACKREST_CONF)
+                result = self.detach(ARCHIVER=archiver, LISTING=listing)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("did NOT drain", result.stderr)
+
+    def secrets(self, text: str) -> None:
+        (self.work / "etc/conf.d").mkdir(exist_ok=True)
+        (self.work / "etc/conf.d/secrets.conf").write_text(text)
+
+    def test_a_failed_probe_shows_pgbackrest_error_without_the_keys(self) -> None:
+        values = ["KEYID-canary-1", "SECRET/canary+2=", "CIPHER-canary-3"]
+        self.secrets(f"[global]\nrepo1-s3-key={values[0]}\nrepo1-s3-key-secret={values[1]}\n"
+                     f"repo1-cipher-pass={values[2]}\n")
+        error = ("ERROR: [039]: HTTP request failed with 403 (Forbidden):\n"
+                 f"<AWSAccessKeyId>{values[0]}</AWSAccessKeyId>\nsecret {values[1]} here\n{values[2]}\n"
+                 "::add-mask::x\nlast line without newline")
+        result = self.detach(PROBE_FAIL="1", PROBE_ERROR=error)
+        self.assertNotEqual(result.returncode, 0)
+        output = result.stdout + result.stderr
+        for value in values:
+            self.assertNotIn(value, output)
+        self.assertIn("pgbackrest_repo: | ERROR: [039]: HTTP request failed with 403 (Forbidden):\n", result.stderr)
+        self.assertIn("pgbackrest_repo: | last line without newline\n", result.stderr)
+        self.assertEqual(output.count("line withheld"), 3)
+        self.assertNotRegex(output, r"(?m)^\s*::")
+        self.assertIn("repo1 did not answer", result.stderr)
+        self.assertEqual((self.conf.read_text(), self.marker()), (PGBACKREST_CONF, {}))
+
+    def test_a_long_probe_error_is_cut(self) -> None:
+        self.secrets("repo1-s3-key=KEYID-canary-1\n")
+        result = self.detach(PROBE_FAIL="1", PROBE_ERROR="".join(f"line-{number:03d}\n" for number in range(1, 101)))
+        self.assertEqual(result.stderr.count("pgbackrest_repo: | "), 40)
+        self.assertIn("line-001", result.stderr)
+
+    def test_an_error_that_cannot_be_checked_for_keys_is_withheld(self) -> None:
+        for case in ("no key configured", "a secrets file that cannot be read"):
+            with self.subTest(case=case):
+                if case != "no key configured":
+                    self.secrets("repo1-s3-key=KEYID-canary-1\n")
+                    (self.work / "etc/conf.d/secrets.conf").chmod(0)
+                    if os.geteuid() == 0:
+                        continue
+                result = self.detach(PROBE_FAIL="1", PROBE_ERROR="ERROR: provider-text-canary\n")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("message is withheld", result.stderr)
+                self.assertNotIn("provider-text-canary", result.stdout + result.stderr)
 
 
 SSH_STUB = """#!/bin/sh

@@ -109,13 +109,14 @@ jobs:
     # step scripts (scripts/ci/release_rehearsal.py runs them from release.yml
     # as written) with placeholder names, no Environment, no secret, no Docker
     # Hub login and no host. The images go to a registry on the runner, the
-    # bundle is packed and stays here. It stops before "SSH to the host".
+    # bundle is packed and stays here. It stops before "SSH to the host"; the
+    # first install is then rehearsed on the runner itself.
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     # A cold run takes about 11 minutes. The step limits (tools 15, build 45,
-    # push 10, bundle 5 = 75) are below the release job's own, and the job
-    # limit covers their sum plus the short steps.
-    timeout-minutes: 80
+    # push 10, bundle 5) are below the release job's own; with the first install
+    # (10) they make 85, and the job limit covers their sum plus the short steps.
+    timeout-minutes: 90
     env:
       SHA: ${{ github.sha }}
       REHEARSAL_REGISTRY: localhost:5000
@@ -184,6 +185,12 @@ jobs:
           set -euo pipefail
           $REHEARSE "Bundle"
           ls -l "$RUNNER_TEMP/bundle.tar.zst"
+      - name: First install from the bundle and the built images
+        # The host script's own data, migrate and migrate-clickhouse steps, with
+        # the real uids and hardening, on this throwaway runner; no host, no secret.
+        timeout-minutes: 10
+        run: |
+          sudo --preserve-env=GITHUB_ACTIONS bash scripts/ci/first_install_rehearsal.sh "$RUNNER_TEMP/bundle.tar.zst"
 
   advisories:
     if: github.event_name == 'schedule'

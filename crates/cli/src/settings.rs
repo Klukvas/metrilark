@@ -37,11 +37,16 @@ pub fn load() -> Result<PostgresSettings, &'static str> {
     {
         return Err("migration_configuration_invalid");
     }
-    // Resolve before runtime creation; the storage facade also checks at its boundary.
-    settings
+    // Resolved here, once, before runtime creation: the file may be a pipe
+    // (/dev/stdin of a one-shot container), empty on a second read.
+    let password = settings
         .password("migration_db")
         .map_err(|_| "migration_credentials_invalid")?;
-    Ok(settings)
+    Ok(PostgresSettings {
+        password: Some(password),
+        password_file: None,
+        ..settings
+    })
 }
 
 /// Separate journal migration identity; CP and application settings are ignored.
@@ -72,10 +77,15 @@ pub fn load_journal() -> Result<PostgresSettings, &'static str> {
     {
         return Err("journal_migration_configuration_invalid");
     }
-    settings
+    // Once, as in `load`.
+    let password = settings
         .password("journal_migration_db")
         .map_err(|_| "journal_migration_credentials_invalid")?;
-    Ok(settings)
+    Ok(PostgresSettings {
+        password: Some(password),
+        password_file: None,
+        ..settings
+    })
 }
 
 /// ClickHouse migration admin. Uses METRILARK__CLICKHOUSE__* (compose maps the
@@ -97,10 +107,15 @@ pub fn load_clickhouse() -> Result<ClickHouseSettings, &'static str> {
     if settings.user.trim().is_empty() || settings.database.trim().is_empty() {
         return Err("clickhouse_migration_configuration_invalid");
     }
-    settings
+    // Once, as in `load`.
+    let password = settings
         .password()
         .map_err(|_| "clickhouse_migration_credentials_invalid")?;
-    Ok(settings)
+    Ok(ClickHouseSettings {
+        password: Some(password),
+        password_file: None,
+        ..settings
+    })
 }
 
 /// ClickHouse `reprocess` login for `metrilark quarantine reprocess`.

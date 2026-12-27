@@ -60,11 +60,33 @@ edge_probe() {
   echo "$status"
 }
 
+caddy_log() {
+  # The end of Caddy's own log, for a failed edge check: a refused DNS token or a
+  # slow DNS-01 shows only there. The deploy log is public, so: its stderr only
+  # (the dashboard's access log goes to stdout), no line with a part of the DNS
+  # token (caddy-dns quotes a malformed one in its error), the zone's name
+  # masked, and nothing at all when the token cannot be read.
+  local patterns log zone line
+  patterns="$(tr -c 'A-Za-z0-9_-' '\n' 2>/dev/null <"$SECRETS/dns-acme-token" | grep -E '.{8}')" || patterns=""
+  if [[ -z "$patterns" ]]; then
+    note "Caddy's log is withheld: the DNS token cannot be read, so the log cannot be checked for it"
+    return 0
+  fi
+  log="$(docker logs --tail "$CADDY_LOG_SCAN" "$PROJECT-caddy-1" 2>&1 >/dev/null)" \
+    || { note "Caddy's log cannot be read"; return 0; }
+  log="$(grep -vF -f <(printf '%s\n' "$patterns") <<<"$log" | grep -v '"logger":"http\.log\.access' | tail -n "$CADDY_LOG_LINES")" || true
+  zone="$(ingest_host)" && zone="${zone#*.}"
+  [[ "$zone" != *.* ]] || log="${log//"$zone"/<zone>}"
+  note "the end of Caddy's log ($PROJECT-caddy-1):"
+  while IFS= read -r line; do note "| $line"; done <<<"$log"
+}
+
 edge_gate() {
   # $1 tries: POST /v1/events without a body through Caddy over HTTPS must get an ingest's 4xx.
   local status
-  status="$(poll_until "$1" '^4[0-9][0-9]$' edge_probe)" \
-    || die "Caddy does not reach an ingest over HTTPS after $1 tries (last status '$status')"
+  status="$(poll_until "$1" '^4[0-9][0-9]$' edge_probe)" && return 0
+  caddy_log || note "Caddy's log could not be shown"
+  die "Caddy does not reach an ingest over HTTPS after $1 tries (last status '$status')"
 }
 
 caddy_running() { [[ -n "$(docker ps -q --filter "name=^${PROJECT}-caddy-1\$" --filter status=running)" ]]; }
@@ -102,7 +124,10 @@ web() {
 caddy() {
   local tries="$EDGE_GATE_TRIES"
   [[ -n "$(certificate)" ]] || tries="$EDGE_GATE_ISSUE_TRIES"
-  bash "$DEPLOY_DIR/host/compose.sh" up --detach --no-deps --wait caddy
+  if ! bash "$DEPLOY_DIR/host/compose.sh" up --detach --no-deps --wait caddy; then
+    caddy_log || note "Caddy's log could not be shown"
+    die "Caddy did not start"
+  fi
   edge_gate "$tries"
 }
 

@@ -1,6 +1,7 @@
 //! Exercise the real process boundary: configuration and argv must never be reflected.
 
-use std::process::{Command, Output};
+use std::io::Write;
+use std::process::{Command, Output, Stdio};
 
 fn cli(args: &[&str], overrides: &[(&str, &str)]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_metrilark"))
@@ -413,6 +414,66 @@ fn database_failure_hides_connection_values_and_ignores_other_databases() {
     assert_eq!(stdout.lines().count(), 1);
     assert!(stdout.contains("control_plane_migration_connect_failed"));
     assert!(!stdout.contains("private-"));
+}
+
+/// The deploy's one-shot containers pass the password on stdin: a pipe answers
+/// only the first read, so the command must reach the database after one.
+#[test]
+fn a_password_piped_as_a_file_is_read_once() {
+    // Port 1: nothing listens, so a command that got its password fails on the connection.
+    let postgres = |section: &str| {
+        [
+            ("HOST", "127.0.0.1"),
+            ("PORT", "1"),
+            ("USER", "postgres"),
+            ("ACQUIRE_TIMEOUT_MS", "100"),
+        ]
+        .map(|(key, value)| (format!("{section}__{key}"), value))
+        .to_vec()
+    };
+    for (command, section, target, code) in [
+        (
+            "migrate",
+            "METRILARK__MIGRATION_DB",
+            postgres("METRILARK__MIGRATION_DB"),
+            "control_plane_migration_connect_failed",
+        ),
+        (
+            "migrate-journal",
+            "METRILARK__JOURNAL_MIGRATION_DB",
+            postgres("METRILARK__JOURNAL_MIGRATION_DB"),
+            "journal_migration_connect_failed",
+        ),
+        (
+            "migrate-clickhouse",
+            "METRILARK__CLICKHOUSE",
+            vec![(
+                "METRILARK__CLICKHOUSE__URL".to_owned(),
+                "http://127.0.0.1:1",
+            )],
+            "clickhouse_migration_execute_failed",
+        ),
+    ] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_metrilark"))
+            .env_clear()
+            .arg(command)
+            .envs(target)
+            .env(format!("{section}__PASSWORD_FILE"), "/dev/stdin")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("run CLI process");
+        child
+            .stdin
+            .take()
+            .expect("stdin")
+            .write_all(b"private-password-canary\n")
+            .expect("write the password");
+        let result = child.wait_with_output().expect("CLI output");
+        assert!(!result.status.success(), "{command}");
+        assert_eq!(result.stderr, format!("{code}\n").as_bytes(), "{command}");
+    }
 }
 
 #[test]

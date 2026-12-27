@@ -36,7 +36,7 @@ run_bash_checks() {
 step_ci_lib() {
   # Stage 6: the floors of the suites the work packages add, set from the
   # merged tree (a floor only goes up).
-  local HOST_DEPLOY_TESTS=68 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
+  local HOST_DEPLOY_TESTS=85 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
   local SINGLE_BOOTSTRAP_CHECKS=184
   bash scripts/ci/tests/ci_lock_test.sh
   run_offline_tests 22 scripts/ci/tests 'ci_lib_test.py'
@@ -136,7 +136,7 @@ step_ci_lib() {
   run_offline_tests 18 scripts/ci/tests 'infra_backup_test.py'
   # 4-09 S15c: main's copy timers, the operator's .done.json and rule backup-schedule;
   # 5-03: repo-detach/attach/reapply/idle (scripts/backup/pgbackrest_repo.sh).
-  run_offline_tests 39 scripts/ci/tests 'backup_timers_test.py'
+  run_offline_tests 44 scripts/ci/tests 'backup_timers_test.py'
   # 4-09 S14: the release's secrets and logins, its render, the release-order rules;
   # stage 6: their single-host cases.
   run_offline_tests "$RELEASE_SECRETS_TESTS" scripts/ci/tests 'release_secrets_test.py'
@@ -218,7 +218,7 @@ step_workflows() {
   # 2026-12-25: the release job's build tools against stubs shaped like the real CLI.
   local RELEASE_BUILD_TOOLS_TESTS=7
   # 2026-12-25: the ci job release-build, which rehearses the release's build steps.
-  local RELEASE_REHEARSAL_TESTS=15
+  local RELEASE_REHEARSAL_TESTS=19
   # 2026-12-25: the Plan step's ci gate and the owner's without_ci escape.
   local RELEASE_PLAN_TESTS=7
   ensure_venv

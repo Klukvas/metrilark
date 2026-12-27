@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -49,7 +50,7 @@ class ReleaseBuildJob(unittest.TestCase):
         workflow = yaml.safe_load(CI.read_text())
         job = ci_job()
         self.assertEqual(job["if"], workflow["jobs"]["ci"]["if"])
-        self.assertEqual(job["timeout-minutes"], 80)
+        self.assertEqual(job["timeout-minutes"], 90)
         self.assertEqual(job["runs-on"], "ubuntu-24.04")
         self.assertNotIn("environment", job)
         self.assertNotIn("permissions", job)
@@ -58,7 +59,7 @@ class ReleaseBuildJob(unittest.TestCase):
     def test_the_job_limit_covers_every_step_limit(self) -> None:
         # Short steps without a limit get a few minutes of the remainder.
         step_limits = [item["timeout-minutes"] for item in ci_job()["steps"] if "timeout-minutes" in item]
-        self.assertEqual(step_limits, [15, 45, 10, 5])
+        self.assertEqual(step_limits, [15, 45, 10, 5, 10])
         self.assertGreaterEqual(ci_job()["timeout-minutes"], sum(step_limits) + 5)
 
     def test_rehearses_the_build_steps_in_release_order(self) -> None:
@@ -66,6 +67,51 @@ class ReleaseBuildJob(unittest.TestCase):
         release_names = [item.get("name") for item in release_steps()]
         positions = [release_names.index(name) for name in REHEARSED]
         self.assertEqual(positions, sorted(positions))
+
+    def test_the_first_install_runs_last_on_the_packed_bundle(self) -> None:
+        last = ci_job()["steps"][-1]
+        self.assertIn('first_install_rehearsal.sh "$RUNNER_TEMP/bundle.tar.zst"', last["run"])
+        self.assertNotIn("continue-on-error", last)
+        self.assertNotIn("if", last)
+
+    def test_the_first_install_refuses_any_machine_but_a_runner(self) -> None:
+        with tempfile.NamedTemporaryFile() as bundle:
+            result = subprocess.run(["bash", str(ROOT / "scripts/ci/first_install_rehearsal.sh"), bundle.name],
+                                    capture_output=True, text=True, timeout=30, check=False,
+                                    env={"PATH": "/usr/bin:/bin"})
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("only on a throwaway CI runner", result.stderr)
+
+    def run_check(self, function: str, call: str, docker: str) -> subprocess.CompletedProcess[str]:
+        """One check of the first-install rehearsal, against a stub docker."""
+        script = (ROOT / "scripts/ci/first_install_rehearsal.sh").read_text()
+        body = re.search(rf"(?ms)^{function}\(\) \{{.*?^\}}\n", script)
+        assert body is not None
+        stubs = f'set -euo pipefail; PROJECT=metrilark; SETTLE_S=0; fail() {{ echo "$*" >&2; exit 1; }}; docker() {{ {docker}; }}'
+        return subprocess.run(["bash", "-c", f"{stubs}\n{body.group()}\n{call}"], capture_output=True, text=True,
+                              timeout=30, check=False, env={"PATH": "/usr/bin:/bin"})
+
+    def test_the_first_install_checks_fail_on_what_they_cannot_see(self) -> None:
+        running = 'case "$1" in ps) echo metrilark-control-pg-1 ;; inspect) echo "true 0" ;; esac'
+        self.assertEqual(self.run_check("all_running", "all_running", running).returncode, 0)
+        for case, docker, message in (("no container", ":", "there is nothing to check"),
+                                      ("ps fails", "return 1", "cannot be listed"),
+                                      ("inspect fails", 'case "$1" in ps) echo gone ;; *) return 1 ;; esac',
+                                       "cannot be inspected")):
+            with self.subTest(case=case):
+                result = self.run_check("all_running", "all_running", docker)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(message, result.stderr)
+
+    def test_the_first_install_reads_the_log_before_it_says_no_restart(self) -> None:
+        call = "never_restarted metrilark-control-pg-1"
+        self.assertEqual(self.run_check("never_restarted", call, "echo ready").returncode, 0)
+        for case, docker, message in (("docker logs fails", "return 1", "its log cannot be read"),
+                                      ("restarted", "echo all server processes terminated", "restarted itself")):
+            with self.subTest(case=case):
+                result = self.run_check("never_restarted", call, docker)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(message, result.stderr)
 
     def test_never_rehearses_a_login_a_host_step_or_a_secret(self) -> None:
         self.assertFalse(NEVER & {name for name, _ in rehearsed_calls()})

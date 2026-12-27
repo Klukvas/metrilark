@@ -38,13 +38,14 @@ export function AuthFrame({ title, children }: { readonly title: string; readonl
 }
 
 /** `hint` sits under the field and is read with it (`aria-describedby`), so it is heard where the user types, not before the form. */
-const authInputClass = "min-h-12 w-full min-w-0 rounded-control border border-control-border bg-surface px-3.5 py-2 text-base disabled:opacity-50 aria-invalid:border-danger";
+/** The account page uses the same field at the cabinet's compact size; only the public pages enlarge it. */
+const authInputClass = "min-h-11 w-full min-w-0 rounded-control border border-control-border bg-surface px-3 py-2 text-sm disabled:opacity-50 in-[.public-surface]:min-h-12 in-[.public-surface]:pl-3.5 in-[.public-surface]:text-base in-[.public-surface]:aria-invalid:border-danger";
 
 /** The eye of a password field: a button in the field's own box, never a submit; its state is `aria-pressed`. */
 /** The name stays «Показать пароль: <поле>» and only `aria-pressed` changes, so a reader never hears a name and a state that disagree. */
 function ShowPasswordToggle({ label, isShown, onToggle }: { readonly label: string; readonly isShown: boolean; readonly onToggle: () => void }) {
   return <button type="button" aria-label={`Показать пароль: ${label}`} aria-pressed={isShown} onClick={onToggle}
-    className={`absolute inset-y-0 right-0 min-w-11 rounded-r-control border-l px-3.5 text-sm ${isShown ? "border-selected-indicator bg-selected font-semibold text-on-selected" : "border-control-border text-text-secondary hover:bg-surface-raised"}`}>
+    className={`absolute inset-y-0 right-0 min-w-11 rounded-r-control border-l px-3 text-sm in-[.public-surface]:px-3.5 ${isShown ? "border-selected-indicator bg-selected font-semibold text-on-selected" : "border-control-border text-text-secondary hover:bg-surface-raised"}`}>
     {isShown ? "Скрыть" : "Показать"}
   </button>;
 }

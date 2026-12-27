@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { AuthFeedback, authPanel } from "@/components/auth/ui";
-import { secondaryButtonClass } from "@/components/controls";
+import { AuthFeedback } from "@/components/auth/ui";
+import { accountPanelClass, secondaryButtonClass } from "@/components/controls";
 import { QueryState } from "@/components/management/ui";
 import { useAction } from "@/lib/actions/use-action";
 import { unwrap } from "@/lib/api/client";
@@ -61,7 +61,7 @@ export function SessionsSection({ userId }: { readonly userId: string }) {
     setRevoked(true);
     await refresh();
   });
-  return <section className={authPanel} aria-labelledby="sessions-title">
+  return <section className={accountPanelClass} aria-labelledby="sessions-title">
     <h2 id="sessions-title" className="text-lg font-semibold">Сессии</h2>
     <p className="text-sm text-text-secondary">«Выйти везде» завершает все остальные сессии. На этом устройстве вход сохранится. Даты — в UTC.</p>
     <button type="button" onClick={revokeOthers} className={`${secondaryButtonClass} self-start`} disabled={action.pending || action.remaining > 0}>Выйти везде</button>
@@ -82,7 +82,7 @@ export function SecurityEventsSection({ userId }: { readonly userId: string }) {
     queryKey: ["account", userId, "security-events", { cursor, limit }], retry: false,
     queryFn: guardEpoch(epoch, async (signal) => unwrap(await api.GET("/me/security-events", { params: { query: { ...(cursor ? { cursor } : {}), limit } }, signal }))),
   });
-  return <section className={authPanel} aria-labelledby="events-title">
+  return <section className={accountPanelClass} aria-labelledby="events-title">
     <h2 id="events-title" className="text-lg font-semibold">События безопасности</h2>
     <p className="text-sm text-text-secondary">Входы и изменения аккаунта за последние 13 месяцев. Неудачные попытки сгруппированы по часу.</p>
     <QueryState query={events} isEmpty={events.data?.items.length === 0} empty={<p className="text-sm">Событий пока нет. Здесь появятся входы и изменения аккаунта.</p>}>

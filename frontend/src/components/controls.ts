@@ -19,3 +19,5 @@ export const programmaticFocusRingClass = "focus:outline-2 focus:outline-focus";
 /** The ring with the usual offset; a target that needs another offset takes the ring class and its own offset. */
 export const programmaticFocusClass = `${programmaticFocusRingClass} focus:outline-offset-2`;
 export const formLayoutClass = "flex flex-col gap-4";
+/** A card of the signed-in account page. */
+export const accountPanelClass = `${formLayoutClass} rounded-card border border-border bg-surface p-5`;

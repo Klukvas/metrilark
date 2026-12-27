@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { AuthFeedback, authPanel } from "@/components/auth/ui";
-import { secondaryButtonClass, destructiveButtonClass } from "@/components/controls";
+import { AuthFeedback } from "@/components/auth/ui";
+import { accountPanelClass, destructiveButtonClass, secondaryButtonClass } from "@/components/controls";
 import { Dialog } from "@/components/management/ui";
 import { useAction } from "@/lib/actions/use-action";
 import { unwrap } from "@/lib/api/client";
@@ -28,7 +28,7 @@ export function AccountSafety({ organizations }: { readonly organizations: compo
     loseAccess("session_ended");
   });
   const soleOwner = deletion.error instanceof ApiError && deletion.error.code === "sole_owner" ? deletion.error.details?.organizations ?? [] : [];
-  return <section className={authPanel}>
+  return <section className={accountPanelClass}>
     <h2 className="text-lg font-semibold">Доступ к аккаунту</h2>
     <button type="button" onClick={signOut} className={`${secondaryButtonClass} self-start`} disabled={logout.pending || logout.remaining > 0}>Выйти из аккаунта</button>
     <AuthFeedback action={logout} />

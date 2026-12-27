@@ -2,13 +2,13 @@
 
 import { useId, useState, type FormEvent } from "react";
 
-import { AuthFeedback, AuthField, PASSWORD_HINT, authButton, authPanel, valueOf } from "@/components/auth/ui";
+import { AuthFeedback, AuthField, PASSWORD_HINT, valueOf } from "@/components/auth/ui";
 import { useAction } from "@/lib/actions/use-action";
 import { unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema.gen";
 import { EMAIL_INPUT_PROPS } from "@/lib/security/email-input";
 import { useServices } from "@/lib/services";
-import { linkButtonClass, secondaryButtonClass } from "@/components/controls";
+import { accountPanelClass, linkButtonClass, primaryButtonClass, secondaryButtonClass } from "@/components/controls";
 
 type User = components["schemas"]["CurrentUser"];
 
@@ -26,13 +26,13 @@ export function ProfileForm({ user, onChanged }: { readonly user: User; readonly
       await onChanged();
     });
   };
-  return <form onSubmit={submit} className={authPanel}>
+  return <form onSubmit={submit} className={accountPanelClass}>
     <h2 className="text-lg font-semibold">Профиль</h2>
     <p className="break-words text-sm text-text-secondary">Email: {user.email}</p>
     <AuthField label="Имя" name="name" autoComplete="name" defaultValue={user.name ?? ""} maxLength={100} error={action.fieldError("name")} />
     {saved && <p role="status" className="text-sm">Имя сохранено</p>}
     <AuthFeedback action={action} />
-    <button className={`${authButton} self-start`} disabled={action.pending || action.remaining > 0}>Сохранить имя</button>
+    <button className={`${primaryButtonClass} self-start`} disabled={action.pending || action.remaining > 0}>Сохранить имя</button>
   </form>;
 }
 
@@ -59,14 +59,14 @@ export function PasswordForm({ onChanged }: { readonly onChanged: () => Promise<
       await onChanged();
     });
   };
-  return <form onSubmit={submit} className={authPanel}>
+  return <form onSubmit={submit} className={accountPanelClass}>
     <h2 className="text-lg font-semibold">Сменить пароль</h2>
     <AuthField label="Новый пароль" name="new_password" type="password" autoComplete="new-password" required hint={PASSWORD_HINT} error={action.fieldError("new_password")} />
     <AuthField label="Повторите пароль" name="confirm_password" type="password" autoComplete="new-password" required error={mismatch ? "Пароли не совпадают" : undefined} />
     <p className="text-sm text-text-secondary">После смены пароля остальные сессии будут завершены.</p>
     {saved && <p role="status" className="text-sm">Пароль изменён</p>}
     <AuthFeedback action={action} />
-    <button className={`${authButton} self-start`} disabled={action.pending || action.remaining > 0}>Сменить пароль</button>
+    <button className={`${primaryButtonClass} self-start`} disabled={action.pending || action.remaining > 0}>Сменить пароль</button>
   </form>;
 }
 
@@ -94,12 +94,12 @@ export function EmailChangeForm({ user, onChanged }: { readonly user: User; read
     await onChanged();
   });
   const pending = action.pending || cancel.pending;
-  return <section className={authPanel}>
+  return <section className={accountPanelClass}>
     <h2 className="text-lg font-semibold">Сменить email</h2>
     <form onSubmit={submit} className="flex flex-col gap-4">
       <AuthField {...EMAIL_INPUT_PROPS} label="Новый email" name="email" autoComplete="email" error={action.fieldError("email")} />
       <p className="text-sm text-text-secondary">Новый адрес начнёт действовать после подтверждения по ссылке из письма. Остальные сессии будут завершены.</p>
-      <button className={`${authButton} self-start`} disabled={pending || action.remaining > 0}>Отправить письмо подтверждения</button>
+      <button className={`${primaryButtonClass} self-start`} disabled={pending || action.remaining > 0}>Отправить письмо подтверждения</button>
     </form>
     {sentTo !== null && <div className="flex flex-col gap-3">
       <p role="status" className="break-words text-sm">Письмо отправлено на {sentTo}</p>

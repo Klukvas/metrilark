@@ -136,7 +136,7 @@ step_ci_lib() {
   run_offline_tests 18 scripts/ci/tests 'infra_backup_test.py'
   # 4-09 S15c: main's copy timers, the operator's .done.json and rule backup-schedule;
   # 5-03: repo-detach/attach/reapply/idle (scripts/backup/pgbackrest_repo.sh).
-  run_offline_tests 39 scripts/ci/tests 'backup_timers_test.py'
+  run_offline_tests 41 scripts/ci/tests 'backup_timers_test.py'
   # 4-09 S14: the release's secrets and logins, its render, the release-order rules;
   # stage 6: their single-host cases.
   run_offline_tests "$RELEASE_SECRETS_TESTS" scripts/ci/tests 'release_secrets_test.py'

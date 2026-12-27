@@ -283,11 +283,12 @@ archive-push-queue-max=8GiB
 [metrilark]
 pg1-path=/var/lib/postgresql/data
 """
-# pgbackrest: repo-ls fails with PROBE_FAIL, check with CHECK_FAIL, stanza-upgrade
-# with UPGRADE_FAIL; psql: the archiver state.
+# pgbackrest: repo-ls prints LISTING and PROBE_ERROR and fails with PROBE_FAIL, check
+# fails with CHECK_FAIL, stanza-upgrade with UPGRADE_FAIL; psql: the archiver state.
 TOOL_STUBS = {
     "pgbackrest": '#!/bin/sh\necho "pgbackrest $*" >> "$CALLS"\n'
-                  'case "$*" in *repo-ls*) [ -z "$PROBE_FAIL" ] ;; *" check") [ -z "$CHECK_FAIL" ] ;;'
+                  'case "$*" in *repo-ls*) printf "%s" "$LISTING"; printf "%s" "$PROBE_ERROR" >&2; [ -z "$PROBE_FAIL" ] ;;'
+                  ' *" check") [ -z "$CHECK_FAIL" ] ;;'
                   ' *stanza-upgrade) [ -z "$UPGRADE_FAIL" ] ;; esac\n',
     "psql": '#!/bin/sh\necho "${ARCHIVER:-0 000000010000000000000009}"\n',
     "timeout": '#!/bin/sh\necho "timeout $1" >> "$CALLS"\nshift\nexec "$@"\n',
@@ -565,6 +566,24 @@ class RepoToolTests(unittest.TestCase):
         self.assertEqual(self.marker()["repo"], "2", "the detach itself is done")
         self.assertNotIn("repo2-", self.conf.read_text())
 
+    def test_before_the_first_stanza_the_queue_is_not_waited_for(self) -> None:
+        # A segment queued before stanza-create can never drain: waiting would fail a first install.
+        result = self.detach(ARCHIVER="2 -", LISTING="")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("holds no stanza yet", result.stdout)
+        self.assertNotIn("archive queue", result.stdout)
+        self.assertEqual(self.marker()["repo"], "2")
+
+    def test_a_queue_is_still_waited_for_once_a_stanza_or_an_archive_exists(self) -> None:
+        cases = {"a stanza, nothing archived yet": ("2 -", "18-1\narchive.info\narchive.info.copy\n"),
+                 "no archive.info, segments archived before": ("2 000000010000000000000009", "")}
+        for case, (archiver, listing) in cases.items():
+            with self.subTest(case=case):
+                (self.state / "pgbackrest-detached").unlink(missing_ok=True)
+                self.conf.write_text(PGBACKREST_CONF)
+                result = self.detach(ARCHIVER=archiver, LISTING=listing)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("did NOT drain", result.stderr)
 
 SSH_STUB = """#!/bin/sh
 # ssh -n -o BatchMode=yes <host> <command>: the command runs on $REMOTE.

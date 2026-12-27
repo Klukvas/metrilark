@@ -210,6 +210,16 @@ wait_for_queue() {
   say "archive queue drained to repo$1 within ${DRAIN_SECONDS} s: last archived ${state#* }"
 }
 
+no_stanza_yet() {
+  # $1 the listing of archive/$STANZA in the remaining repository. True only on a
+  # first install: archive-push needs archive.info there, and PostgreSQL has
+  # never archived a segment. Until stanza-create no queue can drain.
+  grep -qx 'archive.info' <<<"$1" && return 1
+  local state
+  state="$(archiver_state)" || fail "PostgreSQL's archiver state is unreadable"
+  [[ "${state#* }" == - ]]
+}
+
 reason_text() {
   # One line for the marker: control characters go (a newline would forge a
   # field), UTF-8 stays; at most 400 bytes, cut on a whole character.
@@ -243,7 +253,8 @@ detach() {
   complete "$CONF" || fail "$CONF is not a complete config (both repositories and [$STANZA]): run host/apply.sh before detaching"
   # The other repository must answer: it lists its archive within the bound.
   # That proves it is reachable and readable, not that a write will pass.
-  if ! on_pg timeout "$PROBE_SECONDS" pgbackrest --stanza="$STANZA" --repo="$keep" repo-ls "archive/$STANZA" >/dev/null 2>&1; then
+  local listing
+  if ! listing="$(on_pg timeout "$PROBE_SECONDS" pgbackrest --stanza="$STANZA" --repo="$keep" repo-ls "archive/$STANZA" 2>/dev/null)"; then
     fail "repo$keep did not answer within ${PROBE_SECONDS} s (repo-ls of archive/$STANZA): refusing to detach repo$repo, it would leave no repository known to answer"
   fi
   say "repo$keep answers (it lists archive/$STANZA)"
@@ -253,6 +264,10 @@ detach() {
   expect_live "$repo" 0
   drop_lock
   say "repo$repo detached: archive-push and backups use repo$keep only. The marker is $MARKER"
+  if no_stanza_yet "$listing"; then
+    say "repo$keep holds no stanza yet and nothing was ever archived: the queue is not waited for, its WAL stays in pg_wal until stanza-create, then check"
+    return 0
+  fi
   wait_for_queue "$keep"
 }
 

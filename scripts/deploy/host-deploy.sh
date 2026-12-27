@@ -108,6 +108,8 @@ STANDBY_TRIES=60
 # pgbackrest exits 50 while another of its processes holds the stanza's lock.
 PGBACKREST_LOCKED=50
 STANZA_TRIES=30
+# pgbackrest exits 82 when a WAL segment did not reach the archive in archive-timeout.
+PGBACKREST_ARCHIVE_TIMEOUT=82
 # Exit codes (п. 6) and the internal code of a refusal inside a step.
 EXIT_USAGE=1
 EXIT_REFUSED=2

@@ -781,6 +781,24 @@ class StanzaCreateTests(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout, len(calls)), (1, "", 30))
         self.assertIn("lock is still held after 30 tries", result.stderr)
 
+    def repository_check(self, exits: str) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+        work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (work / "exits").write_text(f"{exits}\n")
+        stubs = f'{STANZA_STUBS}\nDEPLOY_DIR=/deploy; bash() {{ docker "$@"; }}'
+        result = host_function(f"{stubs}\n( set -e; repository_check; echo after )", str(work))
+        return result, (work / "calls").read_text().splitlines()
+
+    def test_a_push_that_lost_its_lock_to_stanza_create_is_checked_once_more(self) -> None:
+        result, calls = self.repository_check("82 0")
+        self.assertEqual((result.returncode, result.stdout), (0, "after\n"), result.stderr)
+        self.assertEqual(calls, ["/deploy/host/backup.sh check"] * 2)
+
+    def test_a_repository_that_takes_no_segment_still_stops_the_release(self) -> None:
+        for exits, status, count in (("82", 82, 2), ("82 39", 39, 2), ("39 0", 39, 1), ("0", 0, 1)):
+            with self.subTest(exits=exits):
+                result, calls = self.repository_check(exits)
+                self.assertEqual((result.returncode, len(calls)), (status, count), result.stderr)
+
 
 TOKEN = "Cf0ken-canary_7d41aa90bbfe2c15"
 # docker logs keeps the two streams apart; Caddy's access log is its stdout.

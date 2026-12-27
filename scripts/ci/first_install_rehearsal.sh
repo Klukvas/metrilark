@@ -63,7 +63,7 @@ run() {
 }
 
 images() {
-  # As step pull leaves them: every image under the name compose.json runs.
+  # As step pull leaves them: every image under the name compose.json runs, the copy sidecar's too.
   local image
   while read -r image; do
     if docker image inspect "$image" >/dev/null 2>&1; then
@@ -73,7 +73,7 @@ images() {
     else
       docker tag "${image#*/}" "$image"
     fi
-  done < <(compose config --images | sort -u)
+  done < <(compose --profile backup config --images | sort -u)
 }
 
 secret_files() {

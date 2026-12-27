@@ -113,6 +113,13 @@ class CaddyImageTests(unittest.TestCase):
         text = (ROOT / "deploy/images/caddy.Dockerfile").read_text()
         self.assertEqual(re.findall(r"^ARG \w+=", text, re.MULTILINE), [])
 
+    def test_caddy_is_built_without_a_file_capability(self) -> None:
+        # The builder image sets XCADDY_SETCAP=1; the kernel refuses to start a
+        # binary with cap_net_bind_service=ep under the service's cap_drop ALL.
+        run = " ".join(" ".join(stages("caddy.Dockerfile")[0]).split())
+        self.assertRegex(run, r"&& XCADDY_SETCAP=0 [^&]*xcaddy build ")
+        self.assertRegex(run, r'&& capabilities="\$\(getcap /out/caddy\)" && \[ -z "\$capabilities" \]')
+
     def test_control_pg_is_the_values_postgres_with_pinned_pgbackrest(self) -> None:
         pins = versions()
         for environment in ("staging", "production"):

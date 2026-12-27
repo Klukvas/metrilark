@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { StrictMode, type ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { EmailRequestForm, LoginForm } from "@/components/auth/forms";
+import { LoginForm, RegisterForm, useEmailRequest } from "@/components/auth/forms";
 import { InvitationForm } from "@/components/auth/invitation-form";
 import { TokenPasswordForm } from "@/components/auth/token-forms";
 import { StepUpProvider } from "@/lib/actions/step-up";
@@ -16,6 +16,11 @@ import { mockSession } from "../../fixtures/dto/session";
 
 const token = "B".repeat(43);
 afterEach(() => { cleanup(); window.history.replaceState(null, "", "/"); });
+
+/** The dialog owns the request in the app; here the form stands alone. */
+function Registration() {
+  return <RegisterForm request={useEmailRequest("register")} sentTitleId="sent" />;
+}
 
 function setup(children: ReactNode, fetcher: BaseFetch) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -97,7 +102,7 @@ it("guards a double login submit and leaves invalid credentials on the form", as
 
 it("registration asks only for email and always shows check mail after 202", async () => {
   const fetcher = vi.fn(() => Promise.resolve(new Response(null, { status: 202 })));
-  setup(<EmailRequestForm kind="register" />, fetcher);
+  setup(<Registration />, fetcher);
   expect(screen.queryByLabelText("Пароль")).toBeNull();
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "person@example.com" } });
   fireEvent.click(screen.getByRole("button", { name: "Зарегистрироваться" }));

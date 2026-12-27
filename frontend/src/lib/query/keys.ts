@@ -21,6 +21,8 @@ export type ProjectRef = Omit<ProjectScope, "environment">;
 
 export const queryKeys = {
   session: () => ["session"] as const,
+  /** Whether `/` has a session to open; the answer is a flag, not the session. */
+  sessionPresence: () => ["session-presence"] as const,
   organization: (organizationId: string) => ["org", organizationId] as const,
   projects: (organizationId: string) => ["org", organizationId, "projects"] as const,
   portfolio: (organizationId: string, environment: Environment, params: Readonly<Record<string, unknown>>) =>

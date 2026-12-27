@@ -42,6 +42,12 @@ function paletteOf(block: string): Palette {
 const light = paletteOf(blockAfter(":root {"));
 const dark = paletteOf(blockAfter(".dark {"));
 const systemDark = paletteOf(blockAfter(":root:not(.light) {"));
+/** The signed-out pages: what they do not override keeps the shared value. */
+const publicLightOverrides = paletteOf(blockAfter(":root:has(.public-surface) {"));
+const publicDarkOverrides = paletteOf(blockAfter(".dark:has(.public-surface) {"));
+const publicSystemDarkOverrides = paletteOf(blockAfter(":root:not(.light):has(.public-surface) {"));
+const publicLight: Palette = { ...light, ...publicLightOverrides };
+const publicDark: Palette = { ...dark, ...publicDarkOverrides };
 
 function channel(value: number): number {
   const srgb = value / 255;
@@ -105,6 +111,8 @@ const PAIRS: readonly Pair[] = [
 describe.each([
   ["light", light],
   ["dark", dark],
+  ["public light", publicLight],
+  ["public dark", publicDark],
 ])("%s theme", (_name, palette) => {
   it.each(
     PAIRS.map(
@@ -118,6 +126,27 @@ describe.each([
     expect(contrast(foreground ?? "", background ?? "")).toBeGreaterThanOrEqual(
       pair.minimum,
     );
+  });
+});
+
+describe("public token sets", () => {
+  it.each([["light", publicLight], ["dark", publicDark]])("%s: links in the primary colour are readable", (_name, palette) => {
+    for (const background of BACKGROUNDS) {
+      expect(contrast(palette.primary ?? "", palette[background] ?? ""), background).toBeGreaterThanOrEqual(TEXT);
+    }
+  });
+
+  it("override the same known tokens in every theme", () => {
+    expect(Object.keys(publicDarkOverrides).sort()).toEqual(Object.keys(publicLightOverrides).sort());
+    expect(Object.keys(light)).toEqual(expect.arrayContaining(Object.keys(publicLightOverrides)));
+    expect(publicSystemDarkOverrides).toEqual(publicDarkOverrides);
+  });
+
+  it("keep none of the cabinet's warm page, panel and button colours", () => {
+    for (const token of ["canvas", "surface-raised", "primary"]) {
+      expect(publicLight[token], token).not.toBe(light[token]);
+      expect(publicDark[token], token).not.toBe(dark[token]);
+    }
   });
 });
 

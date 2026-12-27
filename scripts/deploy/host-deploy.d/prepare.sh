@@ -207,6 +207,20 @@ data_service_names() {
   echo "$services"
 }
 
+stanza_create() {
+  # A running archive-push holds the stanza's lock: a segment queued before the
+  # first stanza, or ordinary archiving on a later deploy. It lets go when it
+  # ends, so that refusal, and only that one, is tried again.
+  local try status
+  for ((try = 1; try <= STANZA_TRIES; try++)); do
+    status=0
+    docker exec -u "$CONTROL_PG_UID" "$PROJECT-control-pg-1" pgbackrest --stanza="$(stanza)" stanza-create || status=$?
+    ((status == PGBACKREST_LOCKED)) || return "$status"
+    ((try == STANZA_TRIES)) || sleep "$READY_INTERVAL_S"
+  done
+  die "pgBackRest's lock is still held after $STANZA_TRIES tries of stanza-create"
+}
+
 single_repository() {
   # repo2 is detached before stanza-create: create and check run on every
   # repository of the config, and repo2's keys are placeholders (M5).
@@ -214,7 +228,7 @@ single_repository() {
     bash "$DEPLOY_DIR/host/backup.sh" repo-detach 2 "$REPO2_REASON"
   fi
   grep -qx 'repo=2' "$REPO2_MARKER" || die "$REPO2_MARKER does not say repo=2: look at it before deploying"
-  docker exec -u "$CONTROL_PG_UID" "$PROJECT-control-pg-1" pgbackrest --stanza="$(stanza)" stanza-create
+  stanza_create
   bash "$DEPLOY_DIR/host/backup.sh" check
 }
 

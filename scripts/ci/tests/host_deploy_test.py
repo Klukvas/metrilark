@@ -682,6 +682,44 @@ class BackupDecisionTests(unittest.TestCase):
         self.assertEqual(arguments[-1], "info")
 
 
+# docker exits with the next word of $1/exits, then with its last one.
+STANZA_STUBS = """
+WORK="$1"; READY_INTERVAL_S=0; CONTROL_PG_UID=999
+stanza() { echo metrilark; }
+docker() {
+  local first rest
+  read -r first rest <"$WORK/exits"
+  [[ -z "$rest" ]] || echo "$rest" >"$WORK/exits"
+  echo "$*" >>"$WORK/calls"
+  return "$first"
+}
+"""
+
+
+class StanzaCreateTests(unittest.TestCase):
+    """stanza-create beside an archive-push that holds the stanza's lock (exit 50)."""
+
+    def stanza_create(self, exits: str) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+        work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (work / "exits").write_text(f"{exits}\n")
+        result = host_function(f"{STANZA_STUBS}\n( set -e; stanza_create; echo after )", str(work))
+        return result, (work / "calls").read_text().splitlines()
+
+    def test_a_held_lock_is_tried_again(self) -> None:
+        result, calls = self.stanza_create("50 50 0")
+        self.assertEqual((result.returncode, result.stdout, len(calls)), (0, "after\n", 3), result.stderr)
+        self.assertTrue(calls[0].endswith("metrilark-control-pg-1 pgbackrest --stanza=metrilark stanza-create"))
+
+    def test_any_other_failure_stops_at_once(self) -> None:
+        result, calls = self.stanza_create("39 0")
+        self.assertEqual((result.returncode, result.stdout, len(calls)), (39, "", 1))
+
+    def test_a_lock_that_is_never_released_stops_the_release(self) -> None:
+        result, calls = self.stanza_create("50")
+        self.assertEqual((result.returncode, result.stdout, len(calls)), (1, "", 30))
+        self.assertIn("lock is still held after 30 tries", result.stderr)
+
+
 TOKEN = "Cf0ken-canary_7d41aa90bbfe2c15"
 # docker logs keeps the two streams apart; Caddy's access log is its stdout.
 CADDY_STUBS = """

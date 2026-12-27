@@ -105,6 +105,9 @@ EDGE_GATE_ISSUE_TRIES=300
 CADDY_LOG_SCAN=400
 CADDY_LOG_LINES=40
 STANDBY_TRIES=60
+# pgbackrest exits 50 while another of its processes holds the stanza's lock.
+PGBACKREST_LOCKED=50
+STANZA_TRIES=30
 # Exit codes (п. 6) and the internal code of a refusal inside a step.
 EXIT_USAGE=1
 EXIT_REFUSED=2

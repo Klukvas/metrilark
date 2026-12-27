@@ -598,10 +598,19 @@ class InitdbTests(unittest.TestCase):
         self.assertEqual(order, sorted(order))
 
 
+# control-pg's two answers about its migrations: the ledger's table, its successful rows.
+SCHEMAS = {"migrated": "*pg_tables*) echo 1 ;; *) echo 3 ;;",
+           "no-ledger": "*pg_tables*) echo 0 ;; *) return 1 ;;",
+           "none-succeeded": "*pg_tables*) echo 1 ;; *) echo 0 ;;",
+           "unreadable": "*) return 2 ;;",
+           "rows-unreadable": "*pg_tables*) echo 1 ;; *) return 1 ;;"}
+
+
 class BackupDecisionTests(unittest.TestCase):
     """step backup: copy, skip (a note) or die (exit 1, step backup -> exit 3), from the host's state."""
 
-    def backup(self, pg_version: bool, marker: bool, stanza: str, log: str = "") -> tuple[str, str]:
+    def backup(self, pg_version: bool, marker: bool, stanza: str, log: str = "",
+               schema: str = "migrated") -> tuple[str, str]:
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / "srv/control-pg").mkdir(parents=True)
         (root / "var/lib/metrilark/backups").mkdir(parents=True)
@@ -614,10 +623,12 @@ class BackupDecisionTests(unittest.TestCase):
         (root / "opt/host").mkdir(parents=True)
         (root / "opt/host/backup.sh").write_text(f'echo "backup.sh $*" >> "{calls}"\n')
         answer = "return 1" if stanza == "error" else f"echo {stanza}"
-        body = f'stanza_state() {{ {answer}; }}; HOST_ROOT="$1"; DEPLOY_DIR="$1/opt"; RELEASE_LOG="$1/var/lib/metrilark/releases.log"; ( set -e; backup )'
+        body = (f'stanza_state() {{ {answer}; }}; control_sql() {{ case "$*" in {SCHEMAS[schema]} esac; }}; '
+                'HOST_ROOT="$1"; DEPLOY_DIR="$1/opt"; RELEASE_LOG="$1/var/lib/metrilark/releases.log"; ( set -e; backup )')
         result = host_function(body, str(root))
         if result.returncode != 0:
-            self.assertIn("cannot read the pgBackRest stanza", result.stderr)
+            self.assertIn("refusing to migrate without a backup", result.stderr)
+            self.assertFalse(calls.exists())
             return "die", result.stderr
         return ("copy" if calls.exists() and calls.read_text() == "backup.sh pg\n" else "skip"), result.stderr
 
@@ -639,6 +650,21 @@ class BackupDecisionTests(unittest.TestCase):
     def test_an_unreadable_stanza_stops_the_release(self) -> None:
         self.assertEqual(self.backup(True, True, "error", f"{SHA}\n")[0], "die")
         self.assertEqual(self.backup(True, True, "error", "")[0], "die")
+
+    def test_a_first_install_stopped_after_stanza_create_reruns(self) -> None:
+        # The stanza exists and no migration ever succeeded: pg_backup.sh would fail on every later deploy.
+        for schema in ("no-ledger", "none-succeeded"):
+            with self.subTest(schema=schema):
+                outcome, stderr = self.backup(True, True, "present", schema=schema)
+                self.assertEqual(outcome, "skip")
+                self.assertIn("no migration of control-pg has ever succeeded", stderr)
+
+    def test_unreadable_migrations_stop_the_release(self) -> None:
+        for schema in ("unreadable", "rows-unreadable"):
+            with self.subTest(schema=schema):
+                outcome, stderr = self.backup(True, True, "present", schema=schema)
+                self.assertEqual(outcome, "die")
+                self.assertIn("cannot read the migrations of control-pg", stderr)
 
     def test_the_stanza_is_read_from_repo1_only(self) -> None:
         scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))

@@ -263,7 +263,7 @@ secrets_text() {
 
 backup_text() {
   if control_pg_initialised; then
-    echo "host/backup.sh pg into repo1 before any migration (skipped only while repo2's detach marker or the stanza does not exist yet); a failure stops the release (exit 3)"
+    echo "host/backup.sh pg into repo1 before any migration (skipped only while repo2's detach marker or the stanza does not exist yet, or no migration has ever succeeded); a failure stops the release (exit 3)"
   else
     echo "skipped: control-pg has no PG_VERSION (first run, no data)"
   fi

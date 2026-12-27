@@ -113,21 +113,38 @@ if len(stanzas) != 1 or len(codes) != 1:
 print("missing" if codes == {1} else "present")' <<<"$answer"
 }
 
+schema_migrated() {
+  # yes once any migration of control-pg's database has succeeded, else no;
+  # a question that gets no answer is a failure, never "no".
+  local tables applied
+  tables="$(count_of control "SELECT count(*) FROM pg_catalog.pg_tables WHERE schemaname = 'public' AND tablename = '_sqlx_migrations'")" || return 1
+  ((tables > 0)) || { echo no; return 0; }
+  applied="$(count_of control "SELECT count(*) FROM public._sqlx_migrations WHERE success")" || return 1
+  if ((applied > 0)); then echo yes; else echo no; fi
+}
+
 backup_needed() {
   # From the system, never from the release log: no backup only while there is
-  # nothing to copy (control-pg never initialised) or nowhere yet to copy it to
-  # (no stanza: the data step creates it). Anything else copies. The data step
-  # writes the repo2 marker before stanza-create, so no marker means no stanza
-  # yet: a first run that stopped between initdb and stanza-create reruns.
-  local state
+  # nothing to copy (control-pg never initialised, or no migration ever
+  # succeeded: pg_backup.sh cannot record such a copy, so asking for one would
+  # stop every later deploy) or nowhere yet to copy it to (no stanza: the data
+  # step creates it). Anything else copies. The data step writes the repo2
+  # marker before stanza-create, so no marker means no stanza yet: a first run
+  # that stopped between initdb and stanza-create reruns.
+  local state migrated
   control_pg_initialised || { note "control-pg has no PG_VERSION: no data to copy yet"; return 1; }
   if [[ ! -f "$(at "$REPO2_MARKER")" ]]; then
     note "control-pg has data but repo2 is not detached yet, so no stanza exists: step data creates it; no backup is possible before"
     return 1
   fi
   state="$(stanza_state)" || die "cannot read the pgBackRest stanza of control-pg: refusing to migrate without a backup"
-  [[ "$state" == missing ]] || return 0
-  note "control-pg has data but no pgBackRest stanza yet: step data creates it; no backup is possible before"
+  if [[ "$state" == missing ]]; then
+    note "control-pg has data but no pgBackRest stanza yet: step data creates it; no backup is possible before"
+    return 1
+  fi
+  migrated="$(schema_migrated)" || die "cannot read the migrations of control-pg: refusing to migrate without a backup"
+  [[ "$migrated" == no ]] || return 0
+  note "no migration of control-pg has ever succeeded (a first install that stopped): there is no schema to back up yet"
   return 1
 }
 

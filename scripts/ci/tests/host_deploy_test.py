@@ -544,14 +544,16 @@ class InitdbTests(unittest.TestCase):
         tools.mkdir()
         (self.scratch / "tmp").mkdir()
         for name, text in (("getent", f"exit {0 if known else 2}"), ("id", "echo 2101"),
-                           ("initdb", 'echo "initdb $* wrapped=${NSS_WRAPPER_PASSWD:+yes}"')):
+                           ("initdb", 'echo "initdb $* wrapped=${PRELOADED:+${NSS_WRAPPER_PASSWD:+yes}}"')):
             (tools / name).write_text(f"#!/bin/sh\n{text}\n")
             (tools / name).chmod(stat.S_IRWXU)
         if wrapper:
             (self.scratch / "lib").mkdir()
             (self.scratch / "lib/libnss_wrapper.so").write_text("stub")
         # The stub is no library: LD_PRELOAD goes by another name here.
-        body = ('text="${INITDB_SCRIPT//\\/usr\\/lib/$1}"; text="${text//\\/tmp\\//$1/tmp/}"; '
+        # /tmp/ goes first: on Linux the scratch directory is under it, so rewriting
+        # it after /usr/lib would rewrite the path that substitution had put there.
+        body = ('text="${INITDB_SCRIPT//\\/tmp\\//$1/tmp/}"; text="${text//\\/usr\\/lib/$1}"; '
                 'text="${text//LD_PRELOAD/PRELOADED}"; PATH="$1/bin:$PATH" bash -euo pipefail -c "$text" initdb --pgdata=/inner')
         return host_function(body, str(self.scratch))
 

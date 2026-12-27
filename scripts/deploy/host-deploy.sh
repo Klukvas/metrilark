@@ -101,6 +101,9 @@ WEB_PROBE_PATH=/login
 WEB_READY_TRIES=30
 EDGE_GATE_TRIES=30
 EDGE_GATE_ISSUE_TRIES=300
+# A failed edge check shows the end of Caddy's log: lines read, lines printed.
+CADDY_LOG_SCAN=400
+CADDY_LOG_LINES=40
 STANDBY_TRIES=60
 # Exit codes (п. 6) and the internal code of a refusal inside a step.
 EXIT_USAGE=1

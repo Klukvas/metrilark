@@ -682,6 +682,81 @@ class BackupDecisionTests(unittest.TestCase):
         self.assertEqual(arguments[-1], "info")
 
 
+TOKEN = "Cf0ken-canary_7d41aa90bbfe2c15"
+# docker logs keeps the two streams apart; Caddy's access log is its stdout.
+CADDY_STUBS = """
+WORK="$1"; SECRETS="$1"; DEPLOY_DIR="$1"; READY_INTERVAL_S=0
+ingest_host() { echo ingest.example.test; }
+certificate() { :; }
+docker() { echo "$*" > "$WORK/args"; cat "$WORK/stdout"; cat "$WORK/stderr" >&2; }
+"""
+
+
+class CaddyLogTests(unittest.TestCase):
+    """What a failed edge check shows of Caddy's log in the public deploy log."""
+
+    def setUp(self) -> None:
+        self.work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (self.work / "dns-acme-token").write_text(f"{TOKEN}\n")
+        (self.work / "stdout").write_text('{"logger":"http.log.access.log0","msg":"stdout-access-canary"}\n')
+        (self.work / "stderr").write_text("obtaining certificate: propagation timed out\n")
+
+    def run_body(self, body: str) -> subprocess.CompletedProcess[str]:
+        return host_function(f"{CADDY_STUBS}\n{body}", str(self.work))
+
+    def test_a_failed_edge_check_shows_the_log_and_then_fails(self) -> None:
+        result = self.run_body("edge_probe() { echo 000; }; ( set -e; edge_gate 2 )")
+        self.assertEqual(result.returncode, 1)
+        self.assertLess(result.stderr.index("host-deploy: | obtaining certificate: propagation timed out"),
+                        result.stderr.index("Caddy does not reach an ingest over HTTPS after 2 tries"))
+        self.assertIn("metrilark-caddy-1", (self.work / "args").read_text())
+
+    def test_a_passing_edge_check_reads_no_log(self) -> None:
+        result = self.run_body("edge_probe() { echo 401; }; ( set -e; edge_gate 2 )")
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertFalse((self.work / "args").exists())
+
+    def test_a_caddy_that_does_not_start_shows_its_log(self) -> None:
+        (self.work / "host").mkdir()
+        (self.work / "host/compose.sh").write_text("exit 1\n")
+        result = self.run_body("edge_gate() { echo reached-edge-gate >&2; }; ( set -e; caddy )")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("propagation timed out", result.stderr)
+        self.assertIn("Caddy did not start", result.stderr)
+        self.assertNotIn("reached-edge-gate", result.stderr)
+
+    def test_the_token_the_access_log_and_the_zone_never_reach_the_deploy_log(self) -> None:
+        (self.work / "stderr").write_text("\n".join([
+            f"provision dns.providers.cloudflare: API token '{TOKEN}' appears invalid",
+            f'{{"level":"error","error":"API token \\"{TOKEN}\\" appears invalid"}}',
+            '{"logger":"http.log.access.log0","msg":"stderr-access-canary"}',
+            'no zone "example.test." for ingest.example.test',
+        ]) + "\n")
+        result = self.run_body("( set -e; caddy_log )")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for canary in (TOKEN, TOKEN[:12], "access-canary", "example.test"):
+            self.assertNotIn(canary, result.stdout + result.stderr)
+        self.assertIn('no zone "<zone>." for ingest.<zone>', result.stderr)
+
+    def test_only_the_end_of_the_log_is_shown(self) -> None:
+        (self.work / "stderr").write_text("".join(f"line-{number:03d}\n" for number in range(1, 101)))
+        result = self.run_body("( set -e; caddy_log )")
+        shown = re.findall(r"line-\d+", result.stderr)
+        self.assertEqual((len(shown), shown[0], shown[-1]), (40, "line-061", "line-100"))
+
+    def test_without_a_readable_token_nothing_of_the_log_is_shown(self) -> None:
+        for token in (None, "\n", "short\n"):
+            with self.subTest(token=token):
+                path = self.work / "dns-acme-token"
+                path.unlink(missing_ok=True)
+                if token is not None:
+                    path.write_text(token)
+                result = self.run_body("( set -e; caddy_log )")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("log is withheld", result.stderr)
+                self.assertNotIn("propagation", result.stderr)
+
+
 class RollbackTargetTests(unittest.TestCase):
     def test_a_never_deployed_release_is_refused_before_anything(self) -> None:
         scratch = Path(self.enterContext(tempfile.TemporaryDirectory()))

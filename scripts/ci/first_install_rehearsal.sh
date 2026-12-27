@@ -106,12 +106,21 @@ owned_cluster() {
 cluster_identity() { stat -c '%i %Y' "$CONTROL_PG_DIR/PG_VERSION"; }
 
 all_running() {
-  local state
+  local names name state
   sleep "$SETTLE_S"
+  names="$(docker ps -a --filter "name=^$PROJECT-" --format '{{.Names}}')" || fail "the containers cannot be listed"
+  [[ -n "$names" ]] || fail "no container of $PROJECT exists: there is nothing to check"
   while read -r name; do
-    state="$(docker inspect --format '{{.State.Running}} {{.RestartCount}}' "$name")"
+    state="$(docker inspect --format '{{.State.Running}} {{.RestartCount}}' "$name")" || fail "$name cannot be inspected"
     [[ "$state" == "true 0" ]] || fail "$name: running and restarts are '$state', expected 'true 0'"
-  done < <(docker ps -a --filter "name=^$PROJECT-" --format '{{.Names}}')
+  done <<<"$names"
+}
+
+never_restarted() {
+  # PostgreSQL's own restart leaves the container running: only its log tells.
+  local log
+  log="$(docker logs "$1" 2>&1)" || fail "$1: its log cannot be read"
+  ! grep "all server processes terminated" <<<"$log" >&2 || fail "$1 restarted itself during the install"
 }
 
 point_deploy_dir "$NODE_DIR"
@@ -136,11 +145,8 @@ owned_cluster control-pg "$CONTROL_PG_DIR"
 owned_cluster journal-pg-a "$JOURNAL_ROOT/slot_a/pgdata"
 owned_cluster journal-pg-b "$JOURNAL_ROOT/slot_b/pgdata"
 all_running
-# PostgreSQL's own restart leaves the container running: only its log tells. The
-# archiver has no stanza here, so it fails all along, as in an outage of the bucket.
-if docker logs "$PROJECT-control-pg-1" 2>&1 | grep "all server processes terminated" >&2; then
-  fail "control-pg restarted itself during the install"
-fi
+# The archiver has no stanza here, so it fails all along, as in an outage of the bucket.
+never_restarted "$PROJECT-control-pg-1"
 # The copy timer's sidecar starts at all: its script comes from the render, 0644.
 [[ -n "$(compose run --rm --no-deps -T clickhouse-backup version)" ]] || fail "the ClickHouse copy sidecar printed no version"
 echo "$SELF: ok"

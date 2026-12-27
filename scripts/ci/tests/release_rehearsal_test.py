@@ -82,6 +82,37 @@ class ReleaseBuildJob(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("only on a throwaway CI runner", result.stderr)
 
+    def run_check(self, function: str, call: str, docker: str) -> subprocess.CompletedProcess[str]:
+        """One check of the first-install rehearsal, against a stub docker."""
+        script = (ROOT / "scripts/ci/first_install_rehearsal.sh").read_text()
+        body = re.search(rf"(?ms)^{function}\(\) \{{.*?^\}}\n", script)
+        assert body is not None
+        stubs = f'set -euo pipefail; PROJECT=metrilark; SETTLE_S=0; fail() {{ echo "$*" >&2; exit 1; }}; docker() {{ {docker}; }}'
+        return subprocess.run(["bash", "-c", f"{stubs}\n{body.group()}\n{call}"], capture_output=True, text=True,
+                              timeout=30, check=False, env={"PATH": "/usr/bin:/bin"})
+
+    def test_the_first_install_checks_fail_on_what_they_cannot_see(self) -> None:
+        running = 'case "$1" in ps) echo metrilark-control-pg-1 ;; inspect) echo "true 0" ;; esac'
+        self.assertEqual(self.run_check("all_running", "all_running", running).returncode, 0)
+        for case, docker, message in (("no container", ":", "there is nothing to check"),
+                                      ("ps fails", "return 1", "cannot be listed"),
+                                      ("inspect fails", 'case "$1" in ps) echo gone ;; *) return 1 ;; esac',
+                                       "cannot be inspected")):
+            with self.subTest(case=case):
+                result = self.run_check("all_running", "all_running", docker)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(message, result.stderr)
+
+    def test_the_first_install_reads_the_log_before_it_says_no_restart(self) -> None:
+        call = "never_restarted metrilark-control-pg-1"
+        self.assertEqual(self.run_check("never_restarted", call, "echo ready").returncode, 0)
+        for case, docker, message in (("docker logs fails", "return 1", "its log cannot be read"),
+                                      ("restarted", "echo all server processes terminated", "restarted itself")):
+            with self.subTest(case=case):
+                result = self.run_check("never_restarted", call, docker)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(message, result.stderr)
+
     def test_never_rehearses_a_login_a_host_step_or_a_secret(self) -> None:
         self.assertFalse(NEVER & {name for name, _ in rehearsed_calls()})
         # The action steps are compared by test_action_steps_match_the_release_job.

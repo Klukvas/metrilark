@@ -218,7 +218,7 @@ step_workflows() {
   # 2026-12-25: the release job's build tools against stubs shaped like the real CLI.
   local RELEASE_BUILD_TOOLS_TESTS=7
   # 2026-12-25: the ci job release-build, which rehearses the release's build steps.
-  local RELEASE_REHEARSAL_TESTS=17
+  local RELEASE_REHEARSAL_TESTS=19
   # 2026-12-25: the Plan step's ci gate and the owner's without_ci escape.
   local RELEASE_PLAN_TESTS=7
   ensure_venv

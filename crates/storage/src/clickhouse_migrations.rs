@@ -152,7 +152,11 @@ async fn ensure_database_and_ledger(
             None,
         ));
     }
+    // ClickHouse refuses every query of a session whose database does not exist,
+    // this one too: it runs from the server's own `default`.
     client
+        .clone()
+        .with_database("default")
         .query(CREATE_DATABASE)
         .param("db", database)
         .execute()

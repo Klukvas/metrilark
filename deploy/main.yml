@@ -32,6 +32,10 @@ services:
     shm_size: 128mb
     stop_grace_period: 60s
     restart: unless-stopped
+    # pgBackRest's async archiver outlives its archive_command. With postgres as
+    # PID 1 it became postgres's child, and its non-zero exit (no stanza yet, the
+    # bucket unreachable) restarted the whole server: an init process reaps it.
+    init: true
     entrypoint: [postgres, -D, /var/lib/postgresql/data, -c, config_file=/etc/postgresql/postgresql.conf]
     volumes:
       - ${METRILARK_DATA_CONTROL_PG_DIR:?values}:/var/lib/postgresql/data

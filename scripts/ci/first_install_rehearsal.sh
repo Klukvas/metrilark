@@ -136,6 +136,11 @@ owned_cluster control-pg "$CONTROL_PG_DIR"
 owned_cluster journal-pg-a "$JOURNAL_ROOT/slot_a/pgdata"
 owned_cluster journal-pg-b "$JOURNAL_ROOT/slot_b/pgdata"
 all_running
+# PostgreSQL's own restart leaves the container running: only its log tells. The
+# archiver has no stanza here, so it fails all along, as in an outage of the bucket.
+if docker logs "$PROJECT-control-pg-1" 2>&1 | grep "all server processes terminated" >&2; then
+  fail "control-pg restarted itself during the install"
+fi
 # The copy timer's sidecar starts at all: its script comes from the render, 0644.
 [[ -n "$(compose run --rm --no-deps -T clickhouse-backup version)" ]] || fail "the ClickHouse copy sidecar printed no version"
 echo "$SELF: ok"

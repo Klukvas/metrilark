@@ -109,12 +109,12 @@ fn mixed(at: DateTime<Utc>) -> Vec<Rows> {
             count,
         };
     vec![
-        // lane 1: production and not diagnostic (bill 1 and 2).
+        // lane 1: production of any bill class.
         row(a, project(1), 1, 1, 1, 1_000, 3),
         row(a, project(1), 1, 2, 2, 700, 2),
         row(a, project(2), 1, 1, 1, 333, 1),
-        // lane 2: diagnostic production, staging of any bill class.
         row(a, project(1), 1, 1, 3, 450, 2),
+        // lane 2: staging of any bill class.
         row(a, project(2), 2, 2, 1, 260, 4),
         row(b, project(3), 2, 1, 3, 121, 5),
         row(b, project(3), 2, 1, 2, 9_999, 1),

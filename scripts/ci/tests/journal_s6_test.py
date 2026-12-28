@@ -160,7 +160,7 @@ class SamplerRegistryTests(unittest.TestCase):
 
 FORBIDDEN_WORDS = {"payload", "event_id", "environment_id", "has_business_key", "fp_tag", "bk_tag", "original_event_id",
                    "dedup_event_key", "dedup_business_key", "processing_highwater"}
-LANE_SQL = "CASE WHEN env_kind = 1 AND bill_class <> 3 THEN 1::smallint ELSE 2::smallint END"
+LANE_SQL = "CASE WHEN env_kind = 1 THEN 1::smallint ELSE 2::smallint END"
 
 
 def sampler_sql() -> list[str]:
@@ -290,6 +290,7 @@ class SamplerSqlContentTests(unittest.TestCase):
             "snapshot delete": "DELETE FROM journal.budget_snapshot WHERE scope = 'organization'",
             "quota retention": "DELETE FROM journal.quota_usage WHERE hour_utc < now()",
             "foreign lane": "SELECT CASE WHEN env_kind = 1 THEN 1 ELSE 2 END FROM journal.event",
+            "lane by bill class": "SELECT CASE WHEN env_kind = 1 AND bill_class <> 3 THEN 1::smallint ELSE 2::smallint END FROM journal.event",
             "seed overwrite": "INSERT INTO journal.budget_snapshot (scope, seed_op_id) VALUES ('global', NULL)",
             "non NULL-safe CAS": "UPDATE journal.sampler_cursor AS c SET seq = 1 WHERE c.txid = $1::xid8",
             "key table": "SELECT count(*) FROM journal.dedup_event_key",

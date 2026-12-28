@@ -7,8 +7,10 @@ use sqlx::Row;
 use thiserror::Error;
 use uuid::Uuid;
 
+use metrilark_ingestion::budget_sampler::Lane;
+
 use crate::journal::read::Origin;
-use crate::mapping::{BillClass, EnvKind};
+use crate::mapping::EnvKind;
 
 #[derive(Debug, Error)]
 pub enum CasError {
@@ -124,13 +126,10 @@ pub struct OrgBytesDelta {
 }
 
 impl OrgBytesDelta {
-    pub fn lane_for(env_kind: EnvKind, bill_class: BillClass) -> i16 {
-        // Lane 1: production and bill_class ≠ diagnostic; lane 2: staging or diagnostic.
-        if env_kind == EnvKind::Staging || bill_class == BillClass::Diagnostic {
-            2
-        } else {
-            1
-        }
+    /// The sampler's rule ([`Lane::of`]): accepted and processed bytes of a
+    /// row must meet in one lane, the one its request was admitted against.
+    pub fn lane_for(env_kind: EnvKind) -> i16 {
+        Lane::of(env_kind as i16).code()
     }
 }
 
@@ -228,6 +227,14 @@ pub async fn reset_worker_restart(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ADR-0004, amendment of 2026-12-28: a free production report is counted
+    /// where it was admitted, never in the staging pool.
+    #[test]
+    fn processed_bytes_use_the_lane_of_the_environment() {
+        assert_eq!(OrgBytesDelta::lane_for(EnvKind::Production), 1);
+        assert_eq!(OrgBytesDelta::lane_for(EnvKind::Staging), 2);
+    }
 
     #[test]
     fn exposure_keys_match_closed_v1() {

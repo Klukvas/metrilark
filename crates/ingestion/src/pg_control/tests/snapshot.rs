@@ -7,7 +7,7 @@ use super::super::engine::{ControlCore, LOAD_DEADLINE};
 use super::super::source::UtcClock;
 use super::fakes::{LIMITS, ORGANIZATION, Reply, Rig, TokioClock, key_share_full, open_budget};
 use super::{advance, millis, public, secs, served, settle};
-use crate::budget_sampler::{HORIZON_STALLED_ALL, limits};
+use crate::budget_sampler::{HORIZON_STALLED_ALL, Lane, limits};
 use crate::http::tests::recorder::CounterLog;
 use crate::http::tests::support::{PUBLIC, Writer, call, ring};
 use crate::http::{EVENTS_PATH, HttpConfig, ingest_router_with_config};
@@ -246,14 +246,21 @@ impl Through {
     /// far. The journal reads the clock of the core, so a request the
     /// router lets through is decided at the same instant and accepted.
     async fn send(&self, env_kind: EnvKind) -> (u16, HeaderMap, usize) {
-        let now = self.clock.now();
-        self.writer.journal.clocks.set_utc(now);
         let event = serde_json::json!({
             "schema_version": 1,
             "event_id": "019a0015-0000-7000-8000-000000000001",
             "name": "purchase",
-            "occurred_at": now,
+            "occurred_at": self.clock.now(),
         });
+        self.send_event(env_kind, event).await
+    }
+
+    async fn send_event(
+        &self,
+        env_kind: EnvKind,
+        event: serde_json::Value,
+    ) -> (u16, HeaderMap, usize) {
+        self.writer.journal.clocks.set_utc(self.clock.now());
         let pid = match env_kind {
             EnvKind::Production => PUBLIC,
             EnvKind::Staging => STAGING_PUBLIC,
@@ -291,6 +298,36 @@ async fn each_snapshot_condition_reaches_the_client_as_its_503() {
         assert_eq!(headers["retry-after"], "15", "{expected:?}");
         assert_eq!(written, 0, "{expected:?}");
         assert_eq!(refused(&log, expected), 1, "{expected:?}");
+    }
+}
+
+/// ADR-0004, amendment of 2026-12-28: a free production report is admitted
+/// against the lane its bytes are counted in. A full staging pool does not
+/// stop it, and it adds nothing to that pool.
+#[tokio::test(start_paused = true)]
+async fn a_production_report_is_admitted_and_counted_in_the_main_lane() {
+    for (env_kind, status) in [(EnvKind::Production, 202), (EnvKind::Staging, 503)] {
+        let rig = Rig::new();
+        rig.loader.shape(|record| record.tenant.env_kind = env_kind);
+        let full = limits().side_pool_bytes;
+        rig.budget
+            .set(BudgetRead::snapshot(global(|g| g.side_pool_bytes = full)));
+        let through = Through::new(&rig);
+        let report = serde_json::json!({
+            "schema_version": 1,
+            "event_id": "019a0015-0000-7000-8000-000000000002",
+            "name": "engagement",
+            "occurred_at": through.clock.now(),
+            "pageview_id": "019a0015-0000-7000-8000-000000000001",
+            "engaged_ms": 1_000,
+        });
+        let (answered, _, _) = through.send_event(env_kind, report).await;
+        assert_eq!(answered, status, "{env_kind:?}");
+        for record in through.writer.journal.snapshot().records {
+            assert_eq!(record.bill_class, crate::record::BillClass::Diagnostic);
+            let counted = Lane::of(crate::pg_writer::env_kind(record.env_kind));
+            assert_eq!(counted, Lane::Main);
+        }
     }
 }
 

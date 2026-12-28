@@ -141,7 +141,7 @@ impl Rows {
     }
 
     pub fn lane(&self) -> Lane {
-        Lane::of(self.env_kind, self.bill_class)
+        Lane::of(self.env_kind)
     }
 
     pub fn total(&self) -> i64 {

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { AuthDialog, type AuthTab } from "@/components/auth/auth-dialog";
 import { HomeFrame, HomeRedirect } from "@/app/home-redirect";
-import { AUTH_PATHS } from "@/components/start/start-links";
+import { AUTH_PATHS, currentAddress } from "@/components/start/start-links";
 import { StartPage } from "@/components/start/start-page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { useServices } from "@/lib/services";
@@ -27,6 +27,20 @@ function viewOf(pathname: string): StartView {
 }
 
 /**
+ * Back to an address with a hash makes Chromium jump to that part of the page
+ * and focus it, right after the dialog has closed. The next frame is not drawn
+ * yet, so the reader sees neither. Called when the focus is back on the opener.
+ */
+function keepPlace(scrollY: number) {
+  const opener = document.activeElement;
+  requestAnimationFrame(() => {
+    if (viewOf(window.location.pathname) !== "start") return;
+    window.scrollTo(0, scrollY);
+    if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+  });
+}
+
+/**
  * The dialog follows the address: opening adds a history entry, a tab replaces
  * it, closing returns to `/`. The three addresses draw one screen, so they
  * change through the History API, which the router follows, without a request:
@@ -37,13 +51,18 @@ function useStartView() {
   const previous = useRef(view);
   const wasOpenedHere = useRef(false);
   const isClosing = useRef(false);
+  // The page under the dialog: Back may also lead past it, to another part.
+  const addressBehind = useRef<string | null>(null);
+  const scrollBehind = useRef(0);
   useEffect(() => {
     if (view === "start") {
+      if (previous.current !== "start" && currentAddress() === addressBehind.current) keepPlace(scrollBehind.current);
       wasOpenedHere.current = false;
       isClosing.current = false;
     } else if (previous.current === "start") {
       // Forward leads here without `open`.
       wasOpenedHere.current = true;
+      scrollBehind.current = window.scrollY;
     }
     previous.current = view;
     // The page's metadata comes from the server, which is not asked here.
@@ -56,6 +75,7 @@ function useStartView() {
     // The dialog may be closed before the screen has seen it open: the marks belong to this opening, not to the last one.
     isClosing.current = false;
     wasOpenedHere.current = true;
+    addressBehind.current = currentAddress();
     window.history.pushState(null, "", AUTH_PATHS[tab]);
   };
   const switchTab = (tab: AuthTab) => window.history.replaceState(null, "", withCurrentQuery(AUTH_PATHS[tab]));

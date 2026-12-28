@@ -9,6 +9,7 @@ import { PrivacySection } from "@/components/start/privacy-section";
 import { ReportsSection } from "@/components/start/reports-section";
 import { StartHeader } from "@/components/start/start-header";
 import { StartHero } from "@/components/start/start-hero";
+import { showSection } from "@/components/start/start-links";
 
 interface StartPageProps {
   /** The dialog is open over the page: nothing behind it can be reached. */
@@ -20,7 +21,7 @@ interface StartPageProps {
 /** `/#privacy` opened directly: the page appears after the session answer, too late for the browser's own jump. */
 function useInitialSection() {
   useEffect(() => {
-    if (window.location.hash !== "") document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    showSection(window.location.hash.slice(1));
   }, []);
 }
 

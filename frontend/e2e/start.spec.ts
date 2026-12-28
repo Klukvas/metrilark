@@ -96,9 +96,97 @@ test("a link to a part of the page scrolls there, and the dialog still opens, cl
   await expect(page).toHaveURL(/\/$/);
 });
 
-test("an address with a part of the page opens at that part", async ({ page }) => {
+const sectionLink = (page: Page, name: string) => page.getByRole("banner").getByRole("link", { name, exact: true });
+const hashOf = (page: Page) => page.evaluate(() => `${location.pathname}${location.search}${location.hash}`);
+const scrollOf = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+/** The browser moves the page and the focus after the address: wait until two frames have been drawn. */
+const settle = (page: Page) => page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+async function scrollToEnd(page: Page): Promise<number> {
+  await page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); });
+  await settle(page);
+  return scrollOf(page);
+}
+
+test("an address with a part of the page opens at that part and takes the keyboard there", async ({ page }) => {
   await page.goto("/#connect");
-  await expect(page.getByRole("heading", { level: 2, name: "Как подключить сайт" })).toBeInViewport();
+  const heading = page.getByRole("heading", { level: 2, name: "Как подключить сайт" });
+  await expect(heading).toBeInViewport();
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("region", { name: "Пример тега счётчика" })).toBeFocused();
+});
+
+test("every click on a link to a part of the page scrolls there, the same link twice too", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const heading = page.getByRole("heading", { level: 2, name: "Что остаётся от визита" });
+  for (let click = 0; click < 2; click += 1) {
+    await sectionLink(page, "Приватность").click();
+    await expect(heading).toBeInViewport();
+    await expect(heading).toBeFocused();
+    expect(await hashOf(page)).toBe("/#privacy");
+    await page.evaluate(() => { window.scrollTo(0, 0); });
+    await expect(heading).not.toBeInViewport();
+  }
+  // Two clicks on one link are one entry.
+  await page.goBack();
+  await expect.poll(() => hashOf(page)).toBe("/");
+});
+
+test("a link to a part of the page replaces the part the page was loaded with", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#connect");
+  await expect(page.getByRole("heading", { level: 2, name: "Как подключить сайт" })).toBeFocused();
+  await sectionLink(page, "Отчёты").click();
+  await expect.poll(() => hashOf(page)).toBe("/#reports");
+  await expect(page.locator("#reports")).toBeInViewport();
+  await expect(page.locator("#reports")).toBeFocused();
+  await page.goBack();
+  await expect.poll(() => hashOf(page)).toBe("/#connect");
+});
+
+test("closing the dialog over a part of the page keeps the place and returns the focus to the link that opened it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await sectionLink(page, "Подключение").click();
+  await expect(page).toHaveURL(/\/#connect$/);
+  const end = await scrollToEnd(page);
+  const link = page.getByRole("main").getByRole("link", { name: "Регистрация", exact: true }).last();
+  const closings = [
+    () => page.keyboard.press("Escape"),
+    () => dialogOf(page).getByRole("button", { name: "Закрыть", exact: true }).click(),
+    () => page.goBack(),
+  ];
+  for (const close of closings) {
+    await link.click();
+    await expect(dialogOf(page)).toBeVisible();
+    await close();
+    await expect(dialogOf(page)).toHaveCount(0);
+    await settle(page);
+    expect(await hashOf(page)).toBe("/#connect");
+    expect(await scrollOf(page)).toBe(end);
+    await expect(link).toBeFocused();
+  }
+});
+
+test("Back and Forward lead through the parts of the page, also past the dialog", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await sectionLink(page, "Отчёты").click();
+  await sectionLink(page, "Приватность").click();
+  await expect(page.locator("#privacy")).toBeInViewport();
+  await page.goBack();
+  await expect.poll(() => hashOf(page)).toBe("/#reports");
+  await expect(page.locator("#reports")).toBeInViewport();
+  await page.goForward();
+  await expect.poll(() => hashOf(page)).toBe("/#privacy");
+  await expect(page.locator("#privacy")).toBeInViewport();
+  await page.getByRole("main").getByRole("link", { name: "Регистрация", exact: true }).last().click();
+  await expect(dialogOf(page)).toBeVisible();
+  await page.evaluate(() => { window.history.go(-2); });
+  await expect(dialogOf(page)).toHaveCount(0);
+  await expect.poll(() => hashOf(page)).toBe("/#reports");
+  await expect(page.locator("#reports")).toBeInViewport();
 });
 
 for (const width of [1440, 768, 390]) {

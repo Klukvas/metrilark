@@ -32,12 +32,17 @@ vi.mock("next/link", () => ({
     <a href={href} className={className} ref={ref} onClick={(event) => { event.preventDefault(); onNavigate?.({ preventDefault: () => undefined }); }}>{children}</a>,
 }));
 
+const scrolledTo: string[] = [];
 const signedOut = () => Promise.resolve(Response.json({ code: "unauthorized" }, { status: 401 }));
 
 beforeEach(() => {
   // jsdom has no top layer; the browser's own focus containment is checked in e2e/start.spec.ts.
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+  // jsdom does not lay out, so it has nothing to scroll.
+  scrolledTo.length = 0;
+  Element.prototype.scrollIntoView = function () { scrolledTo.push(this.id); };
+  vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
   window.addEventListener("popstate", navigation.changed);
   // The App Router follows the History API: a changed address reaches `usePathname`.
   for (const method of ["pushState", "replaceState"] as const) {
@@ -200,6 +205,22 @@ describe("the start page", () => {
     expect(new Set(targets).size).toBe(5);
     for (const target of targets) expect(document.getElementById(target.slice(2))?.tagName, target).toBe("H2");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("goes to a part of the page on every click and adds one history entry for it", async () => {
+    open("/");
+    const link = (await screen.findAllByRole("link", { name: "Отчёты" }))[0];
+    if (!link) throw new Error("Missing link");
+    const push = vi.spyOn(window.history, "pushState");
+    const heading = document.getElementById("reports");
+    for (const clicks of [1, 2]) {
+      fireEvent.click(link);
+      expect(window.location.hash).toBe("#reports");
+      expect(scrolledTo).toEqual(Array(clicks).fill("reports"));
+      expect(document.activeElement).toBe(heading);
+      link.focus();
+    }
+    expect(push).toHaveBeenCalledTimes(1);
   });
 
   it("closes on a backdrop click, but not when a selection inside ends there", async () => {

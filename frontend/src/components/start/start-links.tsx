@@ -7,6 +7,8 @@ import type { AuthTab } from "@/components/auth/auth-dialog";
 
 export const AUTH_PATHS: Readonly<Record<AuthTab, string>> = { login: "/login", register: "/register" };
 
+export const currentAddress = () => `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
 /** The parts of the start page the header and the footer point at, in page order. */
 export const START_SECTIONS = [
   { id: "reports", label: "Отчёты" },
@@ -29,16 +31,33 @@ interface AuthLinkProps {
 /** A real link, so opening in a new tab works; a plain click opens the dialog at once. */
 export function AuthLink({ tab, onOpen, className, children, ref }: AuthLinkProps) {
   return <Link href={AUTH_PATHS[tab]} prefetch={false} scroll={false} ref={ref} className={className}
+    // Safari leaves a clicked link without the focus, and the dialog returns the focus to where it was.
+    onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); }}
     onNavigate={(event) => { event.preventDefault(); onOpen(tab); }}>{children}</Link>;
 }
 
+/** Shows a part of the page and gives its heading the focus, so the next Tab continues from there. */
+export function showSection(id: string) {
+  const target = document.getElementById(id);
+  target?.scrollIntoView();
+  target?.focus({ preventScroll: true });
+}
+
 /**
- * A link to a part of the page. It goes through the router: the history entry
- * of a plain `#` link lacks the router's state, so Back from the dialog to it
- * would leave the dialog open. The heading takes the focus, as it would from a
- * plain link, so the next Tab continues from there.
+ * The address changes through the History API, like the dialog's. The router's
+ * own navigation does not scroll to the section the address already names and,
+ * on a page loaded with a hash, adds the new hash to the old one. A plain `#`
+ * link would leave a history entry without the router's state, and Back from
+ * the dialog to it would not close the dialog.
  */
+function goToSection(id: StartSectionId) {
+  const address = `/#${id}`;
+  if (currentAddress() !== address) window.history.pushState(null, "", address);
+  showSection(id);
+}
+
+/** A real link to a part of the page; a plain click stays on the page. */
 export function SectionLink({ id, className, children }: { readonly id: StartSectionId; readonly className: string; readonly children: ReactNode }) {
   return <Link href={`/#${id}`} prefetch={false} className={className}
-    onNavigate={() => document.getElementById(id)?.focus({ preventScroll: true })}>{children}</Link>;
+    onNavigate={(event) => { event.preventDefault(); goToSection(id); }}>{children}</Link>;
 }

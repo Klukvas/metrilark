@@ -113,6 +113,12 @@ function serverSnippet(ingestOrigin: IngestOrigin, withDiagnosticToken: boolean,
   };
 }
 
+/** The browser tag as the start page shows it: the shape and the version are the release's, the project's own values are placeholders. */
+export function sampleBrowserTag(projectPlaceholder: string, release: SdkRelease = SDK_RELEASE): string {
+  const shortened = { ...release, browser: { ...release.browser, integrity: "sha384-…" } };
+  return plainScript(projectPlaceholder, "https://ingest.example" as IngestOrigin, shortened).code;
+}
+
 /** The snippet of a stack, or null when `publicId` is not a PublicId the API returns. */
 export function buildSnippet(stack: Stack, target: SnippetTarget, release: SdkRelease = SDK_RELEASE): Snippet | null {
   const { publicId, ingestOrigin, withDiagnosticToken = false } = target;

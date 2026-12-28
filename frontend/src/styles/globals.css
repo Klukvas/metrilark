@@ -129,6 +129,7 @@
   --on-selected: #1a4dad;
   --selected-indicator: #1a4dad;
   --focus: #1f5fd6;
+  --chart-1: #1f5fd6;
 }
 
 .dark:has(.public-surface) {
@@ -145,6 +146,7 @@
   --on-selected: #d6e4fd;
   --selected-indicator: #d6e4fd;
   --focus: #8ab4f8;
+  --chart-1: #8ab4f8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -162,6 +164,7 @@
     --on-selected: #d6e4fd;
     --selected-indicator: #d6e4fd;
     --focus: #8ab4f8;
+    --chart-1: #8ab4f8;
   }
 }
 

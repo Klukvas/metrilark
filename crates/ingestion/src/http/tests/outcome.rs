@@ -169,6 +169,42 @@ async fn batch_counts_accepted_and_rejected_but_not_duplicate_or_conflict() {
     );
 }
 
+/// ADR-0011: «accepted» and «last accepted» of the diagnostics screen are
+/// about events. An accepted engagement signal moves neither; a refused one is
+/// shown like any refusal.
+#[tokio::test]
+async fn an_accepted_engagement_signal_is_not_an_accepted_event() {
+    let h = counted(resolved(SourceClass::PublicBrowser));
+    let post = async |body: Value| {
+        let request = request(SourceClass::PublicBrowser, body.to_string());
+        call(&h.router, request).await.0
+    };
+    let signal = |n: u8, engaged_ms: i64| {
+        json!({
+            "schema_version": 1,
+            "event_id": format!("019a0015-0000-7000-8000-00000000010{n}"),
+            "name": "engagement",
+            "occurred_at": now(),
+            "pageview_id": "019a0015-0000-7000-8000-000000000100",
+            "engaged_ms": engaged_ms,
+        })
+    };
+    let scope = outcome::OutcomeScope::of(&resolved(SourceClass::PublicBrowser).tenant);
+    assert_eq!(post(signal(1, 1_000)).await, 202);
+    assert_eq!(drain(&h.counters).await, OutcomeReport::default());
+    assert_eq!(post(signal(2, -1)).await, 400);
+    assert_eq!(
+        post(event_with("019a0015-0000-7000-8000-000000000109")).await,
+        202
+    );
+    let report = drain(&h.counters).await;
+    let counted = [Outcome::Accepted, Outcome::InvalidPayload].map(|outcome| HourlyRow {
+        scope,
+        ..row(outcome, 1)
+    });
+    assert_eq!(report.hourly, counted);
+}
+
 #[tokio::test]
 async fn single_event_rejection_counts_its_code_and_duplicates_count_nothing() {
     let h = counted(resolved(SourceClass::TrustedServer));

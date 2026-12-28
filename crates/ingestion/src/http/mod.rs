@@ -484,6 +484,16 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
         }
     }
     let visitor = metadata.prepare(&state.ua);
+    let signals = candidates
+        .iter()
+        .filter(|candidate| {
+            candidate
+                .prepared
+                .as_ref()
+                .is_ok_and(|event| event.engagement.is_some())
+        })
+        .map(|candidate| candidate.index)
+        .collect();
     let output = write(
         state,
         &resolved,
@@ -495,7 +505,7 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
     .await
     .map_err(|error| error.scoped(quota_scope(&resolved)))
     .map_err(Refused::covering(raw.events.len()))?;
-    let tally = outcome::Tally::of_events(&output);
+    let tally = outcome::Tally::of_request(&output, &signals);
     let response = response::events(
         output,
         raw.batch_id,

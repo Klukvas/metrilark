@@ -83,7 +83,10 @@ export class EventQueue {
     if (!entry || entry.reportDay !== undefined) return;
     const { event_id } = entry.event;
     // A pageview that never reached the server gets no reports; one in a beacon may have reached it.
-    if (notice.status === 'rejected' || notice.status === 'dropped' && notice.code !== 'beacon_unconfirmed') this.pageTime.end(event_id);
+    if (notice.status === 'rejected' || notice.status === 'dropped' && notice.code !== 'beacon_unconfirmed') {
+      this.pageTime.end(event_id);
+      this.entries = this.entries.filter(other => other.event.pageview_id !== event_id);
+    }
     notifyExternal(this.options.onResult ? () => this.options.onResult?.({ event_id, ...notice }) : undefined);
   }
   private cancelTimer(): void {
@@ -283,7 +286,7 @@ export class EventQueue {
     });
   }
   /** Whether pagehide has an event of the site to deliver, not only reports. */
-  hasBeaconEvents(): boolean { return [...this.active, ...this.entries].some(entry => !entry.diagnostic && !isReport(entry)); }
+  hasBeaconEvents(): boolean { return [...this.active, ...this.entries].some(entry => !entry.diagnostic && !isReport(entry) && !isExhausted(entry)); }
   pagehide(budget: PagehideBudget = { bytes: LIMITS.beaconBytes, events: LIMITS.batchEvents }): PagehideBudget {
     return commit(() => {
       if (this.hidden || this.stopped) return { bytes: 0, events: 0 };

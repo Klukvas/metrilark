@@ -11,7 +11,7 @@ export const SDK_RELEASE: SdkRelease = {
   "browser": {
     "version": "0.2.0",
     "scriptPath": "/js/v0.2.0/script.js",
-    "integrity": "sha384-xhU0vJ9zU0Q3Z+2mfGXkU8quORo+kJ+o0aD79v63o2+eRte92plkecpS+fEMcAWa"
+    "integrity": "sha384-Xbdm0QSKmP+HpNeh0h6m7EgSl+O6nGuaBn9MExl+2ncNlQfhpCgp7fUwLNbIGBm7"
   },
   "server": {
     "packageName": "@metrilark/server",

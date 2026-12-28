@@ -124,6 +124,13 @@ describe('pagehide', () => {
     tracker(); const other = tracker({ project: publicId(count + 1_000), mode: 'manual' }); await wait(5_000); other.track('purchase'); fire('pagehide');
     expect(sent.filter(request => request.via === 'beacon').map(request => request.events.map(event => event.name))).toEqual([['purchase']]);
   });
+  it('does not give the beacon to a tracker that holds only expired events', async () => {
+    tracker(); const fresh = tracker({ project: publicId(count + 1_000), mode: 'manual' }); const stale = trackers[0];
+    await wait(5_000); stale?.track('old');
+    // The wall clock jumps past the budget while the queue's timers have not run.
+    vi.setSystemTime(new Date(Date.now() + LIMITS.budgetMs)); fresh.track('purchase'); fire('pagehide');
+    expect(sent.filter(request => request.via === 'beacon').map(request => request.events.map(event => event.name))).toEqual([['purchase']]);
+  });
   it('does not count twice when the document turns hidden after pagehide', async () => {
     tracker(); await wait(5_000); fire('pagehide'); await setVisible(false); expect(totals()).toEqual([5_000]);
   });
@@ -172,6 +179,15 @@ describe('no report without a delivered pageview', () => {
   it('sends none after the server refuses the pageview', async () => {
     answer = batch => Response.json({ results: batch.map((event, index) => ({ index, event_id: event.event_id, status: 'rejected', code: 'hostname_not_allowed' })) }, { status: 202 });
     tracker(); await wait(5_000); await setVisible(false); expect(delivered()).toHaveLength(1);
+  });
+  it('takes a waiting report out of the queue when the pageview in flight is refused', async () => {
+    let refuse = (): void => {};
+    vi.stubGlobal('fetch', vi.fn((url: string, init: RequestInit) => {
+      const batch = parse(String(init.body)); sent = [...sent, { via: 'fetch', url, events: batch }];
+      return new Promise<Response>(resolve => { refuse = () => resolve(new Response(null, { status: 403 })); });
+    }));
+    tracker(); await wait(2_500); await setVisible(false); refuse(); await wait(60_000); fire('pagehide');
+    expect(delivered().map(event => event.name)).toEqual(['pageview']);
   });
   it('sends none after the pageview ran out of its budget', async () => {
     vi.stubGlobal('navigator', { ...navigator, onLine: false }); tracker(); await wait(LIMITS.budgetMs + 60_000);

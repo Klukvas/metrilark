@@ -101,12 +101,12 @@ pub(crate) async fn interval_sums(
     upper: Position,
 ) -> Result<Vec<LaneBytes>, Error> {
     let rows = match lower {
-        None => sqlx::query("SELECT l.organization_id, l.lane, pg_catalog.sum(l.record_bytes)::bigint FROM (SELECT organization_id, record_bytes, CASE WHEN env_kind = 1 THEN 1::smallint ELSE 2::smallint END AS lane FROM journal.event WHERE (txid, seq) <= ($1::xid8, $2::bigint)) AS l GROUP BY l.organization_id, l.lane")
+        None => sqlx::query("SELECT l.organization_id, l.lane, pg_catalog.sum(l.record_bytes)::bigint FROM (SELECT organization_id, record_bytes, CASE WHEN env_kind = 1 AND bill_class <> 3 THEN 1::smallint ELSE 2::smallint END AS lane FROM journal.event WHERE (txid, seq) <= ($1::xid8, $2::bigint)) AS l GROUP BY l.organization_id, l.lane")
             .bind(upper.txid_text())
             .bind(upper.seq)
             .fetch_all(&mut *connection)
             .await?,
-        Some(lower) => sqlx::query("SELECT l.organization_id, l.lane, pg_catalog.sum(l.record_bytes)::bigint FROM (SELECT organization_id, record_bytes, CASE WHEN env_kind = 1 THEN 1::smallint ELSE 2::smallint END AS lane FROM journal.event WHERE (txid, seq) > ($1::xid8, $2::bigint) AND (txid, seq) <= ($3::xid8, $4::bigint)) AS l GROUP BY l.organization_id, l.lane")
+        Some(lower) => sqlx::query("SELECT l.organization_id, l.lane, pg_catalog.sum(l.record_bytes)::bigint FROM (SELECT organization_id, record_bytes, CASE WHEN env_kind = 1 AND bill_class <> 3 THEN 1::smallint ELSE 2::smallint END AS lane FROM journal.event WHERE (txid, seq) > ($1::xid8, $2::bigint) AND (txid, seq) <= ($3::xid8, $4::bigint)) AS l GROUP BY l.organization_id, l.lane")
             .bind(lower.txid_text())
             .bind(lower.seq)
             .bind(upper.txid_text())

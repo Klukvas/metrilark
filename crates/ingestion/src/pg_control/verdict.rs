@@ -135,8 +135,11 @@ fn verdict(
     env_kind: EnvKind,
     now: DateTime<Utc>,
 ) -> Verdict {
-    // The lane the sampler and the worker count this request's rows in.
-    let lane = Lane::of(crate::pg_writer::env_kind(env_kind));
+    let lane = if env_kind == EnvKind::Production {
+        Lane::Main
+    } else {
+        Lane::Side
+    };
     let (durability, key_share_full, open) = match observation {
         Observation::Fresh { snapshot, age_ms } => (
             if snapshot.global.mode == Mode::Degraded {

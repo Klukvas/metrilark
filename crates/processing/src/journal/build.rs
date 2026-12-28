@@ -85,7 +85,7 @@ where
             }
             MappedOrQuarantine::Quarantined(row) => batch.quarantine.push(*row),
         }
-        let lane = OrgBytesDelta::lane_for(event.env_kind);
+        let lane = OrgBytesDelta::lane_for(event.env_kind, event.bill_class);
         *bytes.entry((event.organization_id, lane)).or_default() += i64::from(event.record_bytes);
         min_at = Some(match min_at {
             None => event.accepted_at,

@@ -347,7 +347,7 @@ fn record_insert(record: &JournalRecord) -> Result<RecordInsert, WriteError> {
     })
 }
 
-pub(crate) fn env_kind(kind: crate::journal::EnvKind) -> i16 {
+fn env_kind(kind: crate::journal::EnvKind) -> i16 {
     match kind {
         crate::journal::EnvKind::Production => 1,
         crate::journal::EnvKind::Staging => 2,

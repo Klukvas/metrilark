@@ -1,15 +1,25 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { useSession } from "@/lib/queries";
 import { SessionWatcher } from "@/lib/session/session-watcher";
 
+/** The plain column `/` shows while it is not yet known where to send the person. */
+export function HomeFrame({ children }: { readonly children: ReactNode }) {
+  return (
+    <main className="mx-auto flex max-w-xl flex-col gap-4 p-6">
+      <h1 className="text-2xl font-semibold">Metrilark</h1>
+      {children}
+    </main>
+  );
+}
+
 /**
- * `/` sends the user to the first organization they belong to. A missing
- * session is handled by the session watcher (401 → login).
+ * `/` sends a signed-in user to the first organization they belong to. A
+ * session that ends meanwhile is handled by the session watcher (401 → login).
  */
 export function HomeRedirect() {
   const router = useRouter();
@@ -26,14 +36,13 @@ export function HomeRedirect() {
   }, [firstOrganization, session.data, router]);
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-6">
+    <HomeFrame>
       <SessionWatcher />
-      <h1 className="text-2xl font-semibold">Metrilark</h1>
       {session.isPending || firstOrganization !== undefined ? <LoadingBlock label="Открываем организацию" /> : null}
       {session.isError ? <ErrorBlock context="general" error={session.error} onRetry={() => void session.refetch()} /> : null}
       {session.data !== undefined && firstOrganization === undefined ? (
         <a href="/organizations/new" className="min-h-11 text-sm underline">Создать первую организацию</a>
       ) : null}
-    </main>
+    </HomeFrame>
   );
 }

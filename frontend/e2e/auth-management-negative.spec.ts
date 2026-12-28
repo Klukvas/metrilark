@@ -29,7 +29,7 @@ test("503 honors Retry-After and requires an explicit retry", async ({ page }) =
   await page.getByLabel("Email", { exact: true }).fill("retry@example.com");
   const submit = page.getByRole("button", { name: "Зарегистрироваться", exact: true });
   await submit.click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText(/временно недоступен/);
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(/временно недоступен/);
   await expect(submit).toBeDisabled();
   expect(await attempts(page, "POST /auth/register")).toBe(1);
   await expect(submit).toBeEnabled();

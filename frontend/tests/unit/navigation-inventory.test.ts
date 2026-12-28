@@ -141,7 +141,7 @@ describe("navigation inventory", () => {
   });
 
   it("keeps the visible password recovery link pointed at the recovery request page", () => {
-    const file = path.join(sourceDir, "components/auth/ui.tsx");
+    const file = path.join(sourceDir, "components/auth/forms.tsx");
     const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const link = descendants(source).find((node) => ts.isJsxElement(node)
       && node.children.some((child) => ts.isJsxText(child) && child.text.trim() === "Восстановить пароль"));
@@ -182,7 +182,7 @@ describe("navigation inventory", () => {
 
   it("detects regressions injected into the current production link sources in memory", () => {
     for (const [filename, before, after] of [
-      ["components/auth/ui.tsx", 'href="/recovery"', 'href="/recovrey"'],
+      ["components/auth/forms.tsx", 'href="/recovery"', 'href="/recovrey"'],
       ["components/shell/org-switcher.tsx", "/projects`", "/bogus`"],
       ["components/shell/sidebar-nav.tsx", "${base}/overview", "${base}/bogus"],
       ["components/shell/sidebar-nav.tsx", "${base}/funnels`,", "${base}/funels`,"],

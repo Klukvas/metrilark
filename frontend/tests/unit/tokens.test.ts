@@ -42,6 +42,12 @@ function paletteOf(block: string): Palette {
 const light = paletteOf(blockAfter(":root {"));
 const dark = paletteOf(blockAfter(".dark {"));
 const systemDark = paletteOf(blockAfter(":root:not(.light) {"));
+/** The signed-out pages: what they do not override keeps the shared value. */
+const publicLightOverrides = paletteOf(blockAfter(":root:has(.public-surface) {"));
+const publicDarkOverrides = paletteOf(blockAfter(".dark:has(.public-surface) {"));
+const publicSystemDarkOverrides = paletteOf(blockAfter(":root:not(.light):has(.public-surface) {"));
+const publicLight: Palette = { ...light, ...publicLightOverrides };
+const publicDark: Palette = { ...dark, ...publicDarkOverrides };
 
 function channel(value: number): number {
   const srgb = value / 255;
@@ -60,6 +66,11 @@ export function contrast(foreground: string, background: string): number {
     (a, b) => b - a,
   );
   return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05);
+}
+
+/** More red than blue: cream, beige, brown, peach. */
+function isWarm(hex: string): boolean {
+  return Number.parseInt(hex.slice(1, 3), 16) > Number.parseInt(hex.slice(5, 7), 16);
 }
 
 const BACKGROUNDS = ["canvas", "surface", "surface-raised"] as const;
@@ -105,6 +116,8 @@ const PAIRS: readonly Pair[] = [
 describe.each([
   ["light", light],
   ["dark", dark],
+  ["public light", publicLight],
+  ["public dark", publicDark],
 ])("%s theme", (_name, palette) => {
   it.each(
     PAIRS.map(
@@ -118,6 +131,34 @@ describe.each([
     expect(contrast(foreground ?? "", background ?? "")).toBeGreaterThanOrEqual(
       pair.minimum,
     );
+  });
+});
+
+describe("public token sets", () => {
+  it.each([["light", publicLight], ["dark", publicDark]])("%s: links in the primary colour are readable", (_name, palette) => {
+    for (const background of BACKGROUNDS) {
+      expect(contrast(palette.primary ?? "", palette[background] ?? ""), background).toBeGreaterThanOrEqual(TEXT);
+    }
+  });
+
+  it("override the same known tokens in every theme", () => {
+    expect(Object.keys(publicDarkOverrides).sort()).toEqual(Object.keys(publicLightOverrides).sort());
+    expect(Object.keys(light)).toEqual(expect.arrayContaining(Object.keys(publicLightOverrides)));
+    expect(publicSystemDarkOverrides).toEqual(publicDarkOverrides);
+  });
+
+  it.each([["light", publicLight], ["dark", publicDark]])("%s: every colour but the states and the other series is white, grey or blue", (_name, palette) => {
+    const shared = /^(positive|warning|danger|on-danger|chart-[2-6])/u;
+    const tokens = Object.keys(palette).filter((token) => !shared.test(token));
+    expect(tokens).toEqual(expect.arrayContaining(["canvas", "border", "text-secondary", "primary", "focus", "chart-1"]));
+    for (const token of tokens) expect(isWarm(palette[token] ?? ""), `--${token}: ${palette[token] ?? ""}`).toBe(false);
+  });
+
+  it("the check above tells the cabinet's cream from the public greys", () => {
+    for (const token of ["canvas", "surface-raised", "text-secondary", "border", "control-border", "primary"]) {
+      expect(isWarm(light[token] ?? ""), token).toBe(true);
+      expect(isWarm(dark[token] ?? ""), token).toBe(true);
+    }
   });
 });
 

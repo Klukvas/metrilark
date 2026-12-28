@@ -8,33 +8,44 @@ import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react
 import type { useAction } from "@/lib/actions/use-action";
 import { waitText } from "@/lib/actions/wait-text";
 import { ApiError } from "@/lib/api/errors";
-import { primaryButtonClass } from "@/components/controls";
+import { publicPrimaryButtonClass } from "@/components/controls";
 
-export const authButton = primaryButtonClass;
-export const authPanel = "flex flex-col gap-4 rounded-card border border-border bg-surface p-5";
+export const authButton = `${publicPrimaryButtonClass} min-h-12 w-full px-4`;
+export const authPanel = "flex flex-col gap-5";
+export const authLink = "-mb-3 -mt-3 inline-flex min-h-11 items-center self-center text-sm font-semibold text-primary underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-60";
 
+const ACCOUNT_LINKS = [
+  { href: "/login", label: "Вход" },
+  { href: "/register", label: "Регистрация" },
+  { href: "/recovery", label: "Восстановить пароль" },
+] as const;
+
+/** A signed-out page of its own (the letter links lead here): one centred card in the public palette. */
 export function AuthFrame({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   const pathname = usePathname();
-  return <main id="content" className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(2.5rem,env(safe-area-inset-top))] md:py-16">
-    <Link prefetch={false} href="/" className="text-sm font-semibold text-text-secondary">Metrilark</Link>
-    <h1 className="text-2xl font-semibold">{title}</h1>
-    {children}
-    <nav aria-label="Доступ к аккаунту" className="flex flex-wrap gap-4 text-sm text-text-secondary">
-      {pathname !== "/login" && <Link prefetch={false} href="/login" className="underline underline-offset-4">Вход</Link>}
-      {pathname !== "/register" && <Link prefetch={false} href="/register" className="underline underline-offset-4">Регистрация</Link>}
-      {pathname !== "/recovery" && <Link prefetch={false} href="/recovery" className="underline underline-offset-4">Восстановить пароль</Link>}
-    </nav>
-  </main>;
+  return <div className="public-surface min-h-dvh bg-canvas text-text-primary">
+    <main id="content" className="mx-auto flex min-h-dvh w-full max-w-[29.5rem] flex-col justify-center gap-3 pb-[max(2.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(2.5rem,env(safe-area-inset-top))]">
+      <Link prefetch={false} href="/" className="inline-flex min-h-11 items-center self-start text-lg font-bold">Metrilark</Link>
+      <div className="flex flex-col gap-5 rounded-card border border-border bg-surface p-5 sm:p-8">
+        <h1 className="text-2xl font-bold">{title}</h1>
+        {children}
+      </div>
+      <nav aria-label="Доступ к аккаунту" className="flex flex-wrap gap-x-5 text-sm">
+        {ACCOUNT_LINKS.filter(({ href }) => href !== pathname).map(({ href, label }) => <Link key={href} prefetch={false} href={href} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">{label}</Link>)}
+      </nav>
+    </main>
+  </div>;
 }
 
 /** `hint` sits under the field and is read with it (`aria-describedby`), so it is heard where the user types, not before the form. */
-const authInputClass = "min-h-11 w-full min-w-0 rounded-control border border-control-border bg-surface px-3 py-2 text-sm disabled:opacity-50";
+/** The account page uses the same field at the cabinet's compact size; only the public pages enlarge it. */
+const authInputClass = "min-h-11 w-full min-w-0 rounded-control border border-control-border bg-surface px-3 py-2 text-sm disabled:opacity-50 in-[.public-surface]:min-h-12 in-[.public-surface]:pl-3.5 in-[.public-surface]:text-base in-[.public-surface]:aria-invalid:border-danger";
 
 /** The eye of a password field: a button in the field's own box, never a submit; its state is `aria-pressed`. */
 /** The name stays «Показать пароль: <поле>» and only `aria-pressed` changes, so a reader never hears a name and a state that disagree. */
 function ShowPasswordToggle({ label, isShown, onToggle }: { readonly label: string; readonly isShown: boolean; readonly onToggle: () => void }) {
   return <button type="button" aria-label={`Показать пароль: ${label}`} aria-pressed={isShown} onClick={onToggle}
-    className={`absolute inset-y-0 right-0 min-w-11 rounded-r-control border-l px-3 text-sm ${isShown ? "border-selected-indicator bg-selected font-semibold text-on-selected" : "border-control-border text-text-secondary hover:bg-surface-raised"}`}>
+    className={`absolute inset-y-0 right-0 min-w-11 rounded-r-control border-l px-3 text-sm in-[.public-surface]:px-3.5 ${isShown ? "border-selected-indicator bg-selected font-semibold text-on-selected" : "border-control-border text-text-secondary hover:bg-surface-raised"}`}>
     {isShown ? "Скрыть" : "Показать"}
   </button>;
 }

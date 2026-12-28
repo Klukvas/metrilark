@@ -108,6 +108,66 @@
   }
 }
 
+/*
+ * The signed-out pages (start page, sign-in dialog, letter pages) are white and
+ * blue; the cabinet keeps its own colours. The page marks itself with
+ * `.public-surface`, and the overrides sit on the root element, so the strip
+ * behind an overscroll and dialogs in the top layer take them too. Tokens not
+ * listed here keep the shared values. tests/unit/tokens.test.ts checks both sets.
+ */
+:root:has(.public-surface) {
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --surface-raised: #f3f5f8;
+  --text-primary: #15181d;
+  --text-secondary: #5a6270;
+  --border: #e3e6eb;
+  --control-border: #848c9a;
+  --primary: #1f5fd6;
+  --on-primary: #ffffff;
+  --selected: #e5eefc;
+  --on-selected: #1a4dad;
+  --selected-indicator: #1a4dad;
+  --focus: #1f5fd6;
+  --chart-1: #1f5fd6;
+}
+
+.dark:has(.public-surface) {
+  --canvas: #111318;
+  --surface: #1a1d23;
+  --surface-raised: #242831;
+  --text-primary: #f1f3f6;
+  --text-secondary: #aab1bd;
+  --border: #2c323a;
+  --control-border: #7b8494;
+  --primary: #8ab4f8;
+  --on-primary: #111318;
+  --selected: #223350;
+  --on-selected: #d6e4fd;
+  --selected-indicator: #d6e4fd;
+  --focus: #8ab4f8;
+  --chart-1: #8ab4f8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):has(.public-surface) {
+    --canvas: #111318;
+    --surface: #1a1d23;
+    --surface-raised: #242831;
+    --text-primary: #f1f3f6;
+    --text-secondary: #aab1bd;
+    --border: #2c323a;
+    --control-border: #7b8494;
+    --primary: #8ab4f8;
+    --on-primary: #111318;
+    --selected: #223350;
+    --on-selected: #d6e4fd;
+    --selected-indicator: #d6e4fd;
+    --focus: #8ab4f8;
+    --chart-1: #8ab4f8;
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-manrope-latin), var(--font-manrope-cyrillic), ui-sans-serif, system-ui, sans-serif;
   --color-canvas: var(--canvas);
@@ -233,6 +293,19 @@
   .skeleton-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portfolio-table td:nth-child(2) { grid-column: 1 / -1; }
 }
+.auth-dialog { box-shadow: 0 1rem 3rem rgb(17 19 24 / 0.24); }
+.auth-dialog[open], .auth-dialog[open]::backdrop { animation: auth-dialog-reveal 120ms ease-out; }
+.auth-dialog::backdrop { background-color: rgb(17 19 24 / 0.45); }
+.dark .auth-dialog::backdrop { background-color: rgb(0 0 0 / 0.64); }
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .auth-dialog::backdrop { background-color: rgb(0 0 0 / 0.64); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-dialog[open]::backdrop { animation: none; }
+}
+@keyframes auth-dialog-reveal { from { opacity: 0; } }
+/* The page behind the open dialog does not scroll. */
+:root:has(.auth-dialog[open]) { overflow: hidden; }
 .portfolio-table { table-layout: fixed; }
 .portfolio-table thead th:nth-child(2) { width: 20%; }
 .report-skeleton { visibility: hidden; animation: skeleton-reveal 0s 200ms forwards; }

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EmailChangeForm } from "@/components/account/profile-forms";
-import { EmailRequestForm, LoginForm } from "@/components/auth/forms";
+import { LoginForm, RecoveryForm, RegisterForm, useEmailRequest } from "@/components/auth/forms";
 import { TeamInvitations } from "@/components/management/team-invitations";
 import { StepUpProvider } from "@/lib/actions/step-up";
 import { createApiClient } from "@/lib/api/client";
@@ -22,10 +22,15 @@ const invitation: components["schemas"]["Invitation"] = {
   created_at: "2026-11-14T00:00:00Z", expires_at: "2026-11-21T00:00:00Z", delivery: "queued",
 };
 const invitations: components["schemas"]["InvitationList"] = { items: [] };
+/** The dialog owns the request in the app; here the form stands alone. */
+function Registration() {
+  return <RegisterForm request={useEmailRequest("register")} sentTitleId="sent" />;
+}
+
 const forms = [
   { name: "login", element: <LoginForm />, label: "Email", button: "Войти", path: "/auth/login", autoComplete: "username" },
-  { name: "registration", element: <EmailRequestForm kind="register" />, label: "Email", button: "Зарегистрироваться", path: "/auth/register", autoComplete: "email" },
-  { name: "recovery", element: <EmailRequestForm kind="recovery" />, label: "Email", button: "Восстановить доступ", path: "/auth/recovery", autoComplete: "email" },
+  { name: "registration", element: <Registration />, label: "Email", button: "Зарегистрироваться", path: "/auth/register", autoComplete: "email" },
+  { name: "recovery", element: <RecoveryForm />, label: "Email", button: "Восстановить доступ", path: "/auth/recovery", autoComplete: "email" },
   { name: "email change", element: <EmailChangeForm user={{ ...mockSession.user, email_change_pending: false }} onChanged={() => Promise.resolve()} />, label: "Новый email", button: "Отправить письмо подтверждения", path: "/me/email", autoComplete: "email" },
   { name: "team invitation", element: <TeamInvitations organizationId={organizationId} />, label: "Email приглашения", button: "Отправить приглашение", path: `/v1/orgs/${organizationId}/invitations`, autoComplete: "email" },
 ] as const;

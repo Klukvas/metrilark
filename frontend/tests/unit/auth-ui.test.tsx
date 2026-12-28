@@ -20,6 +20,11 @@ vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 afterEach(cleanup);
 
 describe("public navigation", () => {
+  it("takes the public palette", () => {
+    render(<AuthFrame title="Доступ"><p>Содержимое</p></AuthFrame>);
+    expect(screen.getByRole("main").closest(".public-surface")).not.toBeNull();
+  });
+
   it.each(["/login", "/register", "/recovery", "/recover", "/invite", "/confirm-email", "/confirm-email-change"])("has no link to the current %s page", (pathname) => {
     navigation.pathname = pathname;
     render(<AuthFrame title="Доступ"><p>Содержимое</p></AuthFrame>);

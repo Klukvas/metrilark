@@ -10,6 +10,7 @@ mod ingest;
 mod journal;
 mod ledger_archive;
 mod lifecycle_copy;
+mod sentry;
 mod worker;
 
 use crate::deploy::DeployEnv;
@@ -25,6 +26,7 @@ pub use journal::{
 };
 pub use ledger_archive::{LedgerArchiveLockMode, LedgerArchiveSettings};
 pub use lifecycle_copy::LifecycleCopySettings;
+pub use sentry::SentrySettings;
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -125,6 +127,9 @@ pub struct Settings {
     /// Payment providers (4-04); API-only, empty by default.
     #[serde(default)]
     pub billing: BillingSettings,
+    /// Error reports of the services (ADR-0012); `off` by default.
+    #[serde(default)]
+    pub sentry: SentrySettings,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -284,6 +289,7 @@ impl Settings {
         }
         self.processing.validate(&mut errors);
         self.billing.validate(&mut errors);
+        self.sentry.validate(&mut errors);
         if self.log.format == LogFormat::Pretty && !crate::deploy::is_disposable(self.env) {
             // Pretty output has no field allowlist (telemetry::redact), so it
             // needs an explicit development or test environment.

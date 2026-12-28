@@ -16,10 +16,10 @@ use metrilark_core::health::{Probe, Readiness};
 #[cfg(test)]
 use metrilark_core::secret::SecretError;
 use metrilark_core::shutdown::Shutdown;
-use metrilark_core::telemetry::TelemetryError;
 use metrilark_core::telemetry::error::SafeLogError;
 #[cfg(test)]
 use metrilark_core::telemetry::error::{SchemaField, SchemaSegment};
+use metrilark_core::telemetry::{ErrorReporter, FlushOnDrop, TelemetryError};
 
 use crate::metrics::{install_recorder, with_http_metrics};
 use crate::{bind, ops_router_with_drain, with_request_tracing};
@@ -125,8 +125,9 @@ pub fn run<C: Into<CheckedComponents>>(spec: Spec<C>) -> ExitCode {
 
 /// The whole `main` of a binary.
 pub async fn main<C: Into<CheckedComponents>>(spec: Spec<C>) -> ExitCode {
-    let settings = match bootstrap(spec.name, spec.version) {
-        Ok(settings) => settings,
+    // `_flush` lives to the end of `main`, a panic's unwinding included.
+    let (settings, _flush) = match bootstrap(spec.name, spec.version) {
+        Ok(started) => started,
         Err(code) => return code,
     };
     let components = match (spec.build)(&settings) {
@@ -300,6 +301,8 @@ fn configuration_diagnostic_codes(error: &ConfigError) -> Vec<&'static str> {
         "billing.providers",
         "billing.fake.url",
         "billing.fake.page_url",
+        "sentry.dsn",
+        "sentry.release",
     ];
     match error {
         ConfigError::Load(_) => vec!["configuration_load_failed"],
@@ -324,7 +327,10 @@ fn configuration_diagnostic_codes(error: &ConfigError) -> Vec<&'static str> {
 ///
 /// Logging is not set up yet when configuration fails, so the error goes to
 /// stderr as plain text. It names keys, never secret values.
-fn bootstrap(name: &'static str, version: &'static str) -> Result<Settings, ExitCode> {
+fn bootstrap(
+    name: &'static str,
+    version: &'static str,
+) -> Result<(Settings, Option<FlushOnDrop>), ExitCode> {
     metrilark_core::telemetry::install_panic_hook();
     let settings = Settings::load().map_err(|error| {
         for code in configuration_diagnostic_codes(&error) {
@@ -340,17 +346,21 @@ fn bootstrap(name: &'static str, version: &'static str) -> Result<Settings, Exit
         .billing
         .check_fake_build(settings.env)
         .map_err(|error| bootstrap_diagnostic(name, "fake-providers", error.code()))?;
-    metrilark_core::telemetry::init(settings.log.format).map_err(|error| match error {
-        TelemetryError::InvalidFilter(_) => {
-            bootstrap_diagnostic(name, "RUST_LOG", "invalid_log_filter")
-        }
-        TelemetryError::Init(_) => {
-            bootstrap_diagnostic(name, "logging", "log_subscriber_init_failed")
-        }
-    })?;
+    let reporter = ErrorReporter::from_settings(&settings, name, version);
+    let flush = reporter.clone().map(ErrorReporter::flush_on_drop);
+    metrilark_core::telemetry::init_with_reporter(settings.log.format, reporter).map_err(
+        |error| match error {
+            TelemetryError::InvalidFilter(_) => {
+                bootstrap_diagnostic(name, "RUST_LOG", "invalid_log_filter")
+            }
+            TelemetryError::Init(_) => {
+                bootstrap_diagnostic(name, "logging", "log_subscriber_init_failed")
+            }
+        },
+    )?;
     tracing::info!(service = name, version, "configuration loaded");
     metrilark_core::deploy::announce_build();
-    Ok(settings)
+    Ok((settings, flush))
 }
 
 /// What one process serves.

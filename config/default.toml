@@ -246,3 +246,10 @@ path_style = true
 providers = []
 [billing.fake]
 url = ""
+
+# Error reports to Sentry (ADR-0012). `off`: no client, no thread, no network.
+# Otherwise the https DSN of the project (EU region).
+[sentry]
+dsn = "off"
+# Release name shown in Sentry; empty: `metrilark@<package version>`.
+release = ""

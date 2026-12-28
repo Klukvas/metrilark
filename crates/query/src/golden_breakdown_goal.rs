@@ -26,7 +26,7 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 /// Raw events of one environment by analytic date.
-fn raw_days(golden: &Value, environment: &str) -> BTreeMap<NaiveDate, Vec<RawEvent>> {
+pub(crate) fn raw_days(golden: &Value, environment: &str) -> BTreeMap<NaiveDate, Vec<RawEvent>> {
     let tz_name = golden["project"]["timezone"].as_str().expect("timezone");
     let tz: Tz = tz_name.parse().expect("project timezone");
     let mut days: BTreeMap<NaiveDate, Vec<RawEvent>> = BTreeMap::new();
@@ -138,7 +138,7 @@ fn produce(golden: &Value, report: &Value) -> Value {
 }
 
 /// Every breakdown with `goal_id` and without `filter` of a fixture.
-fn assert_breakdowns_with_goal(file: &str, golden: &Value) -> usize {
+pub(crate) fn assert_breakdowns_with_goal(file: &str, golden: &Value) -> usize {
     let cases: Vec<&Value> = reports(golden, "getBreakdownReport")
         .into_iter()
         .filter(|r| r["request"]["query"].get("goal_id").is_some())

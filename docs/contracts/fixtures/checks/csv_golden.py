@@ -11,7 +11,7 @@ code, against docs/contracts/README.md «Состав архива экспор�
   null an empty field; a null value only with a reason, a reason only with a null;
 * the file set and order the datasets of meta.csv select; meta keys in their order;
 * series — every day of the period, eight metrics a day in dictionary order;
-* breakdowns — five metrics a row, at most 1000 named rows, `(other)` last with an empty
+* breakdowns — five metrics a row and `time_on_page` in the rows of `path`, at most 1000 named rows, `(other)` last with an empty
   value; the counters (`pageviews`, `events`) of the rows and `(other)` sum to overview.csv,
   i.e. `(other)` = total − top.
 """
@@ -33,6 +33,7 @@ METRIC_COLUMNS = ("metric", "unit", "value", "numerator", "denominator", "estima
 EXPORT_METRICS = ("visitors", "visits", "pageviews", "events", "server_events", "views_per_visit",
                   "bounce_rate", "visit_duration")
 BREAKDOWN_METRICS = ("visitors", "visits", "pageviews", "events", "bounce_rate")
+PATH_METRICS = BREAKDOWN_METRICS + ("time_on_page",)
 GOAL_METRICS = ("goal_events", "conversion_rate")
 COUNTERS = ("pageviews", "events")
 BUILTIN_DIMENSIONS = ("path", "name", "referrer_host", "referrer_source", "utm_source", "utm_medium",
@@ -245,7 +246,8 @@ def check_case(where: str, files: dict[str, bytes]) -> int:
     totals = check_overview(f"{where}/overview.csv", parsed.get("overview.csv"))
     check_series(f"{where}/timeseries_day.csv", parsed.get("timeseries_day.csv"), start, stop)
     for name in (n for n in names if n.startswith("breakdown_")):
-        check_breakdown(f"{where}/{name}", parsed.get(name), totals)
+        metrics = PATH_METRICS if name == "breakdown_path.csv" else BREAKDOWN_METRICS
+        check_breakdown(f"{where}/{name}", parsed.get(name), totals, metrics)
     if parsed.get("goals.csv"):
         metric_groups(f"{where}/goals.csv", parsed["goals.csv"], 3, GOAL_METRICS)
     return len(files)
@@ -269,10 +271,11 @@ def check_series(where: str, rows: list[list[Field]] | None, start: date, stop: 
         fail(where, f"dates {[g['lead'][0] for g in groups]} do not cover {days[0]}…{days[-1]}")
 
 
-def check_breakdown(where: str, rows: list[list[Field]] | None, totals: dict[str, float] | None) -> None:
+def check_breakdown(where: str, rows: list[list[Field]] | None, totals: dict[str, float] | None,
+                    metrics: tuple[str, ...]) -> None:
     if rows is None:
         return
-    groups = metric_groups(where, rows, 2, BREAKDOWN_METRICS)
+    groups = metric_groups(where, rows, 2, metrics)
     others = [g for g in groups if g["lead"][1] == "true"]
     named = [g for g in groups if g["lead"][1] == "false"]
     if len(others) > 1 or (others and groups[-1] is not others[0]):

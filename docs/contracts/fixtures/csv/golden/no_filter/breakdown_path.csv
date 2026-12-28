@@ -4,13 +4,16 @@
 ,false,"pageviews","count",0,,,false,
 ,false,"events","count",2,,,false,
 ,false,"bounce_rate","fraction",0.0,0,1,true,
+,false,"time_on_page","seconds",,0,0,true,"no_denominator"
 "/Done",false,"visitors","visitor_days",1,,,true,
 "/Done",false,"visits","count",1,,,true,
 "/Done",false,"pageviews","count",2,,,false,
 "/Done",false,"events","count",0,,,false,
 "/Done",false,"bounce_rate","fraction",0.0,0,1,true,
+"/Done",false,"time_on_page","seconds",,0,0,true,"no_denominator"
 "/done",false,"visitors","visitor_days",1,,,true,
 "/done",false,"visits","count",1,,,true,
 "/done",false,"pageviews","count",1,,,false,
 "/done",false,"events","count",0,,,false,
 "/done",false,"bounce_rate","fraction",1.0,1,1,true,
+"/done",false,"time_on_page","seconds",,0,0,true,"no_denominator"

@@ -9,7 +9,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from fractions import Fraction
 
-from .refbreakdown import population, rank
 from .reffilter import predicate
 from .refmodel import Event
 from .refreport import CaseModel, Numbers, Window
@@ -47,16 +46,3 @@ def total(model: CaseModel, query: dict, now) -> dict:
                              numbers(model, query, previous) if previous else None, comparison is not None,
                              bool(comparison and comparison.get("_incomplete"))),
             **comparison_data(model, query, now)}
-
-
-def by_path(model: CaseModel, query: dict, now, limit: int) -> dict:
-    """Rows of the `path` breakdown of the current period, in its order, and `other`."""
-    window = model.current(query, now)
-    value_of, survives, counts, folded, _ = population(model, query, window, "path")
-    values = rank(counts)
-    top = values[:limit]
-    in_top = lambda event: survives(event) and value_of(event) in top
-    row = lambda value: numbers(model, query, window, lambda event: in_top(event) and value_of(event) == value)
-    other = numbers(model, query, window, lambda event: not in_top(event)) if len(values) > limit or folded else None
-    return {"limit": limit, "rows": [{"value": value, "metric": metric(KEY, row(value))} for value in top],
-            "other": metric(KEY, other) if other else None}

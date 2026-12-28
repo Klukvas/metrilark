@@ -10,7 +10,7 @@
   "cases": [
     {
       "id": "bd-path-truncated",
-      "title": "Разбивка по пути (измерение события), top-3: в (other) счётчики визита и visitor-дня null с not_available_for_other, события точны; строка с low_sample",
+      "title": "Разбивка по пути (измерение события), top-3: в (other) счётчики визита и visitor-дня null с not_available_for_other, события точны; строка с low_sample; time_on_page только у path, без отчётов — null",
       "operation": "getBreakdownReport",
       "status": 200,
       "request": {
@@ -90,6 +90,16 @@
                     "estimate": true,
                     "low_sample": false,
                     "suppressed": false
+                  },
+                  {
+                    "key": "time_on_page",
+                    "unit": "seconds",
+                    "value": 72.0017,
+                    "numerator": 85250,
+                    "denominator": 1184,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
                   }
                 ]
               },
@@ -131,6 +141,16 @@
                     "value": 0.3727,
                     "numerator": 120,
                     "denominator": 322,
+                    "estimate": true,
+                    "low_sample": false,
+                    "suppressed": false
+                  },
+                  {
+                    "key": "time_on_page",
+                    "unit": "seconds",
+                    "value": 124.9668,
+                    "numerator": 41364,
+                    "denominator": 331,
                     "estimate": true,
                     "low_sample": false,
                     "suppressed": false
@@ -178,6 +198,17 @@
                     "estimate": true,
                     "low_sample": true,
                     "suppressed": false
+                  },
+                  {
+                    "key": "time_on_page",
+                    "unit": "seconds",
+                    "value": null,
+                    "reason": "no_denominator",
+                    "numerator": 0,
+                    "denominator": 0,
+                    "estimate": true,
+                    "low_sample": true,
+                    "suppressed": false
                   }
                 ]
               }
@@ -222,6 +253,16 @@
                   "value": null,
                   "reason": "not_available_for_other",
                   "estimate": true,
+                  "suppressed": false
+                },
+                {
+                  "key": "time_on_page",
+                  "unit": "seconds",
+                  "value": 95.3333,
+                  "numerator": 96096,
+                  "denominator": 1008,
+                  "estimate": true,
+                  "low_sample": false,
                   "suppressed": false
                 }
               ]

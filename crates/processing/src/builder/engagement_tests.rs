@@ -21,7 +21,7 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
-const CASES: usize = 13;
+const CASES: usize = 14;
 const SOURCE: SourceCursor = SourceCursor {
     epoch: 1,
     txid: 9,
@@ -413,7 +413,7 @@ fn engagement_cases_give_the_expected_time_on_page() {
             entries += 1;
         }
     }
-    assert_eq!((entries, from_days), (21, 16));
+    assert_eq!((entries, from_days), (22, 17));
 }
 
 /// ADR-0011: with signals in raw, everything the builder writes is what it
@@ -448,7 +448,7 @@ fn signals_change_nothing_but_the_engagement_columns() {
             days_with_signals += 1;
         }
     }
-    assert_eq!(days_with_signals, 13);
+    assert_eq!(days_with_signals, 15);
 }
 
 fn case(name: &str) -> Value {

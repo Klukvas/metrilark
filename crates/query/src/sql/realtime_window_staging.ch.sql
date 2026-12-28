@@ -45,7 +45,9 @@ SELECT
   CAST(map() AS Map(LowCardinality(String), UInt16)) AS redacted_keys,
   CAST([] AS Array(LowCardinality(String))) AS removed_keys,
   has_business_key,
-  bill_class
+  bill_class,
+  arrayStringConcat(CAST([] AS Array(String))) AS pageview_id,
+  toUInt32(0) AS engaged_ms
 FROM events_raw_staging FINAL
 WHERE project_id = {project:UUID}
   AND environment_id = {environment:UUID}

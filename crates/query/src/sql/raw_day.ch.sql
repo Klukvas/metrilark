@@ -42,7 +42,9 @@ SELECT
   redacted_keys,
   removed_keys,
   has_business_key,
-  bill_class
+  bill_class,
+  pageview_id,
+  engaged_ms
 FROM events_raw FINAL
 WHERE project_id = {project:UUID}
   AND environment_id = {environment:UUID}

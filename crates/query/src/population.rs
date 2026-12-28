@@ -53,6 +53,8 @@ pub fn dim_totals(cell: &PopulationCell) -> DimTotals {
         bounces: cell.bounces,
         duration_us: cell.duration_us,
         visitor_days: cell.visitors,
+        engaged_ms: cell.engagement.ms,
+        engaged_pageviews: cell.engagement.pageviews,
         rank_only_events: cell.server_events,
     }
 }

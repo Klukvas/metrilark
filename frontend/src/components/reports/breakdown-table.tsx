@@ -125,16 +125,17 @@ export function BreakdownTable({ breakdown, compare, onFilter, compact = false, 
   const metricKeys = compact ? compactMetricKeys(breakdown, allKeys) : allKeys;
   const label = dimensionLabel(breakdown.dimension);
   const hintId = useId();
+  const timeNoteId = useId();
   return <div className="flex min-w-0 flex-col gap-3">
     {onFilter === undefined ? null : <p id={hintId} className="text-xs text-text-secondary">Нажмите на значение, чтобы отфильтровать по нему отчёт.</p>}
     <Notes breakdown={breakdown} />
-    {metricKeys.includes("time_on_page") ? <p className="text-xs text-text-secondary">{TIME_ON_PAGE_NOTE}</p> : null}
+    {metricKeys.includes("time_on_page") ? <p id={timeNoteId} className="text-xs text-text-secondary">{TIME_ON_PAGE_NOTE}</p> : null}
     <div role="region" aria-label={`Таблица: ${label}`} tabIndex={0} className="max-w-full overflow-x-auto">
       <table className="tabular w-full text-sm">
         <caption className="sr-only">{label}</caption>
         <thead><tr className="text-left text-xs text-text-secondary">
           <th scope="col" className="py-2 pr-4">{label}</th>
-          {metricKeys.map((key) => <th key={key} scope="col" className="py-2 pl-4 text-right">{METRIC_LABELS[key]}</th>)}
+          {metricKeys.map((key) => <th key={key} scope="col" aria-describedby={key === "time_on_page" ? timeNoteId : undefined} className="py-2 pl-4 text-right">{METRIC_LABELS[key]}</th>)}
           {extraColumns.map((column) => <th key={column.key} scope="col" className="py-2 pl-4 text-left">{column.header}</th>)}
         </tr></thead>
         <tbody>{rows.map((row) => {

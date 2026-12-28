@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BreakdownTable, NOT_SET_LABEL, OTHER_ROW_LABEL } from "@/components/reports/breakdown-table";
+import { LOW_SAMPLE_NOTE } from "@/components/reports/metric";
 import type { Metric, Report, Schemas } from "@/lib/reports/types";
 
 import { HOSTILE_MARKUP_SELECTOR, HOSTILE_STRINGS } from "../../e2e-shared/hostile-strings";
@@ -146,6 +147,31 @@ describe("BreakdownTable: time on page", () => {
     compared.unmount();
     render(<BreakdownTable compare breakdown={pagesWith(timeMetric({ value: null, reason: "no_denominator", denominator: 0, low_sample: true, previous: null, previous_reason: "no_denominator", change: null, change_reason: "no_value", change_kind: "relative" }))} />);
     expect(timeCell(screen.getByRole("table"), "/").textContent).toBe("—Нет данных для расчёта");
+  });
+
+  const noTimeBaseline = { previous: null, previous_reason: "no_denominator", previous_numerator: 0, previous_denominator: 0, change: null, change_reason: "no_baseline", change_kind: "relative", low_sample: true } as const;
+
+  it("a previous period without reports leaves the current value alone in its cell", () => {
+    render(<BreakdownTable compare breakdown={pagesWith(timeMetric({ ...noTimeBaseline, value: 72, numerator: 2880 }))} />);
+    expect(timeCell(screen.getByRole("table"), "/").textContent).toBe("1\u00a0мин\u00a012\u00a0с");
+  });
+
+  it("a small current sample is still marked when the previous period has no reports", () => {
+    render(<BreakdownTable compare breakdown={pagesWith(timeMetric({ ...noTimeBaseline, value: 72, numerator: 2088, denominator: 29 }))} />);
+    expect(timeCell(screen.getByRole("table"), "/").textContent).toBe(`1\u00a0мин\u00a012\u00a0с${LOW_SAMPLE_NOTE}`);
+  });
+
+  it("with both periods the change stays, and a small previous sample is marked", () => {
+    render(<BreakdownTable compare breakdown={pagesWith(timeMetric({ previous: 57.9, previous_numerator: 579, previous_denominator: 10, change: 0.25, change_kind: "relative", low_sample: true }))} />);
+    const cell = within(timeCell(screen.getByRole("table"), "/"));
+    expect(cell.getByText("+25 %")).toBeTruthy();
+    expect(cell.getByText(LOW_SAMPLE_NOTE)).toBeTruthy();
+  });
+
+  it("the column header is described by the note about time on page", () => {
+    renderTable(caseResult("bd-path-truncated"));
+    const described = screen.getByRole("columnheader", { name: TIME_COLUMN }).getAttribute("aria-describedby");
+    expect(document.getElementById(described ?? "")?.textContent).toMatch(/оценка: считается, пока вкладка видна/);
   });
 
   it("a data gap keeps its own words: it is not a page without reports", () => {

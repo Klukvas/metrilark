@@ -1,4 +1,4 @@
-import { durationLabel } from "@/lib/reports/duration-label";
+import { durationLabel, NO_DURATION_LABEL } from "@/lib/reports/duration-label";
 import type { Metric } from "@/lib/reports/types";
 
 export const METRIC_LABELS: Readonly<Record<Metric["key"], string>> = {
@@ -7,6 +7,7 @@ export const METRIC_LABELS: Readonly<Record<Metric["key"], string>> = {
 };
 /** A rate or average whose denominator is under 30 (metrics.md, «Формат значений»). */
 export const LOW_SAMPLE_NOTE = "Мало данных: меньше 30 в знаменателе";
+const LOW_SAMPLE_DENOMINATOR = 30;
 const REASONS: Readonly<Record<string, string>> = {
   data_unavailable: "Данные недоступны", no_baseline: "Нет базы для сравнения", incomplete_baseline: "Неполная база для сравнения",
   no_denominator: "Нет данных для расчёта", no_visitor_identity: "Нет идентификатора посетителя", timezone_differs_from_project: "Недоступно в другом часовом поясе",
@@ -40,15 +41,26 @@ export function valueLabel(value: number | null | undefined, unit = "count", rea
 function valueTexts(metric: Metric, value: number): { label: string; exact: string } {
   if (metric.key !== "time_on_page") return { label: valueLabel(value, metric.unit, metric.reason), exact: exactValue(value, metric.unit) };
   const label = durationLabel(value);
-  return { label, exact: Number.isInteger(value) ? label : exactValue(value, metric.unit) };
+  return { label, exact: Number.isInteger(value) || label === NO_DURATION_LABEL ? label : exactValue(value, metric.unit) };
 }
 /** No browser reported the time of this page: most often the site has the previous counter script. A dash, not a failure. */
 const hasNoTimeReports = (metric: Metric): boolean => metric.key === "time_on_page" && metric.value === null && metric.reason === "no_denominator";
-const showsChange = (metric: Metric, compare: boolean): boolean => compare && (metric.change !== undefined || metric.change_reason !== undefined);
-const showsPreviousReason = (metric: Metric, compare: boolean): boolean => compare && metric.previous === null && Boolean(metric.previous_reason);
+/**
+ * The previous period has no time report at all, as for every page until the new
+ * counter script has run for a whole period: the cell shows the current value
+ * alone, not three lines about a comparison that cannot exist yet (ADR-0011).
+ */
+const lacksTimeBaseline = (metric: Metric): boolean => metric.key === "time_on_page" && metric.previous_reason === "no_denominator";
+/** `low_sample` is also set by the previous denominator; without a time baseline only the current one counts. */
+const showsLowSample = (metric: Metric): boolean =>
+  Boolean(metric.low_sample) && (!lacksTimeBaseline(metric) || (metric.denominator ?? 0) < LOW_SAMPLE_DENOMINATOR);
+const showsChange = (metric: Metric, compare: boolean): boolean =>
+  compare && !lacksTimeBaseline(metric) && (metric.change !== undefined || metric.change_reason !== undefined);
+const showsPreviousReason = (metric: Metric, compare: boolean): boolean =>
+  compare && !lacksTimeBaseline(metric) && metric.previous === null && Boolean(metric.previous_reason);
 /** `MetricValue` writes a line under the number: the change, why the previous period is missing, or a small sample. */
 export const hasValueNotes = (metric: Metric | undefined, compare: boolean): boolean =>
-  metric !== undefined && !hasNoTimeReports(metric) && (showsChange(metric, compare) || showsPreviousReason(metric, compare) || Boolean(metric.low_sample));
+  metric !== undefined && !hasNoTimeReports(metric) && (showsChange(metric, compare) || showsPreviousReason(metric, compare) || showsLowSample(metric));
 export function MetricValue({ metric, compare = true }: { readonly metric: Metric | undefined; readonly compare?: boolean }) {
   if (metric === undefined) return <span className="text-text-secondary">Не задано</span>;
   if (hasNoTimeReports(metric)) return <span className="relative text-text-secondary"><span aria-hidden="true">—</span><span className="sr-only">{reasonLabel(metric.reason)}</span></span>;
@@ -58,7 +70,7 @@ export function MetricValue({ metric, compare = true }: { readonly metric: Metri
       {metric.change === null || metric.change === undefined ? reasonLabel(metric.change_reason) : <PrecisionValue {...changeLabels(metric.change, metric.change_kind)} />}
     </span> : null}
     {showsPreviousReason(metric, compare) ? <span className="text-xs text-text-secondary">Прошлый период: {reasonLabel(metric.previous_reason)}</span> : null}
-    {metric.low_sample ? <span className="text-xs text-text-secondary">{LOW_SAMPLE_NOTE}</span> : null}
+    {showsLowSample(metric) ? <span className="text-xs text-text-secondary">{LOW_SAMPLE_NOTE}</span> : null}
   </div>;
 }
 /** Only the change of a metric against the previous period, or why there is none; for a column of its own. */

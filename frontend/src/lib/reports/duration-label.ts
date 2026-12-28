@@ -10,7 +10,11 @@ const SPACE = "\u00a0";
 
 const UNITS = [["ч", SECONDS_PER_HOUR], ["мин", SECONDS_PER_MINUTE], ["с", 1]] as const;
 
-export function durationLabel(seconds: number): string {
+/** Not a length of time. A dash, because «0 с» would say that the page was never seen. */
+export const NO_DURATION_LABEL = "—";
+
+export function durationLabel(seconds: number | undefined): string {
+  if (seconds === undefined || !Number.isFinite(seconds) || seconds < 0) return NO_DURATION_LABEL;
   // A report of a fraction of a second is not «0 с»: that is a page never seen.
   if (seconds > 0 && seconds < 1) return `<${SPACE}1${SPACE}с`;
   let rest = Math.round(seconds);

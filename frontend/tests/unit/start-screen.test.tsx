@@ -18,11 +18,7 @@ const navigation = vi.hoisted(() => {
   return {
     changed,
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    router: {
-      push: vi.fn((path: string) => { window.history.pushState(null, "", path); changed(); }),
-      replace: vi.fn((path: string) => { window.history.replaceState(null, "", path); changed(); }),
-      back: vi.fn(() => window.history.back()),
-    },
+    router: { replace: vi.fn((path: string) => window.history.replaceState(null, "", path)) },
   };
 });
 vi.mock("next/navigation", () => ({
@@ -43,10 +39,15 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
   window.addEventListener("popstate", navigation.changed);
+  // The App Router follows the History API: a changed address reaches `usePathname`.
+  for (const method of ["pushState", "replaceState"] as const) {
+    const original = window.history[method].bind(window.history);
+    vi.spyOn(window.history, method).mockImplementation((...entry) => { original(...entry); navigation.changed(); });
+  }
 });
 afterEach(() => {
   cleanup();
-  vi.clearAllMocks();
+  vi.restoreAllMocks();
   window.removeEventListener("popstate", navigation.changed);
   window.history.replaceState(null, "", "/");
 });
@@ -120,6 +121,7 @@ describe("the start page", () => {
 
   it("opens the dialog from its link; Escape goes back to `/` and returns the focus", async () => {
     open("/");
+    const back = vi.spyOn(window.history, "back");
     const link = (await screen.findAllByRole("link", { name: "Регистрация" }))[0];
     if (!link) throw new Error("Missing link");
     link.focus();
@@ -131,8 +133,73 @@ describe("the start page", () => {
     fireEvent(dialog, new Event("cancel", { cancelable: true }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(address()).toBe("/");
-    expect(navigation.router.back).toHaveBeenCalledTimes(1);
+    expect(back).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(link);
+  });
+
+  it("closes again when opened right after closing, before the way back has settled the screen", async () => {
+    open("/");
+    const link = (await screen.findAllByRole("link", { name: "Войти" }))[0];
+    if (!link) throw new Error("Missing link");
+    const escape = () => fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    // A slow way back: the address is `/` again, and the screen has not drawn it when the next click comes.
+    vi.spyOn(window.history, "back").mockImplementationOnce(() => {
+      act(() => { window.history.replaceState(null, "", "/"); link.click(); });
+    });
+    fireEvent.click(link);
+    escape();
+    expect(address()).toBe("/login");
+    escape();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(address()).toBe("/");
+  });
+
+  it("has its history entry before the dialog is drawn, so Back closes it at any moment", async () => {
+    open("/");
+    const link = (await screen.findAllByRole("link", { name: "Войти" }))[0];
+    if (!link) throw new Error("Missing link");
+    const push = vi.spyOn(window.history, "pushState");
+    act(() => {
+      link.click();
+      expect(address()).toBe("/login");
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(push).toHaveBeenCalledTimes(1);
+    window.history.back();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(address()).toBe("/");
+    expect(screen.getByText(HEADLINE)).toBeTruthy();
+  });
+
+  it("adds one history entry for a double click, so one closing is enough", async () => {
+    open("/");
+    const link = (await screen.findAllByRole("link", { name: "Войти" }))[0];
+    if (!link) throw new Error("Missing link");
+    const push = vi.spyOn(window.history, "pushState");
+    act(() => { link.click(); link.click(); });
+    expect(push).toHaveBeenCalledTimes(1);
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(address()).toBe("/");
+  });
+
+  it("names the page after the open tab", async () => {
+    open("/login");
+    expect(document.title).toBe("Вход — Metrilark");
+    fireEvent.click(screen.getByRole("tab", { name: "Регистрация" }));
+    await waitFor(() => expect(document.title).toBe("Регистрация — Metrilark"));
+    fireEvent.click(screen.getByRole("button", { name: "Закрыть" }));
+    await waitFor(() => expect(document.title).toBe("Metrilark"));
+  });
+
+  it("has a target for every link to a part of it, and one heading of the first level", async () => {
+    open("/");
+    await screen.findByText(HEADLINE);
+    const targets = screen.getAllByRole("link").map((item) => item.getAttribute("href") ?? "").filter((href) => href.startsWith("/#"));
+    expect(new Set(targets).size).toBe(5);
+    for (const target of targets) expect(document.getElementById(target.slice(2))?.tagName, target).toBe("H2");
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
   it("closes on a backdrop click, but not when a selection inside ends there", async () => {
@@ -191,6 +258,19 @@ describe("the forms in the dialog", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("keeps the typed address between the tabs", async () => {
+    open("/login");
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "anna@example.com" } });
+    fireEvent.click(screen.getByRole("tab", { name: "Регистрация" }));
+    await waitFor(() => expect(selectedTab()).toBe("Регистрация"));
+    const field = screen.getByLabelText<HTMLInputElement>("Email");
+    expect(field.value).toBe("anna@example.com");
+    fireEvent.change(field, { target: { value: "boris@example.com" } });
+    fireEvent.click(screen.getByRole("tab", { name: "Вход" }));
+    await waitFor(() => expect(selectedTab()).toBe("Вход"));
+    expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe("boris@example.com");
   });
 
   it("registration answers «letter sent» in place of the tabs, repeats to the same address and lets it be changed", async () => {

@@ -14,7 +14,7 @@ test.beforeEach(async ({ context }) => {
 test("a signed-out visitor stays on `/` and opens the dialog from it", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: HEADLINE })).toBeVisible();
-  const link = page.getByRole("main").getByRole("link", { name: "Регистрация", exact: true });
+  const link = page.getByRole("main").getByRole("link", { name: "Регистрация", exact: true }).first();
   await link.click();
   await expect(page).toHaveURL(/\/register$/);
   await expect(dialogOf(page).getByRole("tab", { name: "Регистрация", selected: true })).toBeVisible();
@@ -31,6 +31,7 @@ test("the browser's Back closes the dialog and Forward opens it again", async ({
   await page.goto("/");
   await page.getByRole("banner").getByRole("link", { name: "Войти", exact: true }).click();
   await expect(dialogOf(page)).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
   await page.goBack();
   await expect(dialogOf(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1, name: HEADLINE })).toBeVisible();
@@ -40,10 +41,90 @@ test("the browser's Back closes the dialog and Forward opens it again", async ({
   await expect(page).toHaveURL(/\/$/);
 });
 
+test("Back pressed in the same moment the dialog opens closes it and stays on the site", async ({ page }) => {
+  await page.goto("/");
+  const link = page.getByRole("banner").getByRole("link", { name: "Войти", exact: true });
+  await expect(link).toBeVisible();
+  await link.evaluate((element: HTMLElement) => { element.click(); window.history.back(); });
+  await expect(page).toHaveURL(/\/$/);
+  await expect(dialogOf(page)).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: HEADLINE })).toBeVisible();
+});
+
+test("a double click on «Войти» leaves a dialog that closes at once, and so does every next one", async ({ page }) => {
+  await page.goto("/");
+  const link = page.getByRole("banner").getByRole("link", { name: "Войти", exact: true });
+  await expect(link).toBeVisible();
+  // Both clicks reach the link, before the dialog covers it.
+  await link.evaluate((element: HTMLElement) => { element.click(); element.click(); });
+  const closings = [
+    () => page.keyboard.press("Escape"),
+    () => dialogOf(page).getByRole("button", { name: "Закрыть", exact: true }).click(),
+    () => page.mouse.click(5, 300),
+  ];
+  for (const [index, close] of closings.entries()) {
+    if (index > 0) await link.click();
+    await expect(dialogOf(page)).toBeVisible();
+    await close();
+    await expect(dialogOf(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
+  }
+});
+
+test("a link to a part of the page scrolls there, and the dialog still opens, closes and follows Back from it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("link", { name: "Приватность", exact: true }).click();
+  await expect(page).toHaveURL(/\/#privacy$/);
+  const heading = page.getByRole("heading", { level: 2, name: "Что остаётся от визита" });
+  await expect(heading).toBeInViewport();
+  await expect(heading).toBeFocused();
+  const scrolled = await page.evaluate(() => window.scrollY);
+  expect(scrolled).toBeGreaterThan(900);
+  await page.getByRole("main").getByRole("link", { name: "Регистрация", exact: true }).last().click();
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(dialogOf(page)).toBeVisible();
+  await page.goBack();
+  await expect(dialogOf(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/#privacy$/);
+  await page.goForward();
+  await expect(dialogOf(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialogOf(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/#privacy$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("an address with a part of the page opens at that part", async ({ page }) => {
+  await page.goto("/#connect");
+  await expect(page.getByRole("heading", { level: 2, name: "Как подключить сайт" })).toBeInViewport();
+});
+
+for (const width of [1440, 768, 390]) {
+  test(`the start page fits ${width} px and its pictures hold nothing to focus`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: HEADLINE })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.locator("figure > div:not([inert])").count()).toBe(0);
+    for (const control of await page.locator("header a:visible, main a:visible, footer a:visible").all()) {
+      expect((await control.boundingBox())?.height, await control.innerText()).toBeGreaterThanOrEqual(44);
+    }
+  });
+}
+
+test("the 404 page is white without a session", async ({ page }) => {
+  await page.goto("/no-such-page");
+  await expect(page.getByRole("heading", { name: "Страница не найдена" })).toBeVisible();
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+});
+
 test("a deep link keeps ?next= across the tabs; the backdrop closes to `/`", async ({ page }) => {
   await page.goto("/login?next=%2Faccount");
   await dialogOf(page).getByRole("tab", { name: "Регистрация", exact: true }).click();
   await expect.poll(() => pathOf(page)).toBe("/register?next=%2Faccount");
+  await expect(dialogOf(page).getByRole("tab", { name: "Регистрация", selected: true })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect.poll(() => pathOf(page)).toBe("/login?next=%2Faccount");
   await page.mouse.click(5, 300);

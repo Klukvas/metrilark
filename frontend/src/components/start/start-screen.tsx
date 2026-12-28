@@ -1,11 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { usePathname, useRouter } from "next/navigation";
-import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 import { AuthDialog, type AuthTab } from "@/components/auth/auth-dialog";
 import { HomeFrame, HomeRedirect } from "@/app/home-redirect";
+import { AUTH_PATHS } from "@/components/start/start-links";
 import { StartPage } from "@/components/start/start-page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { useServices } from "@/lib/services";
@@ -13,7 +14,7 @@ import { sessionPresenceQueryOptions } from "@/lib/session/session-presence";
 
 type StartView = "start" | AuthTab;
 
-const AUTH_PATHS: Readonly<Record<AuthTab, string>> = { login: "/login", register: "/register" };
+const PAGE_TITLES: Readonly<Record<StartView, string>> = { start: "Metrilark", login: "Вход — Metrilark", register: "Регистрация — Metrilark" };
 
 /** `?next=` must survive a look at the other tab. */
 function withCurrentQuery(pathname: string): string {
@@ -27,46 +28,55 @@ function viewOf(pathname: string): StartView {
 
 /**
  * The dialog follows the address: opening adds a history entry, a tab replaces
- * it, closing returns to `/`. The view changes before the server answers.
+ * it, closing returns to `/`. The three addresses draw one screen, so they
+ * change through the History API, which the router follows, without a request:
+ * the entry exists before the dialog appears, and Back at any moment closes it.
  */
 function useStartView() {
-  const router = useRouter();
-  const current = viewOf(usePathname());
-  const [view, setViewAhead] = useOptimistic(current);
-  const previous = useRef(current);
+  const view = viewOf(usePathname());
+  const previous = useRef(view);
   const wasOpenedHere = useRef(false);
   const isClosing = useRef(false);
   useEffect(() => {
-    if (current === "start") {
+    if (view === "start") {
       wasOpenedHere.current = false;
       isClosing.current = false;
     } else if (previous.current === "start") {
+      // Forward leads here without `open`.
       wasOpenedHere.current = true;
     }
-    previous.current = current;
-  }, [current]);
+    previous.current = view;
+    // The page's metadata comes from the server, which is not asked here.
+    document.title = PAGE_TITLES[view];
+  }, [view]);
 
-  const show = (next: StartView, navigate: () => void) => startTransition(() => { setViewAhead(next); navigate(); });
-  const open = (tab: AuthTab) => show(tab, () => router.push(AUTH_PATHS[tab], { scroll: false }));
-  const switchTab = (tab: AuthTab) => show(tab, () => router.replace(withCurrentQuery(AUTH_PATHS[tab]), { scroll: false }));
+  const open = (tab: AuthTab) => {
+    // The second click of a double click may reach the link before the dialog covers it: one opening is one entry.
+    if (viewOf(window.location.pathname) !== "start") return;
+    // The dialog may be closed before the screen has seen it open: the marks belong to this opening, not to the last one.
+    isClosing.current = false;
+    wasOpenedHere.current = true;
+    window.history.pushState(null, "", AUTH_PATHS[tab]);
+  };
+  const switchTab = (tab: AuthTab) => window.history.replaceState(null, "", withCurrentQuery(AUTH_PATHS[tab]));
   const close = () => {
     if (isClosing.current) return;
     isClosing.current = true;
     // Opened from `/`: going back leaves no second `/` in the history. A deep link has no such entry behind it.
-    if (wasOpenedHere.current) router.back();
-    else show("start", () => router.replace("/", { scroll: false }));
+    if (wasOpenedHere.current) window.history.back();
+    else window.history.replaceState(null, "", "/");
   };
-  return { current, view, open, switchTab, close };
+  return { view, open, switchTab, close };
 }
 
 export function StartScreen() {
   const { api, queryClient } = useServices();
-  const { current, view, open, switchTab, close } = useStartView();
+  const { view, open, switchTab, close } = useStartView();
   // Closing a deep-linked dialog must uncover the page already behind it, not a loading state.
-  const [isDeepLink] = useState(current !== "start");
+  const [isDeepLink] = useState(view !== "start");
   const signInLinkRef = useRef<HTMLAnchorElement>(null);
   // Only `/` asks: `/login` stays a public page that never reads the session.
-  const presence = useQuery({ ...sessionPresenceQueryOptions(api, queryClient), enabled: current === "start" });
+  const presence = useQuery({ ...sessionPresenceQueryOptions(api, queryClient), enabled: view === "start" });
 
   const screen = () => {
     if (view === "start" && presence.data === true) return <HomeRedirect />;

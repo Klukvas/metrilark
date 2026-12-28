@@ -9,6 +9,7 @@ inputs without the signals.
 from __future__ import annotations
 
 import copy
+import dataclasses
 from collections.abc import Callable
 from pathlib import Path
 
@@ -16,10 +17,12 @@ from .common import FIXTURES, NegativeCase, fail, load_json
 from .golden import _now, check_case, compare_block
 from .refengagement import by_path, total
 from .refingest import Ingestion
+from .refmodel import Event
 from .refreport import CaseModel
 from .vectors import check_fingerprint_doc
 
 VECTORS = FIXTURES / "vectors" / "engagement.json"
+UA_DIMENSIONS = ("browser", "os", "device_type")
 
 
 def engagement_paths() -> list[Path]:
@@ -46,6 +49,13 @@ def check_signals_change_nothing(where: str, case: dict) -> None:
                 fail(where, "signals change a metric other than time_on_page")
 
 
+def check_reports_have_no_visitor(where: str, signals: list[Event]) -> None:
+    """privacy.md: a report next to a visitor would tie the visitor-days on both sides of midnight."""
+    for signal in signals:
+        if signal.visitor is not None or signal.is_bot or any(dict(signal.dimensions).get(key) for key in UA_DIMENSIONS):
+            fail(where, f"report {signal.event_id} is stored with a visitor or a User-Agent field")
+
+
 def check_engagement_case(where: str, case: dict, schemas) -> None:
     check_case(where, case, schemas)
     if not case["expected"].get("time_on_page"):
@@ -53,6 +63,7 @@ def check_engagement_case(where: str, case: dict, schemas) -> None:
         return
     check_signals_change_nothing(where, case)
     model = _model(case)
+    check_reports_have_no_visitor(where, model.signals)
     for index, entry in enumerate(case["expected"]["time_on_page"]):
         query, now = entry["query"], _now(entry)
         expected = total(model, query, now)
@@ -106,6 +117,12 @@ def negative_cases() -> list[NegativeCase]:
     billed = lambda c: c["expected"]["usage"][0].update(billable=c["expected"]["usage"][0]["accepted"])
     lost_other = lambda c: c["expected"]["time_on_page"][0]["by_path"].update(other=None)
 
+    double = lambda c: _total(c).update(numerator=90, denominator=3, value=30)  # v1 and v2 counted apart
+
+    def with_visitor(schemas) -> None:
+        signals = _model(load_json(FIXTURES / "engagement" / "04-across-midnight.json")).signals
+        check_reports_have_no_visitor("selftest:engagement", [dataclasses.replace(signals[-1], visitor="v1-next-day")])
+
     def loose_payload(schemas) -> None:
         payloads = copy.deepcopy(load_json(VECTORS)["payloads"])
         next(v for v in payloads if v.get("rejected_by") == "schema").pop("rejected_by")
@@ -118,6 +135,9 @@ def negative_cases() -> list[NegativeCase]:
                      _mutated("03-orphan-report.json", orphan), expect="denominator"),
         NegativeCase("engagement: a report after midnight extends yesterday's pageview",
                      _mutated("04-across-midnight.json", after_midnight), expect="numerator"),
+        NegativeCase("engagement: one pageview counted once per reporting visitor",
+                     _mutated("11-two-visitors.json", double), expect="denominator"),
+        NegativeCase("engagement: a report stored with a visitor", with_visitor, expect="stored with a visitor"),
         NegativeCase("engagement: zero instead of null without reports",
                      _mutated("07-no-reports.json", zero), expect="value"),
         NegativeCase("engagement: signals are billed", _mutated("01-max-of-reports.json", billed), expect="usage"),

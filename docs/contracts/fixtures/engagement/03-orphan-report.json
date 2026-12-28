@@ -2,8 +2,8 @@
   "case": 3,
   "id": "orphan-report",
   "title": "Отчёты без своего просмотра",
-  "checks": "Отчёт о неизвестном просмотре, о просмотре другого посетителя, о custom event и о просмотре другой среды не считается",
-  "why": "Из пяти отчётов свой просмотр есть только у одного: 30 с / 1",
+  "checks": "Отчёт о неизвестном просмотре, о custom event и о просмотре другой среды не считается",
+  "why": "Из четырёх отчётов просмотр есть только у одного: 30 с / 1",
   "project": {
     "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
     "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
@@ -74,26 +74,6 @@
     },
     {
       "seq": 4,
-      "received_at": "2026-11-11T10:00:50Z",
-      "environment": "production",
-      "source_class": "public_browser",
-      "client": {
-        "ip": "203.0.113.8",
-        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
-      },
-      "visitor": "v2",
-      "note": "просмотр принадлежит v1",
-      "body": {
-        "schema_version": 1,
-        "event_id": "019b0003-0000-7000-8000-000000000004",
-        "name": "engagement",
-        "occurred_at": "2026-11-11T10:00:50Z",
-        "pageview_id": "019b0003-0000-7000-8000-000000000001",
-        "engaged_ms": 50000
-      }
-    },
-    {
-      "seq": 5,
       "received_at": "2026-11-11T10:01:00Z",
       "environment": "production",
       "source_class": "public_browser",
@@ -111,7 +91,7 @@
       }
     },
     {
-      "seq": 6,
+      "seq": 5,
       "received_at": "2026-11-11T10:01:10Z",
       "environment": "production",
       "source_class": "public_browser",
@@ -131,7 +111,7 @@
       }
     },
     {
-      "seq": 7,
+      "seq": 6,
       "received_at": "2026-11-11T10:02:00Z",
       "environment": "staging",
       "source_class": "public_browser",
@@ -149,7 +129,7 @@
       }
     },
     {
-      "seq": 8,
+      "seq": 7,
       "received_at": "2026-11-11T10:02:20Z",
       "environment": "production",
       "source_class": "public_browser",
@@ -210,7 +190,7 @@
         "results": [
           {
             "index": 0,
-            "event_id": "019b0003-0000-7000-8000-000000000004",
+            "event_id": "019b0003-0000-7000-8000-000000000005",
             "status": "accepted"
           }
         ]
@@ -221,7 +201,7 @@
         "results": [
           {
             "index": 0,
-            "event_id": "019b0003-0000-7000-8000-000000000005",
+            "event_id": "019b0003-0000-7000-8000-000000000006",
             "status": "accepted"
           }
         ]
@@ -232,24 +212,13 @@
         "results": [
           {
             "index": 0,
-            "event_id": "019b0003-0000-7000-8000-000000000006",
-            "status": "accepted"
-          }
-        ]
-      },
-      {
-        "seq": 7,
-        "http_status": 202,
-        "results": [
-          {
-            "index": 0,
             "event_id": "019b0003-0000-7000-8000-000000000007",
             "status": "accepted"
           }
         ]
       },
       {
-        "seq": 8,
+        "seq": 7,
         "http_status": 202,
         "results": [
           {
@@ -264,7 +233,7 @@
       {
         "environment": "production",
         "period_utc": "2026-11",
-        "accepted": 7,
+        "accepted": 6,
         "billable": 2
       },
       {

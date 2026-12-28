@@ -1,8 +1,8 @@
 """Reference model of `time_on_page` (metrics.md «Метрики», ADR-0011).
 
-A report belongs to the pageview it names, inside one analytic day of one
-visitor; the largest cumulative value wins. Period, path and filter are those
-of the pageview, never of the report.
+A report belongs to the pageview it names, inside one analytic day: the day the
+report was accepted in. It has no visitor of its own. The largest cumulative
+value wins. Period, path and filter are those of the pageview.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def longest_reports(model: CaseModel, environment: str, window: Window) -> dict[
     for signal in model.signals:
         if signal.environment != environment or (window.cutoff and signal.accepted_at >= window.cutoff):
             continue
-        key = (signal.analytic_date, signal.visitor, signal.pageview_id)
+        key = (signal.analytic_date, signal.pageview_id)
         longest[key] = max(longest.get(key, 0), signal.engaged_ms)
     return longest
 
@@ -36,7 +36,7 @@ def numbers(model: CaseModel, query: dict, window: Window, row: Callable[[Event]
     longest = longest_reports(model, query["environment"], window)
     engaged = [longest[key] for event in model._selected(query["environment"], window, zone, foreign)
                if event.is_browser and event.name == "pageview" and accepts(event) and (row is None or row(event))
-               for key in [(event.analytic_date, event.visitor, event.event_id)] if key in longest]
+               for key in [(event.analytic_date, event.event_id)] if key in longest]
     return model._ratio(Fraction(sum(engaged), 1000), len(engaged))
 
 

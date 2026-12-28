@@ -40,6 +40,8 @@ async fn engagement_cases_are_ingested_as_expected_and_never_billed() {
             match record.bill_class {
                 BillClass::Diagnostic => {
                     assert_eq!(pair, (true, true), "{}", record.event_id);
+                    assert!(payload["visitor_id"].is_null(), "{}", record.event_id);
+                    assert_eq!(payload["device_type"], "unknown");
                     signals += 1;
                 }
                 BillClass::Billable => {
@@ -52,7 +54,7 @@ async fn engagement_cases_are_ingested_as_expected_and_never_billed() {
             assert_eq!(record.payload_format, 1);
         }
     }
-    assert_eq!((signals, events), (30, 27));
+    assert_eq!((signals, events), (34, 32));
 }
 
 #[tokio::test(start_paused = true)]

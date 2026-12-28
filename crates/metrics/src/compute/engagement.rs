@@ -3,8 +3,9 @@
 //!
 //! A signal carries the *cumulative* visible time of its pageview, so the
 //! largest report wins and duplicates, reordering and lost intermediate
-//! reports change nothing. The value belongs to the pageview: its path, its
-//! filter verdict and its dimension values, never the signal's own.
+//! reports change nothing. The value belongs to the pageview: its visitor, its
+//! path, its filter verdict and its dimension values. A signal has none of
+//! them: `pageview_id` is the whole link.
 
 use crate::types::RawEvent;
 use std::collections::HashMap;
@@ -20,22 +21,20 @@ pub fn is_engagement(e: &RawEvent) -> bool {
     !e.pageview_id.is_empty()
 }
 
-/// The reports of one day by pageview. Keyed by the visitor as well: a report
-/// from another visitor-day is not this pageview's.
+/// The reports of one project-day by pageview. A report counts in the day it
+/// was accepted in, so one that crossed midnight finds no pageview here.
 #[derive(Debug, Default)]
 pub(super) struct EngagementIndex<'a> {
-    longest_ms: HashMap<(Option<u64>, &'a str), u64>,
+    longest_ms: HashMap<&'a str, u64>,
 }
 
 impl<'a> EngagementIndex<'a> {
     pub(super) fn new(events: impl IntoIterator<Item = &'a RawEvent>) -> Self {
-        let mut longest_ms: HashMap<(Option<u64>, &'a str), u64> = HashMap::new();
+        let mut longest_ms: HashMap<&'a str, u64> = HashMap::new();
         for e in events {
             if is_engagement(e) {
                 let reported = u64::from(e.engaged_ms).min(MAX_ENGAGED_MS);
-                let longest = longest_ms
-                    .entry((e.visitor_id, e.pageview_id.as_str()))
-                    .or_default();
+                let longest = longest_ms.entry(e.pageview_id.as_str()).or_default();
                 *longest = (*longest).max(reported);
             }
         }
@@ -46,9 +45,7 @@ impl<'a> EngagementIndex<'a> {
     /// `pageview` must be a metric pageview: a signal that names another
     /// kind of event matches nothing.
     pub(super) fn of(&self, pageview: &RawEvent) -> Option<u64> {
-        self.longest_ms
-            .get(&(pageview.visitor_id, pageview.event_id.as_str()))
-            .copied()
+        self.longest_ms.get(pageview.event_id.as_str()).copied()
     }
 }
 

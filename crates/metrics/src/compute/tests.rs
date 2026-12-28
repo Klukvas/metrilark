@@ -459,13 +459,13 @@ fn path_cell_counts_pageview_visitor_days_apart_from_other_events() {
     assert_eq!((entry.visitor_days, entry.pageview_visitor_days), (1, 1));
 }
 
-fn signal(visitor: Option<u64>, accepted: DateTime<Utc>, of: &str, engaged_ms: u32) -> RawEvent {
+fn signal(accepted: DateTime<Utc>, of: &str, engaged_ms: u32) -> RawEvent {
     RawEvent {
         pageview_id: of.into(),
         engaged_ms,
         bill_class: BillClass::Diagnostic,
         ..raw(
-            visitor,
+            None,
             "engagement",
             accepted,
             accepted,
@@ -486,10 +486,10 @@ fn time_on_page_of_the_folded_tail_is_exact_and_clamped() {
         raw(Some(1), "pageview", at, at, "/tail-a", "tail-a"),
         raw(Some(1), "pageview", at, at, "/tail-b", "tail-b"),
         raw(Some(1), "pageview", at, at, "/tail-c", "tail-c"),
-        signal(Some(1), at, "kept", 5_000),
-        signal(Some(1), at, "tail-a", 1_500),
-        signal(Some(1), at, "tail-b", u32::MAX),
-        signal(Some(2), at, "tail-c", 9_000),
+        signal(at, "kept", 5_000),
+        signal(at, "tail-a", 1_500),
+        signal(at, "tail-b", u32::MAX),
+        signal(at, "of-another-day", 9_000),
     ];
     let kept = BTreeMap::from([("path".to_owned(), BTreeSet::from(["/kept".to_owned()]))]);
     let day = build_day_with_dim_kept(&events, source(), at, &kept);
@@ -502,7 +502,7 @@ fn time_on_page_of_the_folded_tail_is_exact_and_clamped() {
         (row.pageviews, row.engaged_ms, row.engaged_pageviews)
     };
     assert_eq!(cell("/kept"), (1, 5_000, 1));
-    // `tail-c` was reported by another visitor-day: no report at all.
+    // `tail-c` has no report; the one of another day finds no pageview here.
     assert_eq!(cell(OTHER), (3, 1_500 + MAX_ENGAGED_MS, 2));
     let by_visit: u64 = day
         .agg_dim

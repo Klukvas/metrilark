@@ -78,6 +78,11 @@ pub fn map_journal_event(
     }
     let body = decode_payload(event.payload_format, event.payload)?;
     let row = raw_from_parts(event, mapping_v, &body, deleted_keys)?;
+    let row = if row.is_engagement() {
+        without_identity(row)
+    } else {
+        row
+    };
     Ok(MappedRow {
         target: RawTarget::from_journal(event.env_kind, event.bill_class, row.is_engagement()),
         row,
@@ -293,6 +298,22 @@ fn raw_from_parts(
     })
 }
 
+/// An engagement signal is stored without a visitor and without anything
+/// derived from the User-Agent (ADR-0011): it may name a pageview of another
+/// day, and a visitor next to that name would join two daily identifiers.
+/// Ingestion already leaves them out; the table does not depend on it.
+fn without_identity(row: RawEvent) -> RawEvent {
+    RawEvent {
+        visitor_id: None,
+        browser: String::new(),
+        os: String::new(),
+        browser_major: 0,
+        os_major: 0,
+        device_type: DeviceType::Unknown,
+        ..row
+    }
+}
+
 fn null_as_empty(value: Option<&str>) -> String {
     value.unwrap_or("").to_owned()
 }
@@ -464,6 +485,12 @@ mod tests {
         let named = serde_json::to_vec(&body).unwrap();
         body["pageview_id"] = json!("019a0001-0000-7000-8000-000000000001");
         body["engaged_ms"] = json!(1500);
+        // What a payload must not bring into the table (ADR-0011).
+        body["visitor_id"] = json!(7);
+        body["browser_family"] = json!("Safari");
+        body["browser_major"] = json!("18");
+        body["os_family"] = json!("Mac OS X");
+        body["os_major"] = json!("14");
         let signal = serde_json::to_vec(&body).unwrap();
         let map = |payload: &[u8], env_kind| {
             let event = JournalEvent {
@@ -479,6 +506,13 @@ mod tests {
             (mapped.row.pageview_id.as_str(), mapped.row.engaged_ms),
             ("019a0001-0000-7000-8000-000000000001", 1500)
         );
+        let row = &mapped.row;
+        assert_eq!(
+            (row.visitor_id, row.device_type),
+            (None, DeviceType::Unknown)
+        );
+        assert_eq!((row.browser.as_str(), row.browser_major), ("", 0));
+        assert_eq!((row.os.as_str(), row.os_major), ("", 0));
         assert_eq!(map(&signal, EnvKind::Staging).target, RawTarget::Staging);
         let token_event = map(&named, EnvKind::Production);
         assert_eq!(token_event.target, RawTarget::Staging);

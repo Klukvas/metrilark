@@ -128,7 +128,9 @@ class Ingestion:
 
     def _event(self, item: dict, index: int, body: dict, received: datetime, occurred: datetime) -> Event:
         browser = item["source_class"] == "public_browser"
-        has_visitor = browser and (item.get("client") or {}).get("ip") is not None
+        # A report is stored without a visitor and without the parsed User-Agent (ADR-0011).
+        is_report = "pageview_id" in body
+        has_visitor = browser and not is_report and (item.get("client") or {}).get("ip") is not None
         analytic_date = self._clock.analytic_date(received)
         return Event(
             environment=item["environment"], source_class=item["source_class"], name=body["name"],
@@ -138,7 +140,7 @@ class Ingestion:
             analytic_date=analytic_date,
             analytic_day_start=self._clock.day_start(analytic_date),
             clock_skew=browser and occurred - received > SKEW_FLAG,
-            is_bot=item.get("device_type") == "bot", dimensions=self._dimensions(item, body),
+            is_bot=not is_report and item.get("device_type") == "bot", dimensions=self._dimensions(item, body),
             pageview_id=body.get("pageview_id"), engaged_ms=int(body.get("engaged_ms", 0)))
 
     def _dimensions(self, item: dict, body: dict) -> tuple:
@@ -147,7 +149,7 @@ class Ingestion:
         host = referrer_stage2(parts["referrer_host"], self._domains)
         values = {"referrer_host": host,
                   "referrer_source": referrer_source(host, referrer_is_package(body.get("referrer", ""))),
-                  **{key: item.get(key) for key in ("browser", "os", "device_type")}}
+                  **{key: None if "pageview_id" in body else item.get(key) for key in ("browser", "os", "device_type")}}
         values.update({f"prop:{key}": value for key, value in parts.get("properties", {}).items()})
         url = clean_url(body["url"]) if body.get("url") else {}
         values.update({key: value or None for key, value in url.items() if key.startswith("utm_")})

@@ -18,6 +18,14 @@ use uuid::Uuid;
 const PATHS: &str = "SELECT value, sum(pageviews) AS pageviews, sum(engaged_ms) AS engaged_ms, sum(engaged_pageviews) AS engaged_pageviews FROM agg_dim_daily WHERE project_id = {project:UUID} AND analytic_date = {day:Date} AND dimension = 'path' GROUP BY value ORDER BY value";
 const TOTALS: &str = "SELECT visitors, visits, pageviews, events, bounces, duration_us FROM agg_day WHERE project_id = {project:UUID} AND analytic_date = {day:Date}";
 
+const REPORTS_WITH_IDENTITY: &str = "SELECT count() AS reports, countIf(visitor_id IS NOT NULL OR browser != '' OR os != '' OR device_type != 'unknown') AS with_identity FROM events_raw FINAL WHERE project_id = {project:UUID} AND pageview_id != ''";
+
+#[derive(Debug, PartialEq, clickhouse::Row, serde::Deserialize)]
+struct Reports {
+    reports: u64,
+    with_identity: u64,
+}
+
 #[derive(Debug, PartialEq, clickhouse::Row, serde::Deserialize)]
 struct PathCell {
     value: String,
@@ -141,6 +149,20 @@ async fn a_built_day_stores_engaged_time_by_path_and_no_other_trace_of_signals()
     )
     .await
     .expect("build");
+
+    let stored = builder
+        .query(REPORTS_WITH_IDENTITY)
+        .param("project", project)
+        .fetch_one::<Reports>()
+        .await
+        .expect("stored reports");
+    assert_eq!(
+        stored,
+        Reports {
+            reports: 4,
+            with_identity: 0,
+        }
+    );
 
     let paths = builder
         .query(PATHS)

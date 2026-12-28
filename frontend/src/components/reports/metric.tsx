@@ -1,8 +1,9 @@
+import { durationLabel } from "@/lib/reports/duration-label";
 import type { Metric } from "@/lib/reports/types";
 
 export const METRIC_LABELS: Readonly<Record<Metric["key"], string>> = {
   visitors: "Посетители", visits: "Визиты", pageviews: "Просмотры", events: "События", server_events: "Серверные события",
-  views_per_visit: "Просмотры за визит", bounce_rate: "Отказы", visit_duration: "Длительность визита", conversion_rate: "Конверсия", goal_events: "Достижения цели",
+  views_per_visit: "Просмотры за визит", bounce_rate: "Отказы", visit_duration: "Длительность визита", time_on_page: "Время на странице", conversion_rate: "Конверсия", goal_events: "Достижения цели",
 };
 /** A rate or average whose denominator is under 30 (metrics.md, «Формат значений»). */
 export const LOW_SAMPLE_NOTE = "Мало данных: меньше 30 в знаменателе";
@@ -35,15 +36,24 @@ export function valueLabel(value: number | null | undefined, unit = "count", rea
   if (unit === "fraction") return `${decimal.format(value * 100)} %`;
   return `${(unit === "count" || unit === "visitor_days" || unit === "visitors" ? integer : number).format(value)}${unit === "seconds" ? " с" : ""}`;
 }
+/** Time on page runs to minutes, so it reads «1 мин 12 с»; the exact seconds show only when the label rounds them. */
+function valueTexts(metric: Metric, value: number): { label: string; exact: string } {
+  if (metric.key !== "time_on_page") return { label: valueLabel(value, metric.unit, metric.reason), exact: exactValue(value, metric.unit) };
+  const label = durationLabel(value);
+  return { label, exact: Number.isInteger(value) ? label : exactValue(value, metric.unit) };
+}
+/** No browser reported the time of this page: most often the site has the previous counter script. A dash, not a failure. */
+const hasNoTimeReports = (metric: Metric): boolean => metric.key === "time_on_page" && metric.value === null && metric.reason === "no_denominator";
 const showsChange = (metric: Metric, compare: boolean): boolean => compare && (metric.change !== undefined || metric.change_reason !== undefined);
 const showsPreviousReason = (metric: Metric, compare: boolean): boolean => compare && metric.previous === null && Boolean(metric.previous_reason);
 /** `MetricValue` writes a line under the number: the change, why the previous period is missing, or a small sample. */
 export const hasValueNotes = (metric: Metric | undefined, compare: boolean): boolean =>
-  metric !== undefined && (showsChange(metric, compare) || showsPreviousReason(metric, compare) || Boolean(metric.low_sample));
+  metric !== undefined && !hasNoTimeReports(metric) && (showsChange(metric, compare) || showsPreviousReason(metric, compare) || Boolean(metric.low_sample));
 export function MetricValue({ metric, compare = true }: { readonly metric: Metric | undefined; readonly compare?: boolean }) {
   if (metric === undefined) return <span className="text-text-secondary">Не задано</span>;
+  if (hasNoTimeReports(metric)) return <span className="relative text-text-secondary"><span aria-hidden="true">—</span><span className="sr-only">{reasonLabel(metric.reason)}</span></span>;
   return <div className="tabular flex min-w-0 flex-col gap-1 [overflow-wrap:break-word]">
-    <span className="font-semibold">{metric.value === null ? valueLabel(metric.value, metric.unit, metric.reason) : <PrecisionValue label={valueLabel(metric.value, metric.unit, metric.reason)} exact={exactValue(metric.value, metric.unit)} />}</span>
+    <span className="font-semibold">{metric.value === null ? valueLabel(metric.value, metric.unit, metric.reason) : <PrecisionValue {...valueTexts(metric, metric.value)} />}</span>
     {showsChange(metric, compare) ? <span className="text-xs text-text-secondary">
       {metric.change === null || metric.change === undefined ? reasonLabel(metric.change_reason) : <PrecisionValue {...changeLabels(metric.change, metric.change_kind)} />}
     </span> : null}

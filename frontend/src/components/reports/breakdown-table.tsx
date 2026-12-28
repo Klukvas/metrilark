@@ -6,13 +6,14 @@ import { hasValueNotes, METRIC_LABELS, MetricValue } from "@/components/reports/
 import { SourceIcon } from "@/components/reports/source-icon";
 import { dimensionLabel } from "@/lib/reports/dimension-labels";
 import { filterExpression } from "@/lib/reports/filter-groups";
+import { TIME_ON_PAGE_NOTE } from "@/lib/reports/metric-definitions";
 import { DIRECT_SOURCE_LABEL } from "@/lib/reports/source-icons";
 import type { Metric, Schemas } from "@/lib/reports/types";
 
 /**
  * A breakdown by one dimension with every metric of its rows (OpenAPI
- * `BreakdownRow`: visitors, visits, pageviews, events, bounce rate; with a goal
- * also conversion and goal events), shared by the detailed reports and 4-02.
+ * `BreakdownRow`: visitors, visits, pageviews, events, bounce rate; for pages
+ * also time on page, with a goal also conversion and goal events), shared by the detailed reports and 4-02.
  * The folded tail is the `other` field, never a row whose value reads
  * `"(other)"`: such a value from ingestion is real data (stage-4-screens.md, S-7;
  * G10). Values are data strings: shown through `DataText`, never as links, and a
@@ -127,6 +128,7 @@ export function BreakdownTable({ breakdown, compare, onFilter, compact = false, 
   return <div className="flex min-w-0 flex-col gap-3">
     {onFilter === undefined ? null : <p id={hintId} className="text-xs text-text-secondary">Нажмите на значение, чтобы отфильтровать по нему отчёт.</p>}
     <Notes breakdown={breakdown} />
+    {metricKeys.includes("time_on_page") ? <p className="text-xs text-text-secondary">{TIME_ON_PAGE_NOTE}</p> : null}
     <div role="region" aria-label={`Таблица: ${label}`} tabIndex={0} className="max-w-full overflow-x-auto">
       <table className="tabular w-full text-sm">
         <caption className="sr-only">{label}</caption>

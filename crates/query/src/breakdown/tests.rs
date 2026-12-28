@@ -9,7 +9,7 @@ fn cell(events: u64, pageviews: u64, visits: u64, visitors: u64, bounces: u64) -
         bounces,
         duration_us: 0,
         visitor_days: visitors,
-        rank_only_events: 0,
+        ..DimTotals::default()
     }
 }
 

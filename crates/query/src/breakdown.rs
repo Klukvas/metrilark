@@ -2,7 +2,7 @@
 
 use crate::compare::{CompareMode, relative_change};
 use crate::dimensions::{DimensionScope, scope_of};
-use crate::overview::{ChangeReason, NullReason};
+use crate::overview::{ChangeReason, NullReason, mark_previous_low_sample, scaled_json};
 use crate::values::{round_change, round_ratio};
 use metrilark_metrics::{AggDimRow, SourceClass};
 use serde_json::{Value, json};
@@ -12,6 +12,12 @@ use std::collections::{BTreeMap, BTreeSet};
 pub const OTHER_VALUE: &str = "(other)";
 
 const LOW_SAMPLE: i128 = 30;
+
+/// The one dimension with `time_on_page`: engaged time belongs to a pageview
+/// and is broken down by its page only (metrics.md «Метрики», ADR-0011).
+const TIME_ON_PAGE_DIMENSION: &str = "path";
+/// `time_on_page` numerators are kept in milliseconds and leave in seconds.
+const MILLIS_PER_SECOND: i128 = 1_000;
 
 /// Additive counters for one dimension value (one day or period cell).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -24,6 +30,10 @@ pub struct DimTotals {
     pub bounces: u64,
     pub duration_us: u64,
     pub visitor_days: u64,
+    /// Engaged time of the cell's pageviews, ms (`time_on_page` numerator).
+    pub engaged_ms: u64,
+    /// The cell's pageviews with a report (`time_on_page` denominator).
+    pub engaged_pageviews: u64,
     /// Events that rank the value (ADR-0006 §8 counts every event) but are
     /// not its shown counters: `trusted_server` cells ([`Self::of_class`];
     /// server events never share a label with browser ones, metrics.md
@@ -41,6 +51,10 @@ impl DimTotals {
             bounces: self.bounces.saturating_add(other.bounces),
             duration_us: self.duration_us.saturating_add(other.duration_us),
             visitor_days: self.visitor_days.saturating_add(other.visitor_days),
+            engaged_ms: self.engaged_ms.saturating_add(other.engaged_ms),
+            engaged_pageviews: self
+                .engaged_pageviews
+                .saturating_add(other.engaged_pageviews),
             rank_only_events: self.rank_only_events.saturating_add(other.rank_only_events),
         }
     }
@@ -93,6 +107,8 @@ impl From<&AggDimRow> for DimTotals {
                 bounces: row.bounces,
                 duration_us: row.duration_us,
                 visitor_days: row.visitor_days,
+                engaged_ms: row.engaged_ms,
+                engaged_pageviews: row.engaged_pageviews,
                 rank_only_events: 0,
             },
         )
@@ -317,6 +333,7 @@ pub fn assemble_breakdown(
                 }
             };
             breakdown_row(
+                dimension,
                 value,
                 cur,
                 prev,
@@ -351,6 +368,7 @@ pub fn assemble_breakdown(
             }),
         };
         breakdown_row(
+            dimension,
             OTHER_VALUE,
             cur,
             prev,
@@ -371,7 +389,17 @@ pub fn assemble_breakdown(
     })
 }
 
+/// The metrics of a row, in the order of OpenAPI `BreakdownRow`.
+fn row_metric_keys(dimension: &str) -> Vec<&'static str> {
+    let mut keys = vec!["visitors", "visits", "pageviews", "events", "bounce_rate"];
+    if dimension == TIME_ON_PAGE_DIMENSION {
+        keys.push("time_on_page");
+    }
+    keys
+}
+
 fn breakdown_row(
+    dimension: &str,
     value: &str,
     current: CellSide,
     previous: Option<CellSide>,
@@ -379,9 +407,8 @@ fn breakdown_row(
     incomplete_baseline: bool,
     matches_project_timezone: bool,
 ) -> Value {
-    let keys = ["visitors", "visits", "pageviews", "events", "bounce_rate"];
-    let metrics: Vec<Value> = keys
-        .iter()
+    let metrics: Vec<Value> = row_metric_keys(dimension)
+        .into_iter()
         .map(|key| {
             metric_json(
                 key,
@@ -514,7 +541,35 @@ fn side_value(key: &str, side: CellSide, matches_project_timezone: bool) -> Metr
                 }
             }
         }
+        "time_on_page" => mean_seconds(t),
         _ => counter(0),
+    }
+}
+
+/// Mean engaged seconds per reported pageview; the numerator stays in ms so
+/// every change is exact. No report is `no_denominator`, never 0.
+fn mean_seconds(t: DimTotals) -> MetricValue {
+    let num = i128::from(t.engaged_ms);
+    let den = i128::from(t.engaged_pageviews);
+    MetricValue {
+        value: round_ratio(num, den * MILLIS_PER_SECOND, 4),
+        reason: (den == 0).then_some(NullReason::NoDenominator),
+        numerator: Some(num),
+        denominator: Some(den),
+        int_value: None,
+    }
+}
+
+/// Metrics sent with their exact numerator and denominator.
+fn is_ratio(key: &str) -> bool {
+    matches!(key, "bounce_rate" | "time_on_page")
+}
+
+/// The numerator in the metric's unit.
+fn wire_numerator(key: &str, numerator: i128) -> Value {
+    match key {
+        "time_on_page" => scaled_json(numerator, MILLIS_PER_SECOND),
+        _ => json!(numerator),
     }
 }
 
@@ -532,9 +587,10 @@ fn base_metric(key: &str, cur: &MetricValue) -> Value {
     let unit = match key {
         "visitors" => "visitor_days",
         "bounce_rate" => "fraction",
+        "time_on_page" => "seconds",
         _ => "count",
     };
-    let estimate = matches!(key, "visitors" | "visits" | "bounce_rate");
+    let estimate = matches!(key, "visitors" | "visits" | "bounce_rate" | "time_on_page");
     let mut out = json!({
         "key": key,
         "unit": unit,
@@ -568,11 +624,11 @@ fn base_metric(key: &str, cur: &MetricValue) -> Value {
         }
     }
     if let (Some(n), Some(d)) = (cur.numerator, cur.denominator)
-        && key == "bounce_rate"
+        && is_ratio(key)
     {
         match cur.reason {
             None | Some(NullReason::NoDenominator) => {
-                out["numerator"] = json!(n);
+                out["numerator"] = wire_numerator(key, n);
                 out["denominator"] = json!(d);
                 out["low_sample"] = json!(d < LOW_SAMPLE);
             }
@@ -593,11 +649,13 @@ fn attach_previous(out: &mut Value, key: &str, cur: &MetricValue, prev: &MetricV
                 out["previous"] = json!(v);
             }
             if let (Some(n), Some(d)) = (prev.numerator, prev.denominator)
-                && key == "bounce_rate"
+                && is_ratio(key)
             {
-                out["previous_numerator"] = json!(n);
+                out["previous_numerator"] = wire_numerator(key, n);
                 out["previous_denominator"] = json!(d);
-                if d < LOW_SAMPLE {
+                if key == "time_on_page" {
+                    mark_previous_low_sample(out, d);
+                } else if d < LOW_SAMPLE {
                     out["low_sample"] = json!(true);
                 }
             }
@@ -608,8 +666,11 @@ fn attach_previous(out: &mut Value, key: &str, cur: &MetricValue, prev: &MetricV
             if reason == NullReason::NoDenominator
                 && let (Some(n), Some(d)) = (prev.numerator, prev.denominator)
             {
-                out["previous_numerator"] = json!(n);
+                out["previous_numerator"] = wire_numerator(key, n);
                 out["previous_denominator"] = json!(d);
+                if key == "time_on_page" {
+                    mark_previous_low_sample(out, d);
+                }
             }
         }
         _ => {
@@ -641,6 +702,17 @@ fn attach_previous(out: &mut Value, key: &str, cur: &MetricValue, prev: &MetricV
                 return;
             }
             round_change(cn * pd - pn * cd, cd * pd)
+        }
+        "time_on_page" => {
+            // Relative on exact means: (cn/cd − pn/pd) / (pn/pd); both sides
+            // have a denominator here, a previous mean of 0 has no baseline.
+            let mean = |side: &MetricValue| (side.numerator, side.denominator);
+            match (mean(cur), mean(prev)) {
+                ((Some(cn), Some(cd)), (Some(pn), Some(pd))) if pn != 0 => {
+                    round_change(cn * pd - pn * cd, pn * cd)
+                }
+                _ => None,
+            }
         }
         _ => {
             let cur_i = cur.int_value.unwrap_or(0);
@@ -674,6 +746,10 @@ fn attach_previous(out: &mut Value, key: &str, cur: &MetricValue, prev: &MetricV
 #[cfg(test)]
 #[path = "breakdown_other_tests.rs"]
 mod other_tests;
+
+#[cfg(test)]
+#[path = "breakdown_time_on_page_tests.rs"]
+mod time_on_page_tests;
 
 #[cfg(test)]
 mod tests;

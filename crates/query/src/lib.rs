@@ -42,6 +42,8 @@ pub mod values;
 #[cfg(test)]
 mod golden_breakdown_goal;
 #[cfg(test)]
+mod golden_engagement;
+#[cfg(test)]
 mod golden_filters;
 #[cfg(test)]
 mod golden_funnel;

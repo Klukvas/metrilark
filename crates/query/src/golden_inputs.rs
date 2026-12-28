@@ -6,8 +6,8 @@
 //! metrics.md, the path from the URL. Analytic dates and day starts follow
 //! the project's `timezone_history` when the fixture has one (40, 41). Not produced at this layer: `visitor_id`
 //! is a stable number per fixture `visitor` label (the real one is a salted
-//! hash; an input without a label — no IP — has none), and nothing is a
-//! diagnostic event. A bot is the fixture's `device_type: "bot"` (golden 38).
+//! hash; an input without a label — no IP — has none). Diagnostic are only
+//! engagement signals (ADR-0011), stored without a visitor. A bot is the fixture's `device_type: "bot"` (golden 38).
 
 use chrono::{DateTime, Duration, NaiveDate, Utc};
 use chrono_tz::Tz;
@@ -32,6 +32,9 @@ pub(crate) struct InputEvent {
     pub referrer_host: String,
     pub referrer_source: String,
     pub is_bot: bool,
+    /// `event_id` of the pageview an engagement signal reports; else empty.
+    pub pageview_id: String,
+    pub engaged_ms: u32,
 }
 
 /// The referrer of a fixture body as ingestion stores it: host without
@@ -140,7 +143,9 @@ pub(crate) fn input_events(golden: &Value, project_tz: Tz) -> Vec<InputEvent> {
             let occurred = timestamp(body, "occurred_at");
             let day = history.analytic_date_at(accepted);
             let day_start = history.day_start(day).expect("day start");
-            let visitor_id = input["visitor"].as_str().map(|label| {
+            let pageview_id = body["pageview_id"].as_str().unwrap_or_default().to_owned();
+            let label = input["visitor"].as_str().filter(|_| pageview_id.is_empty());
+            let visitor_id = label.map(|label| {
                 let next = visitor_ids.len() as u64 + 1;
                 *visitor_ids.entry(label.to_owned()).or_insert(next)
             });
@@ -162,6 +167,10 @@ pub(crate) fn input_events(golden: &Value, project_tz: Tz) -> Vec<InputEvent> {
                 referrer_host,
                 referrer_source,
                 is_bot: input["device_type"] == "bot",
+                pageview_id,
+                engaged_ms: body["engaged_ms"]
+                    .as_u64()
+                    .map_or(0, |ms| u32::try_from(ms).expect("engaged_ms")),
             }
         })
         .collect()

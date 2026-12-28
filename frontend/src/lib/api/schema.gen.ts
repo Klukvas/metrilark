@@ -2805,10 +2805,14 @@ export interface components {
          * @description Одна метрика отчёта (metrics.md). value = null только с reason.
          *     Для долей и средних всегда отдаются точные numerator и denominator.
          *     Поля сравнения присутствуют, только если запрошено compare.
+         *     `time_on_page` — среднее видимое время страницы, секунды: оценка по
+         *     отчётам браузера (ADR-0011), только в разбивке по `path`. numerator —
+         *     общее время, denominator — просмотры, о которых есть отчёт; без
+         *     отчётов (сайт со скриптом прежней версии) — null с `no_denominator`.
          */
         ReportMetric: {
             /** @enum {string} */
-            key: "visitors" | "visits" | "pageviews" | "events" | "server_events" | "views_per_visit" | "bounce_rate" | "visit_duration" | "conversion_rate" | "goal_events";
+            key: "visitors" | "visits" | "pageviews" | "events" | "server_events" | "views_per_visit" | "bounce_rate" | "visit_duration" | "time_on_page" | "conversion_rate" | "goal_events";
             /**
              * @description visitor_days — сумма дневных оценок; fraction — доля 0..1; ratio — среднее на визит; seconds — секунды.
              * @enum {string}
@@ -2838,7 +2842,7 @@ export interface components {
             basis?: "daily_unique_sum" | "hourly_unique" | "project_daily_unique_sum";
             numerator?: number;
             denominator?: number;
-            /** @description true для всего, что опирается на оценочный visitor_id (ADR-0005). UI не называет это людьми. */
+            /** @description true для всего, что опирается на оценочный visitor_id (ADR-0005), и для `time_on_page` — последний отчёт браузера может не дойти (ADR-0011). UI не называет это людьми. */
             estimate: boolean;
             /** @description Знаменатель текущего или прошлого периода меньше 30. */
             low_sample?: boolean;
@@ -3753,7 +3757,8 @@ export interface components {
          *     дня; until применяется затем к популяции фильтра и метрик, как в overview.
          *     Состав и порядок метрик одинаковы во всех строках и в `(other)`:
          *     `visitors`,
-         *     `visits`, `pageviews`, `events`, `bounce_rate`; с `goal_id` —
+         *     `visits`, `pageviews`, `events`, `bounce_rate`; у измерения `path` —
+         *     ещё `time_on_page` (в `(other)` он точный); с `goal_id` —
          *     ещё `conversion_rate` и `goal_events`. Метрики строки = overview с
          *     фильтром `dimension:is:v′` (консилиум 3-10 Q3): `conversion_rate` —
          *     visitor-дни строки с событием цели где угодно в дне / visitor-дни

@@ -3,12 +3,19 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 
+from .refengagement import KEY as TIME_ON_PAGE, numbers as engaged_numbers
 from .reffilter import daily_population, dimension_value, predicate, scope
 from .refreport import Numbers
 from .refvalues import comparison_data, metric, metrics
 
 ROW_KEYS = ["visitors", "visits", "pageviews", "events", "bounce_rate"]
 GOAL_KEYS = ["conversion_rate", "goal_events"]
+TIME_ON_PAGE_DIMENSION = "path"  # the only breakdown with engaged time (metrics.md, ADR-0011)
+
+
+def row_keys(dimension: str, goal: bool) -> list[str]:
+    return (ROW_KEYS + ([TIME_ON_PAGE] if dimension == TIME_ON_PAGE_DIMENSION else [])
+            + (GOAL_KEYS if goal else []))
 
 
 def rank(counts: Counter) -> list:
@@ -49,7 +56,7 @@ def breakdown(model, request: dict, now) -> dict:
     values = rank(counts)
     top = values[:limit]
     goal = model.goals.get(query.get("goal_id"))
-    keys = ROW_KEYS + (GOAL_KEYS if goal else [])
+    keys = row_keys(dimension, bool(goal))
 
     def row_selector(prepared, value, other):
         get_value, retained, _, _, eligible = prepared
@@ -58,7 +65,10 @@ def breakdown(model, request: dict, now) -> dict:
             get_value(event) == value and retained(event))
 
     def row_numbers(window, prepared, value, other):
-        numbers = model.metrics(query, window, goal, row_selector(prepared, value, other))
+        selected = row_selector(prepared, value, other)
+        numbers = model.metrics(query, window, goal, selected)
+        if TIME_ON_PAGE in keys:
+            numbers[TIME_ON_PAGE] = engaged_numbers(model, query, window, selected)
         if other and scope(dimension) == "event":
             numbers = {key: Numbers(reason="not_available_for_other")
                        if key in ("visitors", "visits", "bounce_rate", "conversion_rate")
@@ -84,6 +94,19 @@ def breakdown(model, request: dict, now) -> dict:
                           "rows": [row(value) for value in top],
                           "other": row("(other)", True) if has_other else None},
             **comparison_data(model, query, now)}
+
+
+def time_on_page_by_path(model, query: dict, now, limit: int) -> dict:
+    """Rows of the `path` breakdown of the current period, in its order, and `other`."""
+    window = model.current(query, now)
+    value_of, survives, counts, folded, _ = population(model, query, window, "path")
+    values = rank(counts)
+    top = values[:limit]
+    in_top = lambda event: survives(event) and value_of(event) in top
+    row = lambda value: engaged_numbers(model, query, window, lambda event: in_top(event) and value_of(event) == value)
+    other = engaged_numbers(model, query, window, lambda event: not in_top(event)) if len(values) > limit or folded else None
+    return {"limit": limit, "rows": [{"value": value, "metric": metric(TIME_ON_PAGE, row(value))} for value in top],
+            "other": metric(TIME_ON_PAGE, other) if other else None}
 
 
 def goals(model, case: dict, query: dict, now) -> dict:

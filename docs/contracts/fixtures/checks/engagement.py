@@ -15,7 +15,8 @@ from pathlib import Path
 
 from .common import FIXTURES, NegativeCase, fail, load_json
 from .golden import _now, check_case, compare_block
-from .refengagement import by_path, total
+from .refbreakdown import time_on_page_by_path
+from .refengagement import total
 from .refingest import Ingestion
 from .refmodel import Event
 from .refreport import CaseModel
@@ -68,7 +69,7 @@ def check_engagement_case(where: str, case: dict, schemas) -> None:
         query, now = entry["query"], _now(entry)
         expected = total(model, query, now)
         if "by_path" in entry:
-            expected["by_path"] = by_path(model, query, now, entry["by_path"]["limit"])
+            expected["by_path"] = time_on_page_by_path(model, query, now, entry["by_path"]["limit"])
         actual = {key: value for key, value in entry.items() if key not in ("query", "now")}
         compare_block(f"{where} time_on_page {index}", actual, expected)
 
@@ -109,12 +110,18 @@ def _total(case: dict, index: int = 0) -> dict:
     return case["expected"]["time_on_page"][index]["metric"]
 
 
+def _rows(case: dict, report: int) -> list[dict]:
+    return case["expected"]["reports"][report]["response"]["data"]["breakdown"]["rows"]
+
+
 def negative_cases() -> list[NegativeCase]:
     summed = lambda c: _total(c).update(numerator=105, value=105)  # 15 + 45 + 45: a sum instead of the maximum
     orphan = lambda c: _total(c).update(numerator=70, denominator=2, value=35)
     after_midnight = lambda c: _total(c).update(numerator=900, value=900)
     zero = lambda c: _total(c, 0).update(value=0)
     billed = lambda c: c["expected"]["usage"][0].update(billable=c["expected"]["usage"][0]["accepted"])
+    no_column = lambda c: _rows(c, 1)[0]["metrics"].pop(5)
+    foreign_column = lambda c: _rows(c, 5)[0]["metrics"].insert(5, _rows(c, 1)[0]["metrics"][5])
     lost_other = lambda c: c["expected"]["time_on_page"][0]["by_path"].update(other=None)
 
     double = lambda c: _total(c).update(numerator=90, denominator=3, value=30)  # v1 and v2 counted apart
@@ -143,6 +150,10 @@ def negative_cases() -> list[NegativeCase]:
         NegativeCase("engagement: signals are billed", _mutated("01-max-of-reports.json", billed), expect="usage"),
         NegativeCase("engagement: no other row for the folded paths",
                      _mutated("06-other-and-filters.json", lost_other), expect="by_path"),
+        NegativeCase("engagement: the path report without time_on_page",
+                     _mutated("14-path-report.json", no_column), expect="length 5 != model 6"),
+        NegativeCase("engagement: time_on_page in the report of another dimension",
+                     _mutated("14-path-report.json", foreign_column), expect="length 6 != model 5"),
         NegativeCase("engagement: a refused payload declared accepted", loose_payload,
                      expect="the schema must accept", needs_schema=True),
     ]

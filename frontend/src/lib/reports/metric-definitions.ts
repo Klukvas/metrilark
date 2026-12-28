@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema.gen";
+import type { Metric } from "@/lib/reports/types";
 import type { MetricKey } from "@/lib/url/report-state";
 
 /**
@@ -22,8 +23,15 @@ export const METRIC_DEFINITIONS: Readonly<Record<MetricKey, string>> = {
   goal_events: "Все события цели за период, включая повторы одного посетителя.",
 };
 
+/** A metric the overview and the chart have: `time_on_page` lives in the pages breakdown alone (OpenAPI `ReportMetric`). */
+export type OverviewMetric = Metric & { readonly key: MetricKey };
+export const isOverviewMetric = (metric: Metric): metric is OverviewMetric => Object.hasOwn(METRIC_DEFINITIONS, metric.key);
+
 /** «Посетители — оценка, не люди»: the line every estimate carries. */
 export const ESTIMATE_NOTE = "Приблизительное значение: считается по обезличенному идентификатору, а не по людям.";
+
+/** Under the pages table: what «Время на странице» counts and why it can be missing (metrics.md `time_on_page`, ADR-0011). */
+export const TIME_ON_PAGE_NOTE = "«Время на странице» — оценка: считается, пока вкладка видна на экране. Появляется только на сайтах с обновлённым скриптом счётчика.";
 
 /** Hourly visitors are unique within the hour and do not add up to a day (metrics.md, «Временные ряды»). */
 export const HOURLY_VISITORS_DEFINITION = "Уникальные посетители внутри часа. Часы не складываются в сумму дня: значение за день — в показателях выше.";

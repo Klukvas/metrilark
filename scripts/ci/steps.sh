@@ -246,11 +246,12 @@ step_fixtures() {
   # of 34/35/40/47/48, (S3) the goal series of 36/47, (S4) the breakdowns
   # with goal_id of 26, (S5) the range-estimate DTO cases from fixture JSON
   # (S6) the realtime windows of 38/50 and (S7) the portfolio of 37; 4-06 S10
-  # the export cells of cells.json and the export files of 26/39.
-  local golden=(golden_harness:: golden_funnel:: golden_goals:: golden_inputs:: golden_timeseries:: golden_breakdown_goal:: golden_range_estimate:: golden_realtime:: golden_portfolio:: export::fixtures::) listed
+  # the export cells of cells.json and the export files of 26/39; ADR-0011
+  # the pages report of engagement 14.
+  local golden=(golden_harness:: golden_funnel:: golden_goals:: golden_inputs:: golden_timeseries:: golden_breakdown_goal:: golden_range_estimate:: golden_realtime:: golden_portfolio:: golden_engagement:: export::fixtures::) listed
   listed="$(cargo test -p metrilark-query --lib --locked -- "${golden[@]}" --list | grep -c ': test$')"
-  if [[ "$listed" != 24 ]]; then
-    echo "fixtures: expected 24 library golden tests, listed $listed" >&2
+  if [[ "$listed" != 28 ]]; then
+    echo "fixtures: expected 28 library golden tests, listed $listed" >&2
     return 1
   fi
   cargo test -p metrilark-query --lib --locked -- "${golden[@]}" --nocapture

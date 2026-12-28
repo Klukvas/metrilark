@@ -19,9 +19,9 @@ from .common import fail, parse_instant
 from .dto_common import (DERIVED_KEYS, SPEC, VISIT_LEVEL_KEYS, as_fraction, canonical_tz, check_derived,
                          actual_end, check_gap_coverage, check_gap_placement, check_metrics, check_null_reason, covered_by_gap, is_count, local_midnight, round4,
                          shift_local_days)
+from .refbreakdown import row_keys
 from .rules import BASE_KEYS, GOAL_KEYS
 
-BREAKDOWN_KEYS = ["visitors", "visits", "pageviews", "events", "bounce_rate"]
 EVENT_DIMENSION = re.compile(r"(path|name|prop:.+)", re.ASCII)
 REPORT_OPS = {"getOverviewReport": "metrics", "getTimeseriesReport": "timeseries",
               "getBreakdownReport": "breakdown", "getGoalsReport": "goals", "getFunnelReport": "funnel"}
@@ -376,10 +376,6 @@ def events_count(row: dict) -> int:
     return sum(m["value"] or 0 for m in row["metrics"] if m["key"] in ("pageviews", "events"))
 
 
-def breakdown_keys(goal: bool) -> list[str]:
-    return BREAKDOWN_KEYS + (GOAL_KEYS if goal else [])
-
-
 def check_breakdown_rows(where: str, result: dict, view: ReportView, goal: bool) -> None:
     rows, compare = result["rows"], view.comparison is not None
     values = [row["value"] for row in rows]
@@ -389,7 +385,7 @@ def check_breakdown_rows(where: str, result: dict, view: ReportView, goal: bool)
                 row["value"].encode("utf-8") if row["value"] is not None else b"") for row in rows]
     if ranking != sorted(ranking):
         fail(where, "rows must be ranked by event count desc, then value (ADR-0006 п. 8)")
-    expected = breakdown_keys(goal)
+    expected = row_keys(result["dimension"], goal)
     for index, row in enumerate(rows):
         keys = check_metrics(f"{where}/rows[{index}]", row["metrics"], compare, view.incomplete_baseline)
         if keys != expected:
@@ -407,8 +403,9 @@ def check_other_row(where: str, result: dict, view: ReportView, goal: bool) -> N
     if other["value"] != "(other)":
         fail(where, "the other row value must be (other)")
     keys = check_metrics(f"{where}/other", other["metrics"], view.comparison is not None, view.incomplete_baseline)
-    if keys != breakdown_keys(goal):
-        fail(where, f"other: metric keys {keys} != {breakdown_keys(goal)} (BreakdownRow)")
+    expected = row_keys(result["dimension"], goal)
+    if keys != expected:
+        fail(where, f"other: metric keys {keys} != {expected} (BreakdownRow)")
     is_event_dimension = result["scope"] == "event"
     for metric in other["metrics"]:
         folded = metric.get("reason") == "not_available_for_other"

@@ -148,6 +148,8 @@ pub async fn load_raw_day_dim(
             bounces: r.bounces,
             duration_us: r.duration_us,
             visitor_days: r.visitor_days,
+            engaged_ms: r.engaged_ms,
+            engaged_pageviews: r.engaged_pageviews,
         })
         .collect())
 }

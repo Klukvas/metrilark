@@ -363,6 +363,8 @@ fn dim_totals(cell: &metrilark_storage::report_ch::AggDimCell) -> DimTotals {
             bounces: cell.bounces,
             duration_us: cell.duration_us,
             visitor_days: cell.visitor_days,
+            engaged_ms: cell.engaged_ms,
+            engaged_pageviews: cell.engaged_pageviews,
             rank_only_events: 0,
         },
     )

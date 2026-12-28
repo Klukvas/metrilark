@@ -15636,6 +15636,17 @@
                       "numerator": 0,
                       "denominator": 1,
                       "low_sample": true
+                    },
+                    {
+                      "key": "time_on_page",
+                      "unit": "seconds",
+                      "value": null,
+                      "reason": "no_denominator",
+                      "numerator": 0,
+                      "denominator": 0,
+                      "low_sample": true,
+                      "estimate": true,
+                      "suppressed": false
                     }
                   ]
                 }
@@ -15681,6 +15692,17 @@
                     "estimate": true,
                     "suppressed": false,
                     "reason": "not_available_for_other"
+                  },
+                  {
+                    "key": "time_on_page",
+                    "unit": "seconds",
+                    "value": null,
+                    "reason": "no_denominator",
+                    "numerator": 0,
+                    "denominator": 0,
+                    "low_sample": true,
+                    "estimate": true,
+                    "suppressed": false
                   }
                 ]
               }
@@ -15904,6 +15926,17 @@
                       "numerator": 1,
                       "denominator": 2,
                       "low_sample": true
+                    },
+                    {
+                      "key": "time_on_page",
+                      "unit": "seconds",
+                      "value": null,
+                      "reason": "no_denominator",
+                      "numerator": 0,
+                      "denominator": 0,
+                      "low_sample": true,
+                      "estimate": true,
+                      "suppressed": false
                     }
                   ]
                 }
@@ -16153,6 +16186,24 @@
                       "change_kind": "absolute",
                       "change": null,
                       "change_reason": "no_baseline"
+                    },
+                    {
+                      "key": "time_on_page",
+                      "unit": "seconds",
+                      "value": null,
+                      "reason": "no_denominator",
+                      "numerator": 0,
+                      "denominator": 0,
+                      "low_sample": true,
+                      "previous": null,
+                      "previous_reason": "no_denominator",
+                      "previous_numerator": 0,
+                      "previous_denominator": 0,
+                      "estimate": true,
+                      "suppressed": false,
+                      "change_kind": "relative",
+                      "change": null,
+                      "change_reason": "no_value"
                     }
                   ]
                 }
@@ -16219,6 +16270,24 @@
                     "previous": null,
                     "previous_reason": "not_available_for_other",
                     "change_kind": "absolute",
+                    "change": null,
+                    "change_reason": "no_value"
+                  },
+                  {
+                    "key": "time_on_page",
+                    "unit": "seconds",
+                    "value": null,
+                    "reason": "no_denominator",
+                    "numerator": 0,
+                    "denominator": 0,
+                    "low_sample": true,
+                    "previous": null,
+                    "previous_reason": "no_denominator",
+                    "previous_numerator": 0,
+                    "previous_denominator": 0,
+                    "estimate": true,
+                    "suppressed": false,
+                    "change_kind": "relative",
                     "change": null,
                     "change_reason": "no_value"
                   }

@@ -41,7 +41,7 @@ struct Agg15mChRow {
 }
 
 #[derive(Debug, Clone, Deserialize, Row)]
-struct AggDimChRow {
+pub(super) struct AggDimChRow {
     #[serde(with = "clickhouse::serde::chrono::date")]
     analytic_date: NaiveDate,
     #[serde(deserialize_with = "de_source_class")]
@@ -54,6 +54,8 @@ struct AggDimChRow {
     bounces: u64,
     duration_us: u64,
     visitor_days: u64,
+    engaged_ms: u64,
+    engaged_pageviews: u64,
 }
 
 #[derive(Debug, Clone, Deserialize, Row)]
@@ -179,6 +181,8 @@ pub async fn load_agg_dim(
             bounces: row.bounces,
             duration_us: row.duration_us,
             visitor_days: row.visitor_days,
+            engaged_ms: row.engaged_ms,
+            engaged_pageviews: row.engaged_pageviews,
         })
         .collect())
 }

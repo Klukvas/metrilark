@@ -391,18 +391,18 @@ def run_with_fixture(module: Any, environment: dict[str, str], directory: Path) 
         # session_user (not current_user) is its authority check.
         fixture.nodes.psql("SET SESSION AUTHORIZATION journal_maint; SELECT journal.privacy_close('sdk_live')")
         run_browser(fixture, environment, directory, "capacity")
-        # SIGTERM drain flushes sdk_seen_report; allowlisted 0.1.0 must land in CP.
+        # SIGTERM drain flushes sdk_seen_report; the allowlisted versions must land in CP.
         for process in fixture.processes:
             process.stop()
         seen = fixture.control_sql(
             "SELECT count(*)::text FROM public.sdk_version_seen "
-            "WHERE (sdk_name,major,minor,patch) IN (('browser',0,1,0),('node',0,1,0))"
+            "WHERE (sdk_name,major,minor,patch) IN (('browser',0,2,0),('node',0,1,0))"
         )
         if int(seen or "0") < 1:
             raise RuntimeError(
-                "sdk-live: allowlisted browser/node 0.1.0 must reach sdk_version_seen after drain"
+                "sdk-live: allowlisted browser 0.2.0 or node 0.1.0 must reach sdk_version_seen after drain"
             )
-        print(f"sdk-live: sdk_version_seen has {seen} allowlisted 0.1.0 row(s) after drain", flush=True)
+        print(f"sdk-live: sdk_version_seen has {seen} allowlisted row(s) of the current SDKs after drain", flush=True)
     print("sdk-live: 9 server and 10 browser contracts passed, 0 skipped; G2-05 burst verified", flush=True)
 
 

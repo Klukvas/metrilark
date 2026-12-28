@@ -64,7 +64,7 @@ step_ci_lib() {
   # organization hold, and a ready export past its week on the stand.
   run_offline_tests 19 scripts/ci/tests 'stand_levers_test.py'
   run_offline_tests 21 scripts/ci/tests 'staging_smoke_test.py'
-  run_offline_tests 13 scripts/ci/tests 'stand_bootstrap_test.py'
+  run_offline_tests 14 scripts/ci/tests 'stand_bootstrap_test.py'
   # 4-14 S7: operator-env, the stop/start phase, stop/start refusals.
   run_offline_tests 11 scripts/ci/tests 'stand_operator_test.py'
   # 4-10: the gate's authorization matrix, portfolio load and break-glass lever on the stand.

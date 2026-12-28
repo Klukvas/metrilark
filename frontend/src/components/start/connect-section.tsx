@@ -1,4 +1,4 @@
-import { BROWSER_SAMPLE, SERVER_SAMPLE } from "@/components/start/connect-samples";
+import { BROWSER_SAMPLE, KEY_PLACEHOLDER, PROJECT_PLACEHOLDER, SERVER_EVENT_PLACEHOLDERS, SERVER_SAMPLE } from "@/components/start/connect-samples";
 import { CodeSample, PageSection, SectionHeading } from "@/components/start/section-parts";
 
 const STEPS = [
@@ -21,7 +21,7 @@ export function ConnectSection() {
     <div className="flex min-w-0 flex-col gap-8">
       <CodeSample title="Счётчик на сайте" label="Пример тега счётчика" code={BROWSER_SAMPLE} />
       <CodeSample title="Событие с вашего сервера" label="Пример запроса с сервера" code={SERVER_SAMPLE} />
-      <p className="-mt-3 text-sm text-text-secondary">Адрес, идентификатор и ключ в примерах — заглушки. Идентификатор уже стоит в теге из кабинета, а серверный ключ выпускают в настройках проекта.</p>
+      <p className="-mt-3 text-sm text-text-secondary wrap-anywhere">В примерах стоят заглушки: адрес ingest.example, {PROJECT_PLACEHOLDER}, {KEY_PLACEHOLDER}, {SERVER_EVENT_PLACEHOLDERS.event_id} и {SERVER_EVENT_PLACEHOLDERS.occurred_at}, а значение integrity сокращено. Кабинет покажет тег с настоящими значениями, серверный ключ выпускают в настройках проекта. UUID и время у каждого события свои, событие старше 72 часов сервер не примет.</p>
     </div>
   </PageSection>;
 }

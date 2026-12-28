@@ -61,7 +61,7 @@ impl Tally {
     fn with_event(self, outcome: &EventOutcome) -> Self {
         match outcome {
             EventOutcome::Accepted { .. } => self.with(Outcome::Accepted, 1),
-            EventOutcome::Duplicate { .. } | EventOutcome::Conflict => self,
+            EventOutcome::Duplicate { .. } | EventOutcome::Conflict | EventOutcome::Shed => self,
             EventOutcome::Rejected(rejection) => match Outcome::rejection(rejection.code) {
                 Some(code) => self.with(code, 1),
                 None => Self {

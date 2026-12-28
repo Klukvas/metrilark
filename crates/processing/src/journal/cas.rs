@@ -228,6 +228,30 @@ pub async fn reset_worker_restart(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use metrilark_ingestion::budget_sampler::Lane;
+
+    /// Bytes are added to a lane by the sampler and taken out by the worker,
+    /// and a rollback pairs any two versions of them. A row counted in
+    /// different lanes makes the recount negative and closes intake for every
+    /// organization, so this table must not change (ADR-0011).
+    #[test]
+    fn the_worker_takes_bytes_out_of_the_lane_of_every_released_sampler() {
+        use BillClass::{Billable, Bot, Diagnostic};
+        use EnvKind::{Production, Staging};
+        for (env_kind, bill_class, lane) in [
+            (Production, Billable, 1),
+            (Production, Bot, 1),
+            // A token event or an engagement signal.
+            (Production, Diagnostic, 2),
+            (Staging, Billable, 2),
+            (Staging, Bot, 2),
+            (Staging, Diagnostic, 2),
+        ] {
+            let sampler = Lane::of(env_kind as i16, bill_class as i16).code();
+            let worker = OrgBytesDelta::lane_for(env_kind, bill_class);
+            assert_eq!((sampler, worker), (lane, lane));
+        }
+    }
 
     #[test]
     fn exposure_keys_match_closed_v1() {

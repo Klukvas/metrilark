@@ -72,6 +72,9 @@ pub enum EventOutcome {
         business_key_duplicate: bool,
     },
     Conflict,
+    /// An engagement signal answered but not written: the side pool is filling
+    /// up (ADR-0011). The HTTP layer decides it; a writer never returns it.
+    Shed,
     Rejected(Rejection),
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]

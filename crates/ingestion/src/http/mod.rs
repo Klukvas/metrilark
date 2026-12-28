@@ -12,6 +12,7 @@ mod rate;
 mod request_id;
 mod response;
 pub mod sdk_seen;
+mod shedding;
 mod visitor;
 pub use visitor::HttpConfig;
 #[cfg(any(test, feature = "test-hooks"))]
@@ -415,6 +416,7 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
     }
     metrics::counter!("ingest_input_events_total").increment(raw.events.len() as u64);
     let mut resolved = resolved;
+    let mut budget = None;
     for attempt in 0..3 {
         let (current, snapshot) = state.control.recheck_admission(resolved);
         resolved = current;
@@ -436,7 +438,7 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
             raw.events.len(),
             diagnostic.is_some(),
             admitted.is_ok(),
-            snapshot,
+            snapshot.clone(),
         )
         .map_err(Refused::covering(raw.events.len()))?
         {
@@ -448,6 +450,7 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
             continue;
         }
         admitted.map_err(Refused::covering(raw.events.len()))?;
+        budget = snapshot.ok().flatten();
         break;
     }
     let candidates: Vec<_> = raw
@@ -484,17 +487,21 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
         }
     }
     let visitor = metadata.prepare(&state.ua);
+    // After the refusals of the whole request and before the journal: a shed
+    // signal is answered like an accepted one, so no client retries it.
+    let (candidates, shed) = shedding::split(
+        candidates,
+        budget.as_ref(),
+        resolved.tenant.organization_id,
+        resolved.tenant.source_class,
+        state.control.now(),
+    );
     let signals = candidates
         .iter()
-        .filter(|candidate| {
-            candidate
-                .prepared
-                .as_ref()
-                .is_ok_and(|event| event.engagement.is_some())
-        })
+        .filter(|candidate| candidate.is_signal())
         .map(|candidate| candidate.index)
         .collect();
-    let output = write(
+    let mut output = write(
         state,
         &resolved,
         body.completed,
@@ -505,6 +512,8 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
     .await
     .map_err(|error| error.scoped(quota_scope(&resolved)))
     .map_err(Refused::covering(raw.events.len()))?;
+    output.extend(shed);
+    output.sort_by_key(|result| result.index);
     let tally = outcome::Tally::of_request(&output, &signals);
     let response = response::events(
         output,
@@ -672,6 +681,5 @@ async fn write<W: JournalWriter, C>(
             })?;
         results.extend(output.events);
     }
-    results.sort_by_key(|result| result.index);
     Ok(results)
 }

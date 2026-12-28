@@ -58,6 +58,12 @@ impl std::fmt::Debug for PreparedEvent {
     }
 }
 impl Candidate {
+    /// An engagement signal (ADR-0011) that passed validation.
+    pub(crate) fn is_signal(&self) -> bool {
+        self.prepared
+            .as_ref()
+            .is_ok_and(|event| event.engagement.is_some())
+    }
     /// Caller has validated the event schema and rate-limited UA work already.
     pub fn prepare(
         index: u16,

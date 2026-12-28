@@ -170,6 +170,8 @@ pub(super) fn event_value(event: &EventResult, source: SourceClass) -> Value {
                 }
             }
         }
+        // Best effort by contract: the client must neither retry nor report it.
+        EventOutcome::Shed => value["status"] = json!("accepted"),
         EventOutcome::Conflict => {
             value["status"] = json!("conflict");
             value["code"] = json!("event_conflict");
@@ -213,7 +215,7 @@ fn event_status(events: &[EventResult], batch: bool) -> u16 {
         return 202;
     }
     events.first().map_or(400, |event| match &event.outcome {
-        EventOutcome::Accepted { .. } | EventOutcome::Duplicate { .. } => 202,
+        EventOutcome::Accepted { .. } | EventOutcome::Duplicate { .. } | EventOutcome::Shed => 202,
         EventOutcome::Conflict => 409,
         EventOutcome::Rejected(rejection) => rejection.http_status,
     })
@@ -239,6 +241,7 @@ fn event_result(outcome: &EventOutcome) -> &'static str {
         EventOutcome::Accepted { .. } => "accepted",
         EventOutcome::Duplicate { .. } => "duplicate",
         EventOutcome::Conflict => "conflict",
+        EventOutcome::Shed => "shed",
         EventOutcome::Rejected(_) => "rejected",
     }
 }

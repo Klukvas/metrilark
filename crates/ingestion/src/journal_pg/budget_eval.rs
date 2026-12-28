@@ -114,6 +114,20 @@ pub fn evaluate(
         .map_or(Ok(()), |(_, refusal)| Err(refusal))
 }
 
+impl BudgetSnapshot {
+    /// The side pool, or the share of `organization` in it, is filled so far
+    /// that engagement signals are no longer written (ADR-0011). No refusal:
+    /// events of any class go on until [`evaluate`] stops them.
+    pub fn side_pool_pressed(&self, organization: Uuid) -> bool {
+        let l = limits();
+        exhausted(self.global.side_pool_bytes, l.side_pool_shed_bytes)
+            || exhausted(
+                self.organization(organization).side_bytes,
+                l.organization_side_shed_bytes,
+            )
+    }
+}
+
 /// Numbers and flags for 2-02/2-03 (no refusal by themselves).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BudgetSignals {

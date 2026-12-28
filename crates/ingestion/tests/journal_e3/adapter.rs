@@ -215,6 +215,7 @@ fn outcomes(output: &WriteOutput, received_at: DateTime<Utc>) -> Vec<Outcome> {
                 business: *business_key_duplicate,
             },
             EventOutcome::Conflict => Outcome::Conflict,
+            EventOutcome::Shed => panic!("the journal never sheds"),
             EventOutcome::Rejected(rejection) => {
                 panic!("the product resolver rejected a fixture event: {rejection:?}")
             }

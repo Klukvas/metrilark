@@ -1,5 +1,5 @@
 //! Raw byte limits, duplicate detection, schema, then deny_unknown_fields.
-use crate::{Rejection, SourceClass, fingerprint::canonical_jcs};
+use crate::{Rejection, SourceClass, fingerprint::canonical_jcs, record::Engagement};
 use serde::{
     Deserialize, Deserializer,
     de::{MapAccess, SeqAccess, Visitor},
@@ -25,6 +25,19 @@ pub struct Event {
     #[serde(default)]
     pub properties: Map<String, Value>,
     pub business_key: Option<String>,
+    pub pageview_id: Option<String>,
+    #[serde(default, deserialize_with = "engaged_ms")]
+    pub engaged_ms: Option<u32>,
+}
+impl Event {
+    /// The engagement pair (ADR-0011). It makes the payload a signal about a
+    /// pageview and not an event; the name alone never does.
+    pub fn engagement(&self) -> Option<Engagement> {
+        Some(Engagement {
+            pageview_id: self.pageview_id.clone()?,
+            engaged_ms: self.engaged_ms?,
+        })
+    }
 }
 impl fmt::Debug for Event {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -67,6 +80,10 @@ impl EventValidator {
             return Err(Rejection::invalid());
         }
         let event: Event = serde_json::from_value(value).map_err(|_| Rejection::invalid())?;
+        // Visible time is what a browser saw; the schema cannot tell sources.
+        if event.engagement().is_some() && source != SourceClass::PublicBrowser {
+            return Err(Rejection::invalid());
+        }
         crate::time::parse_occurred_at(&event.occurred_at)?;
         Ok(event)
     }
@@ -79,6 +96,15 @@ fn schema_version<'de, D: Deserializer<'de>>(deserializer: D) -> Result<u8, D::E
     } else {
         Err(serde::de::Error::custom("invalid schema version"))
     }
+}
+// Likewise an integer may arrive as 1500.0 or 15e2; the bound is the schema's.
+fn engaged_ms<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<u32>, D::Error> {
+    let value = Value::deserialize(deserializer)?;
+    value
+        .as_f64()
+        .filter(|ms| ms.fract() == 0.0 && (0.0..=f64::from(u32::MAX)).contains(ms))
+        .map(|ms| Some(ms as u32))
+        .ok_or_else(|| serde::de::Error::custom("invalid engaged_ms"))
 }
 fn check_bytes(value: &Value) -> Result<(), Rejection> {
     if ["url", "referrer"]
@@ -260,7 +286,7 @@ pub fn unique_json(raw: &str) -> Result<Value, Rejection> {
 }
 fn strict_identifiers(value: &Value) -> bool {
     let clean = |text: &str| !text.bytes().any(|byte| byte.is_ascii_control());
-    ["name", "event_id"]
+    ["name", "event_id", "pageview_id"]
         .into_iter()
         .all(|key| value[key].as_str().is_none_or(clean))
         && value["properties"]

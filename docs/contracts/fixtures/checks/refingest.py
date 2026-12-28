@@ -25,6 +25,7 @@ LATE_FLAG = timedelta(minutes=10)
 LATE = {"public_browser": timedelta(hours=24), "trusted_server": timedelta(hours=72)}
 EVENT_ID_WINDOW = timedelta(hours=96)
 BUSINESS_KEY_WINDOW = timedelta(days=7)
+ENGAGEMENT_KEYS = ("pageview_id", "engaged_ms")  # ADR-0011
 SINGLE_STATUS = {"accepted": 202, "duplicate": 202, "conflict": 409, "rejected": 400}
 
 
@@ -59,8 +60,9 @@ def fingerprint(body: dict) -> str:
     """JCS of the stage-1 fingerprint object without env/src (ADR-0002 п. 6)."""
     occurred = normalized_occurred_at(body["occurred_at"])
     occurred_ms = int(occurred.timestamp()) * 1000 + occurred.microsecond // 1000
+    engagement = {key: body[key] for key in ENGAGEMENT_KEYS if key in body}  # absent from any other event's tag
     return jcs({"fp_v": 1, "schema_version": body["schema_version"], "name": body["name"],
-                "occurred_at_ms": occurred_ms, **stage1_parts(body)})
+                "occurred_at_ms": occurred_ms, **stage1_parts(body), **engagement})
 
 
 def time_rejection(source_class: str, occurred: datetime, received: datetime) -> str | None:
@@ -90,6 +92,8 @@ class Ingestion:
         received = parse_instant(item["received_at"]).astimezone(timezone.utc)
         environment, source = item["environment"], item["source_class"]
         if body.get("business_key") is not None and business_key_codes(body["business_key"], source):
+            return Decision(index, body["event_id"], "rejected", "invalid_payload")
+        if "pageview_id" in body and source != "public_browser":
             return Decision(index, body["event_id"], "rejected", "invalid_payload")
         key = (environment, source, body["event_id"])
         body_print = fingerprint(body)
@@ -124,7 +128,9 @@ class Ingestion:
 
     def _event(self, item: dict, index: int, body: dict, received: datetime, occurred: datetime) -> Event:
         browser = item["source_class"] == "public_browser"
-        has_visitor = browser and (item.get("client") or {}).get("ip") is not None
+        # A report is stored without a visitor and without the parsed User-Agent (ADR-0011).
+        is_report = "pageview_id" in body
+        has_visitor = browser and not is_report and (item.get("client") or {}).get("ip") is not None
         analytic_date = self._clock.analytic_date(received)
         return Event(
             environment=item["environment"], source_class=item["source_class"], name=body["name"],
@@ -134,7 +140,8 @@ class Ingestion:
             analytic_date=analytic_date,
             analytic_day_start=self._clock.day_start(analytic_date),
             clock_skew=browser and occurred - received > SKEW_FLAG,
-            is_bot=item.get("device_type") == "bot", dimensions=self._dimensions(item, body))
+            is_bot=not is_report and item.get("device_type") == "bot", dimensions=self._dimensions(item, body),
+            pageview_id=body.get("pageview_id"), engaged_ms=int(body.get("engaged_ms", 0)))
 
     def _dimensions(self, item: dict, body: dict) -> tuple:
         """Stored dimensions after privacy cleaning; UA classification is a harness input."""
@@ -142,7 +149,7 @@ class Ingestion:
         host = referrer_stage2(parts["referrer_host"], self._domains)
         values = {"referrer_host": host,
                   "referrer_source": referrer_source(host, referrer_is_package(body.get("referrer", ""))),
-                  **{key: item.get(key) for key in ("browser", "os", "device_type")}}
+                  **{key: None if "pageview_id" in body else item.get(key) for key in ("browser", "os", "device_type")}}
         values.update({f"prop:{key}": value for key, value in parts.get("properties", {}).items()})
         url = clean_url(body["url"]) if body.get("url") else {}
         values.update({key: value or None for key, value in url.items() if key.startswith("utm_")})

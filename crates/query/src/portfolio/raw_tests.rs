@@ -65,6 +65,8 @@ fn event(n: usize, name: &str, path: &str, visitor: Option<u64>) -> RawEvent {
         removed_keys: Vec::new(),
         has_business_key: false,
         bill_class: BillClass::Billable,
+        pageview_id: String::new(),
+        engaged_ms: 0,
     }
 }
 

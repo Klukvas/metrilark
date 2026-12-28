@@ -7,6 +7,7 @@ use crate::{
 };
 use axum::response::Response;
 use chrono::{DateTime, Utc};
+use std::collections::BTreeSet;
 
 /// Events of one request by outcome. Duplicates and conflicts are not counted:
 /// such an event was not rejected.
@@ -19,10 +20,20 @@ pub struct Tally {
     unknown: u64,
 }
 impl Tally {
-    pub(crate) fn of_events(events: &[EventResult]) -> Self {
-        events.iter().fold(Self::default(), |tally, event| {
+    pub(crate) fn of_events<'a>(events: impl IntoIterator<Item = &'a EventResult>) -> Self {
+        events.into_iter().fold(Self::default(), |tally, event| {
             tally.with_event(&event.outcome)
         })
+    }
+    /// Without the accepted engagement signals among `signals` (request
+    /// indexes): the screen answers «do my events arrive», and an open tab
+    /// that only reports its visible time sends none (ADR-0011). A refused
+    /// signal is counted as any refusal.
+    pub(crate) fn of_request(events: &[EventResult], signals: &BTreeSet<u16>) -> Self {
+        Self::of_events(events.iter().filter(|event| {
+            !(matches!(event.outcome, EventOutcome::Accepted { .. })
+                && signals.contains(&event.index))
+        }))
     }
     /// A request-level refusal: every event of the request counts this code.
     pub(crate) fn request(outcome: Outcome, events: usize) -> Self {
@@ -50,7 +61,7 @@ impl Tally {
     fn with_event(self, outcome: &EventOutcome) -> Self {
         match outcome {
             EventOutcome::Accepted { .. } => self.with(Outcome::Accepted, 1),
-            EventOutcome::Duplicate { .. } | EventOutcome::Conflict => self,
+            EventOutcome::Duplicate { .. } | EventOutcome::Conflict | EventOutcome::Shed => self,
             EventOutcome::Rejected(rejection) => match Outcome::rejection(rejection.code) {
                 Some(code) => self.with(code, 1),
                 None => Self {

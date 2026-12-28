@@ -9,7 +9,47 @@ use support::*;
 
 #[test]
 fn all_fingerprint_vectors_and_relations() {
-    let document = load("vectors/fingerprint.json");
+    fingerprint_document("vectors/fingerprint.json");
+}
+/// ADR-0011: the pair enters the tag of a signal and of nothing else.
+#[test]
+fn all_engagement_fingerprint_vectors_and_relations() {
+    fingerprint_document("vectors/engagement.json");
+}
+#[test]
+fn engagement_payloads_are_accepted_or_refused_as_the_vectors_say() {
+    let document = load("vectors/engagement.json");
+    let validator = EventValidator::new().expect("validator");
+    for vector in document["payloads"].as_array().expect("payloads") {
+        let id = &vector["id"];
+        let source = source(&vector["source_class"]);
+        let result = validator.validate(&vector["payload"].to_string(), source);
+        if vector["rejected_by"].is_null() {
+            let event = result.unwrap_or_else(|error| panic!("{id}: {error:?}"));
+            assert_eq!(
+                event.engagement().is_some(),
+                vector["payload"]["pageview_id"].is_string(),
+                "{id}: the pair makes the signal, the name does not"
+            );
+        } else {
+            let error = result.expect_err(&format!("{id} must be refused"));
+            assert_eq!(error.code, "invalid_payload", "{id}");
+        }
+    }
+}
+#[test]
+fn an_engaged_time_written_as_a_whole_float_is_the_same_integer() {
+    let document = load("vectors/engagement.json");
+    let validator = EventValidator::new().expect("validator");
+    let mut payload = document["vectors"][0]["payload"].clone();
+    payload["engaged_ms"] = serde_json::json!(30_000.0);
+    let event = validator
+        .validate(&payload.to_string(), SourceClass::PublicBrowser)
+        .expect("a whole float");
+    assert_eq!(event.engaged_ms, Some(30_000));
+}
+fn fingerprint_document(name: &str) {
+    let document = load(name);
     let key = secrecy::SecretSlice::from(hex(document["hmac_key_hex"]
         .as_str()
         .expect("valid fixture value")));
@@ -35,7 +75,7 @@ fn all_fingerprint_vectors_and_relations() {
             .expect("valid fixture value")
             .len()
     );
-    eprintln!("fingerprint: {} cases; exclusions: none", tags.len());
+    eprintln!("{name}: {} cases; exclusions: none", tags.len());
 }
 fn fingerprint_result(
     vector: &serde_json::Value,

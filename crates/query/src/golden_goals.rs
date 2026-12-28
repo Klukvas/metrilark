@@ -122,6 +122,8 @@ pub(crate) fn raw_event(input: &InputEvent, project_tz: &str) -> RawEvent {
         removed_keys: Vec::new(),
         has_business_key: false,
         bill_class: BillClass::Billable,
+        pageview_id: String::new(),
+        engaged_ms: 0,
     }
 }
 

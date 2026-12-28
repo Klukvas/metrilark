@@ -10,16 +10,17 @@ impl std::fmt::Debug for UaParser {
         f.write_str("UaParser")
     }
 }
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DeviceType {
     Desktop,
     Mobile,
     Tablet,
     Bot,
+    #[default]
     Unknown,
 }
-#[derive(Clone, PartialEq, Eq, Serialize)]
+#[derive(Clone, Default, PartialEq, Eq, Serialize)]
 pub struct ParsedUa {
     pub browser_family: Option<String>,
     pub browser_major: Option<String>,

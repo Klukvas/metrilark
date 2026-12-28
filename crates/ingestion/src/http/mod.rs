@@ -12,6 +12,7 @@ mod rate;
 mod request_id;
 mod response;
 pub mod sdk_seen;
+mod shedding;
 mod visitor;
 pub use visitor::HttpConfig;
 #[cfg(any(test, feature = "test-hooks"))]
@@ -415,6 +416,7 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
     }
     metrics::counter!("ingest_input_events_total").increment(raw.events.len() as u64);
     let mut resolved = resolved;
+    let mut budget = None;
     for attempt in 0..3 {
         let (current, snapshot) = state.control.recheck_admission(resolved);
         resolved = current;
@@ -436,7 +438,7 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
             raw.events.len(),
             diagnostic.is_some(),
             admitted.is_ok(),
-            snapshot,
+            snapshot.clone(),
         )
         .map_err(Refused::covering(raw.events.len()))?
         {
@@ -448,6 +450,7 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
             continue;
         }
         admitted.map_err(Refused::covering(raw.events.len()))?;
+        budget = snapshot.ok().flatten();
         break;
     }
     let candidates: Vec<_> = raw
@@ -461,6 +464,7 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
                 index as u16,
                 raw.get(),
                 metadata.origin.as_deref(),
+                diagnostic.is_some(),
             )
         })
         .collect();
@@ -483,7 +487,21 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
         }
     }
     let visitor = metadata.prepare(&state.ua);
-    let output = write(
+    // After the refusals of the whole request and before the journal: a shed
+    // signal is answered like an accepted one, so no client retries it.
+    let (candidates, shed) = shedding::split(
+        candidates,
+        budget.as_ref(),
+        resolved.tenant.organization_id,
+        resolved.tenant.source_class,
+        state.control.now(),
+    );
+    let signals = candidates
+        .iter()
+        .filter(|candidate| candidate.is_signal())
+        .map(|candidate| candidate.index)
+        .collect();
+    let mut output = write(
         state,
         &resolved,
         body.completed,
@@ -494,7 +512,9 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
     .await
     .map_err(|error| error.scoped(quota_scope(&resolved)))
     .map_err(Refused::covering(raw.events.len()))?;
-    let tally = outcome::Tally::of_events(&output);
+    output.extend(shed);
+    output.sort_by_key(|result| result.index);
+    let tally = outcome::Tally::of_request(&output, &signals);
     let response = response::events(
         output,
         raw.batch_id,
@@ -575,8 +595,20 @@ fn candidate<W, C>(
     index: u16,
     raw: &str,
     origin: Option<&str>,
+    diagnostic: bool,
 ) -> Candidate {
-    match state.validator.validate(raw, resolved.tenant.source_class) {
+    let event = state
+        .validator
+        .validate(raw, resolved.tenant.source_class)
+        .and_then(|event| {
+            // The token tests an integration with an event. A signal has the
+            // same class, and the worker tells the two apart by its fields.
+            if diagnostic && event.engagement().is_some() {
+                return Err(crate::Rejection::invalid());
+            }
+            Ok(event)
+        });
+    match event {
         Ok(event) => Candidate::prepare(
             index,
             &event,
@@ -649,6 +681,5 @@ async fn write<W: JournalWriter, C>(
             })?;
         results.extend(output.events);
     }
-    results.sort_by_key(|result| result.index);
     Ok(results)
 }

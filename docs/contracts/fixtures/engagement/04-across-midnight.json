@@ -1,0 +1,182 @@
+{
+  "case": 4,
+  "id": "across-midnight",
+  "title": "Просмотр через полночь",
+  "checks": "Отчёт считается в дне, когда он принят, и только если его просмотр в том же дне: отчёт после полуночи не меняет вчерашний день и не создаёт времени в новом",
+  "why": "Просмотр 23:50 по Киеву: отчёт 540 с до полуночи учтён, отчёт 900 с в 00:05 — нет",
+  "project": {
+    "organization_id": "0190f5c2-0000-7000-8000-0000000000b1",
+    "project_id": "0190f5c2-0000-7000-8000-0000000000a1",
+    "timezone": "Europe/Kyiv",
+    "first_analytic_date": "2026-11-01",
+    "environments": {
+      "production": "0190f5c2-0000-7000-8000-000000000001",
+      "staging": "0190f5c2-0000-7000-8000-000000000002"
+    }
+  },
+  "inputs": [
+    {
+      "seq": 1,
+      "received_at": "2026-11-11T21:50:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019b0004-0000-7000-8000-000000000001",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T21:50:00Z",
+        "url": "https://example.com/"
+      }
+    },
+    {
+      "seq": 2,
+      "received_at": "2026-11-11T21:59:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019b0004-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T21:59:00Z",
+        "pageview_id": "019b0004-0000-7000-8000-000000000001",
+        "engaged_ms": 540000
+      }
+    },
+    {
+      "seq": 3,
+      "received_at": "2026-11-11T22:05:00Z",
+      "environment": "production",
+      "source_class": "public_browser",
+      "client": {
+        "ip": "203.0.113.7",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+      },
+      "visitor": "v1-next-day",
+      "note": "00:05 по Киеву, уже 12 ноября; строка отчёта хранится без посетителя, поэтому v1 и v1-next-day через неё не связываются",
+      "body": {
+        "schema_version": 1,
+        "event_id": "019b0004-0000-7000-8000-000000000003",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T22:05:00Z",
+        "pageview_id": "019b0004-0000-7000-8000-000000000001",
+        "engaged_ms": 900000
+      }
+    }
+  ],
+  "expected": {
+    "ingest": [
+      {
+        "seq": 1,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019b0004-0000-7000-8000-000000000001",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019b0004-0000-7000-8000-000000000002",
+            "status": "accepted"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "http_status": 202,
+        "results": [
+          {
+            "index": 0,
+            "event_id": "019b0004-0000-7000-8000-000000000003",
+            "status": "accepted"
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "environment": "production",
+        "period_utc": "2026-11",
+        "accepted": 3,
+        "billable": 1
+      }
+    ],
+    "reports": [],
+    "time_on_page": [
+      {
+        "query": {
+          "environment": "production",
+          "from": "2026-11-11",
+          "to": "2026-11-11",
+          "timezone": "Europe/Kyiv",
+          "compare": "none"
+        },
+        "metric": {
+          "key": "time_on_page",
+          "unit": "seconds",
+          "value": 540,
+          "numerator": 540,
+          "denominator": 1,
+          "low_sample": true,
+          "estimate": true,
+          "suppressed": false
+        }
+      },
+      {
+        "query": {
+          "environment": "production",
+          "from": "2026-11-12",
+          "to": "2026-11-12",
+          "timezone": "Europe/Kyiv",
+          "compare": "none"
+        },
+        "metric": {
+          "key": "time_on_page",
+          "unit": "seconds",
+          "value": null,
+          "reason": "no_denominator",
+          "numerator": 0,
+          "denominator": 0,
+          "low_sample": true,
+          "estimate": true,
+          "suppressed": false
+        }
+      },
+      {
+        "query": {
+          "environment": "production",
+          "from": "2026-11-11",
+          "to": "2026-11-12",
+          "timezone": "Europe/Kyiv",
+          "compare": "none"
+        },
+        "metric": {
+          "key": "time_on_page",
+          "unit": "seconds",
+          "value": 540,
+          "numerator": 540,
+          "denominator": 1,
+          "low_sample": true,
+          "estimate": true,
+          "suppressed": false
+        }
+      }
+    ]
+  }
+}

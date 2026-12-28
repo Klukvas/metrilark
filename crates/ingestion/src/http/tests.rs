@@ -24,6 +24,7 @@ pub(crate) mod recorder;
 mod request_id;
 mod retry;
 mod runtime;
+mod shedding;
 mod stale;
 pub(crate) mod support;
 mod transport;

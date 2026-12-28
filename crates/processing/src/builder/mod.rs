@@ -4,6 +4,8 @@ mod ch;
 mod compute;
 #[cfg(feature = "test-hooks")]
 pub mod crash;
+#[cfg(test)]
+mod engagement_tests;
 mod freeze;
 mod job;
 mod plan;

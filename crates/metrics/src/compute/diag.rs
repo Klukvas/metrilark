@@ -1,6 +1,7 @@
 //! Diagnostic day rows (`diag_daily`).
 
 use super::dims::rank_values;
+use super::engagement::is_engagement;
 use super::{OTHER, REMOVED_KEY_CAP, Scope};
 use crate::rows::DiagDailyRow;
 use crate::types::{BillClass, DeviceType, RawEvent, SourceClass};
@@ -18,6 +19,11 @@ pub(super) fn build_diag(events: &[RawEvent]) -> Vec<DiagDailyRow> {
     let mut removed: BTreeMap<String, u64> = BTreeMap::new();
 
     for e in events {
+        // A signal reports on a pageview the same bot already sent: it is
+        // not one more bot event.
+        if is_engagement(e) {
+            continue;
+        }
         if e.device_type == DeviceType::Bot {
             bots += 1;
         }

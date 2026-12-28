@@ -74,7 +74,8 @@ class CaseModel:
         self.funnels = {funnel["id"]: funnel for funnel in project.get("funnels", [])}
         self.gaps = project.get("data_gaps", [])
         self.accepted = tuple(accepted)
-        self.events = [event for event in accepted if not event.is_bot]
+        self.events = [event for event in accepted if not event.is_bot and not event.is_engagement]
+        self.signals = [event for event in accepted if event.is_engagement]
 
     def all_visits(self, environment: str, cutoff: datetime | None) -> list[Visit]:
         pool = [event for event in self.events if event.environment == environment
@@ -282,5 +283,5 @@ class CaseModel:
 
     def events_inside_gaps(self) -> list[Event]:
         """Accepted events lying inside a declared gap of their environment: a case must not have any."""
-        return [event for event in self.events
+        return [event for event in self.events + self.signals
                 if any(gap.start <= event.accepted_at < gap.end for gap in self._gaps(event.environment))]

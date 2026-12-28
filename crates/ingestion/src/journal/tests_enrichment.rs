@@ -168,6 +168,52 @@ async fn visitor_uses_one_snapshot_and_source_null_rules() {
         .expect("server");
     assert!(payload(&writer)["visitor_id"].is_null());
 }
+/// ADR-0011: the record of an engagement signal has no visitor and nothing of
+/// the User-Agent, so `pageview_id` cannot join two daily identifiers. The day
+/// salt is not even asked for.
+#[tokio::test]
+async fn an_engagement_signal_is_written_without_a_visitor() {
+    let writer = journal();
+    let signal = crate::validation::Event {
+        name: "engagement".into(),
+        pageview_id: Some("pageview-of-yesterday".into()),
+        engaged_ms: Some(1_500),
+        ..event("signal", instant(), None)
+    };
+    for (id, context) in [("signal", browser_context()), ("no-salt", context())] {
+        let mut request = input(
+            &[crate::validation::Event {
+                event_id: id.into(),
+                ..signal.clone()
+            }],
+            SourceClass::PublicBrowser,
+            context,
+            writer.clocks.monotonic(),
+        );
+        let agent = "Mozilla/5.0 (compatible; Googlebot/2.1)";
+        request.visitor_input = VisitorInput::new(
+            Some("203.0.113.7".parse().expect("IP")),
+            Some(agent),
+            crate::ua::UaParser::new()
+                .expect("UA parser")
+                .parse(Some(agent)),
+        );
+        writer.write(request).await.expect("signal");
+        let payload = payload(&writer);
+        assert_eq!(payload["pageview_id"], "pageview-of-yesterday");
+        for field in [
+            "visitor_id",
+            "browser_family",
+            "browser_major",
+            "os_family",
+            "os_major",
+        ] {
+            assert!(payload[field].is_null(), "{field}");
+        }
+        assert_eq!(payload["device_type"], "unknown");
+    }
+    assert_eq!(writer.snapshot().records.len(), 2);
+}
 #[tokio::test]
 async fn bot_class_and_staging_are_typed_separately() {
     let writer = journal();

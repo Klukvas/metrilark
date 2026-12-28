@@ -476,6 +476,8 @@ ORDER BY project_id, key
     }
 }
 
+/// Names of real events only: an engagement signal's name is the tracker's
+/// own and must not take a slot of the project's registry (ADR-0011).
 async fn fetch_event_names(
     ch: &Client,
     from: NaiveDate,
@@ -489,9 +491,11 @@ WITH daily AS (
   FROM (
     SELECT project_id, analytic_date, name, source_class FROM events_raw
     WHERE analytic_date >= {from:Date} AND analytic_date <= {to:Date}
+      AND pageview_id = ''
     UNION ALL
     SELECT project_id, analytic_date, name, source_class FROM events_raw_staging
     WHERE analytic_date >= {from:Date} AND analytic_date <= {to:Date}
+      AND pageview_id = ''
   )
   GROUP BY project_id, d, name, source_class
 ),

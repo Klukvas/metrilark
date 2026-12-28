@@ -62,6 +62,21 @@ pub struct PayloadV1 {
     pub config_version: i64,
     #[serde(flatten)]
     pub redactions: Redactions,
+    /// Written only for a signal, so the bytes of every event payload stay
+    /// the ones of format 1.
+    #[serde(flatten)]
+    pub engagement: Option<Engagement>,
+}
+/// Visible time of one pageview as its browser reported it (ADR-0011).
+#[derive(Clone, Serialize)]
+pub struct Engagement {
+    pub pageview_id: String,
+    pub engaged_ms: u32,
+}
+impl std::fmt::Debug for Engagement {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Engagement([redacted])")
+    }
 }
 impl std::fmt::Debug for PayloadV1 {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

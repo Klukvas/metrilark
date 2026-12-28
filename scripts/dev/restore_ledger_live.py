@@ -32,6 +32,10 @@ def schema(name: str, day: str, *, paired: bool = False) -> str:
         start = tables.index(f"CREATE TABLE IF NOT EXISTS {table} (")
         ddl.append(tables[start:tables.index(";", start) + 1])
     ddl.append(alter)
+    # `rebuild_schema` copies this table whole into the fully migrated one.
+    engagement = (directory / "0006_engagement.sql").read_text()
+    start = engagement.index("ALTER TABLE events_raw\n")
+    ddl.append(engagement[start:engagement.index(";", start) + 1])
     ddl.append(f"GRANT SELECT ON {name}.events_raw TO worker;")
     ddl.append(f"GRANT SELECT ON {name}.quarantine TO worker;")
 

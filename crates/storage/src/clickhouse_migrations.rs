@@ -61,6 +61,10 @@ fn migrations() -> Vec<Migration> {
             "0005_staging_raw_floor",
             include_str!("../../../migrations/clickhouse/0005_staging_raw_floor.sql"),
         ),
+        (
+            "0006_engagement",
+            include_str!("../../../migrations/clickhouse/0006_engagement.sql"),
+        ),
     ];
     FILES
         .iter()
@@ -366,8 +370,8 @@ mod tests {
     fn head_applies_everything_missing() {
         let all = migrations();
         let plan = pending(&all, &applied(&[1, 2]), None).expect("plan");
-        assert_eq!(versions(&plan), vec![3, 4, 5]);
-        assert_eq!(head_version(), 5);
+        assert_eq!(versions(&plan), vec![3, 4, 5, 6]);
+        assert_eq!(head_version(), 6);
     }
 
     #[test]
@@ -376,7 +380,7 @@ mod tests {
         let to_three = pending(&all, &applied(&[]), Some(3)).expect("plan");
         assert_eq!(versions(&to_three), vec![1, 2, 3]);
         let forward = pending(&all, &applied(&[1, 2, 3]), None).expect("plan");
-        assert_eq!(versions(&forward), vec![4, 5]);
+        assert_eq!(versions(&forward), vec![4, 5, 6]);
         let again = pending(&all, &applied(&[1, 2, 3]), Some(3)).expect("plan");
         assert!(again.is_empty());
     }
@@ -411,7 +415,7 @@ mod tests {
     #[test]
     fn embedded_migrations_are_ordered_and_named() {
         let list = migrations();
-        assert_eq!(list.len(), 5);
+        assert_eq!(list.len(), 6);
         assert_eq!(list[0].version, 1);
         assert_eq!(list[0].name, "0001_analytics_tables");
         assert_eq!(list[1].version, 2);
@@ -427,9 +431,38 @@ mod tests {
                 .sql
                 .contains("CREATE TABLE IF NOT EXISTS staging_raw_floor")
         );
+        assert_eq!(list[5].version, 6);
+        assert_eq!(list[5].name, "0006_engagement");
         assert!(list[0].sql.contains("events_raw"));
         assert!(list[0].sql.contains("ingest_checkpoint"));
         assert!(list[0].sql.contains("bootstrap_bottom"));
         assert!(list[1].sql.contains("build_tmp"));
+    }
+
+    /// The previous worker keeps inserting after 0006 and may be rolled back
+    /// to: every statement only adds a column that has a default.
+    #[test]
+    fn engagement_only_adds_columns_with_defaults() {
+        let list = migrations();
+        let sql: String = list[5]
+            .sql
+            .lines()
+            .filter(|line| !line.trim_start().starts_with("--"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let statements: Vec<&str> = sql
+            .split(';')
+            .map(str::trim)
+            .filter(|statement| !statement.is_empty())
+            .collect();
+        assert_eq!(statements.len(), 3);
+        for statement in statements {
+            let (head, clauses) = statement.split_once('\n').expect("clauses");
+            assert!(head.starts_with("ALTER TABLE "), "{head}");
+            for clause in clauses.split(',').map(str::trim) {
+                assert!(clause.starts_with("ADD COLUMN IF NOT EXISTS "), "{clause}");
+                assert!(clause.contains(" DEFAULT "), "{clause}");
+            }
+        }
     }
 }

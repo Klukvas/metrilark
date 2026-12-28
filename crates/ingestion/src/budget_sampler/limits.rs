@@ -49,6 +49,20 @@ pub const ORGANIZATION_SIDE_SHARE: Fraction = Fraction {
     numerator: 5 * 20,
     denominator: 100 * 100,
 };
+/// Side pool fill from which engagement signals are shed: half of the pool.
+/// The other half stays for staging and token events, and it outlasts a stale
+/// snapshot: 600 EPS (the ceiling of the service) of signals under 1 KiB for
+/// 30 s are below 18 MiB, against 102 MiB of the pool and 20 MiB of one
+/// organization.
+pub const SIDE_POOL_SHED_SHARE: Fraction = Fraction {
+    numerator: 5 * 50,
+    denominator: 100 * 100,
+};
+/// The same half of the organization share of the side pool.
+pub const ORGANIZATION_SIDE_SHED_SHARE: Fraction = Fraction {
+    numerator: 5 * 20 * 50,
+    denominator: 100 * 100 * 100,
+};
 /// Organization share of the keys: 20 % of 6 GiB (100 % → 429 in 2-02/2-03).
 pub const ORGANIZATION_KEY_SHARE: Fraction = Fraction {
     numerator: 20,
@@ -78,6 +92,8 @@ pub struct Limits {
     pub organization_journal_bytes: u64,
     pub side_pool_bytes: u64,
     pub organization_side_bytes: u64,
+    pub side_pool_shed_bytes: u64,
+    pub organization_side_shed_bytes: u64,
     pub key_bytes: u64,
     pub organization_key_bytes: u64,
     pub organization_key_flag_bytes: u64,
@@ -90,6 +106,8 @@ pub const fn limits() -> Limits {
         organization_journal_bytes: floor_share(JOURNAL_BASE_BYTES, ORGANIZATION_JOURNAL_SHARE),
         side_pool_bytes: floor_share(JOURNAL_BASE_BYTES, SIDE_POOL_SHARE),
         organization_side_bytes: floor_share(JOURNAL_BASE_BYTES, ORGANIZATION_SIDE_SHARE),
+        side_pool_shed_bytes: floor_share(JOURNAL_BASE_BYTES, SIDE_POOL_SHED_SHARE),
+        organization_side_shed_bytes: floor_share(JOURNAL_BASE_BYTES, ORGANIZATION_SIDE_SHED_SHARE),
         key_bytes: KEYS_BASE_BYTES - RESERVE_BYTES,
         organization_key_bytes: floor_share(KEYS_BASE_BYTES, ORGANIZATION_KEY_SHARE),
         organization_key_flag_bytes: floor_share(KEYS_BASE_BYTES, ORGANIZATION_KEY_FLAG),
@@ -124,6 +142,9 @@ mod tests {
         assert_eq!(l.side_pool_bytes, 214_748_364);
         // 20 % of the pool from the exact fraction: 4 GiB × 0.01 = 42 949 672.96.
         assert_eq!(l.organization_side_bytes, 42_949_672);
+        // Half of each: 107 374 182.4 and 21 474 836.48 → floor.
+        assert_eq!(l.side_pool_shed_bytes, 107_374_182);
+        assert_eq!(l.organization_side_shed_bytes, 21_474_836);
         assert_eq!(l.key_bytes, 6_375_342_080);
         // 6 GiB × 0.2 = 1 288 490 188.8 → floor.
         assert_eq!(l.organization_key_bytes, 1_288_490_188);

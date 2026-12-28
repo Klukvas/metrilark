@@ -123,6 +123,7 @@ fn golden_result(result: &EventResult, source: &Value) -> Value {
             }
             fields
         }
+        EventOutcome::Shed => unreachable!("the journal never sheds"),
         EventOutcome::Conflict => json!({"status":"conflict","code":"event_conflict"}),
         EventOutcome::Rejected(error) => {
             json!({"status":"rejected","code":error.code})

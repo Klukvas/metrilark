@@ -135,7 +135,7 @@ fn to_metric_cursor(c: SourceCursor) -> MetricCursor {
     }
 }
 
-fn to_metric_event(e: &RawEvent) -> MetricEvent {
+pub(super) fn to_metric_event(e: &RawEvent) -> MetricEvent {
     MetricEvent {
         organization_id: e.organization_id,
         project_id: e.project_id,
@@ -181,6 +181,8 @@ fn to_metric_event(e: &RawEvent) -> MetricEvent {
         removed_keys: e.removed_keys.clone(),
         has_business_key: e.has_business_key,
         bill_class: to_metric_bill(e.bill_class),
+        pageview_id: e.pageview_id.clone(),
+        engaged_ms: e.engaged_ms,
     }
 }
 
@@ -230,6 +232,8 @@ fn from_metric_event(e: MetricEvent) -> RawEvent {
         removed_keys: e.removed_keys,
         has_business_key: e.has_business_key,
         bill_class: from_metric_bill(e.bill_class),
+        pageview_id: e.pageview_id,
+        engaged_ms: e.engaged_ms,
     }
 }
 
@@ -305,6 +309,8 @@ fn from_metric_agg_dim(r: metrilark_metrics::AggDimRow) -> AggDimRow {
         duration_us: r.duration_us,
         visitor_days: r.visitor_days,
         pageview_visitor_days: r.pageview_visitor_days,
+        engaged_ms: r.engaged_ms,
+        engaged_pageviews: r.engaged_pageviews,
     }
 }
 

@@ -81,6 +81,41 @@
       "maxLength": 128,
       "pattern": "^[\\x21-\\x3F\\x41-\\x7E]+$",
       "$comment": "Решение 0-17 (G-03). pattern допускает только печатные ASCII 0x21–0x7E кроме '@', поэтому maxLength в символах равен пределу 128 байт (ADR-0001 §10). Совпадение — полное: реализации используют якоря \\A…\\z (fullmatch), в Python '$' совпадает перед завершающим \\n. Правила jwt и e164 проверяет ingestion на шаге 1 (ADR-0002 §9)."
+    },
+    "pageview_id": {
+      "description": "Только для сигнала вовлечённости (ADR-0011): event_id просмотра, к которому относится engaged_ms. Передаётся только вместе с engaged_ms и только браузером; пара полей и отличает сигнал от события. Сигнал не несёт url, referrer, properties и business_key, имя — 'engagement'. Собственное событие клиента с именем 'engagement' без этой пары — обычное событие.",
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "engaged_ms": {
+      "description": "Накопленное с начала просмотра видимое время страницы, мс, не больше часа. Сервер берёт наибольшее значение по pageview_id, поэтому повтор, другой порядок и потеря промежуточного сигнала результат не меняют. У каждого сигнала свой event_id.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3600000,
+      "$comment": "Источник trusted_server с этой парой и пара вместе с диагностическим токеном отклоняются ingestion (invalid_payload): класса источника в payload нет."
+    }
+  },
+  "dependentRequired": {
+    "pageview_id": [
+      "engaged_ms"
+    ],
+    "engaged_ms": [
+      "pageview_id"
+    ]
+  },
+  "dependentSchemas": {
+    "pageview_id": {
+      "properties": {
+        "name": {
+          "const": "engagement"
+        },
+        "url": false,
+        "referrer": false,
+        "properties": false,
+        "business_key": false
+      }
     }
   },
   "$defs": {

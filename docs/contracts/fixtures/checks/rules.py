@@ -19,9 +19,10 @@ SPEC = {  # key -> (unit, estimate)
     "events": ("count", False), "server_events": ("count", False), "views_per_visit": ("ratio", True),
     "bounce_rate": ("fraction", True), "visit_duration": ("seconds", True),
     "conversion_rate": ("fraction", True), "goal_events": ("count", False),
+    "time_on_page": ("seconds", True),
 }
 RATE_KEYS = {"conversion_rate", "bounce_rate"}
-DERIVED_KEYS = RATE_KEYS | {"views_per_visit", "visit_duration"}
+DERIVED_KEYS = RATE_KEYS | {"views_per_visit", "visit_duration", "time_on_page"}
 LOW_SAMPLE_THRESHOLD = 30
 
 

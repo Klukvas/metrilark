@@ -98,7 +98,7 @@ def check_usage(where: str, case: dict, ingestion: Ingestion) -> None:
     for event in ingestion.accepted:
         row = usage.setdefault((event.environment, event.accepted_at.astimezone(timezone.utc).strftime("%Y-%m")), [0, 0])
         row[0] += 1
-        row[1] += int(event.environment == "production" and not event.is_bot)
+        row[1] += int(event.environment == "production" and not event.is_bot and not event.is_engagement)
     for row in case["expected"]["usage"]:
         if row["environment"] != "production" and row["billable"] != 0:
             fail(where, f"{row['environment']} usage must not be billable")

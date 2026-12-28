@@ -146,6 +146,7 @@ const LABELS: &[(&str, &str)] = &[
     ("result", "duplicate"),
     ("result", "conflict"),
     ("result", "rejected"),
+    ("result", "shed"),
     ("code", "invalid_payload"),
     ("code", "payload_too_large"),
     ("code", "invalid_occurred_at"),

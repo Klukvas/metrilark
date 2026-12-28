@@ -175,6 +175,11 @@ impl From<RawChRow> for RawEvent {
             removed_keys: r.removed_keys,
             has_business_key: r.has_business_key,
             bill_class: r.bill_class,
+            // The report queries do not select the engagement columns yet:
+            // `time_on_page` has no reader here (ADR-0011). The class keeps
+            // a signal out of every metric.
+            pageview_id: String::new(),
+            engaged_ms: 0,
         }
     }
 }

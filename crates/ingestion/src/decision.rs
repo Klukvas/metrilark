@@ -8,7 +8,7 @@ use crate::{
     },
     record::{BillClass, JournalRecord, PayloadV1},
     time,
-    ua::DeviceType,
+    ua::{DeviceType, ParsedUa},
     validation::BATCH_LIMIT,
 };
 use chrono::{DateTime, Duration, NaiveDate, Utc};
@@ -307,7 +307,9 @@ fn enrich(
         generation: input.tenant.generation,
         analytic_date: date,
         tariff_rules_version: tariff,
-        bill_class: if input.diagnostic {
+        // A signal is not a billable event: it reports on a pageview already
+        // paid for. The class outside every quota and metric is reused.
+        bill_class: if input.diagnostic || event.engagement.is_some() {
             BillClass::Diagnostic
         } else if input.tenant.source_class == SourceClass::PublicBrowser
             && input.visitor_input.parsed_ua.device_type == DeviceType::Bot
@@ -339,7 +341,16 @@ fn enriched_payload(
         .max_by_key(|version| (version.effective_from, version.version))
         // Plan cache is loaded but has no version effective at `accepted_at`.
         .ok_or_else(|| unavailable(UnavailableReason::PlanVersionMissing))?;
-    let visitor = visitor(input, timezone, date, now)?;
+    // A signal may name a pageview of another day or address: with a visitor
+    // of its own it would tie two daily identifiers together (ADR-0011).
+    let (visitor, ua) = if event.engagement.is_some() {
+        (None, ParsedUa::default())
+    } else {
+        (
+            visitor(input, timezone, date, now)?,
+            input.visitor_input.parsed_ua.clone(),
+        )
+    };
     let payload = PayloadV1 {
         name: event.name.clone(),
         occurred_at: event.occurred_at.timestamp_millis(),
@@ -348,11 +359,12 @@ fn enriched_payload(
         referrer_source: event.referrer_source.clone(),
         properties: event.properties.clone(),
         visitor_id: visitor,
-        ua: input.visitor_input.parsed_ua.clone(),
+        ua,
         project_tz: timezone.name().into(),
         day_start: start,
         config_version: context.config_version,
         redactions: event.redactions.clone(),
+        engagement: event.engagement.clone(),
     };
     let payload = serde_json::to_vec(&payload).map_err(|_| invalid_input())?;
     Ok((date, tariff.version, payload))

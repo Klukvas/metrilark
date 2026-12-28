@@ -55,6 +55,8 @@ fn raw(
         removed_keys: Vec::new(),
         has_business_key: false,
         bill_class: BillClass::Billable,
+        pageview_id: String::new(),
+        engaged_ms: 0,
     }
 }
 
@@ -455,4 +457,59 @@ fn path_cell_counts_pageview_visitor_days_apart_from_other_events() {
     // A visit dimension: a visitor-day with a pageview in a visit of the value.
     let entry = cell("entry_path", "/");
     assert_eq!((entry.visitor_days, entry.pageview_visitor_days), (1, 1));
+}
+
+fn signal(accepted: DateTime<Utc>, of: &str, engaged_ms: u32) -> RawEvent {
+    RawEvent {
+        pageview_id: of.into(),
+        engaged_ms,
+        bill_class: BillClass::Diagnostic,
+        ..raw(
+            None,
+            "engagement",
+            accepted,
+            accepted,
+            "",
+            &format!("signal-{of}-{engaged_ms}"),
+        )
+    }
+}
+
+/// ADR-0011: the tail of a day's top-K keeps its engaged time, so `(other)`
+/// is exact like the other event-level counters; a row past the ingestion cap
+/// is clamped.
+#[test]
+fn time_on_page_of_the_folded_tail_is_exact_and_clamped() {
+    let at = Utc.with_ymd_and_hms(2026, 11, 11, 10, 0, 0).unwrap();
+    let events = vec![
+        raw(Some(1), "pageview", at, at, "/kept", "kept"),
+        raw(Some(1), "pageview", at, at, "/tail-a", "tail-a"),
+        raw(Some(1), "pageview", at, at, "/tail-b", "tail-b"),
+        raw(Some(1), "pageview", at, at, "/tail-c", "tail-c"),
+        signal(at, "kept", 5_000),
+        signal(at, "tail-a", 1_500),
+        signal(at, "tail-b", u32::MAX),
+        signal(at, "of-another-day", 9_000),
+    ];
+    let kept = BTreeMap::from([("path".to_owned(), BTreeSet::from(["/kept".to_owned()]))]);
+    let day = build_day_with_dim_kept(&events, source(), at, &kept);
+    let cell = |value: &str| {
+        let row = day
+            .agg_dim
+            .iter()
+            .find(|row| row.dimension == "path" && row.value == value)
+            .expect("path cell");
+        (row.pageviews, row.engaged_ms, row.engaged_pageviews)
+    };
+    assert_eq!(cell("/kept"), (1, 5_000, 1));
+    // `tail-c` has no report; the one of another day finds no pageview here.
+    assert_eq!(cell(OTHER), (3, 1_500 + MAX_ENGAGED_MS, 2));
+    let by_visit: u64 = day
+        .agg_dim
+        .iter()
+        .filter(|row| row.dimension == "browser")
+        .map(|row| row.engaged_ms)
+        .sum();
+    assert_eq!(by_visit, 6_500 + MAX_ENGAGED_MS, "a visit dimension too");
+    assert!(day.agg_dim.iter().all(|row| row.value != "engagement"));
 }

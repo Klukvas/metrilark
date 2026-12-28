@@ -212,6 +212,8 @@ pub(super) fn raw_event_at(
         removed_keys: Vec::new(),
         has_business_key: false,
         bill_class: BillClass::Billable,
+        pageview_id: String::new(),
+        engaged_ms: 0,
     }
 }
 

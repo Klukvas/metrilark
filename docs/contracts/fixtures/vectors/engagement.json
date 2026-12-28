@@ -1,0 +1,417 @@
+{
+  "description": "Отчёт о времени на странице (ADR-0011): fingerprint пары pageview_id + engaged_ms и допустимые сочетания полей. rejected_by: schema — отказывает event.schema.json, source — код приёма; без поля payload принимается.",
+  "hmac_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "tag_bytes": 16,
+  "jcs_number_vectors": [],
+  "vectors": [
+    {
+      "id": "E1",
+      "note": "Отчёт о просмотре: пара полей входит в fingerprint",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 30000
+      },
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "engagement",
+        "occurred_at_ms": 1794391230000,
+        "url": null,
+        "referrer_host": null,
+        "properties": {},
+        "business_key": null,
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 30000
+      },
+      "canonical_jcs": "{\"business_key\":null,\"engaged_ms\":30000,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"engagement\",\"occurred_at_ms\":1794391230000,\"pageview_id\":\"019a0099-0000-7000-8000-000000000001\",\"properties\":{},\"referrer_host\":null,\"schema_version\":1,\"src\":\"public_browser\",\"url\":null}",
+      "fp_tag": "4aced5a0fe08cce5460a8ac3fe579837",
+      "relation": null
+    },
+    {
+      "id": "E2",
+      "note": "Другое время — другой fingerprint",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 31000
+      },
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "engagement",
+        "occurred_at_ms": 1794391230000,
+        "url": null,
+        "referrer_host": null,
+        "properties": {},
+        "business_key": null,
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 31000
+      },
+      "canonical_jcs": "{\"business_key\":null,\"engaged_ms\":31000,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"engagement\",\"occurred_at_ms\":1794391230000,\"pageview_id\":\"019a0099-0000-7000-8000-000000000001\",\"properties\":{},\"referrer_host\":null,\"schema_version\":1,\"src\":\"public_browser\",\"url\":null}",
+      "fp_tag": "3c68f6f63d299e7e4dd80cefb9f93ecd",
+      "relation": "!E1"
+    },
+    {
+      "id": "E3",
+      "note": "Другой просмотр — другой fingerprint",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000003",
+        "engaged_ms": 30000
+      },
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "engagement",
+        "occurred_at_ms": 1794391230000,
+        "url": null,
+        "referrer_host": null,
+        "properties": {},
+        "business_key": null,
+        "pageview_id": "019a0099-0000-7000-8000-000000000003",
+        "engaged_ms": 30000
+      },
+      "canonical_jcs": "{\"business_key\":null,\"engaged_ms\":30000,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"engagement\",\"occurred_at_ms\":1794391230000,\"pageview_id\":\"019a0099-0000-7000-8000-000000000003\",\"properties\":{},\"referrer_host\":null,\"schema_version\":1,\"src\":\"public_browser\",\"url\":null}",
+      "fp_tag": "aefff6320a0056a368465c2c6c4a8e98",
+      "relation": "!E1"
+    },
+    {
+      "id": "E4",
+      "note": "Обычное событие с именем engagement: полей пары в объекте нет, вид объекта прежний (fp_v = 1)",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z"
+      },
+      "context": {
+        "environment_id": "0190f5c2-0000-7000-8000-000000000001",
+        "source_class": "public_browser"
+      },
+      "stage1_fingerprint_object": {
+        "fp_v": 1,
+        "env": "0190f5c2-0000-7000-8000-000000000001",
+        "src": "public_browser",
+        "schema_version": 1,
+        "name": "engagement",
+        "occurred_at_ms": 1794391230000,
+        "url": null,
+        "referrer_host": null,
+        "properties": {},
+        "business_key": null
+      },
+      "canonical_jcs": "{\"business_key\":null,\"env\":\"0190f5c2-0000-7000-8000-000000000001\",\"fp_v\":1,\"name\":\"engagement\",\"occurred_at_ms\":1794391230000,\"properties\":{},\"referrer_host\":null,\"schema_version\":1,\"src\":\"public_browser\",\"url\":null}",
+      "fp_tag": "4133abbde7ee5f2cec31188ecc219e2b",
+      "relation": "!E1"
+    }
+  ],
+  "bk_vectors": [],
+  "payloads": [
+    {
+      "id": "P1",
+      "note": "Отчёт браузера",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 30000
+      }
+    },
+    {
+      "id": "P2",
+      "note": "0 мс",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 0
+      }
+    },
+    {
+      "id": "P3",
+      "note": "Верхняя граница — 1 час",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 3600000
+      }
+    },
+    {
+      "id": "P4",
+      "note": "Собственное событие проекта с именем engagement",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "url": "https://example.com/",
+        "properties": {
+          "kind": "scroll"
+        }
+      }
+    },
+    {
+      "id": "P5",
+      "note": "Собственное событие engagement с сервера",
+      "source_class": "trusted_server",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "business_key": "order-1001"
+      }
+    },
+    {
+      "id": "R1",
+      "note": "Нет engaged_ms",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001"
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R2",
+      "note": "Нет pageview_id",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "engaged_ms": 30000
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R3",
+      "note": "Больше часа",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 3600001
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R4",
+      "note": "Отрицательное время",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": -1
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R5",
+      "note": "Дробное время",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 1.5
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R6",
+      "note": "Время строкой",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": "30000"
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R7",
+      "note": "null вместо времени",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": null
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R8",
+      "note": "Короткий pageview_id",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "short",
+        "engaged_ms": 30000
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R9",
+      "note": "Недопустимые символы в pageview_id",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "https://example.com/",
+        "engaged_ms": 30000
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R10",
+      "note": "Другое имя с парой полей",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "pageview",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 30000
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R11",
+      "note": "С url",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 30000,
+        "url": "https://example.com/"
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R12",
+      "note": "С referrer",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 30000,
+        "referrer": "https://example.org/"
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R13",
+      "note": "С properties, даже пустыми",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 30000,
+        "properties": {}
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R14",
+      "note": "С business_key",
+      "source_class": "public_browser",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 30000,
+        "business_key": "order-1001"
+      },
+      "rejected_by": "schema"
+    },
+    {
+      "id": "R15",
+      "note": "С сервера: схема источника не знает, отказывает приём",
+      "source_class": "trusted_server",
+      "payload": {
+        "schema_version": 1,
+        "event_id": "019a0099-0000-7000-8000-000000000002",
+        "name": "engagement",
+        "occurred_at": "2026-11-11T10:00:30Z",
+        "pageview_id": "019a0099-0000-7000-8000-000000000001",
+        "engaged_ms": 30000
+      },
+      "rejected_by": "source"
+    }
+  ]
+}

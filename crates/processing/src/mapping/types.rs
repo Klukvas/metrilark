@@ -118,8 +118,13 @@ pub enum RawTarget {
 }
 
 impl RawTarget {
-    pub fn from_journal(env_kind: EnvKind, bill_class: BillClass) -> Self {
-        if env_kind == EnvKind::Staging || bill_class == BillClass::Diagnostic {
+    /// Diagnostic-token events stay out of `events_raw`; an engagement signal
+    /// carries the same class only to be free of charge and belongs next to
+    /// the pageview it reports on (ADR-0011). Ingestion never takes the
+    /// signal's fields from a diagnostic token, so the two cannot be mixed.
+    pub fn from_journal(env_kind: EnvKind, bill_class: BillClass, is_engagement: bool) -> Self {
+        let diagnostic = bill_class == BillClass::Diagnostic && !is_engagement;
+        if env_kind == EnvKind::Staging || diagnostic {
             Self::Staging
         } else {
             Self::Production
@@ -198,6 +203,15 @@ pub struct RawEvent {
     pub has_business_key: bool,
     #[serde(serialize_with = "ser_i8_enum", deserialize_with = "de_bill_class")]
     pub bill_class: BillClass,
+    /// Set only on an engagement signal: the `event_id` of its pageview.
+    pub pageview_id: String,
+    pub engaged_ms: u32,
+}
+
+impl RawEvent {
+    pub fn is_engagement(&self) -> bool {
+        !self.pageview_id.is_empty()
+    }
 }
 
 /// RowBinary-compatible `quarantine` row. No exception text field exists.

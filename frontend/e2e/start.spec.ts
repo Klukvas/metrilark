@@ -189,13 +189,16 @@ test("Back and Forward lead through the parts of the page, also past the dialog"
   await expect(page.locator("#reports")).toBeInViewport();
 });
 
-for (const width of [1440, 768, 390]) {
+for (const width of [1440, 768, 390, 320]) {
   test(`the start page fits ${width} px and its pictures hold nothing to focus`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: HEADLINE })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     expect(await page.locator("figure > div:not([inert])").count()).toBe(0);
+    for (const picture of await page.locator("figure > div").all()) {
+      expect(await picture.evaluate((element) => element.scrollWidth - element.clientWidth), await picture.innerText()).toBe(0);
+    }
     for (const control of await page.locator("header a:visible, main a:visible, footer a:visible").all()) {
       expect((await control.boundingBox())?.height, await control.innerText()).toBeGreaterThanOrEqual(44);
     }

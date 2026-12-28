@@ -31,8 +31,8 @@ interface ProductFigureProps {
  * A panel of the cabinet with sample numbers. It is a picture: nothing in it
  * can be focused, and a screen reader hears the caption instead of the data.
  */
-export function ProductFigure({ title, note, caption, className, children }: ProductFigureProps) {
-  return <figure className={className}>
+export function ProductFigure({ title, note, caption, className = "", children }: ProductFigureProps) {
+  return <figure className={`min-w-0 ${className}`}>
     <div inert className="min-w-0 rounded-card border border-border bg-surface p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="text-lg font-semibold">{title}</p>

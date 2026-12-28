@@ -6,16 +6,16 @@ import { PageSection, ProductFigure, SectionHeading, SectionText } from "@/compo
 
 /** The goals card of the overview, without its links. */
 function GoalsTable() {
-  return <table className="tabular w-full text-sm">
+  return <table className="tabular w-full text-sm max-[359px]:text-xs">
     <thead><tr className="text-left text-xs text-text-secondary">
-      <th scope="col" className="py-2 pr-4">Цель</th>
-      <th scope="col" className="py-2 pl-4 text-right">Достижения</th>
-      <th scope="col" className="py-2 pl-4 text-right">Конверсия</th>
+      <th scope="col" className="py-2 pr-4 max-[359px]:pr-2">Цель</th>
+      <th scope="col" className="py-2 pl-4 max-[359px]:pl-2 text-right">Достижения</th>
+      <th scope="col" className="py-2 pl-4 max-[359px]:pl-2 text-right">Конверсия</th>
     </tr></thead>
     <tbody>{SAMPLE_GOALS.map(({ name, events, conversion }) => <tr key={name} className="border-t border-border align-top">
-      <th scope="row" className="py-2 pr-4 text-left font-normal">{name}</th>
-      <td className="py-2 pl-4 text-right font-semibold">{valueLabel(events)}</td>
-      <td className={`py-2 pl-4 text-right ${conversion === null ? "text-text-secondary" : "font-semibold"}`}>{conversion === null ? SERVER_CONVERSION_TEXT : valueLabel(conversion, "fraction")}</td>
+      <th scope="row" className="py-2 pr-4 max-[359px]:pr-2 text-left font-normal">{name}</th>
+      <td className="py-2 pl-4 max-[359px]:pl-2 text-right font-semibold">{valueLabel(events)}</td>
+      <td className={`py-2 pl-4 max-[359px]:pl-2 text-right ${conversion === null ? "text-text-secondary" : "font-semibold"}`}>{conversion === null ? SERVER_CONVERSION_TEXT : valueLabel(conversion, "fraction")}</td>
     </tr>)}</tbody>
   </table>;
 }

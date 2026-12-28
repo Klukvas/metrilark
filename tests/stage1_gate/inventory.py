@@ -429,6 +429,19 @@ def operation_owners(root: Path, operation_ids: set[str]) -> dict[str, dict[str,
     return owners
 
 
+def page_route(segments: tuple[str, ...]) -> str:
+    """URL of an App Router directory: a route group, `(name)`, is no part of it.
+
+    Slots, private and intercepting folders do not map to a URL one to one;
+    none is in use, so one of them needs a rule here first.
+    """
+    visible = [segment for segment in segments if not re.fullmatch(r"\([^()]+\)", segment)]
+    unsupported = [segment for segment in visible if segment.startswith(("(", "@", "_"))]
+    if unsupported:
+        raise ValueError(f"unsupported Next route segment: {unsupported[0]} in {'/'.join(segments)}")
+    return "/" + "/".join(visible)
+
+
 def page_operations(root: Path, operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
     app = root / "frontend/src/app"
     reads = {op["path"]: op["operationId"] for op in operations if op["method"] == "GET"}
@@ -461,10 +474,14 @@ def page_operations(root: Path, operations: list[dict[str, Any]]) -> list[dict[s
                 nested, sources = reachable(layout, frozenset())
                 found |= nested
                 evidence |= sources
-        route = "/" + str(file.parent.relative_to(app))
-        pages.append({"path": route.removesuffix("."), "source": str(file.relative_to(root)),
+        route, source = page_route(file.parent.relative_to(app).parts), str(file.relative_to(root))
+        # Groups let two files claim one URL; Next refuses it only at build time.
+        claimed = next((page["source"] for page in pages if page["path"] == route), None)
+        if claimed:
+            raise ValueError(f"two Next pages for {route}: {claimed}, {source}")
+        pages.append({"path": route, "source": source,
                       "session_boundary": True, "read_operations": sorted(found), "read_evidence": sorted(evidence),
-                      "fragment_token": file.parent.name in {"invite", "recover", "confirm-email", "confirm-email-change"}})
+                      "fragment_token": route.rsplit("/", 1)[1] in {"invite", "recover", "confirm-email", "confirm-email-change"}})
     return pages
 
 

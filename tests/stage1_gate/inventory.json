@@ -3573,6 +3573,57 @@
   ],
   "pages": [
     {
+      "path": "/login",
+      "source": "frontend/src/app/(start)/login/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getDiagnostics",
+        "getSession",
+        "listProjects"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-presence.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/",
+      "source": "frontend/src/app/(start)/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getDiagnostics",
+        "getSession",
+        "listProjects"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-presence.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
+      "path": "/register",
+      "source": "frontend/src/app/(start)/register/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getDiagnostics",
+        "getSession",
+        "listProjects"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-presence.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
       "path": "/account",
       "source": "frontend/src/app/account/page.tsx",
       "session_boundary": true,
@@ -3637,18 +3688,6 @@
         "frontend/src/lib/services.ts"
       ],
       "fragment_token": true
-    },
-    {
-      "path": "/login",
-      "source": "frontend/src/app/login/page.tsx",
-      "session_boundary": true,
-      "read_operations": [
-        "getSession"
-      ],
-      "read_evidence": [
-        "frontend/src/lib/services.ts"
-      ],
-      "fragment_token": false
     },
     {
       "path": "/no-access",
@@ -4365,22 +4404,6 @@
       "fragment_token": false
     },
     {
-      "path": "/",
-      "source": "frontend/src/app/page.tsx",
-      "session_boundary": true,
-      "read_operations": [
-        "getDiagnostics",
-        "getSession",
-        "listProjects"
-      ],
-      "read_evidence": [
-        "frontend/src/lib/queries.ts",
-        "frontend/src/lib/services.ts",
-        "frontend/src/lib/session/session-query.ts"
-      ],
-      "fragment_token": false
-    },
-    {
       "path": "/recover",
       "source": "frontend/src/app/recover/page.tsx",
       "session_boundary": true,
@@ -4395,18 +4418,6 @@
     {
       "path": "/recovery",
       "source": "frontend/src/app/recovery/page.tsx",
-      "session_boundary": true,
-      "read_operations": [
-        "getSession"
-      ],
-      "read_evidence": [
-        "frontend/src/lib/services.ts"
-      ],
-      "fragment_token": false
-    },
-    {
-      "path": "/register",
-      "source": "frontend/src/app/register/page.tsx",
       "session_boundary": true,
       "read_operations": [
         "getSession"

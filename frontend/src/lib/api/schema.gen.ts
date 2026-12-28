@@ -4795,6 +4795,10 @@ export interface components {
             };
             /** @description Только для trusted_server: бизнес-ключ операции (например, id заказа). Уникален по (environment, name) в течение 7 дней: повтор с другим event_id получает duplicate с кодом business_key_duplicate (ADR-0002, п. 8). Для public_browser отклоняется. Хранится только как HMAC. Формат: печатные ASCII без пробела и '@', не JWT, не телефон E.164 (privacy.md, «Формат business_key»). */
             business_key?: string;
+            /** @description Только для сигнала вовлечённости (ADR-0011): event_id просмотра, к которому относится engaged_ms. Передаётся только вместе с engaged_ms и только браузером; пара полей и отличает сигнал от события. Сигнал не несёт url, referrer, properties и business_key, имя — 'engagement'. Собственное событие клиента с именем 'engagement' без этой пары — обычное событие. */
+            pageview_id?: string;
+            /** @description Накопленное с начала просмотра видимое время страницы, мс, не больше часа. Сервер берёт наибольшее значение по pageview_id, поэтому повтор, другой порядок и потеря промежуточного сигнала результат не меняют. У каждого сигнала свой event_id. */
+            engaged_ms?: number;
             $defs: {
                 /**
                  * Пакет событий

@@ -132,6 +132,8 @@ pub struct AggDimRow {
     pub duration_us: u64,
     pub visitor_days: u64,
     pub pageview_visitor_days: u64,
+    pub engaged_ms: u64,
+    pub engaged_pageviews: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Row)]

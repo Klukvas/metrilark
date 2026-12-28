@@ -136,6 +136,11 @@ pub struct RawEvent {
     pub removed_keys: Vec<String>,
     pub has_business_key: bool,
     pub bill_class: BillClass,
+    /// The `event_id` of the pageview an engagement signal reports on; empty
+    /// for every ordinary event (ADR-0011).
+    pub pageview_id: String,
+    /// Cumulative visible time of that pageview in ms.
+    pub engaged_ms: u32,
 }
 
 /// Narrow `events_raw` projection read by the funnel engine (3-05 S4).

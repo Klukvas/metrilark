@@ -97,6 +97,11 @@ pub struct AggDimRow {
     /// Visitor-days with a pageview in the cell (for a visit dimension: in a
     /// visit of the value) — the conversion of a pageview goal.
     pub pageview_visitor_days: u64,
+    /// `time_on_page`: engaged time of the cell's pageviews in ms, the
+    /// longest report of each (ADR-0011).
+    pub engaged_ms: u64,
+    /// The cell's pageviews that have a report.
+    pub engaged_pageviews: u64,
 }
 
 #[derive(Debug, Clone, PartialEq)]

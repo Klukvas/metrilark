@@ -79,7 +79,7 @@ pub fn map_journal_event(
     let body = decode_payload(event.payload_format, event.payload)?;
     let row = raw_from_parts(event, mapping_v, &body, deleted_keys)?;
     Ok(MappedRow {
-        target: RawTarget::from_journal(event.env_kind, event.bill_class),
+        target: RawTarget::from_journal(event.env_kind, event.bill_class, row.is_engagement()),
         row,
     })
 }
@@ -288,6 +288,8 @@ fn raw_from_parts(
         removed_keys,
         has_business_key: event.has_business_key,
         bill_class: event.bill_class,
+        pageview_id: null_as_empty(body.pageview_id.as_deref()),
+        engaged_ms: body.engaged_ms.unwrap_or(0),
     })
 }
 
@@ -445,6 +447,47 @@ mod tests {
                 .unwrap()
                 .target,
             RawTarget::Staging
+        );
+    }
+
+    /// ADR-0011: a signal shares the class of a token event but belongs next
+    /// to its pageview; the fields decide, not the class or the name.
+    #[test]
+    fn an_engagement_signal_routes_to_the_table_of_its_pageview() {
+        let occurred = Utc
+            .with_ymd_and_hms(2026, 11, 11, 11, 55, 0)
+            .unwrap()
+            .timestamp_millis();
+        let mut body: serde_json::Value =
+            serde_json::from_slice(&minimal_payload("2026-11-11T00:00:00Z", occurred)).unwrap();
+        body["name"] = json!("engagement");
+        let named = serde_json::to_vec(&body).unwrap();
+        body["pageview_id"] = json!("019a0001-0000-7000-8000-000000000001");
+        body["engaged_ms"] = json!(1500);
+        let signal = serde_json::to_vec(&body).unwrap();
+        let map = |payload: &[u8], env_kind| {
+            let event = JournalEvent {
+                env_kind,
+                bill_class: BillClass::Diagnostic,
+                ..event_with_payload(payload, false)
+            };
+            map_journal_event(&event, CURRENT_MAPPING_V, &BTreeSet::new()).unwrap()
+        };
+        let mapped = map(&signal, EnvKind::Production);
+        assert_eq!(mapped.target, RawTarget::Production);
+        assert_eq!(
+            (mapped.row.pageview_id.as_str(), mapped.row.engaged_ms),
+            ("019a0001-0000-7000-8000-000000000001", 1500)
+        );
+        assert_eq!(map(&signal, EnvKind::Staging).target, RawTarget::Staging);
+        let token_event = map(&named, EnvKind::Production);
+        assert_eq!(token_event.target, RawTarget::Staging);
+        assert_eq!(
+            (
+                token_event.row.pageview_id.as_str(),
+                token_event.row.engaged_ms
+            ),
+            ("", 0)
         );
     }
 

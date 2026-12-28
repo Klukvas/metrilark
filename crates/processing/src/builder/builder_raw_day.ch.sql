@@ -5,7 +5,7 @@ SELECT
   occurred_at, t_raw, late, clock_skew, host, path, referrer_host, referrer_source,
   utm_source, utm_medium, utm_campaign, utm_term, utm_content, ref, browser, os,
   browser_major, os_major, device_type, properties, redacted_rules, redacted_keys,
-  removed_keys, has_business_key, bill_class
+  removed_keys, has_business_key, bill_class, pageview_id, engaged_ms
 FROM metrilark.events_raw FINAL
 WHERE analytic_date = toDate({day:String})
   AND project_id = {project:UUID}

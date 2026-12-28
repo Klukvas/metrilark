@@ -185,6 +185,12 @@ INSERT INTO events_raw (project_id, environment_id, analytic_date, name, propert
 SELECT {project:UUID}, {environment:UUID}, {day:Date}, {name:String}, map({key:String}, {value:String})
 "#;
 
+/// An engagement signal (ADR-0011): its name is no event name of the project.
+const INSERT_SIGNAL: &str = r#"
+INSERT INTO events_raw (project_id, environment_id, analytic_date, name, pageview_id, engaged_ms)
+SELECT {project:UUID}, {environment:UUID}, {day:Date}, 'engagement', 'pageview-of-the-signal', 1500
+"#;
+
 fn env(name: &str) -> String {
     std::env::var(name).unwrap_or_else(|_| panic!("missing {name}"))
 }
@@ -239,6 +245,13 @@ async fn e6_live_pass_learns_keys_and_names_from_clickhouse_rows() {
             .await
             .expect("insert a raw event");
     }
+    ch.query(INSERT_SIGNAL)
+        .param("project", project)
+        .param("environment", Uuid::new_v4())
+        .param("day", last)
+        .execute()
+        .await
+        .expect("insert a signal");
 
     let jobs = RegistryJobs::new(world.collector_pool().await, ch);
     let now = Utc.with_ymd_and_hms(2033, 3, 10, 12, 0, 0).unwrap();

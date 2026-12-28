@@ -5,6 +5,7 @@ use super::dims::{
     DimKind, dim_meta, event_dim_value, is_outside_visits, is_pageview_event, own_visit_dim_value,
     rank_values, visit_dim_value,
 };
+use super::engagement::{Engagement, EngagementIndex};
 use super::visits::{duration_us, is_bounce, pageviews_in};
 use super::{OTHER, OwnedVisit, PROP_SKIP_CARDINALITY, Scope};
 use crate::cursor::CURRENT_METRICS_V;
@@ -24,6 +25,18 @@ struct DimAcc {
     visit_pageviews: u64,
     bounces: u64,
     duration_us: u64,
+    engagement: Engagement,
+}
+
+impl DimAcc {
+    fn count_event(&mut self, e: &RawEvent, engagement: &EngagementIndex<'_>) {
+        if is_pageview_event(e) {
+            self.pageviews += 1;
+            self.engagement.count(engagement.of(e));
+        } else {
+            self.events += 1;
+        }
+    }
 }
 
 /// Every metric event of the day counted under its value of `dim` — the
@@ -80,6 +93,7 @@ pub(super) fn build_agg_dim(
     scope: &Scope,
     events: &[&RawEvent],
     visits: &[OwnedVisit<'_>],
+    engagement: &EngagementIndex<'_>,
     kept_by_dim: Option<&BTreeMap<String, BTreeSet<String>>>,
 ) -> Vec<AggDimRow> {
     let mut dimensions: Vec<String> = vec![
@@ -138,12 +152,7 @@ pub(super) fn build_agg_dim(
                     };
                     let value = fold(&raw_v);
                     let key = (e.source_class as i8, value);
-                    let cell = cells.entry(key).or_default();
-                    if is_pageview_event(e) {
-                        cell.pageviews += 1;
-                    } else {
-                        cell.events += 1;
-                    }
+                    cells.entry(key).or_default().count_event(e, engagement);
                 }
                 for (i, visit) in visits.iter().enumerate() {
                     // Value → whether one of the visit's pageviews carries it.
@@ -179,11 +188,7 @@ pub(super) fn build_agg_dim(
                     let key = (SourceClass::PublicBrowser as i8, value);
                     let cell = cells.entry(key).or_default();
                     for e in &visit.events {
-                        if e.raw.name == "pageview" {
-                            cell.pageviews += 1;
-                        } else {
-                            cell.events += 1;
-                        }
+                        cell.count_event(e.raw, engagement);
                     }
                     cell.visit_ids.insert(i);
                     if let Some(vid) = visit.events[0].raw.visitor_id {
@@ -203,12 +208,10 @@ pub(super) fn build_agg_dim(
                 // `sources`): rows + `other` sum to `overview` counters.
                 for e in events.iter().filter(|e| is_outside_visits(e)) {
                     let value = fold(&own_visit_dim_value(e, &dim));
-                    let cell = cells.entry((e.source_class as i8, value)).or_default();
-                    if is_pageview_event(e) {
-                        cell.pageviews += 1;
-                    } else {
-                        cell.events += 1;
-                    }
+                    cells
+                        .entry((e.source_class as i8, value))
+                        .or_default()
+                        .count_event(e, engagement);
                 }
             }
         }
@@ -234,6 +237,8 @@ pub(super) fn build_agg_dim(
                 duration_us: acc.duration_us,
                 visitor_days: acc.visitor_ids.len() as u64,
                 pageview_visitor_days: acc.pageview_visitor_ids.len() as u64,
+                engaged_ms: acc.engagement.ms,
+                engaged_pageviews: acc.engagement.pageviews,
             });
         }
     }

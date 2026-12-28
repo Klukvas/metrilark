@@ -39,6 +39,11 @@ pub(super) struct PayloadBody {
     pub redacted_keys: BTreeMap<String, u32>,
     #[serde(default)]
     pub removed_keys: Vec<String>,
+    /// The engagement pair, absent on every ordinary event (ADR-0011).
+    #[serde(default)]
+    pub pageview_id: Option<String>,
+    #[serde(default)]
+    pub engaged_ms: Option<u32>,
 }
 
 impl PayloadBody {

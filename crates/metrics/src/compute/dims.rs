@@ -1,5 +1,6 @@
 //! Dimension values of events and visits, their caps and ranking.
 
+use super::engagement::is_engagement;
 use super::visits::{attribution_event, device_label, first_pageview, last_pageview};
 use super::{OTHER_DIM_CAP, OwnedVisit, PATH_CAP, PROP_CAP};
 use crate::types::{BillClass, DeviceType, RawEvent, SourceClass};
@@ -46,9 +47,10 @@ pub(super) fn visit_dim_value(visit: &OwnedVisit<'_>, dim: &str) -> String {
     }
 }
 
-/// Bots and diagnostic events are outside every metric (metrics.md «Популяции»).
+/// Bots, diagnostic events and engagement signals are outside every event
+/// population (metrics.md «Популяции»).
 pub fn is_metric_event(e: &RawEvent) -> bool {
-    e.device_type != DeviceType::Bot && e.bill_class != BillClass::Diagnostic
+    e.device_type != DeviceType::Bot && e.bill_class != BillClass::Diagnostic && !is_engagement(e)
 }
 
 /// A metric event F counts in `pageviews`: a browser pageview. Every other

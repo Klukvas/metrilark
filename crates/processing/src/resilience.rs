@@ -655,6 +655,8 @@ mod tests {
             removed_keys: Vec::new(),
             has_business_key: false,
             bill_class: event.bill_class,
+            pageview_id: String::new(),
+            engaged_ms: 0,
         }
     }
 

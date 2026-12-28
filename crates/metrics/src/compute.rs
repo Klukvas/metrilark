@@ -7,6 +7,7 @@ mod agg_day;
 mod agg_dim;
 mod diag;
 mod dims;
+mod engagement;
 mod population;
 mod visits;
 
@@ -18,6 +19,8 @@ use agg_dim::build_agg_dim;
 use chrono::{DateTime, Duration, Utc};
 use diag::build_diag;
 pub use dims::{dim_cap, event_dim_value, is_metric_event, is_pageview_event, own_visit_dim_value};
+use engagement::EngagementIndex;
+pub use engagement::{Engagement, MAX_ENGAGED_MS, is_engagement};
 pub use population::{
     DayEvent, DayPopulation, GoalMatch, PopulationCell, PopulationFilter, PopulationGoal,
     PopulationRows, PopulationWindow, RowRule, Unfiltered,
@@ -137,7 +140,13 @@ fn build_day_inner(
     let visits = sessionize(&metric_events);
     let visit_rows = materialize_visits(&scope, &visits);
     let agg_15m = build_agg_15m(&scope, &metric_events, &visits);
-    let agg_dim = build_agg_dim(&scope, &metric_events, &visits, kept_by_dim);
+    let agg_dim = build_agg_dim(
+        &scope,
+        &metric_events,
+        &visits,
+        &EngagementIndex::new(events),
+        kept_by_dim,
+    );
     let agg_day = Some(build_agg_day(
         &scope,
         &metric_events,

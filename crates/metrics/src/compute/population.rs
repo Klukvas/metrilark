@@ -2,8 +2,8 @@
 //! «Разбивки и дневной хвост»): F's own visits of the day, a population
 //! filter applied at the level of each metric, and rows by v′.
 //!
-//! - Event level (`pageviews`, `events`, `server_events`, `goal_events`):
-//!   the events that pass the filter.
+//! - Event level (`pageviews`, `events`, `server_events`, `goal_events`,
+//!   `time_on_page`): the events that pass the filter.
 //! - Visit level: the visits with a passing event and no event that hits a
 //!   negative group, with all their events.
 //! - Visitor-day level (`visitors`, conversion): the same over the
@@ -22,6 +22,7 @@ use super::agg_dim::{prop_cardinality_skipped, ranked_kept, value_counts};
 use super::dims::{
     DimKind, dim_meta, event_dim_value, is_metric_event, own_visit_dim_value, visit_dim_value,
 };
+use super::engagement::{Engagement, EngagementIndex};
 use super::visits::{duration_us, is_bounce, pageviews_in, sessionize};
 use super::{OTHER, OwnedVisit};
 use crate::rows::DayTotals;
@@ -103,6 +104,8 @@ pub struct PopulationCell {
     pub bounces: u64,
     pub duration_us: u64,
     pub visitors: u64,
+    /// `time_on_page` of the row's pageviews that pass the filter.
+    pub engagement: Engagement,
 }
 
 impl PopulationCell {
@@ -119,9 +122,12 @@ impl PopulationCell {
         }
     }
 
-    fn count_event(&mut self, e: &RawEvent) {
+    fn count_event(&mut self, e: &RawEvent, engagement: &EngagementIndex<'_>) {
         match e.source_class {
-            SourceClass::PublicBrowser if e.name == "pageview" => self.pageviews += 1,
+            SourceClass::PublicBrowser if e.name == "pageview" => {
+                self.pageviews += 1;
+                self.engagement.count(engagement.of(e));
+            }
             SourceClass::PublicBrowser => self.events += 1,
             SourceClass::TrustedServer => self.server_events += 1,
         }
@@ -209,6 +215,7 @@ pub struct DayPopulation<'a> {
     visits: Vec<OwnedVisit<'a>>,
     positive: HashMap<EventKey, bool>,
     negative: HashMap<EventKey, bool>,
+    engagement: EngagementIndex<'a>,
 }
 
 impl<'a> DayPopulation<'a> {
@@ -229,6 +236,13 @@ impl<'a> DayPopulation<'a> {
             .collect();
         let visits = sessionize(&cut);
         let visit_of = visit_index(&visits);
+        // A signal is no event of the population: the filter is asked about
+        // its pageview, so only the cut applies to it.
+        let engagement = EngagementIndex::new(
+            events
+                .iter()
+                .filter(|e| before.is_none_or(|cut| e.accepted_at < cut)),
+        );
         let mut positive = HashMap::with_capacity(cut.len());
         let mut negative = HashMap::with_capacity(cut.len());
         for e in &cut {
@@ -247,6 +261,7 @@ impl<'a> DayPopulation<'a> {
             visits,
             positive,
             negative,
+            engagement,
         }
     }
 
@@ -325,7 +340,10 @@ impl<'a> DayPopulation<'a> {
             .collect();
         for e in in_window.iter().filter(|e| self.passes(e)) {
             let row = self.row_of(e, rows);
-            out.cells.entry(row.clone()).or_default().count_event(e);
+            out.cells
+                .entry(row.clone())
+                .or_default()
+                .count_event(e, &self.engagement);
             let counts = goal_counts(&mut out.goals, row, goals.len());
             for (count, goal) in counts.iter_mut().zip(goals) {
                 if goal(e) {
@@ -384,7 +402,7 @@ impl<'a> DayPopulation<'a> {
         for e in self.cut.iter().filter(|e| self.passes(e)) {
             out.entry(floor_15m(e.accepted_at))
                 .or_default()
-                .count_event(e);
+                .count_event(e, &self.engagement);
         }
         let one = RowRule::one();
         for visit in &self.visits {

@@ -89,7 +89,12 @@ function useStartView() {
   return { view, open, switchTab, close };
 }
 
-export function StartScreen() {
+interface StartScreenProps {
+  /** The browser sent a session cookie: this is probably a member on the way to the cabinet. */
+  readonly hasSessionCookie: boolean;
+}
+
+export function StartScreen({ hasSessionCookie }: StartScreenProps) {
   const { api, queryClient } = useServices();
   const { view, open, switchTab, close } = useStartView();
   // Closing a deep-linked dialog must uncover the page already behind it, not a loading state.
@@ -98,9 +103,11 @@ export function StartScreen() {
   // Only `/` asks: `/login` stays a public page that never reads the session.
   const presence = useQuery({ ...sessionPresenceQueryOptions(api, queryClient), enabled: view === "start" });
 
+  const isMember = view === "start" && presence.data === true;
+  const isStartPage = !isMember && (view !== "start" || isDeepLink || presence.data === false);
   const screen = () => {
-    if (view === "start" && presence.data === true) return <HomeRedirect />;
-    if (view !== "start" || isDeepLink || presence.data === false) {
+    if (isMember) return <HomeRedirect />;
+    if (isStartPage) {
       return <>
         <StartPage isInert={view !== "start"} onOpen={open} signInLinkRef={signInLinkRef} />
         {view === "start" ? null : <AuthDialog tab={view} onTabChange={switchTab} onClose={close} fallbackFocusRef={signInLinkRef} />}
@@ -110,5 +117,7 @@ export function StartScreen() {
       {presence.isError ? <ErrorBlock context="general" error={presence.error} onRetry={() => void presence.refetch()} /> : <LoadingBlock label="Открываем организацию" />}
     </HomeFrame>;
   };
-  return <div className="public-surface min-h-dvh bg-canvas text-text-primary">{screen()}</div>;
+  // Until the session answers, only the cookie tells the palettes apart: a member keeps the cabinet's, a visitor gets the start page's from the first paint.
+  const isPublic = isStartPage || (!isMember && !hasSessionCookie);
+  return <div className={`${isPublic ? "public-surface " : ""}min-h-dvh bg-canvas text-text-primary`}>{screen()}</div>;
 }

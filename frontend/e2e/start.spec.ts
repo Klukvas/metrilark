@@ -205,6 +205,22 @@ for (const width of [1440, 768, 390, 320]) {
   });
 }
 
+for (const { visitor, session, colour } of [
+  { visitor: "a visitor without a session", session: "none", colour: "rgb(255, 255, 255)" },
+  { visitor: "a member on the way to the organization", session: "active", colour: "rgb(250, 248, 245)" },
+]) {
+  test(`the first paint of \`/\` has the right palette for ${visitor}`, async ({ browser }) => {
+    // Without scripts the screen stays as the server drew it.
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    await context.addCookies([{ name: "mlk_mock_session", value: session, url: "http://localhost:3107" }]);
+    const page = await context.newPage();
+    await page.goto("http://localhost:3107/");
+    await expect(page.getByRole("status", { name: "Открываем организацию" })).toBeAttached();
+    await expect(page.locator("html")).toHaveCSS("background-color", colour);
+    await context.close();
+  });
+}
+
 test("the 404 page is white without a session", async ({ page }) => {
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { name: "Страница не найдена" })).toBeVisible();

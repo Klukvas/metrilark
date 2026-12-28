@@ -57,11 +57,11 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-function open(path: string, fetcher: BaseFetch = signedOut) {
+function open(path: string, fetcher: BaseFetch = signedOut, { hasSessionCookie = false } = {}) {
   window.history.replaceState(null, "", path);
   const fetchSpy = vi.fn(fetcher);
   const services = { ...createServices(fetchSpy, "https://app.test/api"), loseAccess: vi.fn() };
-  render(<ServicesContext value={services}><QueryClientProvider client={services.queryClient}><StepUpProvider><StartScreen /></StepUpProvider></QueryClientProvider></ServicesContext>);
+  render(<ServicesContext value={services}><QueryClientProvider client={services.queryClient}><StepUpProvider><StartScreen hasSessionCookie={hasSessionCookie} /></StepUpProvider></QueryClientProvider></ServicesContext>);
   return { fetchSpy, services };
 }
 
@@ -258,6 +258,36 @@ describe("the start page", () => {
     services.queryClient.setQueryData(["session"], mockSession);
     const { sessionPresenceQueryOptions } = await import("@/lib/session/session-presence");
     await expect(services.queryClient.query({ ...sessionPresenceQueryOptions(services.api, services.queryClient), retry: false })).rejects.toMatchObject({ status: 401 });
+  });
+});
+
+describe("the palette", () => {
+  const isPublic = () => document.querySelector(".public-surface") !== null;
+  const loading = () => screen.getByRole("status", { name: "Открываем организацию" });
+
+  it.each(["/", "/login"])("is the public one on %s for a visitor, from the first paint", async (path) => {
+    open(path);
+    expect(isPublic()).toBe(true);
+    const heading = await screen.findByText(HEADLINE);
+    expect(heading.closest(".public-surface")).not.toBeNull();
+  });
+
+  it("stays the cabinet's for a member while the organization opens", async () => {
+    let answer: (response: Response) => void = () => undefined;
+    open("/", () => new Promise((resolve) => { answer = resolve; }), { hasSessionCookie: true });
+    expect(loading()).toBeTruthy();
+    expect(isPublic()).toBe(false);
+    answer(Response.json(mockSession));
+    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalled());
+    expect(loading()).toBeTruthy();
+    expect(isPublic()).toBe(false);
+  });
+
+  it("becomes the public one when the session of the cookie is over", async () => {
+    open("/", signedOut, { hasSessionCookie: true });
+    expect(isPublic()).toBe(false);
+    const heading = await screen.findByText(HEADLINE);
+    expect(heading.closest(".public-surface")).not.toBeNull();
   });
 });
 

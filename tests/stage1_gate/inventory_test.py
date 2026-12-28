@@ -57,6 +57,37 @@ class InventoryTests(unittest.TestCase):
         self.assertIn("listMySessions", pages["/account"]["read_operations"])
         self.assertTrue(pages["/recover"]["fragment_token"])
 
+    def next_pages(self, *directories: str) -> list[dict[str, object]]:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for directory in directories:
+                page = root / "frontend/src/app" / directory / "page.tsx"
+                page.parent.mkdir(parents=True, exist_ok=True)
+                page.write_text("export default function Page() { return null; }\n")
+            return INVENTORY["page_operations"](root, [])
+
+    def test_route_groups_are_not_part_of_the_url(self) -> None:
+        pages = {page["source"]: page for page in self.next_pages(
+            "(start)", "(start)/login", "o/[org]/(admin)/team", "(mail)/recover/(form)")}
+        self.assertEqual({source: page["path"] for source, page in pages.items()}, {
+            "frontend/src/app/(start)/page.tsx": "/",
+            "frontend/src/app/(start)/login/page.tsx": "/login",
+            "frontend/src/app/o/[org]/(admin)/team/page.tsx": "/o/[org]/team",
+            "frontend/src/app/(mail)/recover/(form)/page.tsx": "/recover"})
+        self.assertEqual([page["path"] for page in pages.values() if page["fragment_token"]], ["/recover"])
+
+    def test_two_pages_for_one_url_fail_closed(self) -> None:
+        for first, second, url in (("(start)", "", "/"), ("(a)/login", "(b)/login", "/login")):
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, f"two Next pages for {url}: ") as caught:
+                self.next_pages(first, second)
+            for directory in (first, second):
+                self.assertIn(str(Path("frontend/src/app") / directory / "page.tsx"), str(caught.exception))
+
+    def test_unsupported_next_segment_fails_closed(self) -> None:
+        for directory in ("feed/(.)photo", "(..)(..)photo", "@modal/login", "_drafts/login"):
+            with self.subTest(directory=directory), self.assertRaisesRegex(ValueError, "unsupported Next route segment"):
+                self.next_pages(directory)
+
     def test_unmounted_operation_not_reported_implemented(self) -> None:
         source = ROOT / "crates/api/src/tenancy/routes.rs"
         original = source.read_text()

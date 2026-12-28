@@ -68,6 +68,11 @@ export function contrast(foreground: string, background: string): number {
   return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05);
 }
 
+/** More red than blue: cream, beige, brown, peach. */
+function isWarm(hex: string): boolean {
+  return Number.parseInt(hex.slice(1, 3), 16) > Number.parseInt(hex.slice(5, 7), 16);
+}
+
 const BACKGROUNDS = ["canvas", "surface", "surface-raised"] as const;
 const TEXT = 4.5;
 const NON_TEXT = 3;
@@ -142,10 +147,17 @@ describe("public token sets", () => {
     expect(publicSystemDarkOverrides).toEqual(publicDarkOverrides);
   });
 
-  it("keep none of the cabinet's warm page, panel and button colours", () => {
-    for (const token of ["canvas", "surface-raised", "primary"]) {
-      expect(publicLight[token], token).not.toBe(light[token]);
-      expect(publicDark[token], token).not.toBe(dark[token]);
+  it.each([["light", publicLight], ["dark", publicDark]])("%s: every colour but the states and the other series is white, grey or blue", (_name, palette) => {
+    const shared = /^(positive|warning|danger|on-danger|chart-[2-6])/u;
+    const tokens = Object.keys(palette).filter((token) => !shared.test(token));
+    expect(tokens).toEqual(expect.arrayContaining(["canvas", "border", "text-secondary", "primary", "focus", "chart-1"]));
+    for (const token of tokens) expect(isWarm(palette[token] ?? ""), `--${token}: ${palette[token] ?? ""}`).toBe(false);
+  });
+
+  it("the check above tells the cabinet's cream from the public greys", () => {
+    for (const token of ["canvas", "surface-raised", "text-secondary", "border", "control-border", "primary"]) {
+      expect(isWarm(light[token] ?? ""), token).toBe(true);
+      expect(isWarm(dark[token] ?? ""), token).toBe(true);
     }
   });
 });

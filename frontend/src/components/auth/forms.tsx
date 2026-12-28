@@ -20,7 +20,13 @@ function useRejectedFieldFocus(error: unknown) {
   return formRef;
 }
 
-export function LoginForm() {
+/** The address typed so far, kept outside the form: the dialog's tabs share it. */
+interface TypedEmail {
+  readonly email: string;
+  readonly setEmail: (email: string) => void;
+}
+
+export function LoginForm({ typedEmail }: { readonly typedEmail?: TypedEmail }) {
   const { api, csrfTokenRef } = useServices();
   const action = useAction();
   const formRef = useRejectedFieldFocus(action.error);
@@ -35,7 +41,7 @@ export function LoginForm() {
     });
   };
   return <form ref={formRef} onSubmit={submit} className={authPanel}>
-    <AuthField {...EMAIL_INPUT_PROPS} data-autofocus label="Email" name="email" autoComplete="username" error={action.fieldError("email")} />
+    <AuthField {...EMAIL_INPUT_PROPS} data-autofocus label="Email" name="email" autoComplete="username" defaultValue={typedEmail?.email} onChange={(event) => typedEmail?.setEmail(event.currentTarget.value)} error={action.fieldError("email")} />
     <AuthField label="Пароль" name="password" type="password" autoComplete="current-password" required error={action.fieldError("password")} />
     <AuthFeedback action={action} />
     <button className={authButton} disabled={action.pending || action.remaining > 0}>Войти</button>
@@ -62,14 +68,14 @@ export function useEmailRequest(kind: "register" | "recovery") {
       setSentTo(address);
     });
   };
-  return { action, email, sentTo, submit, changeAddress: () => setSentTo(null) };
+  return { action, email, setEmail, sentTo, submit, changeAddress: () => setSentTo(null) };
 }
 
 type EmailRequest = ReturnType<typeof useEmailRequest>;
 
 /** The dialog owns the request: once the letter is sent, its tabs give way to the answer. */
 export function RegisterForm({ request, sentTitleId }: { readonly request: EmailRequest; readonly sentTitleId: string }) {
-  const { action, email, sentTo, submit, changeAddress } = request;
+  const { action, email, setEmail, sentTo, submit, changeAddress } = request;
   const formRef = useRejectedFieldFocus(action.error);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const wasSent = useRef(false);
@@ -82,7 +88,7 @@ export function RegisterForm({ request, sentTitleId }: { readonly request: Email
   return <form ref={formRef} onSubmit={submit} className={authPanel}>
     {sentTo === null ? <>
       <p className="text-sm text-text-secondary">Мы отправим письмо со ссылкой. Пароль вы зададите после подтверждения адреса.</p>
-      <AuthField {...EMAIL_INPUT_PROPS} data-autofocus label="Email" name="email" autoComplete="email" defaultValue={email} error={action.fieldError("email")} />
+      <AuthField {...EMAIL_INPUT_PROPS} data-autofocus label="Email" name="email" autoComplete="email" defaultValue={email} onChange={(event) => setEmail(event.currentTarget.value)} error={action.fieldError("email")} />
     </> : <div role="status" className="flex flex-col gap-3 pt-2">
       <h2 ref={titleRef} id={sentTitleId} tabIndex={-1} className="mb-2 text-2xl font-bold outline-hidden">Проверьте почту</h2>
       <p className="text-base">Если адрес указан верно, на <strong className="break-words">{sentTo}</strong> придёт письмо со ссылкой.</p>

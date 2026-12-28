@@ -92,7 +92,7 @@ export function AuthDialog({ tab, onTabChange, onClose, fallbackFocusRef }: Auth
       </div>
       {isLetterSent ? null : <AuthTabs tab={tab} idPrefix={id} onTabChange={onTabChange} />}
       <div {...(isLetterSent ? {} : { role: "tabpanel", id: `${id}-panel`, "aria-labelledby": `${id}-tab-${tab}` })}>
-        {tab === "login" ? <LoginForm /> : <RegisterForm request={registration} sentTitleId={`${id}-sent`} />}
+        {tab === "login" ? <LoginForm typedEmail={registration} /> : <RegisterForm request={registration} sentTitleId={`${id}-sent`} />}
       </div>
     </div>
   </dialog>;

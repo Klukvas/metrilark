@@ -54,7 +54,7 @@ async fn engagement_cases_are_ingested_as_expected_and_never_billed() {
             assert_eq!(record.payload_format, 1);
         }
     }
-    assert_eq!((signals, events), (34, 32));
+    assert_eq!((signals, events), (39, 39));
 }
 
 #[tokio::test(start_paused = true)]

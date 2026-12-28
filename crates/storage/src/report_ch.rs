@@ -118,6 +118,24 @@ pub async fn ping(client: &AnalyticsHttp) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::RawTable;
+    use super::aggregates::AggDimChRow;
+    use super::rows::RawChRow;
+    use clickhouse::Row;
+
+    /// Column names of a template's `SELECT` list, in order.
+    fn projection(sql: &str) -> Vec<&str> {
+        let list = sql.split("\nFROM ").next().expect("columns");
+        let list = list.trim_start_matches("SELECT");
+        list.split(',').map(str::trim).collect()
+    }
+
+    /// RowBinary carries no names: a column out of place is read as another.
+    #[test]
+    fn templates_select_the_columns_of_their_row_in_order() {
+        assert_eq!(projection(super::AGG_DIM_DAILY), AggDimChRow::COLUMN_NAMES);
+        assert_eq!(projection(super::RAW_DAY), RawChRow::COLUMN_NAMES);
+        assert_eq!(projection(super::RAW_DAY_STAGING), RawChRow::COLUMN_NAMES);
+    }
 
     #[test]
     fn each_report_environment_reads_its_own_raw_table() {

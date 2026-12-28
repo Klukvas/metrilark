@@ -330,3 +330,28 @@ fn a_foreign_previous_side_without_an_interval_refuses_the_comparison() {
         .expect("not a 500");
     assert!(unread.is_none(), "empty read under gaps");
 }
+
+/// Both reads of a day hand a cell over here: engaged time must reach the
+/// fold, and a server cell only ranks its value.
+#[test]
+fn a_cell_keeps_its_engaged_time_and_a_server_cell_has_none() {
+    let cell = |source_class| metrilark_storage::report_ch::AggDimCell {
+        analytic_date: date(11),
+        source_class,
+        value: "/".into(),
+        events: 2,
+        pageviews: 3,
+        visits: 1,
+        visit_pageviews: 3,
+        bounces: 0,
+        duration_us: 0,
+        visitor_days: 1,
+        engaged_ms: 45_000,
+        engaged_pageviews: 2,
+    };
+    let browser = dim_totals(&cell(metrilark_metrics::SourceClass::PublicBrowser));
+    assert_eq!((browser.engaged_ms, browser.engaged_pageviews), (45_000, 2));
+    let server = dim_totals(&cell(metrilark_metrics::SourceClass::TrustedServer));
+    assert!(!server.has_shown_counters());
+    assert_eq!(server.rank_only_events, 2);
+}

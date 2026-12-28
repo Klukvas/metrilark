@@ -229,7 +229,7 @@ fn ratio(num: i128, den: i128, scale: i128) -> MetricValue {
 /// microsecond; above that it is the nearest double (relative error below
 /// 1.2·10⁻¹⁶), whole seconds stay exact up to 2⁵³. `value` (4 decimals)
 /// is unaffected.
-fn scaled_json(num: i128, scale: i128) -> Value {
+pub(crate) fn scaled_json(num: i128, scale: i128) -> Value {
     if scale <= 1 || num % scale == 0 {
         return json!(num / scale.max(1));
     }
@@ -427,7 +427,7 @@ fn attach_previous(out: &mut Value, key: &str, cur: &MetricValue, prev: &MetricV
 /// 0 of `no_denominator`. It travels with `numerator`/`denominator`, so a
 /// current value without them (gap, foreign timezone) gets none
 /// (metrics.md «Формат значений»).
-fn mark_previous_low_sample(out: &mut Value, previous_denominator: i128) {
+pub(crate) fn mark_previous_low_sample(out: &mut Value, previous_denominator: i128) {
     if previous_denominator < LOW_SAMPLE && out.get("low_sample").is_some() {
         out["low_sample"] = json!(true);
     }

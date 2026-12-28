@@ -4,3 +4,4 @@
 "/match",false,"pageviews","count",2,,,false,
 "/match",false,"events","count",0,,,false,
 "/match",false,"bounce_rate","fraction",0.0,0,1,true,
+"/match",false,"time_on_page","seconds",,0,0,true,"no_denominator"

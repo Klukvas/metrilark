@@ -53,7 +53,7 @@ describe("BreakdownTable slots", () => {
     const cell = vi.fn(SOURCE_COLUMN.cell);
     const view = render(<main><BreakdownTable breakdown={truncated} compare={false} onFilter={vi.fn()} extraColumns={[{ ...SOURCE_COLUMN, cell }]} /></main>);
     const table = screen.getByRole("table");
-    expect(headersOf(table)).toEqual(["Страница", "Посетители", "Визиты", "Просмотры", "События", "Отказы", "Источник"]);
+    expect(headersOf(table)).toEqual(["Страница", "Посетители", "Визиты", "Просмотры", "События", "Отказы", "Время на странице", "Источник"]);
     expect(within(rowOf(table, "/pricing")).getAllByRole("cell").at(-1)?.textContent).toBe("источник /pricing");
     expect(within(rowOf(table, OTHER_ROW_LABEL)).getAllByRole("cell").at(-1)?.textContent).toBe("—");
     expect(cell.mock.calls.map(([row]) => rowName(row))).toEqual(["/", "/pricing", "/blog/clickhouse-dedup", "other"]);

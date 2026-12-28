@@ -252,6 +252,7 @@ fn rows_carry_conversion_then_goal_events_after_the_counters() {
             "pageviews",
             "events",
             "bounce_rate",
+            "time_on_page",
             "conversion_rate",
             "goal_events"
         ]

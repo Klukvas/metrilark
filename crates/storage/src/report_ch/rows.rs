@@ -31,6 +31,10 @@ pub struct AggDimCell {
     pub bounces: u64,
     pub duration_us: u64,
     pub visitor_days: u64,
+    /// Engaged time of the cell's pageviews, ms (`time_on_page`, ADR-0011).
+    pub engaged_ms: u64,
+    /// The cell's pageviews with a report.
+    pub engaged_pageviews: u64,
 }
 
 /// Goal-oriented dim cell with `source_class` (ADR-0006 §7).
@@ -102,6 +106,8 @@ pub(crate) struct RawChRow {
     has_business_key: bool,
     #[serde(deserialize_with = "de_bill_class")]
     bill_class: BillClass,
+    pageview_id: String,
+    engaged_ms: u32,
 }
 
 pub(crate) fn de_source_class<'de, D>(deserializer: D) -> Result<SourceClass, D::Error>
@@ -175,11 +181,8 @@ impl From<RawChRow> for RawEvent {
             removed_keys: r.removed_keys,
             has_business_key: r.has_business_key,
             bill_class: r.bill_class,
-            // The report queries do not select the engagement columns yet:
-            // `time_on_page` has no reader here (ADR-0011). The class keeps
-            // a signal out of every metric.
-            pageview_id: String::new(),
-            engaged_ms: 0,
+            pageview_id: r.pageview_id,
+            engaged_ms: r.engaged_ms,
         }
     }
 }

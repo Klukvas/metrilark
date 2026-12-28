@@ -8,7 +8,9 @@ SELECT
   visit_pageviews,
   bounces,
   duration_us,
-  visitor_days
+  visitor_days,
+  engaged_ms,
+  engaged_pageviews
 FROM agg_dim_daily
 WHERE project_id = {project:UUID}
   AND environment_id = {environment:UUID}

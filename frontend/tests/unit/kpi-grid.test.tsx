@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { KpiGrid, type KpiGridProps } from "@/components/reports/kpi-grid";
 import { METRIC_LABELS, valueLabel } from "@/components/reports/metric";
-import { METRIC_DEFINITIONS, USAGE_MONTH_NOTE } from "@/lib/reports/metric-definitions";
+import { METRIC_DEFINITIONS, USAGE_MONTH_NOTE, isOverviewMetric } from "@/lib/reports/metric-definitions";
 import type { Report } from "@/lib/reports/types";
 import { parseGoalId } from "@/lib/url/ids";
 
@@ -40,7 +40,7 @@ describe("KpiGrid", () => {
     expect(screen.getByRole("list", { name: "Показатели" }).className).toContain("grid-cols-2");
     const block = screen.getByText("Как считаются показатели").closest("details");
     expect(block?.className).toContain("sm:hidden");
-    for (const metric of previousInGap.data.metrics ?? []) {
+    for (const metric of (previousInGap.data.metrics ?? []).filter(isOverviewMetric)) {
       expect(block?.textContent).toContain(METRIC_DEFINITIONS[metric.key]);
     }
   });

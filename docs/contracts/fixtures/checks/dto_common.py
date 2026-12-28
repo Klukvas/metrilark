@@ -22,7 +22,7 @@ from .rules import DERIVED_KEYS, RATE_KEYS, SPEC, as_fraction, round4, same_numb
 __all__ = ["DERIVED_KEYS", "RATE_KEYS", "SPEC", "as_fraction", "canonical_tz", "round4", "same_number"]
 
 METRIC_ORDER = ["visitors", "visits", "pageviews", "events", "server_events", "views_per_visit",
-                "bounce_rate", "visit_duration", "conversion_rate", "goal_events"]
+                "bounce_rate", "visit_duration", "time_on_page", "conversion_rate", "goal_events"]
 VISIT_LEVEL_KEYS = {"visitors", "visits", "views_per_visit", "bounce_rate", "visit_duration", "conversion_rate"}
 COMPARISON_FIELDS = {"previous", "previous_reason", "previous_numerator", "previous_denominator", "change", "change_kind", "change_reason"}
 # metrics.md «Формат значений», «Периоды и timezone», «Цели и конверсия»; ADR-0006 п. 8; ADR-0008 п. 10.

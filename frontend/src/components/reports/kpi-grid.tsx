@@ -1,7 +1,7 @@
 "use client";
 
 import { METRIC_LABELS, MetricValue, valueLabel } from "@/components/reports/metric";
-import { definitionsVersionLabel, ESTIMATE_NOTE, LEGACY_DAYS_NOTE, METRIC_DEFINITIONS, USAGE_MONTH_NOTE } from "@/lib/reports/metric-definitions";
+import { definitionsVersionLabel, ESTIMATE_NOTE, LEGACY_DAYS_NOTE, METRIC_DEFINITIONS, isOverviewMetric, USAGE_MONTH_NOTE, type OverviewMetric } from "@/lib/reports/metric-definitions";
 import { comparisonFailed, metricsHaveNoBase } from "@/lib/reports/comparison-base";
 import type { Metric, Report } from "@/lib/reports/types";
 import { formatDay } from "@/lib/time/format";
@@ -32,7 +32,7 @@ function FractionParts({ metric }: { readonly metric: Metric }) {
 }
 
 interface KpiCardProps {
-  readonly metric: Metric;
+  readonly metric: OverviewMetric;
   readonly isSelected: boolean;
   readonly onSelect: () => void;
   readonly hasComparison: boolean;
@@ -61,7 +61,7 @@ function KpiCard({ metric, isSelected, onSelect, hasComparison, isServerConfirme
 }
 
 export function KpiGrid({ report, selected, onSelect, goal, isCompareOn = true }: KpiGridProps) {
-  const metrics = (report.data.metrics ?? []).filter((metric) => goal !== null || !GOAL_METRICS.has(metric.key));
+  const metrics = (report.data.metrics ?? []).filter(isOverviewMetric).filter((metric) => goal !== null || !GOAL_METRICS.has(metric.key));
   const legacyDays = report.legacy_metrics_v_days ?? [];
   const isServerGoal = metrics.some((metric) => metric.key === "conversion_rate" && metric.reason === "no_visitor_identity");
   if (metrics.length === 0) return null;

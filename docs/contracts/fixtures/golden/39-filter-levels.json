@@ -1556,6 +1556,17 @@
                       "low_sample": true
                     },
                     {
+                      "key": "time_on_page",
+                      "unit": "seconds",
+                      "value": null,
+                      "reason": "no_denominator",
+                      "numerator": 0,
+                      "denominator": 0,
+                      "low_sample": true,
+                      "estimate": true,
+                      "suppressed": false
+                    },
+                    {
                       "key": "conversion_rate",
                       "unit": "fraction",
                       "value": 1,
@@ -3240,6 +3251,17 @@
                       "numerator": 0,
                       "denominator": 2,
                       "low_sample": true
+                    },
+                    {
+                      "key": "time_on_page",
+                      "unit": "seconds",
+                      "value": null,
+                      "reason": "no_denominator",
+                      "numerator": 0,
+                      "denominator": 0,
+                      "low_sample": true,
+                      "estimate": true,
+                      "suppressed": false
                     },
                     {
                       "key": "conversion_rate",

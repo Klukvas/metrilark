@@ -461,6 +461,7 @@ async fn finish<W: JournalWriter, C: ControlPlane>(
                 index as u16,
                 raw.get(),
                 metadata.origin.as_deref(),
+                diagnostic.is_some(),
             )
         })
         .collect();
@@ -575,8 +576,20 @@ fn candidate<W, C>(
     index: u16,
     raw: &str,
     origin: Option<&str>,
+    diagnostic: bool,
 ) -> Candidate {
-    match state.validator.validate(raw, resolved.tenant.source_class) {
+    let event = state
+        .validator
+        .validate(raw, resolved.tenant.source_class)
+        .and_then(|event| {
+            // The token tests an integration with an event. A signal has the
+            // same class, and the worker tells the two apart by its fields.
+            if diagnostic && event.engagement().is_some() {
+                return Err(crate::Rejection::invalid());
+            }
+            Ok(event)
+        });
+    match event {
         Ok(event) => Candidate::prepare(
             index,
             &event,

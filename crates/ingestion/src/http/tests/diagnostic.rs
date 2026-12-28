@@ -227,6 +227,36 @@ async fn a_bound_token_accepts_one_event_as_diagnostic() {
     assert_eq!(outcomes.last().map(|o| o.0), Some(TOKEN_ID));
 }
 
+/// ADR-0011: a signal and a token event share a class, so the worker tells
+/// them apart by the pair; a token event must never carry it.
+#[tokio::test]
+async fn a_token_does_not_carry_an_engagement_signal_and_is_not_spent() {
+    let h = Harness::new(SourceClass::PublicBrowser);
+    h.control.set_diagnostic_lookup(KNOWN);
+    let signal = serde_json::json!({
+        "schema_version": 1,
+        "event_id": "019a0015-0000-7000-8000-000000000003",
+        "name": "engagement",
+        "occurred_at": now().to_rfc3339(),
+        "pageview_id": "019a0015-0000-7000-8000-000000000004",
+        "engaged_ms": 1000,
+    });
+    let (status, _, body) = call(
+        &h.router,
+        with_token(
+            SourceClass::PublicBrowser,
+            Transport::Query,
+            &valid_token(),
+            signal.to_string().into(),
+        ),
+    )
+    .await;
+    assert_eq!(status, 400, "{body}");
+    assert_eq!(body["code"], "invalid_payload");
+    assert_eq!(h.control.diagnostic_reserves(), 0);
+    assert!(h.writer.journal.snapshot().records.is_empty());
+}
+
 #[tokio::test]
 async fn the_eleventh_distinct_event_is_refused_when_reserve_is_exhausted() {
     let token = valid_token();

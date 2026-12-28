@@ -10,6 +10,8 @@ fixtures themselves are consistent before those tests rely on them:
                and api.openapi.yaml, and rebuilds every ingest result, usage row
                and report number from the inputs with a reference model of
                metrics.md (checks/refingest.py, checks/refreport.py);
+* engagement/ — the same rebuild for cases with engagement signals, plus `time_on_page`
+               (ADR-0011) and the proof that signals change no other metric;
 * privacy/   — recomputes cleaning results with a reference cleaner of privacy.md;
 * dto/       — validates screen DTOs and their arithmetic;
 * csv/       — recomputes export cells with a reference CSV encoder (ADR-0008 п. 7)
@@ -30,10 +32,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True  # keep __pycache__ out of the docs tree
 
-from checks import auth, common, csv_cells, csv_golden, dto, golden, ids, privacy, tenancy, vectors  # noqa: E402
+from checks import auth, common, csv_cells, csv_golden, dto, engagement, golden, ids, privacy, tenancy, vectors  # noqa: E402
 from checks.schemas import load_schemas  # noqa: E402
 
-MODULES = (("vectors", vectors), ("ids", ids), ("golden", golden), ("privacy", privacy), ("dto", dto),
+MODULES = (("vectors", vectors), ("ids", ids), ("golden", golden), ("engagement", engagement), ("privacy", privacy), ("dto", dto),
            ("csv", csv_cells), ("csv-golden", csv_golden), ("auth", auth), ("tenancy", tenancy))
 
 

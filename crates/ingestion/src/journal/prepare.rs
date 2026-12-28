@@ -1,6 +1,12 @@
 //! Only this constructor accepts raw event fields. It retains no business key.
 use super::{AuthorizedTenant, Candidate, IngestContext, VersionedTag};
-use crate::{Rejection, fingerprint::Keyring, privacy, record::Redactions, validation::Event};
+use crate::{
+    Rejection,
+    fingerprint::Keyring,
+    privacy,
+    record::{Engagement, Redactions},
+    validation::Event,
+};
 use chrono::{DateTime, Utc};
 use serde_json::{Map, Value};
 
@@ -16,6 +22,7 @@ pub struct PreparedEvent {
     pub(crate) properties: Map<String, Value>,
     pub(crate) has_business_key: bool,
     pub(crate) redactions: Redactions,
+    pub(crate) engagement: Option<Engagement>,
     pub event_tags: Vec<VersionedTag>,
     pub business_tags: Vec<VersionedTag>,
 }
@@ -94,6 +101,7 @@ impl Candidate {
                 properties: Map::new(),
                 has_business_key: !business_tags.is_empty(),
                 redactions: Redactions::default(),
+                engagement: None,
                 event_tags,
                 business_tags,
             }),
@@ -150,6 +158,7 @@ fn prepare(
         properties: stage2.properties,
         has_business_key: stage1.business_key.is_some(),
         redactions,
+        engagement: event.engagement(),
         event_tags: tags(keyring, &fingerprint)?,
         business_tags,
     })

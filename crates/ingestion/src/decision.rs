@@ -307,7 +307,9 @@ fn enrich(
         generation: input.tenant.generation,
         analytic_date: date,
         tariff_rules_version: tariff,
-        bill_class: if input.diagnostic {
+        // A signal is not a billable event: it reports on a pageview already
+        // paid for. The class outside every quota and metric is reused.
+        bill_class: if input.diagnostic || event.engagement.is_some() {
             BillClass::Diagnostic
         } else if input.tenant.source_class == SourceClass::PublicBrowser
             && input.visitor_input.parsed_ua.device_type == DeviceType::Bot
@@ -353,6 +355,7 @@ fn enriched_payload(
         day_start: start,
         config_version: context.config_version,
         redactions: event.redactions.clone(),
+        engagement: event.engagement.clone(),
     };
     let payload = serde_json::to_vec(&payload).map_err(|_| invalid_input())?;
     Ok((date, tariff.version, payload))

@@ -94,6 +94,9 @@ def check_payload_matches_object(where: str, vector: dict) -> None:
         fail(where, f"{vector['id']} occurred_at_ms does not match payload")
     if obj["name"] != payload["name"] or obj["business_key"] != payload.get("business_key"):
         fail(where, f"{vector['id']} name/business_key do not match payload")
+    for field in ("pageview_id", "engaged_ms"):  # present in both or in neither (ADR-0011)
+        if (field in obj) != (field in payload) or obj.get(field) != payload.get(field):
+            fail(where, f"{vector['id']} {field} does not match payload")
 
 
 def check_fingerprint_doc(where: str, doc: dict, validate_event) -> None:

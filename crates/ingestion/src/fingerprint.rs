@@ -15,11 +15,16 @@ pub fn fingerprint_object(
     environment: Uuid,
     source: SourceClass,
 ) -> Result<Value, Rejection> {
-    Ok(
-        json!({ "fp_v": 1, "env": environment.to_string(), "src": source.as_str(), "schema_version": event.schema_version,
+    let mut object = json!({ "fp_v": 1, "env": environment.to_string(), "src": source.as_str(), "schema_version": event.schema_version,
         "name": event.name, "occurred_at_ms": crate::time::parse_occurred_at(&event.occurred_at)?.timestamp_millis(),
-        "url": stage_one.url, "referrer_host": stage_one.referrer_host, "properties": stage_one.properties, "business_key": stage_one.business_key }),
-    )
+        "url": stage_one.url, "referrer_host": stage_one.referrer_host, "properties": stage_one.properties, "business_key": stage_one.business_key });
+    // Only a signal has these keys, so the tag of every other event is the
+    // one computed before they existed and `fp_v` stays 1 (ADR-0011).
+    if let Some(engagement) = event.engagement() {
+        object["pageview_id"] = engagement.pageview_id.into();
+        object["engaged_ms"] = engagement.engaged_ms.into();
+    }
+    Ok(object)
 }
 pub fn business_object(environment: Uuid, name: &str, business_key: &str) -> Value {
     json!({ "bk_v": 1, "env": environment.to_string(), "name": name, "business_key": business_key })

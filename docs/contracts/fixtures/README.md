@@ -12,7 +12,9 @@ fixtures/
   vectors/auth.json         auth wire-input, NFKC и ожидаемые границы email (0-39)
   vectors/retry_after.json  разбор Retry-After в обоих SDK (ADR-0002, п. 11)
   vectors/quota_thresholds.json  отметки шкалы и письма квоты (ADR-0004, п. 11; 4-04)
+  vectors/engagement.json   отпечаток и допустимые поля отчёта о времени на странице (ADR-0011)
   golden/NN-<id>.json       эталонные случаи 1–54 (metrics.md, «Эталонный набор»)
+  engagement/NN-<id>.json   случаи с отчётами о времени на странице: формат golden и expected.time_on_page
   privacy/<область>.json    очистка этапа 1: URL, referrer, PII, business_key
   dto/<блок>.json           DTO эталонных экранов 1-07 и 1-08
   dto/{plans,subscription,checkout,plan-change-preview,usage}.json  DTO billing (4-04, контрактный срез)

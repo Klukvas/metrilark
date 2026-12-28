@@ -98,6 +98,8 @@ pub(super) fn event(id: &str, occurred: DateTime<Utc>, business: Option<&str>) -
         referrer: None,
         properties: Default::default(),
         business_key: business.map(str::to_owned),
+        pageview_id: None,
+        engaged_ms: None,
     }
 }
 pub(super) fn input(

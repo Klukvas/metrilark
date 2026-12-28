@@ -41,6 +41,12 @@ class Event:
     analytic_day_start: datetime
     is_bot: bool = False
     dimensions: tuple[tuple[str, str | int | float | bool | None], ...] = ()
+    pageview_id: str | None = None  # set only on an engagement signal (ADR-0011)
+    engaged_ms: int = 0
+
+    @property
+    def is_engagement(self) -> bool:
+        return self.pageview_id is not None
 
     @property
     def order_key(self) -> tuple:

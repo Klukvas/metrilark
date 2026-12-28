@@ -1,21 +1,63 @@
 //! Full expected.ingest comparisons through the actual Axum handler.
 use super::{super::*, support::*};
 use crate::journal::*;
-use crate::{SourceClass, ids};
+use crate::{
+    SourceClass, ids,
+    record::{BillClass, JournalRecord},
+};
 use axum::{body::Body, http::Request};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
-#[tokio::test(start_paused = true)]
-async fn all_reproducible_golden_ingest_values_are_unchanged() {
+fn case_files(set: &str) -> Vec<std::path::PathBuf> {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../docs/contracts/fixtures/golden");
+        .join("../../docs/contracts/fixtures")
+        .join(set);
     let mut files: Vec<_> = std::fs::read_dir(dir)
-        .expect("goldens")
+        .expect("cases")
         .map(|e| e.expect("entry").path())
         .filter(|p| p.extension().is_some_and(|e| e == "json"))
         .collect();
     files.sort();
+    files
+}
+
+/// ADR-0011: every signal is journaled with its pair under the class outside
+/// quota and metrics; every event next to it keeps its class and its payload
+/// without the pair.
+#[tokio::test(start_paused = true)]
+async fn engagement_cases_are_ingested_as_expected_and_never_billed() {
+    let (mut signals, mut events) = (0, 0);
+    for path in case_files("engagement") {
+        let fixture: Value =
+            serde_json::from_slice(&std::fs::read(&path).expect("fixture")).expect("json");
+        for record in run(&fixture, &path.display().to_string()).await {
+            let payload: Value = serde_json::from_slice(&record.payload).expect("payload");
+            let pair = (
+                payload.get("pageview_id").is_some(),
+                payload.get("engaged_ms").is_some(),
+            );
+            match record.bill_class {
+                BillClass::Diagnostic => {
+                    assert_eq!(pair, (true, true), "{}", record.event_id);
+                    signals += 1;
+                }
+                BillClass::Billable => {
+                    assert_eq!(pair, (false, false), "{}", record.event_id);
+                    events += 1;
+                }
+                // The harness sends no User-Agent.
+                BillClass::Bot => panic!("{} classified as a bot", record.event_id),
+            }
+            assert_eq!(record.payload_format, 1);
+        }
+    }
+    assert_eq!((signals, events), (30, 27));
+}
+
+#[tokio::test(start_paused = true)]
+async fn all_reproducible_golden_ingest_values_are_unchanged() {
+    let files = case_files("golden");
     let mut cases = 0;
     let mut requests = 0;
     for path in files {
@@ -26,11 +68,13 @@ async fn all_reproducible_golden_ingest_values_are_unchanged() {
             assert_eq!(fixture["case"], 12);
             continue;
         }
-        requests += run(&fixture, &path.display().to_string()).await;
+        requests += inputs_of(&fixture);
+        run(&fixture, &path.display().to_string()).await;
         cases += 1;
         if let Some(projects) = fixture["additional_projects"].as_array() {
             for project in projects {
-                requests += run(project, &path.display().to_string()).await;
+                requests += inputs_of(project);
+                run(project, &path.display().to_string()).await;
                 cases += 1;
             }
         }
@@ -38,7 +82,11 @@ async fn all_reproducible_golden_ingest_values_are_unchanged() {
     assert_eq!(cases, 55);
     assert_eq!(requests, 508);
 }
-async fn run(fixture: &Value, label: &str) -> usize {
+fn inputs_of(fixture: &Value) -> usize {
+    fixture["inputs"].as_array().expect("inputs").len()
+}
+/// Replays the inputs over HTTP and returns what the journal holds then.
+async fn run(fixture: &Value, label: &str) -> Vec<JournalRecord> {
     let h = Harness::new(SourceClass::TrustedServer);
     let inputs = fixture["inputs"].as_array().expect("inputs");
     let expected = fixture["expected"]["ingest"]
@@ -69,7 +117,7 @@ async fn run(fixture: &Value, label: &str) -> usize {
             input["seq"]
         );
     }
-    inputs.len()
+    h.writer.journal.snapshot().records
 }
 fn scope(input: &Value, fixture: &Value) -> Resolved {
     let source = if input["source_class"] == "public_browser" {

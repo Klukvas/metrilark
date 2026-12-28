@@ -1034,7 +1034,9 @@ DB DDL/готовые bodies и negative NOLOGIN/noEXECUTE audit — 2-01; LOGIN
 | `redacted_keys` | `Map(LowCardinality(String), UInt16)` | Payload: число замен значений по ключам, без значений (требование ADR-0006 к ADR-0001) |
 | `removed_keys` | `Array(LowCardinality(String))` | Payload: имена удалённых ключей, ≤ 30, без значений (требование ADR-0006 к ADR-0001). Фильтр реестра на записи и мутация удаления ключа вырезают имя удалённого ключа и отсюда, и из `redacted_keys` (К-32) |
 | `has_business_key` | `Bool` | Колонка журнала; открытого `business_key` в ClickHouse нет |
-| `bill_class` | `Enum8('billable' = 1, 'bot' = 2, 'diagnostic' = 3)` | Колонка журнала. Есть и в raw, и в staging, и в карантине: структуры raw и staging совпадают, диагностика — `bill_class = 'diagnostic'`; по ней `restore verify` и сверка metering считают billable (К-30, К-31) |
+| `bill_class` | `Enum8('billable' = 1, 'bot' = 2, 'diagnostic' = 3)` | Колонка журнала. Есть и в raw, и в staging, и в карантине: структуры raw и staging совпадают, диагностика — `bill_class = 'diagnostic'`; по ней `restore verify` и сверка metering считают billable (К-30, К-31). У отчёта о времени на странице класс тот же, но production-отчёт лежит в `events_raw` ([ADR-0011](../adr/0011-time-on-page.md)) |
+| `pageview_id` | `String DEFAULT ''` | Payload: `event_id` просмотра, о котором отчёт; пусто у любого другого события. Непустое значение отличает отчёт от события (миграция `0006`) |
+| `engaged_ms` | `UInt32 DEFAULT 0` | Payload: видимое время этого просмотра нарастающим итогом, мс (миграция `0006`) |
 
 ### `visits`
 
@@ -1067,6 +1069,7 @@ DB DDL/готовые bodies и negative NOLOGIN/noEXECUTE audit — 2-01; LOGIN
 - уровень события: `events`, `pageviews` — подходящие события; для измерений визита событие подходит, если подходит его визит;
 - уровень визита: `visits`, `visit_pageviews`, `bounces`, `duration_us` — визиты, где есть хотя бы одно подходящее событие, со всеми их событиями;
 - уровень visitor-дня: `visitor_days` — visitor-дни с хотя бы одним подходящим событием; `pageview_visitor_days` — visitor-дни с хотя бы одним подходящим pageview (для измерений визита — с pageview в подходящем визите). Это числитель конверсии цели `pageview` по ячейке `path` (3-10 S10d, миграция `0004`); цель `event` читает `visitor_days` ячейки `name`.
+- `time_on_page` (уровень события): `engaged_ms` — сумма времени просмотров ячейки, по наибольшему отчёту на просмотр; `engaged_pageviews` — просмотры с отчётом. Итог дня — сумма ячеек `path` ([ADR-0011](../adr/0011-time-on-page.md), миграция `0006`).
 
 Свёртка хвоста в день — ADR-0006 п. 8: свойства — top-1000 на ключ, пути — 50 000, остальные — 10 000; ключи больше 100 000 значений в сутки не агрегируются.
 
@@ -1084,7 +1087,7 @@ DB DDL/готовые bodies и negative NOLOGIN/noEXECUTE audit — 2-01; LOGIN
 
 **`quarantine`** — scope, `source_class`, `event_id`, `accepted_at`, `analytic_date`, `journal_epoch UInt32`, `journal_txid UInt64`, `journal_seq Int64`, `ver`, `mapping_v`, `error_code LowCardinality(String)`, `bill_class` (как в raw), `field_path String` (путь поля, вызвавшего ошибку, без значения), `payload String` (очищенный payload журнала), плюс поля журнала, нужные g(j) при переобработке (3-13 / ADR-0006 п. 1 и п. 9 g(j)): `batch_index UInt16`, `schema_version UInt8`, `cleaner_version UInt16`, `payload_format UInt16`, `late Bool`, `clock_skew Bool`, `has_business_key Bool`, `env_kind Enum8('production'=1,'staging'=2)`. Worker пишет их вместе с карантином; `reprocess` читает SELECT включая эти колонки и `payload`. Исправлено в тикете 0-18 по ADR-0006 п. 9: добавлены эпоха, `txid` и путь поля, `reason` переименован в `error_code`. В API — только счётчики и коды причин, payload не выдаётся.
 
-Реестров ключей свойств и имён событий в ClickHouse нет: задание считает их по `events_raw` и пишет в control plane (`property_key_registry`, `event_name_registry`).
+Реестров ключей свойств и имён событий в ClickHouse нет: задание считает их по `events_raw` и пишет в control plane (`property_key_registry`, `event_name_registry`). Имя отчёта о времени на странице в реестр не попадает.
 
 ### Пользователи и настройки ClickHouse
 

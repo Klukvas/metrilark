@@ -379,9 +379,10 @@ METRILARK__PROCESSING__EMPTY_CHECKPOINT_MS=5000
 METRILARK__PROCESSING__WATERMARK_LAG_MS=31000
 METRILARK__PROCESSING__CH_TIMEOUT_MS=60000
 METRILARK__PROCESSING__STREAM=main
-# 3-06: SDK versions the live SDKs send (sdk/browser + sdk/server-ts 0.1.0).
+# 3-06: SDK versions the live SDKs send (sdk/browser 0.2.0, sdk/server-ts 0.1.0)
+# and the published browser 0.1.0, which pinned tags keep loading.
 # Must match rows in control-plane sdk_release (seeded by ingest_fixture).
-METRILARK__INGEST__SDK_RELEASES='["browser/0.1.0","node/0.1.0"]'
+METRILARK__INGEST__SDK_RELEASES='["browser/0.1.0","browser/0.2.0","node/0.1.0"]'
 METRILARK__JOURNAL_MAINT__ROUNDS=forward_only
 METRILARK__CLICKHOUSE__USER=metrilark
 METRILARK__CLICKHOUSE__DATABASE=metrilark

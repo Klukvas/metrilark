@@ -5,7 +5,7 @@ import { SharedArray } from "k6/data";
 import http from "k6/http";
 import { Counter, Rate } from "k6/metrics";
 
-export const SDK = "browser/0.1.0"; // sdk/browser/src/queue.ts VERSION
+export const SDK = "browser/0.2.0"; // sdk/browser/src/queue.ts VERSION
 
 export const accepted = new Rate("accepted_requests");
 export const unexpected = new Counter("unexpected_status");

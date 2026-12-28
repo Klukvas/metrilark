@@ -91,7 +91,7 @@ async function sendRefused(page: Page): Promise<z.infer<typeof refusalSchema>["r
       schema_version: 1, event_id: crypto.randomUUID(), name: eventName, occurred_at: new Date().toISOString(), url: location.href, ...(properties ? { properties } : {}),
     });
     const { project, endpoint } = config as { project: string; endpoint: string };
-    const response = await fetch(`${endpoint}?pid=${encodeURIComponent(project)}&sdk=browser/0.1.0`, {
+    const response = await fetch(`${endpoint}?pid=${encodeURIComponent(project)}&sdk=browser/0.2.0`, {
       method: "POST", mode: "cors", credentials: "omit", headers: { "Content-Type": "text/plain;charset=UTF-8" },
       body: JSON.stringify({ events: [event(name), event(eventName, { [value]: "x" })] }),
     });

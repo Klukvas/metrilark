@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import runpy
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -121,6 +122,16 @@ class DemoSiteTests(unittest.TestCase):
         self.assertEqual(rows, announced)
         self.assertIn("SET LOCAL ROLE cp_owner;", SDK_RELEASE_SQL)
         self.assertIn("ON CONFLICT DO NOTHING", SDK_RELEASE_SQL)
+
+    def test_every_environment_announces_the_browser_sdk_the_release_ships(self) -> None:
+        # host-deploy's preflight refuses a release whose versions disagree.
+        version = json.loads((ROOT / "sdk/browser/package.json").read_text())["version"]
+        self.assertEqual(re.findall(r"\('browser', ([0-9]+), ([0-9]+), ([0-9]+)", SDK_RELEASE_SQL), [tuple(version.split("."))])
+        for values in sorted((ROOT / "infra/envs").glob("*/values.toml")):
+            with self.subTest(values.parent.name):
+                announced = json.loads(tomllib.loads(values.read_text())["app"]["sdk_releases"])
+                # A pinned tag keeps loading 0.1.0, so its version stays announced.
+                self.assertLessEqual({"browser/0.1.0", f"browser/{version}", "node/0.1.0"}, set(announced))
 
     def test_bounce_cursor_row_is_fake_only_and_only_once_the_table_exists(self) -> None:
         # 4-14 S7, B2-12: the table arrives with 4-08; before it the file is a no-op.

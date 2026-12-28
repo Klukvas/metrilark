@@ -10,6 +10,9 @@ export const LIMITS = Object.freeze({
   // Retry-After ceiling (ADR-0002 §11): a larger value waits this long. It is also the
   // longest queue-wide pause one answer can impose.
   retryAfterCeilingMs: 300_000,
+  // Time on page (ADR-0011): the contract's ceiling of engaged_ms, the least new time
+  // worth a report, and reports per pageview; the last one is kept for leaving the page.
+  engagedMs: 3_600_000, reportGainMs: 1_000, pageReports: 10,
   // Preparation release budget, measured by scripts/build.mjs; not an ADR limit.
   maxGzipBytes: 12_000,
 });

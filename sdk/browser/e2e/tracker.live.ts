@@ -191,7 +191,7 @@ if (!phase || phase === "healthy")
       expect(await request?.headerValue("referer")).toBeNull();
       expect(await request?.headerValue("x-metrilark-project")).toBeNull();
       expect(new URL(request?.url() ?? "").searchParams.get("sdk")).toBe(
-        "browser/0.1.0",
+        "browser/0.2.0",
       );
       accepted = [...accepted, event];
       notices = [...notices, ...(await noticeSnapshot(page))];

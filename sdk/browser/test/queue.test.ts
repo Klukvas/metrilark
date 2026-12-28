@@ -28,7 +28,7 @@ describe('delivery', () => {
     const fetch = vi.fn(async (_url, init) => acknowledge(String(init?.body)));
     vi.stubGlobal('fetch', fetch); const { queue, notices } = setup(); const item = event(); queue.enqueue(item); await queue.flush();
     const [url, init] = fetch.mock.calls[0] ?? [];
-    expect(String(url)).toBe('https://ingest.example/v1/events?pid=mlk_prod_pk_00000000000000000000000000000test&sdk=browser%2F0.1.0');
+    expect(String(url)).toBe('https://ingest.example/v1/events?pid=mlk_prod_pk_00000000000000000000000000000test&sdk=browser%2F0.2.0');
     expect(init).toMatchObject({ method: 'POST', credentials: 'omit', mode: 'cors', redirect: 'error', referrerPolicy: 'no-referrer' });
     expect(init?.headers).toEqual({ 'Content-Type': 'text/plain;charset=UTF-8' });
     expect(notices).toEqual([{ index: 0, event_id: item.event_id, status: 'accepted' }]);

@@ -1,6 +1,7 @@
 import { afterCommit, commit, invokeExternal, notifyExternal } from './external';
 import { navigationSnapshot, observeNavigation, type NavigationSnapshot } from './history';
 import { byteLength, DIAGNOSTIC_TOKEN_PATTERN, LIMITS, PUBLIC_ID_PATTERN } from './limits';
+import { isDocumentVisible } from './page-time';
 import { cleanProperties, cleanReferrer, cleanUrlStructure, transportUrl } from './privacy';
 import { EventQueue, VERSION } from './queue';
 import { uuidv7 } from './uuid';
@@ -18,7 +19,10 @@ const hide = (): void => commit(() => {
   if (pageHidden) return;
   pageHidden = true;
   let budget: Readonly<{ bytes: number; events: number }> = { bytes: LIMITS.beaconBytes, events: LIMITS.batchEvents };
-  for (const queues of pageQueues.values()) for (const queue of queues) {
+  const queues = [...pageQueues.values()].flatMap(set => [...set]);
+  queues.forEach(queue => queue.pageTime.pause(true));
+  // The one beacon goes to a tracker with events; a report alone never takes it from them.
+  for (const queue of [...queues.filter(queue => queue.hasBeaconEvents()), ...queues.filter(queue => !queue.hasBeaconEvents())]) {
     const used = queue.pagehide(budget);
     // One sendBeacon call per pagehide across every tracker/project.
     if (used.events) budget = { bytes: 0, events: 0 };
@@ -26,7 +30,7 @@ const hide = (): void => commit(() => {
 });
 const show = (): void => commit(() => {
   pageHidden = false;
-  pageQueues.forEach(queues => queues.forEach(queue => queue.pageshow()));
+  pageQueues.forEach(queues => queues.forEach(queue => { queue.pageshow(); queue.pageTime.resume(); }));
   if (!pageQueues.size) {
     const previous = lifecycle; lifecycle = undefined;
     if (previous) removeLifecycle(previous);
@@ -47,10 +51,15 @@ function installLifecycle(): void {
     hide: () => { if (lifecycle === listeners) hide(); },
     show: () => { if (lifecycle === listeners) show(); },
     visibility: () => {
-      if (lifecycle !== listeners || listeners.document.visibilityState !== 'hidden') return;
+      if (lifecycle !== listeners) return;
+      if (isDocumentVisible()) {
+        // After pagehide only pageshow restarts the clock.
+        if (!pageHidden) pageQueues.forEach(queues => queues.forEach(queue => { queue.pageTime.resume(); }));
+        return;
+      }
       // Visibility only requests the ordinary transport; pagehide alone owns
       // the document's single beacon budget and hidden/bfcache state.
-      commit(() => { pageQueues.forEach(queues => queues.forEach(queue => afterCommit(() => { void invokeExternal(() => queue.flush()); }))); });
+      commit(() => { pageQueues.forEach(queues => queues.forEach(queue => { queue.pageTime.pause(false); afterCommit(() => { void invokeExternal(() => queue.flush()); }); })); });
     },
     online: () => { if (lifecycle === listeners) commit(() => { pageQueues.forEach(queues => queues.forEach(queue => { queue.online(); })); }); },
     document,
@@ -108,12 +117,16 @@ export function createTracker(options: Options): Tracker {
       if (typeof name !== 'string' || !name.length || name.length > LIMITS.eventNameLength || /[^A-Za-z0-9_.:-]/.test(name)) { notify({ status: 'dropped', code: 'invalid_name' }); return undefined; }
       try {
         const snapshot = context ?? navigationSnapshot();
+        // A new pageview ends the previous one, even if the new one is then refused.
+        if (name === 'pageview') { queue.pageTime.pause(true, snapshot.monotonic); queue.pageTime.end(); }
         const referrer = cleanReferrer(snapshot.referrer);
         let prepared: ReturnType<typeof transportUrl> | undefined;
         try { prepared = transportUrl(cleanUrlStructure(snapshot.href)); } catch { /* Invalid URL is optional; retain the event without a raw fallback. */ }
         const event: ClientEvent = { schema_version: 1, event_id: uuidv7(), name, occurred_at: snapshot.occurredAt, ...(prepared?.url ? { url: prepared.url } : {}), ...(referrer ? { referrer } : {}), ...(properties ? { properties: cleanProperties(properties) } : {}) };
         if (byteLength(event.url ?? '') > LIMITS.urlBytes || byteLength(event.referrer ?? '') > LIMITS.urlBytes) throw new Error('invalid_event');
         const queued = queue.enqueue(event, diagnosticToken, snapshot);
+        // A diagnostic pageview has no reports: the server refuses them with a token.
+        if (queued && name === 'pageview' && !diagnosticToken) queue.pageTime.start(event.event_id, snapshot.wall, snapshot.monotonic);
         if (queued) diagnostics = { excludedUrlParameters: Math.min(Number.MAX_SAFE_INTEGER, diagnostics.excludedUrlParameters + (prepared?.excludedParameters ?? 0)), omittedUrls: Math.min(Number.MAX_SAFE_INTEGER, diagnostics.omittedUrls + (prepared?.url ? 0 : 1)) };
         if (queued && event.properties && Object.values(event.properties).some(value => typeof value === 'number' && Number.isInteger(value) && Math.abs(value) >= LIMITS.numericIdentifierWarningThreshold)) notify({ event_id: event.event_id, status: 'warning', code: 'numeric_identifier_warning' });
         return queued ? event.event_id : undefined;

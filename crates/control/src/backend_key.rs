@@ -5,7 +5,8 @@ use chrono::{DateTime, Utc};
 use rand::{RngCore, rngs::OsRng};
 use sha2::{Digest, Sha256};
 
-const ALPHABET: &[u8; 62] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+pub(crate) const ALPHABET: &[u8; 62] =
+    b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 pub const SCOPES: [&str; 1] = ["ingest:write"];
 pub const ACTIVE_LIMIT: i64 = 5;
 
@@ -80,7 +81,7 @@ pub fn prefix(environment: &str) -> Option<&'static str> {
     }
 }
 
-fn base62(bytes: &[u8], width: usize) -> String {
+pub(crate) fn base62(bytes: &[u8], width: usize) -> String {
     let mut number = bytes.to_vec();
     let mut result = vec![b'0'; width];
     for digit in result.iter_mut().rev() {
@@ -94,7 +95,7 @@ fn base62(bytes: &[u8], width: usize) -> String {
     }
     result.into_iter().map(char::from).collect()
 }
-fn crc32(bytes: &[u8]) -> u32 {
+pub(crate) fn crc32(bytes: &[u8]) -> u32 {
     !bytes.iter().fold(!0u32, |crc, byte| {
         (0..8).fold(crc ^ u32::from(*byte), |value, _| {
             (value >> 1) ^ (0xedb88320 & 0u32.wrapping_sub(value & 1))

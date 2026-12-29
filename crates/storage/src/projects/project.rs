@@ -13,15 +13,14 @@ use metrilark_identity::SessionDigest;
 use uuid::Uuid;
 
 impl PgProjects {
-    pub async fn list_projects(
+    pub async fn list_projects<'r>(
         &self,
-        digest: &SessionDigest,
+        reader: impl Into<ReportReader<'r>>,
         rule: &Rule,
         org: Uuid,
     ) -> Result<Vec<ProjectView>, ProjectError> {
         let mut tx = guard::begin_read(&self.pool).await?;
-        let auth = guard::enter_read(&mut tx, digest, rule, org).await?;
-        auth.step_up(rule)?;
+        guard::enter_organization(&mut tx, reader.into(), rule, org).await?;
         let rows=sqlx::query!("/*cp:projects_list*/ SELECT id,organization_id,name,timezone,timezone_next,timezone_switch_at,lifecycle_state,created_at,primary_goal_id FROM public.project WHERE organization_id=$1 AND lifecycle_state<>'deleted' ORDER BY created_at,id LIMIT 100",org).fetch_all(&mut *tx).await.map_err(ProjectError::db)?.into_iter().map(|row| ProjectRow { id: row.id, organization_id: row.organization_id, name: row.name, timezone: row.timezone, timezone_next: row.timezone_next, timezone_switch_at: row.timezone_switch_at, lifecycle_state: row.lifecycle_state, created_at: row.created_at, primary_goal_id: row.primary_goal_id }).collect::<Vec<_>>();
         let ids: Vec<Uuid> = rows.iter().map(|row| row.id).collect();
         let holds=sqlx::query!("/*cp:projects_list_holds*/ SELECT project_id,held_at FROM public.registry_hold WHERE kind='project' AND project_id=ANY($1) AND confirmed_at IS NULL AND voided_at IS NULL",&ids).fetch_all(&mut *tx).await.map_err(ProjectError::db)?;

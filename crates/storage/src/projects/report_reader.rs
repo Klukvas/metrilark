@@ -1,4 +1,6 @@
-//! Who reads a report: a session, or an export job for its requester (4-06 S11b).
+//! Who reads a report: a session, a read token (ADR-0013), or an export job for
+//! its requester (4-06 S11b).
+use crate::tenancy::ReadToken;
 use metrilark_identity::SessionDigest;
 use uuid::Uuid;
 
@@ -7,6 +9,9 @@ use uuid::Uuid;
 pub enum ReportReader<'a> {
     /// The request's session, as every report route reads.
     Session(&'a SessionDigest),
+    /// A read token: still live, its user's membership capped at viewer, and
+    /// only the organization it was issued for.
+    Token(&'a ReadToken),
     /// An export job: its requester's membership, the rule's step-up and the
     /// project's state, with no session and only the job's own project.
     Export(&'a ExportReader),
@@ -15,6 +20,12 @@ pub enum ReportReader<'a> {
 impl<'a> From<&'a SessionDigest> for ReportReader<'a> {
     fn from(digest: &'a SessionDigest) -> Self {
         Self::Session(digest)
+    }
+}
+
+impl<'a> From<&'a ReadToken> for ReportReader<'a> {
+    fn from(token: &'a ReadToken) -> Self {
+        Self::Token(token)
     }
 }
 

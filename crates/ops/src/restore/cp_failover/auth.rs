@@ -19,7 +19,8 @@ pub struct TokensExpired {
     pub invitation_addresses: u64,
 }
 
-/// Revokes every live session with reason `restore`; users sign in again.
+/// Revokes every live session and read token with reason `restore`: users
+/// sign in again and issue new tokens. The journal counts sessions only.
 pub(super) async fn revoke_all(pool: &PgPool) -> Result<u64, FailoverError> {
     let mut tx = pool.begin().await?;
     let sessions = sqlx::query!(
@@ -28,6 +29,11 @@ pub(super) async fn revoke_all(pool: &PgPool) -> Result<u64, FailoverError> {
     .execute(&mut *tx)
     .await?
     .rows_affected();
+    sqlx::query!(
+        "/*cp:failover_read_tokens_revoke_all*/ UPDATE public.api_read_token SET revoked_at=now(),revoke_reason='restore' WHERE revoked_at IS NULL"
+    )
+    .execute(&mut *tx)
+    .await?;
     let details = json!({"sessions": sessions});
     sqlx::query!(
         "/*cp:failover_revoke_all_audit*/ INSERT INTO public.operator_event (actor_kind,target_type,action,details) VALUES ('operator','system','auth.revoke_all',$1)",

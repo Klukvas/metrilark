@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_user_read_tokens_revoke*/ UPDATE public.api_read_token SET revoked_at=now(),revoke_reason='operator' WHERE user_id=$1 AND revoked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d6985dbf1cf4e1ba9914f86b52014b146211678e1ed2a2d5bd099f49bc262f2a"
+}

@@ -39,19 +39,25 @@ pub(crate) async fn session(
     digest: &SessionDigest,
 ) -> Result<(Uuid, bool), TenancyError> {
     let row=sqlx::query!("/*cp:tenancy_session_check*/ SELECT user_id,reauth_at,now() AS server_now FROM public.auth_session WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",digest.as_bytes().as_slice()).fetch_optional(&mut **tx).await.map_err(TenancyError::db)?.ok_or(TenancyError::Unauthorized)?;
+    active_user(tx, row.user_id).await?;
+    let now = row.server_now.ok_or(TenancyError::Unavailable)?;
+    let fresh = row.reauth_at + chrono::Duration::minutes(10) > now;
+    Ok((row.user_id, fresh))
+}
+
+/// 401 for a user who is deleted, disabled or held.
+pub(crate) async fn active_user(tx: &mut Tx<'_>, id: Uuid) -> Result<(), TenancyError> {
     let user = sqlx::query!(
         "/*cp:tenancy_user_state*/ SELECT state FROM public.user WHERE id=$1",
-        row.user_id
+        id
     )
     .fetch_optional(&mut **tx)
     .await
     .map_err(TenancyError::db)?;
-    if user.is_none_or(|u| u.state != "active") || transaction::held(tx, row.user_id).await? {
+    if user.is_none_or(|u| u.state != "active") || transaction::held(tx, id).await? {
         return Err(TenancyError::Unauthorized);
     }
-    let now = row.server_now.ok_or(TenancyError::Unavailable)?;
-    let fresh = row.reauth_at + chrono::Duration::minutes(10) > now;
-    Ok((row.user_id, fresh))
+    Ok(())
 }
 
 pub(crate) async fn enter(

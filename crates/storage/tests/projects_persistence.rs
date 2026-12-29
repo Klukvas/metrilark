@@ -1548,6 +1548,13 @@ async fn settings_audit_records_supplied_fields_and_noops_and_rolls_back_on_fail
 
     // Rollback retains new-action history, restores the old NOT VALID constraint, and re-up validates it.
     let mut tx = w.db.begin().await.unwrap();
+    // This migration knows no later action: other suites may have written some, and
+    // the transaction is rolled back so that they can still write them.
+    sqlx::query("DELETE FROM public.audit_event WHERE action LIKE $1")
+        .bind("read_token.%")
+        .execute(&mut *tx)
+        .await
+        .unwrap();
     sqlx::raw_sql(include_str!(
         "../../../migrations/postgres/202611130011_project_settings_audit.down.sql"
     ))
@@ -1573,7 +1580,7 @@ async fn settings_audit_records_supplied_fields_and_noops_and_rolls_back_on_fail
     .execute(&mut *tx)
     .await
     .unwrap();
-    tx.commit().await.unwrap();
+    tx.rollback().await.unwrap();
 }
 
 #[tokio::test]

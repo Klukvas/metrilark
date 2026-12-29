@@ -263,6 +263,23 @@ pub const MATRIX: &[Rule] = &[
         Requirement::AtLeast(Role::Owner),
         StepUp::Never,
     ),
+    // ADR-0013: a member manages only their own tokens, which read what a
+    // viewer reads, so every role has them.
+    rule(
+        "listReadTokens",
+        Requirement::AtLeast(Role::Viewer),
+        StepUp::Never,
+    ),
+    rule(
+        "createReadToken",
+        Requirement::AtLeast(Role::Viewer),
+        StepUp::Always,
+    ),
+    rule(
+        "revokeReadToken",
+        Requirement::AtLeast(Role::Viewer),
+        StepUp::Never,
+    ),
     rule(
         "listInvitations",
         Requirement::AtLeast(Role::Owner),
@@ -611,6 +628,9 @@ mod tests {
             ("updateMemberRole", [OK, LOW, LOW, OUT]),
             ("removeMember", [OK, LOW, LOW, OUT]),
             ("listAuditEvents", [OK, LOW, LOW, OUT]),
+            ("listReadTokens", [OK, OK, OK, OUT]),
+            ("createReadToken", [OK, OK, OK, OUT]),
+            ("revokeReadToken", [OK, OK, OK, OUT]),
             ("listInvitations", [OK, LOW, LOW, OUT]),
             ("createInvitation", [OK, LOW, LOW, OUT]),
             ("revokeInvitation", [OK, LOW, LOW, OUT]),

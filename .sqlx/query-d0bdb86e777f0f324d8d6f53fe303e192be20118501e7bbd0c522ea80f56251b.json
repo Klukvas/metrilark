@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:failover_read_tokens_revoke_all*/ UPDATE public.api_read_token SET revoked_at=now(),revoke_reason='restore' WHERE revoked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "d0bdb86e777f0f324d8d6f53fe303e192be20118501e7bbd0c522ea80f56251b"
+}

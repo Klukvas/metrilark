@@ -13,6 +13,7 @@ mod invitations;
 pub(crate) mod letters;
 mod members;
 pub(crate) mod orgs;
+mod read_tokens;
 mod usage;
 
 pub use audit::{AuditActor, AuditCursor, AuditEntry, AuditPage};
@@ -20,6 +21,7 @@ pub use deletion::{CancelRecoveryWorkerConfigError, DeletionView, Requested};
 pub use invitation_close::revoke_pending_for_organization;
 pub use invitations::{InvitationLookup, InvitationView, Inviter};
 pub use orgs::{BillingState, KeptData};
+pub use read_tokens::{ReadToken, ReadTokenCreated, ReadTokenView};
 pub use usage::UsageSnapshot;
 
 use crate::auth::{AuthError, PgAuth};
@@ -54,6 +56,9 @@ pub enum TenancyError {
     /// 429 `rate_limited` with the budget that ran out.
     #[error("rate_limited")]
     RateLimited { retry_after: u64, scope: RateScope },
+    /// 422 `validation_failed`: a field broke a rule of `metrilark_control`.
+    #[error("validation")]
+    Validation(metrilark_control::project::Validation),
     /// The request names the caller where the operation needs someone else.
     #[error("invalid_target")]
     InvalidTarget,
@@ -104,6 +109,11 @@ impl RateScope {
             RateScope::Sender => "sender",
             RateScope::Invitation => "invitation",
         }
+    }
+}
+impl From<metrilark_control::project::Validation> for TenancyError {
+    fn from(error: metrilark_control::project::Validation) -> Self {
+        Self::Validation(error)
     }
 }
 impl From<AuthError> for TenancyError {

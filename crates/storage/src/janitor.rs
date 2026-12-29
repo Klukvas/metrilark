@@ -31,6 +31,8 @@ pub struct JanitorCounts {
     pub expired_requests: u64,
     pub sessions: u64,
     pub tokens: u64,
+    /// `api_read_token` rows revoked or expired 30 days ago or earlier (ADR-0013).
+    pub read_tokens: u64,
     pub outbox: u64,
     pub suppression: u64,
     pub account_events: u64,
@@ -255,6 +257,9 @@ impl PgJanitor {
         let sessions=sqlx::query!("/*cp:janitor_sessions_delete*/ DELETE FROM public.auth_session WHERE revoked_at<=$1 OR idle_expires_at<=$1 OR absolute_expires_at<=$1",seven).execute(&mut *tx).await.map_err(AuthError::db)?.rows_affected();
         sqlx::query!("/*cp:janitor_email_shred*/ UPDATE public.one_time_token SET new_email=NULL,new_email_canonical=NULL WHERE kind='email_change' AND expires_at<=$1",now).execute(&mut *tx).await.map_err(AuthError::db)?;
         let tokens=sqlx::query!("/*cp:janitor_tokens_delete*/ DELETE FROM public.one_time_token WHERE consumed_at<=$1 OR expires_at<=$1",seven).execute(&mut *tx).await.map_err(AuthError::db)?.rows_affected();
+        // The panel shows an ended read token for the same 30 days.
+        let month = now - chrono::Duration::days(30);
+        let read_tokens=sqlx::query!("/*cp:janitor_read_tokens_delete*/ DELETE FROM public.api_read_token WHERE revoked_at<=$1 OR expires_at<=$1",month).execute(&mut *tx).await.map_err(AuthError::db)?.rows_affected();
         let cutoff = now - chrono::Duration::hours(48);
         let outbox=sqlx::query!("/*cp:janitor_outbox_delete*/ DELETE FROM public.notification_outbox WHERE state IN ('sent','failed','cancelled') AND terminal_at<=$1",cutoff).execute(&mut *tx).await.map_err(AuthError::db)?.rows_affected();
         let registrations=sqlx::query!("/*cp:janitor_requests_delete*/ DELETE FROM public.registration_request WHERE expires_at<=$1",seven).execute(&mut *tx).await.map_err(AuthError::db)?.rows_affected();
@@ -279,6 +284,7 @@ impl PgJanitor {
             registrations,
             sessions,
             tokens,
+            read_tokens,
             outbox,
             suppression,
             quota_mirror_flushes: flushes,

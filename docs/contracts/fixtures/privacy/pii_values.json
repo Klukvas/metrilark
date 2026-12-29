@@ -863,7 +863,11 @@
           "v14": "iphone-15-vs-iphone-16-which-one-to-buy",
           "v15": "internationalization-checklist-for-product-teams",
           "v16": "vidpochynok-u-karpatakh-z-ditmy-vzymku",
-          "v17": "zdravstvuyte-kak-nachat-izuchat-russkiy-yazyk"
+          "v17": "zdravstvuyte-kak-nachat-izuchat-russkiy-yazyk",
+          "v18": "how-to-add-a-new-skill-to-your-resume-today",
+          "v19": "the-observer-pattern-explained-for-beginners",
+          "v20": "best-skate-parks-in-kyiv-for-weekend-riders",
+          "v21": "look-at-mail-merge-tools-for-small-teams"
         }
       },
       "expected": {
@@ -884,7 +888,11 @@
           "v14": "iphone-15-vs-iphone-16-which-one-to-buy",
           "v15": "internationalization-checklist-for-product-teams",
           "v16": "vidpochynok-u-karpatakh-z-ditmy-vzymku",
-          "v17": "zdravstvuyte-kak-nachat-izuchat-russkiy-yazyk"
+          "v17": "zdravstvuyte-kak-nachat-izuchat-russkiy-yazyk",
+          "v18": "how-to-add-a-new-skill-to-your-resume-today",
+          "v19": "the-observer-pattern-explained-for-beginners",
+          "v20": "best-skate-parks-in-kyiv-for-weekend-riders",
+          "v21": "look-at-mail-merge-tools-for-small-teams"
         }
       }
     },
@@ -939,6 +947,46 @@
           "v19": "[redacted]",
           "v20": "[redacted]",
           "v21": "[redacted]"
+        }
+      }
+    },
+    {
+      "id": "slug-ids",
+      "title": "Короткие id, номера и email внутри slug редактируются",
+      "input": {
+        "properties": {
+          "v01": "reset-password-token-x7k2q9m-p4r8t1z",
+          "v02": "acme-marketing-team-workspace-invite-x7k2q9m",
+          "v03": "quarterly-planning-notes-for-acme-a1b2c3d",
+          "v04": "live-sk-alpha-bravo-charlie-delta-echo",
+          "v05": "session-ghp-alpha-bravo-charlie-delta",
+          "v06": "team-notes-xapp-alpha-bravo-charlie-delta",
+          "v07": "call-olena-at-050-123-before-noon-45-67-please",
+          "v08": "contact-olena-tel050-1234567-today-please",
+          "v09": "call-me-at-050-then-123-then-45-67-today",
+          "v10": "release-code-a1b2-number-c3d4-is-12345-today",
+          "v11": "jane-doe-at-gmail-com-profile-page-settings",
+          "v12": "john-smith-at-ukr-net-newsletter-unsubscribe",
+          "v13": "jane-doe-at-proton-dot-me-account-settings",
+          "v14": "dhdv-dujz-fmsf-rvfi-mygw-btbh-dphi-ylhb"
+        }
+      },
+      "expected": {
+        "properties": {
+          "v01": "[redacted]",
+          "v02": "[redacted]",
+          "v03": "[redacted]",
+          "v04": "[redacted]",
+          "v05": "[redacted]",
+          "v06": "[redacted]",
+          "v07": "[redacted]",
+          "v08": "[redacted]",
+          "v09": "[redacted]",
+          "v10": "[redacted]",
+          "v11": "[redacted]",
+          "v12": "[redacted]",
+          "v13": "[redacted]",
+          "v14": "[redacted]"
         }
       }
     }

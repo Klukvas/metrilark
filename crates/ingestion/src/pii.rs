@@ -75,19 +75,46 @@ pub(crate) fn redaction_rule(value: &str) -> Option<&'static str> {
 }
 
 /// First parts of common API-key shapes; such a value is never a slug.
-const KEY_PREFIXES: [&str; 10] = [
-    "sk", "pk", "rk", "mlk", "whsec", "ghp", "gho", "glpat", "xoxb", "xoxp",
+const KEY_PREFIXES: [&str; 17] = [
+    "sk", "pk", "rk", "mlk", "whsec", "ghp", "gho", "ghs", "ghu", "ghr", "glpat", "pat", "xapp",
+    "xoxa", "xoxb", "xoxp", "xoxs",
 ];
+/// `jane-doe-at-gmail-com`: an e-mail address written as a slug.
+const MAIL_PROVIDERS: [&str; 10] = [
+    "gmail",
+    "yahoo",
+    "outlook",
+    "hotmail",
+    "icloud",
+    "proton",
+    "protonmail",
+    "yandex",
+    "ukr",
+    "mail",
+];
+const MAIL_DOMAINS: [&str; 6] = ["com", "net", "org", "ua", "ru", "me"];
+
+fn is_slugged_email(parts: &[&str]) -> bool {
+    parts.iter().enumerate().any(|(index, part)| {
+        let mut rest = parts.iter().skip(index + 1);
+        *part == "at"
+            && rest.next().is_some_and(|p| MAIL_PROVIDERS.contains(p))
+            && rest
+                .find(|p| **p != "dot")
+                .is_some_and(|p| MAIL_DOMAINS.contains(p))
+    })
+}
 
 enum SlugPart {
     Number(usize),
     /// `is_word`: two letters or more with a vowel; `is_hex`: letters a–f only.
     Letters {
         is_word: bool,
+        is_long: bool,
         is_hex: bool,
     },
-    /// Short letter-digit mix such as `2fa` or `web3`.
-    Tag,
+    /// Short letter-digit mix such as `2fa` or `web3`, with its digit count.
+    Tag(usize),
 }
 
 fn slug_part(part: &str) -> Option<SlugPart> {
@@ -101,44 +128,49 @@ fn slug_part(part: &str) -> Option<SlugPart> {
     {
         None
     } else if bytes.iter().all(u8::is_ascii_digit) {
-        (length <= 8).then_some(SlugPart::Number(length))
+        Some(SlugPart::Number(length))
     } else if bytes.iter().all(u8::is_ascii_lowercase) {
         let consonant_run = bytes.split(is_vowel).map(<[u8]>::len).max().unwrap_or(0);
+        let is_word = length >= 2 && bytes.iter().any(is_vowel);
         (length <= 24 && consonant_run <= 5).then(|| SlugPart::Letters {
-            is_word: length >= 2 && bytes.iter().any(is_vowel),
+            is_word,
+            is_long: is_word && length >= 5,
             is_hex: bytes.iter().all(u8::is_ascii_hexdigit),
         })
     } else {
-        (length <= 7).then_some(SlugPart::Tag)
+        let digits = bytes.iter().filter(|b| b.is_ascii_digit()).count();
+        (length <= 4).then_some(SlugPart::Tag(digits))
     }
 }
 
 /// privacy.md, «Читаемый slug»: exempt from the «Секрет» heuristic only.
 fn is_readable_slug(value: &str) -> bool {
     let parts: Vec<&str> = value.split('-').collect();
-    if parts.len() < 3 || parts.first().is_some_and(|p| KEY_PREFIXES.contains(p)) {
+    if parts.len() < 3 || parts.iter().any(|p| KEY_PREFIXES.contains(p)) || is_slugged_email(&parts)
+    {
         return false;
     }
-    let (mut words, mut unhexed, mut tags, mut digits) = (0, 0, 0, 0);
+    let (mut words, mut long_words, mut unhexed, mut tags, mut digits) = (0, 0, 0, 0, 0);
     for part in &parts {
         match slug_part(part) {
             None => return false,
-            Some(SlugPart::Number(length)) => {
-                digits += length;
-                if digits > 8 {
-                    return false;
-                }
-                continue;
-            }
-            Some(SlugPart::Letters { is_word, is_hex }) => {
+            Some(SlugPart::Number(length)) => digits += length,
+            Some(SlugPart::Letters {
+                is_word,
+                is_long,
+                is_hex,
+            }) => {
                 words += usize::from(is_word);
+                long_words += usize::from(is_long);
                 unhexed += usize::from(is_word && !is_hex);
             }
-            Some(SlugPart::Tag) => tags += 1,
+            Some(SlugPart::Tag(tag_digits)) => {
+                tags += 1;
+                digits += tag_digits;
+            }
         }
-        digits = 0;
     }
-    tags <= 2 && unhexed >= 2 && words * 2 >= parts.len()
+    digits <= 8 && tags <= 2 && unhexed >= 2 && long_words >= 2 && words * 2 >= parts.len()
 }
 
 fn entropy(value: &str) -> f64 {

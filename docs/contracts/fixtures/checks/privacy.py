@@ -288,7 +288,7 @@ MANDATORY_CASES = {name: frozenset(ids.split()) for name, ids in {
         "phone-local phone-9 phone-8 date dotted-number version ipv4 ipv6 ipv6-loopback ipv4-invalid "
         "ipv4-short uuid-lower uuid-upper uuid-braces hex-32 hex-64 hex-31 secret secret-symbols entropy-3 "
         "entropy-low secret-31 same-char secret-space already-redacted empty-string number-not-checked "
-        "boolean several slug-readable slug-tokens "
+        "boolean several slug-readable slug-tokens slug-ids "
     ),
     "properties.json": (
         "count-30 count-31 key-uppercase key-1 key-64 key-65 key-digit-first key-underscore-first key-hyphen "

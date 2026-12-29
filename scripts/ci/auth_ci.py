@@ -9,6 +9,7 @@ import runpy
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -45,7 +46,7 @@ API_PASSWORD_MIN_TESTS = {
     "exports::source_tests::": 8,
     "exports::download_tests::": 6,
     "exports::janitor_tests::": 5,
-    "google::http_tests::": 28,
+    "google::http_tests::": 30,
 }
 API_TEST_FILTERS = [
     "passwords::",
@@ -291,6 +292,7 @@ def main() -> None:
         "Postgres"
     ]
     http = runpy.run_path(str(Path(__file__).with_name("auth_http.py")))
+    google = runpy.run_path(str(Path(__file__).with_name("google_contract.py")))
     tenancy = runpy.run_path(str(Path(__file__).with_name("tenancy_http.py")))
     tenancy_operations = tenancy["inventory"]()
     projects = runpy.run_path(str(Path(__file__).with_name("projects_http.py")))
@@ -367,7 +369,10 @@ def main() -> None:
                 env=integration,
                 check=True,
             )
-        run_api_password_tests(integration)
+        with tempfile.TemporaryDirectory(prefix="metrilark-google-") as scratch:
+            answers = Path(scratch) / "answers.jsonl"
+            run_api_password_tests({**integration, "METRILARK_GOOGLE_ANSWERS": str(answers)})
+            google["check"](answers)
         copy["check_bucket"](garage, pg.name, "metrilark104")
         # The storage suites leave hundreds of fixture letters in this shared
         # database; the worker sends 10 a second oldest first, so the HTTP

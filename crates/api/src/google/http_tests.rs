@@ -18,6 +18,7 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 mod account;
+mod contract;
 mod flow;
 mod link;
 mod outage;
@@ -121,8 +122,8 @@ impl World {
             &[("email", email), ("kind", kind)],
         )
     }
-    /// A recovery letter's token for this account.
-    fn recovery_token(&self, email: &str) -> String {
+    /// The token of a letter sent to this account; `insert` stores its digest.
+    fn letter_token(&self, insert: &str, values: &[(&str, &str)]) -> String {
         let token = RawToken::generate().expect("token");
         let digest: String = token
             .digest()
@@ -130,14 +131,13 @@ impl World {
             .iter()
             .map(|byte| format!("{byte:02x}"))
             .collect();
-        sql(
-            r#"INSERT INTO public.one_time_token (kind,user_id,token_hash,expires_at) SELECT 'recovery',id,decode(:'digest','hex'),now()+interval '1 hour' FROM public."user" WHERE email_canonical=:'email';"#,
-            &[("email", email), ("digest", &digest)],
-        );
+        sql(insert, &[values, &[("digest", digest.as_str())]].concat());
         token.expose().expose_secret().to_owned()
     }
     async fn recover(&self, email: &str, browser: &mut Browser) {
-        let body = json!({"token": self.recovery_token(email), "password": OTHER_PASSWORD});
+        let insert = r#"INSERT INTO public.one_time_token (kind,user_id,token_hash,expires_at) SELECT 'recovery',id,decode(:'digest','hex'),now()+interval '1 hour' FROM public."user" WHERE email_canonical=:'email';"#;
+        let token = self.letter_token(insert, &[("email", email)]);
+        let body = json!({"token": token, "password": OTHER_PASSWORD});
         browser
             .post(self, "/api/auth/recovery/confirm", body)
             .await
@@ -159,6 +159,19 @@ impl Browser {
         path: &str,
         body: Option<Value>,
     ) -> Answer {
+        let content_type = body.as_ref().map(|_| "application/json");
+        let body = body.map(|body| body.to_string().into_bytes());
+        self.send_bytes(world, method, path, content_type, body.unwrap_or_default())
+            .await
+    }
+    async fn send_bytes(
+        &mut self,
+        world: &World,
+        method: &str,
+        path: &str,
+        content_type: Option<&str>,
+        body: Vec<u8>,
+    ) -> Answer {
         let mut request = Request::builder()
             .method(method)
             .uri(path)
@@ -174,14 +187,10 @@ impl Browser {
         if let Some(csrf) = &self.csrf {
             request = request.header("x-csrf-token", csrf);
         }
-        let body = match body {
-            Some(body) => {
-                request = request.header(header::CONTENT_TYPE, "application/json");
-                Body::from(body.to_string())
-            }
-            None => Body::empty(),
-        };
-        let mut request = request.body(body).expect("request");
+        if let Some(content_type) = content_type {
+            request = request.header(header::CONTENT_TYPE, content_type);
+        }
+        let mut request = request.body(Body::from(body)).expect("request");
         let peer: SocketAddr = "127.0.0.1:12345".parse().expect("peer");
         request.extensions_mut().insert(ConnectInfo(peer));
         let response = world
@@ -192,7 +201,9 @@ impl Browser {
             .expect("response");
         self.keep_cookies(response.headers());
         let status = response.status();
+        let headers = response.headers().clone();
         let bytes = to_bytes(response.into_body(), 65_536).await.expect("body");
+        contract::record(method, path, status, &headers, &bytes);
         let body: Value = serde_json::from_slice(&bytes).unwrap_or_default();
         for session in [&body, &body["session"]] {
             if let Some(csrf) = session["csrf_token"].as_str() {

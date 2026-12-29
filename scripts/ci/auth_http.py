@@ -131,8 +131,31 @@ class Harness:
         assert (
             response.status in (expected if isinstance(expected, tuple) else (expected,))
         ), f"{operation}: expected {expected}, got {response.status} {data[:200]!r}"
+        payload = self.check_answer(method, path, operation, response.status, response.getheaders(), data)
+        if received.get("set-cookie", "").startswith("__Host-mlk_session="):
+            self.cookie = received["set-cookie"].split(";", 1)[0]
+            value = self.cookie.split("=", 1)[1]
+            if value:
+                self.tokens.add(value)
+        if payload and "csrf_token" in payload:
+            self.csrf = payload["csrf_token"]
+        self.seen.add(operation)
+        self.count += 1
+        return payload
+
+    def check_answer(
+        self,
+        method: str,
+        path: str,
+        operation: str,
+        status: int,
+        headers: list[tuple[str, str]],
+        data: bytes,
+    ) -> Any:
+        """Holds one answer to its operation in the contract; returns its body."""
+        received = {k.lower(): v for k, v in headers}
         assert received.get("cache-control") == "no-store", operation
-        for key, value in response.getheaders():
+        for key, value in headers:
             if key.lower() == "set-cookie":
                 assert "domain=" not in value.lower()
                 assert all(
@@ -143,7 +166,7 @@ class Harness:
         payload = json.loads(data) if data else None
         request_id = received.get("x-request-id", "")
         assert str(uuid.UUID(request_id)) == request_id
-        if response.status >= 400:
+        if status >= 400:
             assert payload is not None
             assert payload["request_id"] == request_id
         if self.contract:
@@ -155,9 +178,9 @@ class Harness:
             op = self.operations[(method, clean_path)]
             assert op["operationId"] == operation
             assert (
-                str(response.status) in op["responses"]
-            ), f"{operation}: undocumented status {response.status}"
-            contract = self.resolve(op["responses"][str(response.status)])
+                str(status) in op["responses"]
+            ), f"{operation}: undocumented status {status}"
+            contract = self.resolve(op["responses"][str(status)])
             content = contract.get("content", {})
             if content:
                 assert (
@@ -184,9 +207,9 @@ class Harness:
                 if operation in ("confirmEmailChange", "acceptInvitation") and key.lower() == "set-cookie":
                     continue
                 assert key.lower() in received, f"{operation}: missing header {key}"
-        if response.status in (429, 503):
+        if status in (429, 503):
             assert int(received["retry-after"]) >= 1
-        if response.status == 503:
+        if status == 503:
             # Contract 0-40: AuthUnavailable carries only these fields and a bounded delay.
             bound = LONG_RETRY_MAX.get(operation, OUTAGE_RETRY_MAX)
             assert int(received["retry-after"]) <= bound, operation
@@ -196,15 +219,6 @@ class Harness:
                 assert bound == documented, f"{operation}: Retry-After bound {bound}, contract {documented}"
             assert set(payload) <= {"code", "message", "request_id"}, payload
             assert payload["code"] == "temporarily_unavailable", payload
-        if received.get("set-cookie", "").startswith("__Host-mlk_session="):
-            self.cookie = received["set-cookie"].split(";", 1)[0]
-            value = self.cookie.split("=", 1)[1]
-            if value:
-                self.tokens.add(value)
-        if payload and "csrf_token" in payload:
-            self.csrf = payload["csrf_token"]
-        self.seen.add(operation)
-        self.count += 1
         return payload
 
     def mail_messages(self, deadline: float) -> list[dict[str, Any]]:
@@ -673,7 +687,8 @@ def control_names(h: Harness) -> None:
 def google_off(h: Harness) -> None:
     """The default configuration: no Google, and nothing to disconnect (ADR-0014).
     Called with a fresh step-up. The flow itself is tested against a loopback
-    stand-in in crates/api/src/google/http_tests."""
+    stand-in in crates/api/src/google/http_tests; google_contract.py holds the
+    answers of that suite to the contract."""
     methods = h.request("GET", "/api/auth/methods", 200, "getAuthMethods", authenticated=False)
     assert methods == {"google": False}
     for path, operation, body in OFF_CALLS:

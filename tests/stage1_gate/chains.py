@@ -82,7 +82,8 @@ DOCUMENTED_REWRITES = {"lifecycle_schedule": "0010", "lifecycle_schedule_effects
 # (4-04 S4: the system timer refuses an organization with a live subscription).
 LATER_REWRITES = {"lifecycle_schedule": ("202612100002", "4-04"),
                   "property_keys_delete_request": ("202612160012", "4-06"),
-                  "membership_owner_check": ("202612190003", "R-10")}
+                  "membership_owner_check": ("202612190003", "R-10"),
+                  "account_delete_core": ("202612300001", "ADR-0014")}
 PSQL_TAGS = re.compile(r"^(BEGIN|ROLLBACK|COMMIT|SAVEPOINT|RELEASE|SET|UPDATE \d+|INSERT \d+ \d+|DELETE \d+)$")
 
 

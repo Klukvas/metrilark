@@ -147,7 +147,7 @@
       "sensitive_access": []
     },
     "account_delete_core": {
-      "source_sha256": "cdd36c3c203a15708d9495db68efb2faefaf276d51e28a69221f9e9e1dc86c39",
+      "source_sha256": "d822634d345f261330b79fe0c237189afaa2c6ebec9f9a73aa387d17e0986486",
       "relations": [
         "account_delete_guard",
         "account_event",
@@ -160,7 +160,8 @@
         "membership",
         "notification_outbox",
         "one_time_token",
-        "user"
+        "user",
+        "user_identity"
       ],
       "sensitive_access": [
         "export.enc_identity:write_null",
@@ -773,6 +774,13 @@
       "source_sha256": "75b7b6c1a0e365e205f67d4da87399d8ba86dd176c6cc7fbf8cdaf966bf8ada7",
       "relations": [
         "deletion_registry_seq"
+      ],
+      "sensitive_access": []
+    },
+    "user_identity_recovery_unlink": {
+      "source_sha256": "ed5a22b6f6416fc8bcb56e8dffcaac1f416d5cd7975affef9b4c045c0d6ca24b",
+      "relations": [
+        "user_identity"
       ],
       "sensitive_access": []
     }

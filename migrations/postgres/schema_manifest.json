@@ -920,6 +920,15 @@
         "revoke_reason": "text"
       },
       "unlogged": false
+    },
+    "user_identity": {
+      "columns": {
+        "user_id": "uuid",
+        "provider": "text",
+        "subject": "text",
+        "created_at": "timestamp with time zone"
+      },
+      "unlogged": false
     }
   },
   "roles": {
@@ -1585,6 +1594,14 @@
         "cp_deletion_runner"
       ],
       "security": "DEFINER"
+    },
+    {
+      "name": "user_identity_recovery_unlink",
+      "identity_arguments": "",
+      "returns": "trigger",
+      "ready": true,
+      "session_roles": [],
+      "security": "INVOKER"
     }
   ],
   "statistics_exemptions": {

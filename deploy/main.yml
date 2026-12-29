@@ -15,6 +15,11 @@ x-hardening: &hardening
   ulimits:
     core: 0
 
+# Where the Rust services report their errors (ADR-0012): `off` or a DSN.
+x-error-reporting: &error-reporting
+  METRILARK__SENTRY__DSN: '${METRILARK_SENTRY_DSN_BACKEND:?values}'
+  METRILARK__SENTRY__RELEASE: '${METRILARK_SENTRY_RELEASE:?values}'
+
 # METRILARK__ENV of every Metrilark process equals the environment (2-30).
 x-environment: &environment
   METRILARK__ENV: ${METRILARK_ENVIRONMENT_NAME:?values.toml names the environment}
@@ -248,7 +253,7 @@ services:
       clickhouse:
         condition: service_healthy
     environment:
-      <<: *environment
+      <<: [*environment, *error-reporting]
       METRILARK__LOG__FORMAT: 'json'
       METRILARK__API__LISTEN_ADDR: '0.0.0.0:8080'
       METRILARK__API__OPS_LISTEN_ADDR: '0.0.0.0:9101'
@@ -323,7 +328,7 @@ services:
       control-pg:
         condition: service_healthy
     environment:
-      <<: *environment
+      <<: [*environment, *error-reporting]
       METRILARK__LOG__FORMAT: 'json'
       METRILARK__INGEST__LISTEN_ADDR: '0.0.0.0:8081'
       METRILARK__INGEST__OPS_LISTEN_ADDR: '0.0.0.0:9102'
@@ -381,7 +386,7 @@ services:
       clickhouse:
         condition: service_healthy
     environment:
-      <<: *environment
+      <<: [*environment, *error-reporting]
       METRILARK__LOG__FORMAT: 'json'
       METRILARK__WORKER__OPS_LISTEN_ADDR: '0.0.0.0:9103'
       METRILARK__SALT_ROTATOR__OPS_LISTEN_ADDR: '0.0.0.0:9104'
@@ -497,7 +502,7 @@ services:
       control-pg:
         condition: service_healthy
     environment:
-      <<: *environment
+      <<: [*environment, *error-reporting]
       METRILARK__LOG__FORMAT: 'json'
       METRILARK__WORKER__OPS_LISTEN_ADDR: '0.0.0.0:9103'
       METRILARK__SALT_ROTATOR__OPS_LISTEN_ADDR: '0.0.0.0:9104'

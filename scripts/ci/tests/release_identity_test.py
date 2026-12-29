@@ -148,6 +148,15 @@ class ContentTagTests(unittest.TestCase):
             RENDER.postgres_major(self.tree.root)
 
 
+class ErrorReportReleaseTests(unittest.TestCase):
+    def test_a_release_names_its_error_reports_by_the_sha(self) -> None:
+        for sha in (SHA_A, SHA_B):
+            name = RENDER.profile_values("staging", sha, {})["sentry.release"]
+            self.assertEqual(name, f"metrilark@{sha}")
+            # config/sentry.rs refuses a longer release name.
+            self.assertLessEqual(len(name), 64)
+
+
 class BuildScriptTests(unittest.TestCase):
     TEXT = (ROOT / "deploy/images/build.sh").read_text()
 

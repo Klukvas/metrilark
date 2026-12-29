@@ -236,7 +236,8 @@ unpack() {
     | python3 -I -c "$VALIDATE_TAR" "$1" "$UNPACKED_LIMIT" >/dev/null 2>&1; then
     reject "upload: not a zstd tar within $UPLOAD_LIMIT bytes ($UNPACKED_LIMIT unpacked), or it holds a link, an absolute or .. path or another member type"
   fi
-  # Containers read the release's configuration through /opt/metrilark (uid 999, 2101, …): nothing secret is in it.
+  # Containers read the release's configuration through /opt/metrilark (uid 999, 2101, …): no credential of
+  # ours is in it. The Sentry DSN, a write-only ingest address, is deliberately carried in compose.json (ADR-0012).
   chmod -R u+rwX,go+rX,go-w "$1"
 }
 

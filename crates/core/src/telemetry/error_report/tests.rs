@@ -11,7 +11,8 @@ use serde_json::{Value, json};
 
 use super::event::Origin;
 use super::throttle::MAX_EVENTS_PER_WINDOW;
-use super::{ErrorReporter, SHUTDOWN_FLUSH_TIMEOUT, http_transport};
+use super::{ErrorReporter, SHUTDOWN_FLUSH_TIMEOUT, environment_label, http_transport};
+use crate::deploy::DeployEnv;
 use crate::telemetry::routes;
 use crate::telemetry::samples::{Captured, SECRETS};
 use crate::telemetry::{LogFormat, build_subscriber, catch_unwind_logged, install_panic_hook};
@@ -162,6 +163,12 @@ fn a_flood_of_one_error_is_capped() {
         tracing::error!(code = "other", "auth database error");
     });
     assert_eq!(envelopes.len(), MAX_EVENTS_PER_WINDOW as usize + 1);
+}
+
+#[test]
+fn an_unset_environment_is_not_called_development() {
+    assert_eq!(environment_label(None), "unset");
+    assert_eq!(environment_label(Some(DeployEnv::Production)), "production");
 }
 
 /// The panic hook and the global subscriber are process state: a child.

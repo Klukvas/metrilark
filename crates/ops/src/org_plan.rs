@@ -67,7 +67,9 @@ impl From<sqlx::Error> for SetPlanError {
 
 /// What can be checked without the database; the CLI asks before connecting.
 pub fn valid_reason(reason: &str) -> bool {
-    !reason.trim().is_empty() && reason.chars().count() <= REASON_MAX_CHARS
+    !reason.trim().is_empty()
+        && reason.chars().count() <= REASON_MAX_CHARS
+        && !reason.chars().any(char::is_control)
 }
 
 /// Moves `organization` to `internal` from the next tariff hour.
@@ -171,6 +173,20 @@ async fn record(
 #[cfg(test)]
 mod tests {
     use super::{REASON_MAX_CHARS, valid_reason};
+
+    #[test]
+    fn a_reason_has_no_control_characters() {
+        for refused in [
+            "two\nlines",
+            "tab\there",
+            "end\r",
+            "nul\0",
+            "\u{1b}[31mred",
+            "c1\u{85}",
+        ] {
+            assert!(!valid_reason(refused), "{refused:?}");
+        }
+    }
 
     #[test]
     fn a_reason_is_text_of_a_bounded_length() {

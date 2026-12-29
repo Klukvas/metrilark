@@ -165,7 +165,8 @@ status
 Когда: организация оператора создана обычной регистрацией, в ней есть первый проект (trial уже начат), и ей нужны приём без квоты и платные сроки хранения без оплаты. Команда пишет в production-БД: только по явному «да» владельца, не из деплоя. Организациям клиентов план не назначать.
 
 1. Взять UUID организации: `SELECT id, name, lifecycle_state FROM public.organization WHERE name = '<название>';` (psql под `postgres` в контейнере control-pg). Строк несколько — сверить `created_by`.
-2. На хосте от root запустить одноразовый контейнер образа приложения в сетевом пространстве control-pg: hba пускает `cp_operator_cli` только с `127.0.0.1`. Пароль идёт через stdin и не попадает ни в аргументы, ни в историю.
+2. Проверить, что незавершённого checkout нет (там же, только чтение): `SELECT id, plan_id, created_at, expires_at FROM public.checkout WHERE organization_id = '<uuid>' AND state = 'pending';` → ноль строк. Есть строка — команду не запускать, дождаться, пока checkout выйдет из `pending` (срок не больше 24 ч), и проверить снова. До напечатанного `effective_from` новый checkout не начинать. Почему: checkout, оплаченный между командой и её часом начала, оставит платную организацию без квоты до следующей версии плана, потому что лимиты `internal` вступают в силу позже лимитов купленного плана. Сама команда этого не видит: у `cp_operator_cli` нет доступа к `checkout`.
+3. На хосте от root запустить одноразовый контейнер образа приложения в сетевом пространстве control-pg: hba пускает `cp_operator_cli` только с `127.0.0.1`. Пароль идёт через stdin и не попадает ни в аргументы, ни в историю.
 
    ```sh
    set -o pipefail
@@ -182,10 +183,14 @@ status
          "$APP_IMAGE" metrilark org set-plan --org "$ORG_ID" --plan internal --reason "<причина>"
    ```
 
-3. Ответ `organization plan set: from=trial to=internal version=<n> effective_from=<час UTC>`: до этого часа действует прежний план, истёкший trial до него отвечает 429. `organization plan already internal: nothing changed` — план уже назначен, записи нет. При потере ответа повторить команду: второй версии она не создаст.
-4. После `effective_from` проверить `SELECT billing_state FROM public.organization_billing_state WHERE organization_id = '<uuid>';` → `internal`, экран потребления и приём. Аудит: `org.set_plan` в `operator_event` (с причиной) и `subscription.plan_changed` в журнале организации. В причину не писать имён и адресов.
+4. Ответ `organization plan set: from=trial to=internal version=<n> effective_from=<час UTC>`: до этого часа действует прежний план, истёкший trial до него отвечает 429. `organization plan already internal: nothing changed` — план уже назначен, записи нет. При потере ответа повторить команду: второй версии она не создаст.
+5. После `effective_from` проверить `SELECT billing_state FROM public.organization_billing_state WHERE organization_id = '<uuid>';` → `internal`, экран потребления и приём. Аудит: `org.set_plan` в `operator_event` (с причиной) и `subscription.plan_changed` в журнале организации. В причину не писать имён и адресов.
 
-Отказы ничего не пишут: `organization_not_found`; `organization_not_active` — удалена или удаляется; `organization_has_no_plan` — сначала создать первый проект; `organization_has_paid_plan` — платный план командой не снимается, иначе провайдер продолжит списания; `plan_changed_concurrently` — перечитать состояние и повторить; `operator_permission_denied`, `org_set_plan_failed` — смотреть control-pg. Команды обратного перевода нет; строки `plan_version` руками не править.
+Отказы ничего не пишут: `organization_not_found`; `organization_not_active` — удалена или удаляется; `organization_has_no_plan` — сначала создать первый проект; `organization_has_paid_plan` — у организации был или есть платный план; `plan_changed_concurrently` — перечитать состояние и повторить; `operator_permission_denied`, `org_set_plan_failed` — смотреть control-pg. Команды обратного перевода нет; строки `plan_version` руками не править.
+
+**Организацию, которая хоть раз была платной, эта команда перевести не может.** Отмена подписки не пишет новую версию плана: последней остаётся платная, и отказ `organization_has_paid_plan` сохраняется и после отмены.
+
+Откат релиза: после `set-plan` команда `org internal-create` предыдущего бинарника отвечает `probe_organization_conflict`; это касается только её.
 
 ## Токен DNS-01 (`DNS_ACME_TOKEN`)
 

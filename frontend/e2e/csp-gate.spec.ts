@@ -73,6 +73,7 @@ const SCREENS = [
   { name: "organization-new", path: "/organizations/new", ready: "Новая организация" },
   { name: "organization-settings", path: `/o/${ORG}/settings`, ready: "Настройки организации" },
   { name: "team", path: `/o/${ORG}/team`, ready: "Команда" },
+  { name: "read-tokens", path: `/o/${ORG}/read-tokens`, ready: "Ключей пока нет" },
   { name: "manage-projects", path: `/o/${ORG}/manage-projects`, ready: "Управление проектами" },
   { name: "billing", path: `/o/${ORG}/billing`, ready: "Квота" },
   { name: "billing-plan", path: `/o/${ORG}/billing/plan?checkout=chk_01jfdc0000e00800000000c0a1`, ready: "Тарифы" },

@@ -21,6 +21,11 @@ const OPERATION_MESSAGES: Partial<Record<ActionOperation, Partial<Record<ErrorCo
   createOrganization: { limit_exceeded: "Достигнут лимит организаций: до 10 в роли владельца или до 100 участий." },
   createProject: { limit_exceeded: "В организации уже 100 неудалённых проектов. Удалите ненужный проект, чтобы создать новый." },
   createBackendKey: { limit_exceeded: "В этой среде проекта уже 5 активных ключей. Отзовите ненужный ключ." },
+  createReadToken: {
+    limit_exceeded: "Уже 5 действующих ключей чтения в этой организации. Отзовите ненужный ключ.",
+    organization_deleting: "Организация удаляется: новый ключ чтения создать нельзя.",
+  },
+  revokeReadToken: { organization_deleting: "Организация удаляется: ключи чтения недоступны." },
   resendInvitation: { invalid_state: "Приглашение уже закрыто. Отправьте новое приглашение." },
   revokeInvitation: { invalid_state: "Приглашение уже закрыто. Обновите список приглашений." },
   createGoal: {
@@ -112,6 +117,7 @@ const PATH_FIELD_MESSAGES: readonly { readonly path: RegExp; readonly code: stri
   { path: /^\/domains\/\d+$/, code: "invalid_format", text: "Проверьте домен: только имя сайта, например example.com, без схемы и пути." },
   { path: /^\/domains\/\d+$/, code: "domain_public_suffix", text: "Это публичный суффикс, а не домен сайта. Укажите домен целиком, например example.co.uk." },
   { path: /^\/domains\/\d+$/, code: "domain_single_label", text: "Укажите домен целиком, например example.com: одного слова недостаточно." },
+  { path: /^\/expires_at$/, code: "too_far", text: "Срок действия — не больше 365 дней." },
   // createExport (create.rs): the period rules arrive as codes at `/from`, not as a generic format error.
   { path: /^\/from$/, code: "period_in_future", text: "Начало периода ещё не наступило. Выберите период, который уже начался." },
   { path: /^\/from$/, code: "from_after_to", text: "Начало периода не может быть позже конца." },

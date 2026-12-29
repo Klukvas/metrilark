@@ -23,7 +23,7 @@ DELETE_CORE = "SELECT md5(prosrc),proacl::text FROM pg_proc WHERE proname='accou
 DELETE_CORE_LINKS = "SELECT position('user_identity' in prosrc)>0 FROM pg_proc WHERE proname='account_delete_core'"
 API_GRANTS = (
     "SELECT table_name,privilege_type,count(*) FROM information_schema.role_column_grants"
-    " WHERE grantee IN ('cp_api','cp_failover') AND table_name<>'user_identity' GROUP BY 1,2 ORDER BY 1,2"
+    " WHERE grantee IN ('cp_api','cp_failover','cp_operator_cli') AND table_name<>'user_identity' GROUP BY 1,2 ORDER BY 1,2"
 )
 
 
@@ -76,9 +76,11 @@ def user_identity_contract(pg) -> None:
         assert "user_identity_pkey" in link(pg, first, subject + "x", fail=True), "one link per account"
         assert "user_identity_subject_check" in link(pg, second, "", fail=True), "an empty subject is refused"
         assert "user_identity_subject_check" in link(pg, second, "x" * 256, fail=True), "a long subject is refused"
-        for role in ("cp_janitor", "cp_operator_cli", "cp_ingest"):
+        for role in ("cp_janitor", "cp_ingest"):
             assert "permission denied" in pg.run("SELECT user_id FROM public.user_identity", role, fail=True), role
-        assert "permission denied" in pg.run("UPDATE public.user_identity SET subject='x'", "cp_api", fail=True)
+        assert "permission denied" in pg.run("SELECT subject FROM public.user_identity", "cp_operator_cli", fail=True)
+        for role in ("cp_api", "cp_operator_cli"):
+            assert "permission denied" in pg.run("UPDATE public.user_identity SET subject='x'", role, fail=True), role
         link(pg, second, subject + "y")
         for action in ("login.succeeded", "password.changed", "google.linked"):
             record(pg, first, action)

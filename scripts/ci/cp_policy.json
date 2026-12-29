@@ -1382,6 +1382,12 @@
       }
     },
     "cp_operator_cli": {
+      "user_identity": {
+        "S": [
+          "user_id"
+        ],
+        "D": "*"
+      },
       "operator_event": {
         "S": "*",
         "I": "*"

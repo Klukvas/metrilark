@@ -13499,6 +13499,20 @@
     }
   },
   {
+    "name": "operator_user_identity_delete",
+    "path": "crates/storage/src/operator.rs",
+    "role": "cp_operator_cli",
+    "sql": "/*cp:operator_user_identity_delete*/ DELETE FROM public.user_identity WHERE user_id=$1",
+    "access": {
+      "table": "user_identity",
+      "operation": "DELETE",
+      "reads": [
+        "user_id"
+      ],
+      "writes": []
+    }
+  },
+  {
     "name": "projects_read_token",
     "path": "crates/storage/src/projects/guard.rs",
     "role": "cp_api",

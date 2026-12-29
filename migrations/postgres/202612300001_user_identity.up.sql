@@ -26,6 +26,7 @@ GRANT SELECT (user_id, provider, subject, created_at),
   DELETE
   ON public.user_identity TO cp_api;
 GRANT DELETE ON public.user_identity TO cp_failover;
+GRANT SELECT (user_id), DELETE ON public.user_identity TO cp_operator_cli;
 GRANT SELECT (user_id, provider, created_at) ON public.user_identity TO cp_readonly;
 ALTER TABLE public.account_event DROP CONSTRAINT account_event_action_check;
 ALTER TABLE public.account_event ADD CONSTRAINT account_event_action_check

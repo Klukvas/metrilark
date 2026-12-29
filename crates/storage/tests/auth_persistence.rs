@@ -485,7 +485,15 @@ async fn operator(auth: &PgAuth, db: &PgPool) {
     let (a, a_session) = signup(auth, db, &email("operatora")).await;
     let (b, b_session) = signup(auth, db, &email("operatorb")).await;
     let operator = PgOperator::new(&settings("cp_operator_cli")).expect("operator");
+    for user in [a.user.id, b.user.id] {
+        sqlx::query("INSERT INTO public.user_identity(user_id,provider,subject) VALUES($1,'google',$1::text)")
+            .bind(user)
+            .execute(db)
+            .await
+            .expect("google link");
+    }
     operator.revoke_user(a.user.id).await.expect("revoke A");
+    assert_eq!(linked(db, [a.user.id, b.user.id]).await, [b.user.id]);
     assert!(
         auth.session(&a_session.digest, false)
             .await
@@ -526,6 +534,15 @@ async fn operator(auth: &PgAuth, db: &PgPool) {
         .await
         .expect("rollback version");
     assert_eq!(version, 0);
+    assert_eq!(linked(db, [a.user.id, b.user.id]).await, [b.user.id]);
+}
+/// Which of these users still have a Google link.
+async fn linked(db: &PgPool, users: [Uuid; 2]) -> Vec<Uuid> {
+    sqlx::query_scalar("SELECT user_id FROM public.user_identity WHERE user_id=ANY($1)")
+        .bind(users.as_slice())
+        .fetch_all(db)
+        .await
+        .expect("links")
 }
 async fn mail(auth: &PgAuth, db: &PgPool) {
     // Only fixtures created by this module are terminalized, preserving unrelated data.

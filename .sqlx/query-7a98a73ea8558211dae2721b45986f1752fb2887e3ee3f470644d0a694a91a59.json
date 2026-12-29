@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_user_identity_delete*/ DELETE FROM public.user_identity WHERE user_id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7a98a73ea8558211dae2721b45986f1752fb2887e3ee3f470644d0a694a91a59"
+}

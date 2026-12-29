@@ -10,7 +10,8 @@
 //! Ticket 4-08: the operator's ingest pause of one environment in
 //! [`ingest_pause`] (decision 2-24), the suppression list entry removal in
 //! [`email_unsuppress`] and the planned maintenance letters in
-//! [`maintenance_notice`], all under `cp_operator_cli`; `metrilark failover`
+//! [`maintenance_notice`], the plan of an existing organization in
+//! [`org_plan`], all under `cp_operator_cli`; `metrilark failover`
 //! in [`failover`]: the restore steps of 4-07 in the order of ADR-0001 §4.
 
 pub use metrilark_processing::{
@@ -27,6 +28,7 @@ pub mod fencing;
 pub mod host;
 pub mod ingest_pause;
 pub mod maintenance_notice;
+pub mod org_plan;
 pub mod probe_org;
 mod reprocess_ops;
 pub mod restore;

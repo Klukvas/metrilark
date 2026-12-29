@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "/*cp:probe_plans*/ SELECT organization_id,plan_id,version,effective_from,limits_effective_at,trusted_stop_pct,now() AS server_now FROM public.plan_version WHERE plan_id='internal' OR organization_id=$1 LIMIT 2",
+  "query": "/*cp:probe_plans*/ SELECT organization_id,plan_id,version,effective_from,limits_effective_at,trusted_stop_pct,now() AS server_now FROM public.plan_version WHERE organization_id=$1 OR (plan_id='internal' AND version=1) LIMIT 2",
   "describe": {
     "columns": [
       {
@@ -91,5 +91,5 @@
       null
     ]
   },
-  "hash": "4cfc592a883bd8250fc9eac5423be2e12becf135dbabffda9be4493fce86bb2e"
+  "hash": "526f114f74bf02e2b0fecc76fa65524a062f537ba5ff2833e96f0a4f2c0fe926"
 }

@@ -160,6 +160,33 @@ status
 3. Выбор второй — **вернуть приложения на прежний релиз** командой `rollback <прежний sha>` (sha из `current=` или `kept=` в `status`; релиз должен быть в `/var/lib/metrilark/releases.log`, иначе отказ с кодом 2; для первого релиза откатываться некуда). Откат переключает ссылку на прежний релиз, возвращает его бинарники и перезапускает caddy, web, ingest, api и worker прежнего релиза; шагов `data` и миграций в нём нет, схема остаётся расширенной (приложения прежнего релиза с ней совместимы по построению expand-only миграций), control-pg не пересоздаётся.
 4. `/opt/metrilark` и `current` руками не править: ссылку возвращает откат, `current` пишет только шаг `record`.
 
+## План `internal` для своей организации
+
+Когда: организация оператора создана обычной регистрацией, в ней есть первый проект (trial уже начат), и ей нужны приём без квоты и платные сроки хранения без оплаты. Команда пишет в production-БД: только по явному «да» владельца, не из деплоя. Организациям клиентов план не назначать.
+
+1. Взять UUID организации: `SELECT id, name, lifecycle_state FROM public.organization WHERE name = '<название>';` (psql под `postgres` в контейнере control-pg). Строк несколько — сверить `created_by`.
+2. На хосте от root запустить одноразовый контейнер образа приложения в сетевом пространстве control-pg: hba пускает `cp_operator_cli` только с `127.0.0.1`. Пароль идёт через stdin и не попадает ни в аргументы, ни в историю.
+
+   ```sh
+   set -o pipefail
+   ORG_ID=<uuid организации>
+   RELEASE=/var/lib/metrilark/releases/<sha из current= в status>
+   APP_IMAGE="$(docker inspect --format '{{.Config.Image}}' metrilark-worker-1)"
+   cat /etc/metrilark/store/generated.env /etc/metrilark/store/issued.env \
+     | python3 -I "$RELEASE/scripts/release_secrets.py" value control-pg-cp-operator-cli \
+     | docker run --rm --interactive --network container:metrilark-control-pg-1 --read-only \
+         --cap-drop ALL --security-opt no-new-privileges --user 65532:65532 \
+         -e METRILARK__OPERATOR_DB__HOST=127.0.0.1 -e METRILARK__OPERATOR_DB__PORT=5432 \
+         -e METRILARK__OPERATOR_DB__DATABASE=metrilark \
+         -e METRILARK__OPERATOR_DB__PASSWORD_FILE=/dev/stdin \
+         "$APP_IMAGE" metrilark org set-plan --org "$ORG_ID" --plan internal --reason "<причина>"
+   ```
+
+3. Ответ `organization plan set: from=trial to=internal version=<n> effective_from=<час UTC>`: до этого часа действует прежний план, истёкший trial до него отвечает 429. `organization plan already internal: nothing changed` — план уже назначен, записи нет. При потере ответа повторить команду: второй версии она не создаст.
+4. После `effective_from` проверить `SELECT billing_state FROM public.organization_billing_state WHERE organization_id = '<uuid>';` → `internal`, экран потребления и приём. Аудит: `org.set_plan` в `operator_event` (с причиной) и `subscription.plan_changed` в журнале организации. В причину не писать имён и адресов.
+
+Отказы ничего не пишут: `organization_not_found`; `organization_not_active` — удалена или удаляется; `organization_has_no_plan` — сначала создать первый проект; `organization_has_paid_plan` — платный план командой не снимается, иначе провайдер продолжит списания; `plan_changed_concurrently` — перечитать состояние и повторить; `operator_permission_denied`, `org_set_plan_failed` — смотреть control-pg. Команды обратного перевода нет; строки `plan_version` руками не править.
+
 ## Токен DNS-01 (`DNS_ACME_TOKEN`)
 
 Caddy заказывает сертификаты по ACME DNS-01 через API Cloudflare (`dns cloudflare {file./run/secrets/dns-acme-token}`; значение `domains.acme_dns_provider = "cloudflare"` у single, образ Caddy собран с модулем `github.com/caddy-dns/cloudflare` v0.2.4). Секрет GitHub Environment `DNS_ACME_TOKEN` — это **API-токен Cloudflare, ограниченный одной зоной** (Zone Resources: Include, Specific zone, `<domain>`), с правами, которые требует README модуля: `Zone.Zone:Read` и `Zone.DNS:Edit` (в интерфейсе Cloudflare: Zone / Zone / Read и Zone / DNS / Edit). Один токен вместо двух (отдельные Zone- и DNS-токены модуль считает устаревшими). Почему не Hetzner DNS: зона зарегистрирована в Cloudflare Registrar, он закрепляет свои серверы имён, а Hetzner DNS отказывает в зоне для поддомена («Invalid Domain»). Записи A/AAAA для `DOMAIN_APP` и `DOMAIN_INGEST` создаются в режиме **«только DNS»** (серое облако, без проксирования): иначе трафик пойдёт через Cloudflare, а не на сервер. Модуль Cloudflare проверяет форму токена при старте и при неверной форме печатает в ошибке **всё значение** целиком, поэтому секрет должен быть одним однострочным API-токеном Cloudflare и ничем другим (ни пары «имя=значение», ни перевода строки, ни чужого ключа). Не проверено на стенде: реальный заказ сертификата (нужны зона, токен и сервер).

@@ -28,6 +28,7 @@ test-hooks = ["metrilark-core/test-hooks"]
 base64 = { workspace = true }
 chrono = { workspace = true, features = ["clock", "serde"] }
 clickhouse = { workspace = true, features = ["chrono", "uuid"] }
+metrilark-billing.workspace = true
 metrilark-control.workspace = true
 metrilark-core.workspace = true
 metrilark-identity = { workspace = true }

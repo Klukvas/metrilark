@@ -21,8 +21,10 @@ ROOT = Path(__file__).resolve().parents[2]
 MIGRATION = ROOT / "migrations/postgres/202612170001_operator_event_4_08"
 MAINTENANCE_NOTICE_MIGRATION = ROOT / "migrations/postgres/202612170003_operator_event_maintenance_notice"
 # ADR-0013 widens the audit_event CHECK later still: undone first, redone last.
+# `org.set_plan` widens the operator_event CHECK last.
+ORG_SET_PLAN_MIGRATION = ROOT / "migrations/postgres/202612290002_operator_event_org_set_plan"
 READ_TOKEN_MIGRATION = ROOT / "migrations/postgres/202612290001_api_read_token"
-LATER_MIGRATIONS = (READ_TOKEN_MIGRATION, MAINTENANCE_NOTICE_MIGRATION)
+LATER_MIGRATIONS = (ORG_SET_PLAN_MIGRATION, READ_TOKEN_MIGRATION, MAINTENANCE_NOTICE_MIGRATION)
 OPERATOR_ACTIONS = ("ingest.pause", "ingest.resume", "org.internal_create")
 AUDIT_ACTIONS = ("operator.ingest.pause", "operator.ingest.resume")
 STILL_REFUSED = ("ingest.unknown", "org.internal_delete")

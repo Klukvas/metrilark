@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_plan_journal*/ INSERT INTO public.operator_event (actor_kind,target_type,target_id,action,details) VALUES ('operator','organization',$1,'org.set_plan',$2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c31c641ee0e77ebd5673cb1a3b782e8611a7dafb604d6d77a620ac342f1942b6"
+}

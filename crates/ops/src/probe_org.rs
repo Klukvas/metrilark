@@ -68,9 +68,11 @@ pub async fn internal_create(pool: &PgPool, owner: Uuid) -> Result<Probe, ProbeE
     .fetch_optional(&mut *tx)
     .await?;
     // Check *all* versions for this tenant, including pending quota changes.
-    // Also reject an internal plan belonging to any other organization.
+    // Also reject any other organization created as internal: its first
+    // version is. One moved there by `org set-plan` keeps its earlier version
+    // and is not a second probe.
     let plans = sqlx::query!(
-        "/*cp:probe_plans*/ SELECT organization_id,plan_id,version,effective_from,limits_effective_at,trusted_stop_pct,now() AS server_now FROM public.plan_version WHERE plan_id='internal' OR organization_id=$1 LIMIT 2",
+        "/*cp:probe_plans*/ SELECT organization_id,plan_id,version,effective_from,limits_effective_at,trusted_stop_pct,now() AS server_now FROM public.plan_version WHERE organization_id=$1 OR (plan_id='internal' AND version=1) LIMIT 2",
         PROBE
     )
     .fetch_all(&mut *tx)

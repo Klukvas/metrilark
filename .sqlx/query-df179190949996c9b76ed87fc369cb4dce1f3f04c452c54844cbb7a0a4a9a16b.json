@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_plan_insert*/ INSERT INTO public.plan_version (organization_id,version,effective_from,limits_effective_at,plan_id) VALUES ($1,$2,$3,$3,'internal') ON CONFLICT (organization_id,version) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "df179190949996c9b76ed87fc369cb4dce1f3f04c452c54844cbb7a0a4a9a16b"
+}

@@ -1919,7 +1919,8 @@
     "ingest.pause",
     "ingest.resume",
     "org.internal_create",
-    "email.maintenance_notice"
+    "email.maintenance_notice",
+    "org.set_plan"
   ],
   "composite_types": {
     "quota_state_input": {

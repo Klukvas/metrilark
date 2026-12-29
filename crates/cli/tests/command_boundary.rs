@@ -774,3 +774,54 @@ fn rejoin_refuses_until_its_adapters_are_proven() {
         );
     }
 }
+
+/// `org set-plan` checks its arguments before reading any configuration, names
+/// an unsupported plan, and never echoes them.
+#[test]
+fn org_set_plan_refuses_bad_arguments_before_configuration() {
+    let organization = "0190f1e2-7c4d-7a00-8000-000000000001";
+    let nil = "00000000-0000-0000-0000-000000000000";
+    let long = "x".repeat(257);
+    let run = |org: &str, plan: &str, reason: &str| {
+        cli(
+            &[
+                "org", "set-plan", "--org", org, "--plan", plan, "--reason", reason,
+            ],
+            &[("METRILARK__OPERATOR_DB__PORT", "private-canary")],
+        )
+    };
+    for (org, plan, reason, code) in [
+        ("private-canary", "internal", "test", "invalid_arguments"),
+        (nil, "internal", "test", "invalid_arguments"),
+        (organization, "internal", " ", "invalid_arguments"),
+        (organization, "internal", &long, "invalid_arguments"),
+        (organization, "trial", "test", "plan_not_supported"),
+        (organization, "paid_1m", "test", "plan_not_supported"),
+        (organization, "Internal", "test", "plan_not_supported"),
+    ] {
+        let result = run(org, plan, reason);
+        assert!(!result.status.success(), "{plan} {code}");
+        assert!(result.stdout.is_empty(), "{plan} {code}");
+        assert_eq!(result.stderr, format!("{code}\n").as_bytes(), "{plan}");
+    }
+    for args in [
+        vec!["org", "set-plan"],
+        vec![
+            "org",
+            "set-plan",
+            "--org",
+            organization,
+            "--plan",
+            "internal",
+        ],
+    ] {
+        let result = cli(&args, &[]);
+        assert!(!result.status.success(), "{args:?}");
+        assert_eq!(result.stderr, b"invalid_arguments\n", "{args:?}");
+    }
+    // Valid arguments reach the configuration, which this port breaks.
+    let result = run(organization, "internal", "test");
+    assert!(!result.status.success());
+    assert_ne!(result.stderr, b"invalid_arguments\n");
+    assert!(!String::from_utf8_lossy(&result.stderr).contains("private-canary"));
+}

@@ -16,6 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MIGRATION = ROOT / "migrations/postgres/202612170003_operator_event_maintenance_notice"
+# `org.set_plan` widens the same CHECK later (cp_org_set_plan_schema.py): undone
+# first, redone last, as a real rollback does.
+ORG_SET_PLAN_MIGRATION = ROOT / "migrations/postgres/202612290002_operator_event_org_set_plan"
 ACTION = "email.maintenance_notice"
 STILL_REFUSED = ("email.maintenance_unknown", "maintenance.notice")
 SHAPE = (
@@ -70,6 +73,16 @@ def operator_event_check_accepts_maintenance_notice(pg) -> None:
 
 
 def operator_event_maintenance_notice_down_up(pg) -> None:
+    head_shape = pg.run(SHAPE)
+    pg.run("BEGIN;\n" + ORG_SET_PLAN_MIGRATION.with_suffix(".down.sql").read_text() + "\nCOMMIT;")
+    try:
+        down_up(pg)
+    finally:
+        pg.run("BEGIN;\n" + ORG_SET_PLAN_MIGRATION.with_suffix(".up.sql").read_text() + "\nCOMMIT;")
+    assert pg.run(SHAPE) == head_shape, "the later up after the S15b down/up differs from head"
+
+
+def down_up(pg) -> None:
     up_shape = pg.run(SHAPE)
     up_grants = pg.run(OPERATOR_GRANTS)
     down_sql = "BEGIN;\n" + MIGRATION.with_suffix(".down.sql").read_text() + "\nCOMMIT;"

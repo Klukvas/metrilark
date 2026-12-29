@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_plan_audit*/ INSERT INTO public.audit_event (organization_id,actor_kind,action,target_type,target_id,details) VALUES ($1,'operator','subscription.plan_changed','organization',$1,$2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1c553ab4a414fb8ece8ab0ca6e33343213ffdd4df783f24376161c1c8644aefc"
+}

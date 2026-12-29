@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:operator_plan_organization*/ SELECT lifecycle_state,now() AS server_now FROM public.organization WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lifecycle_state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "organization",
+            "name": "lifecycle_state"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "server_now",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "12c17aedd2ae102cb670a2a7899cc0d6faa70fb8d13c9873be0d43592ec9c8ef"
+}

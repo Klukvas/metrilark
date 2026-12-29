@@ -13009,7 +13009,7 @@
     "name": "probe_plans",
     "path": "crates/ops/src/probe_org.rs",
     "role": "cp_operator_cli",
-    "sql": "/*cp:probe_plans*/ SELECT organization_id,plan_id,version,effective_from,limits_effective_at,trusted_stop_pct,now() AS server_now FROM public.plan_version WHERE plan_id='internal' OR organization_id=$1 LIMIT 2",
+    "sql": "/*cp:probe_plans*/ SELECT organization_id,plan_id,version,effective_from,limits_effective_at,trusted_stop_pct,now() AS server_now FROM public.plan_version WHERE organization_id=$1 OR (plan_id='internal' AND version=1) LIMIT 2",
     "access": {
       "table": "plan_version",
       "operation": "SELECT",
@@ -13484,6 +13484,95 @@
       "writes": [
         "revoke_reason",
         "revoked_at"
+      ]
+    }
+  },
+  {
+    "name": "operator_plan_latest",
+    "path": "crates/ops/src/org_plan.rs",
+    "role": "cp_operator_cli",
+    "sql": "/*cp:operator_plan_latest*/ SELECT version,plan_id FROM public.plan_version WHERE organization_id=$1 ORDER BY version DESC LIMIT 1",
+    "access": {
+      "table": "plan_version",
+      "operation": "SELECT",
+      "reads": [
+        "organization_id",
+        "plan_id",
+        "version"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "operator_plan_insert",
+    "path": "crates/ops/src/org_plan.rs",
+    "role": "cp_operator_cli",
+    "sql": "/*cp:operator_plan_insert*/ INSERT INTO public.plan_version (organization_id,version,effective_from,limits_effective_at,plan_id) VALUES ($1,$2,$3,$3,'internal') ON CONFLICT (organization_id,version) DO NOTHING",
+    "access": {
+      "table": "plan_version",
+      "operation": "INSERT",
+      "reads": [
+        "organization_id",
+        "version"
+      ],
+      "writes": [
+        "effective_from",
+        "limits_effective_at",
+        "organization_id",
+        "plan_id",
+        "version"
+      ]
+    }
+  },
+  {
+    "name": "operator_plan_organization",
+    "path": "crates/ops/src/org_plan.rs",
+    "role": "cp_operator_cli",
+    "sql": "/*cp:operator_plan_organization*/ SELECT lifecycle_state,now() AS server_now FROM public.organization WHERE id=$1",
+    "access": {
+      "table": "organization",
+      "operation": "SELECT",
+      "reads": [
+        "id",
+        "lifecycle_state"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "operator_plan_journal",
+    "path": "crates/ops/src/org_plan.rs",
+    "role": "cp_operator_cli",
+    "sql": "/*cp:operator_plan_journal*/ INSERT INTO public.operator_event (actor_kind,target_type,target_id,action,details) VALUES ('operator','organization',$1,'org.set_plan',$2)",
+    "access": {
+      "table": "operator_event",
+      "operation": "INSERT",
+      "reads": [],
+      "writes": [
+        "action",
+        "actor_kind",
+        "details",
+        "target_id",
+        "target_type"
+      ]
+    }
+  },
+  {
+    "name": "operator_plan_audit",
+    "path": "crates/ops/src/org_plan.rs",
+    "role": "cp_operator_cli",
+    "sql": "/*cp:operator_plan_audit*/ INSERT INTO public.audit_event (organization_id,actor_kind,action,target_type,target_id,details) VALUES ($1,'operator','subscription.plan_changed','organization',$1,$2)",
+    "access": {
+      "table": "audit_event",
+      "operation": "INSERT",
+      "reads": [],
+      "writes": [
+        "action",
+        "actor_kind",
+        "details",
+        "organization_id",
+        "target_id",
+        "target_type"
       ]
     }
   }

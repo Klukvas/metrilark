@@ -2689,6 +2689,7 @@ dependencies = [
  "base64 0.22.1",
  "chrono",
  "clickhouse",
+ "metrilark-billing",
  "metrilark-control",
  "metrilark-core",
  "metrilark-identity",

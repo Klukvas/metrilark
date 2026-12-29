@@ -17,6 +17,8 @@ pub const MESSAGES: &[&str] = &[
     "route templates dropped",
     "auth mail delivery failed",
     "request id generated",
+    "google sign-in exchange failed",
+    "google sign-in client rejected",
     "auth janitor failed",
     "quota notice pass failed",
     "sdk deprecation pass failed",

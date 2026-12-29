@@ -64,12 +64,20 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             &format!(r#"(?i)({headers})(\\*["']?\s*[:=,(]\s*)[^\r\n]*"#),
             Payload::AfterGroup(2),
         ),
-        rule(r"(?i)(__host-mlk_session)[^\r\n]*", Payload::AfterGroup(1)),
+        rule(
+            r"(?i)(__host-mlk_(?:session|google))[^\r\n]*",
+            Payload::AfterGroup(1),
+        ),
         rule(r#"(?i)(\bbearer\s+)[^\s"',;\\]+"#, Payload::AfterGroup(1)),
         rule(r"(/[^\s?#]*)([?#])[^\r\n]*", Payload::AfterGroup(2)),
         rule(r"(#)[^\r\n]*", Payload::AfterGroup(1)),
         rule(r#"(?i)#?mlk_diag[^\s"'<>,;)}\]\\]*"#, Payload::Whole),
         rule(&SECRET_TOKEN_PATTERN, Payload::Whole),
+        // Google (ADR-0014): a client secret, an access token, an ID token.
+        rule(
+            r"(?i)\bgocspx-[a-z0-9_-]+|\bya29\.[a-z0-9._-]+|\beyj[a-z0-9_-]+\.[a-z0-9._-]+",
+            Payload::Whole,
+        ),
         rule(
             r#"(?i)(\bdt\\*"?\s*[:=]\s*)(?:\\*"[^"\\]*\\*"|[^\s&,;}"\\]+)"#,
             Payload::AfterGroup(1),

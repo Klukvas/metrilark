@@ -424,8 +424,8 @@ def ingest_environment(nodes: Any, control_port: int, epoch: str, key: Path) -> 
     env = {**env, "METRILARK__INGEST__JOURNAL_EPOCH": epoch,
            "METRILARK__INGEST__FINGERPRINT_CURRENT_KID": "1",
            "METRILARK__INGEST__FINGERPRINT_KEY_FILE": str(key),
-           # Match sdk/browser and sdk/server-ts VERSION / SDK_VERSION; browser 0.1.0 stays published.
-           "METRILARK__INGEST__SDK_RELEASES": '["browser/0.1.0","browser/0.2.0","node/0.1.0"]',
+           # Match sdk/browser and sdk/server-ts VERSION / SDK_VERSION; older browser files stay published.
+           "METRILARK__INGEST__SDK_RELEASES": '["browser/0.1.0","browser/0.2.0","browser/0.2.1","node/0.1.0"]',
            "METRILARK__JOURNAL_SAMPLER__VOLUME_BYTES": "1099511627776"}
     for section, port, user, database in (
         ("JOURNAL_DB", nodes.port, "ingest_writer", sibling("journal_e3").DATABASE),
@@ -509,7 +509,7 @@ def _setup(stack: ExitStack, ports: Any, bind: str, *, body_budget: bool = False
         cluster.command(role="postgres", database=cluster_db),
         input=(
             "INSERT INTO public.sdk_release(sdk_name,major,minor,patch,released_at) VALUES "
-            "('browser',0,1,0,now()),('browser',0,2,0,now()),('node',0,1,0,now()) ON CONFLICT DO NOTHING"
+            "('browser',0,1,0,now()),('browser',0,2,0,now()),('browser',0,2,1,now()),('node',0,1,0,now()) ON CONFLICT DO NOTHING"
         ),
         text=True, capture_output=True, timeout=35)
     if seed_releases.returncode:

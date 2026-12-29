@@ -1,4 +1,4 @@
-# Browser SDK 0.2.0
+# Browser SDK 0.2.1
 
 Браузерный трекер Metrilark (тикет 2-04): pageview обычной навигации и SPA, ручные события, очистка URL/PII и ограниченная очередь в памяти, без cookies и storage. Проверен против локального макета ingestion, который повторяет контракт `ingestEvents`; сквозная проверка против настоящего `ingest` — после 2-32. История подготовки — коммит `04f555da2` и раньше.
 
@@ -19,16 +19,20 @@ tracker.track('signup', { plan: 'pro' });
 Для подключения скриптом скопируйте настоящий PublicId и SRI из `dist/manifest.json`:
 
 ```html
-<script async src="https://ingest.example/js/v0.2.0/script.js"
+<script async src="https://ingest.example/js/v0.2.1/script.js"
   integrity="SRI_ИЗ_MANIFEST" crossorigin="anonymous"
   data-project="ПОЛНЫЙ_PUBLIC_ID"
   data-endpoint="https://ingest.example/v1/events"
   data-mode="auto"></script>
 ```
 
-`data-project` обязателен. Без `data-endpoint` используется `/v1/events` на origin скрипта. Только `data-mode="manual"` выключает автоматические pageview, остальные значения означают `auto`. Скрипт публикует tracker как `window.metrilark`. Если в `window.metrilark` уже есть tracker (скрипт вставлен дважды, например вручную и через tag manager), вторая копия ничего не запускает; элемент с `id="metrilark"` этому не мешает. Ошибку конфигурации тега (нет `src` и `data-endpoint`, неверный `data-project`) скрипт не выбрасывает в страницу и молча не стартует; npm API бросает `invalid_project` и `invalid_endpoint`. Доступны versioned `/js/v0.2.0/script.js` и alias `/js/script.js`; оба артефакта идентичны и подходят для SRI. После обновления alias фиксированный SRI перестанет совпадать; для долговечного pin используйте versioned путь. Реальная раздача и кеширование на двух узлах остаются внешней проверкой.
+`data-project` обязателен. Без `data-endpoint` используется `/v1/events` на origin скрипта. Только `data-mode="manual"` выключает автоматические pageview, остальные значения означают `auto`. Скрипт публикует tracker как `window.metrilark`. Если в `window.metrilark` уже есть tracker (скрипт вставлен дважды, например вручную и через tag manager), вторая копия ничего не запускает; элемент с `id="metrilark"` этому не мешает. Ошибку конфигурации тега (нет `src` и `data-endpoint`, неверный `data-project`) скрипт не выбрасывает в страницу и молча не стартует; npm API бросает `invalid_project` и `invalid_endpoint`. Доступны versioned `/js/v0.2.1/script.js` и alias `/js/script.js`; оба артефакта идентичны и подходят для SRI. После обновления alias фиксированный SRI перестанет совпадать; для долговечного pin используйте versioned путь. Реальная раздача и кеширование на двух узлах остаются внешней проверкой.
 
 ## Изменения
+
+**0.2.1** — читаемые адреса статей от 32 символов (`/blog/how-to-use-claude-for-job-search`) больше не заменяются на `/blog/:redacted`; то же для значений UTM и свойств. Правило — [privacy.md, «Читаемый slug»](../../docs/contracts/privacy.md#читаемый-slug). API и настройки прежние.
+
+- Тег с `/js/v0.2.0/script.js` продолжает работать, но сохраняет ошибку: замените тег целиком на тег из кабинета (путь и `integrity`). Тег с `/js/script.js` без `integrity` получит 0.2.1 сам, когда истечёт кеш (1 ч).
 
 **0.2.0** — трекер измеряет время на странице (раздел ниже). API и настройки прежние.
 
@@ -53,7 +57,7 @@ API: `track(name, properties?)` и `pageview()` возвращают UUIDv7 ли
 
 В режиме `auto` tracker собирает начальный pageview и переходы `pushState`, `replaceState`, `popstate`; URL, referrer, время и обе отметки 15-минутного бюджета фиксируются при переходе, даже если доставка ждёт других callbacks. Изменение только fragment и повтор того же URL не создают события. Подписки действуют до возврата `createTracker()`, включая создание внутри callback. В `manual` вызывайте `pageview()` после перехода собственного роутера. Несколько tracker разделяют остановку проекта только в памяти страницы, вкладки независимы. PublicId приводится к нижнему ASCII-регистру и должен совпасть с форматом `PublicId` из OpenAPI (`mlk_(prod|stg)_pk_` и 33 символа base32 Crockford), иначе `createTracker` бросает `invalid_project` и ничего не отправляет. CRC проверяет сервер. Backend keys SDK не принимает.
 
-Основной transport — `POST /v1/events?pid=…&sdk=browser/0.2.0`, JSON-тело с `Content-Type: text/plain;charset=UTF-8`, `mode: 'cors'`, `credentials: 'omit'`, без custom headers, по финальному [контракту 2-23 / ADR-0010 §2](../../docs/adr/0010-http-headers-cors.md#2-cors-хоста-ingest) и [OpenAPI](../../docs/contracts/api.openapi.yaml). Bare `text/plain` тоже означает UTF-8 JSON; нет credentials → 401, приоритет ошибок транспорта 403→401→400→415. Redirect запрещён, Referer отключён. Endpoint — HTTPS либо HTTP localhost, строго `/v1/events`, без query, fragment и userinfo. Для чтения ответов серверу нужны `Access-Control-Allow-Origin: *` и `Access-Control-Expose-Headers: Retry-After, X-Request-Id` на всех статусах.
+Основной transport — `POST /v1/events?pid=…&sdk=browser/0.2.1`, JSON-тело с `Content-Type: text/plain;charset=UTF-8`, `mode: 'cors'`, `credentials: 'omit'`, без custom headers, по финальному [контракту 2-23 / ADR-0010 §2](../../docs/adr/0010-http-headers-cors.md#2-cors-хоста-ingest) и [OpenAPI](../../docs/contracts/api.openapi.yaml). Bare `text/plain` тоже означает UTF-8 JSON; нет credentials → 401, приоритет ошибок транспорта 403→401→400→415. Redirect запрещён, Referer отключён. Endpoint — HTTPS либо HTTP localhost, строго `/v1/events`, без query, fragment и userinfo. Для чтения ответов серверу нужны `Access-Control-Allow-Origin: *` и `Access-Control-Expose-Headers: Retry-After, X-Request-Id` на всех статусах.
 
 Очередь содержит до 1000 событий, только в памяти. Пакет ≤100 событий / 524288 UTF-8 байт, событие ≤16384 байт. Fetch повторяет неизменный сериализованный пакет и `event_id` (выпадает только отчёт о времени за прошлый день): ≤6 попыток за 15 минут по max(wall, monotonic). Backoff — full jitter от базы 1 с с потолком 60 с; ожидание `max(Retry-After, backoff)` измеряется monotonic. `Retry-After` — только целые секунды 1–300: дата, дробь, 0 и прочее считаются отсутствующим заголовком, больше 300 — ждать 300 (общие векторы `docs/contracts/fixtures/vectors/retry_after.json`, их прогоняют оба SDK). Таймаут запроса 30 с включает чтение тела и ограничен остатком бюджета. Повторяемый отказ ставит на паузу всю очередь, а не только свой пакет: события, добавленные во время запроса, тоже ждут `Retry-After`. Пауза очереди поэтому не длиннее 300 с. Исключение — 429 диагностического запроса со `scope: ip_prefix` (лимит неудачных поисков токена): он задерживает только сам этот запрос. Диагностический 503 ставит на паузу всю очередь, даже если это 503 общего лимитера поисков токена: клиент не отличает его от перегрузки, а пауза ограничена `Retry-After` (5 с) и потолком 300 с. После `online` новые события не сокращают jitter переподключения.
 
@@ -90,6 +94,6 @@ pnpm test:browser    # Playwright, Chromium, сам запускает лока�
 pnpm audit --audit-level=high
 ```
 
-`pnpm test` выполняет первые пять подряд. Сборка создаёт ESM, declarations, оба пути IIFE и manifest с SHA-384 SRI; бюджет gzip ≤ 12000 байт. Текущий minified bundle — **27307 байт**, gzip — **9997 байт** (0.1.0 — 25307 и 9285).
+`pnpm test` выполняет первые пять подряд. Сборка создаёт ESM, declarations, оба пути IIFE и manifest с SHA-384 SRI; бюджет gzip ≤ 12000 байт. Текущий minified bundle — **27783 байт**, gzip — **10199 байт** (0.2.0 — 27307 и 9997; 0.1.0 — 25307 и 9285).
 
 Макет (`test/mock-server.mjs`, `test/mock-contract.mjs`) читает правила транспорта из OpenAPI и падает, если их текст изменился: шаг 0 (сырая query ≤ 4096 Б), порядок 403→401→400→415→lookup, пауза окружения (429 `quota_exceeded`, `Retry-After: 300` без чтения тела), `Retry-After` 300 у квоты и 5 у 503. Он не доказывает серверные гарантии приватности, hostname, дедупликации и квот; их проверяет 2-02 и сквозной прогон после 2-32.

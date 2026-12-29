@@ -18,7 +18,7 @@ describe('normative sources', () => {
   });
   it('measures actual minified gzip artifact and verifies both paths plus SRI manifest', () => {
     const script = readFileSync(new URL('../dist/js/script.js', import.meta.url));
-    const versioned = readFileSync(new URL('../dist/js/v0.2.0/script.js', import.meta.url));
+    const versioned = readFileSync(new URL('../dist/js/v0.2.1/script.js', import.meta.url));
     const manifest = JSON.parse(readFileSync(new URL('../dist/manifest.json', import.meta.url), 'utf8'));
     expect(versioned).toEqual(script); expect(script.length).toBe(manifest.minifiedBytes);
     expect(gzipSync(script).length).toBe(manifest.gzipBytes); expect(manifest.gzipBytes).toBeLessThanOrEqual(LIMITS.maxGzipBytes);

@@ -396,11 +396,11 @@ def run_with_fixture(module: Any, environment: dict[str, str], directory: Path) 
             process.stop()
         seen = fixture.control_sql(
             "SELECT count(*)::text FROM public.sdk_version_seen "
-            "WHERE (sdk_name,major,minor,patch) IN (('browser',0,2,0),('node',0,1,0))"
+            "WHERE (sdk_name,major,minor,patch) IN (('browser',0,2,1),('node',0,1,0))"
         )
         if int(seen or "0") < 1:
             raise RuntimeError(
-                "sdk-live: allowlisted browser 0.2.0 or node 0.1.0 must reach sdk_version_seen after drain"
+                "sdk-live: allowlisted browser 0.2.1 or node 0.1.0 must reach sdk_version_seen after drain"
             )
         print(f"sdk-live: sdk_version_seen has {seen} allowlisted row(s) of the current SDKs after drain", flush=True)
     print("sdk-live: 9 server and 10 browser contracts passed, 0 skipped; G2-05 burst verified", flush=True)

@@ -9,6 +9,6 @@
 BEGIN;
 SET LOCAL ROLE cp_owner;
 INSERT INTO public.sdk_release (sdk_name, major, minor, patch, released_at)
-VALUES ('browser', 0, 2, 0, now()), ('node', 0, 1, 0, now())
+VALUES ('browser', 0, 2, 1, now()), ('node', 0, 1, 0, now())
 ON CONFLICT DO NOTHING;
 COMMIT;

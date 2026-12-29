@@ -9,9 +9,9 @@ export type SdkRelease = Readonly<{
 
 export const SDK_RELEASE: SdkRelease = {
   "browser": {
-    "version": "0.2.0",
-    "scriptPath": "/js/v0.2.0/script.js",
-    "integrity": "sha384-Xbdm0QSKmP+HpNeh0h6m7EgSl+O6nGuaBn9MExl+2ncNlQfhpCgp7fUwLNbIGBm7"
+    "version": "0.2.1",
+    "scriptPath": "/js/v0.2.1/script.js",
+    "integrity": "sha384-Sk243UKY/2JO9iMx4C102RuUSSunNH0HRqmd/3xowFefDK4wz2jO8zzp4juLynDI"
   },
   "server": {
     "packageName": "@metrilark/server",

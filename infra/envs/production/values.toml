@@ -168,7 +168,7 @@ ch_backup = "metrilark-ch-backup:unreleased"
 journal_epoch = 1
 # The journal LV, 40 GiB (ADR-0001 §2): the budget sampler's volume.
 sampler_volume_bytes = 42949672960
-sdk_releases = '["browser/0.1.0","browser/0.2.0","node/0.1.0"]'
+sdk_releases = '["browser/0.1.0","browser/0.2.0","browser/0.2.1","node/0.1.0"]'
 # Caddy's fixed address on the data network (S11): the only trusted proxy.
 caddy_address = "172.30.0.10"
 # The transactional mail relay waits for the owner's provider (O-3).

@@ -118,6 +118,7 @@ fn app() -> http::App {
         recovery_writes: Arc::new(crate::passwords::failures::FailureWrites::recovery()),
         registration_writes: Arc::new(crate::passwords::failures::FailureWrites::registration()),
         devices: Arc::new(DeviceLabels::new().expect("devices")),
+        google: None,
         origin: "http://127.0.0.1".into(),
         trusted_proxies: vec![],
         // Absent CH → overview/breakdown must 503 after validation (E1 stub).

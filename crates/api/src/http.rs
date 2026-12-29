@@ -37,6 +37,8 @@ pub struct App {
     /// Separate from recovery: a registration flood must not reject recovery.
     pub registration_writes: Arc<crate::passwords::failures::FailureWrites>,
     pub devices: Arc<DeviceLabels>,
+    /// Absent while the sign-in with Google is off (ADR-0014).
+    pub google: Option<crate::google::GoogleClient>,
     pub origin: String,
     pub trusted_proxies: Vec<IpAddr>,
     /// Report-path ClickHouse client (`query_ro`). Absent in unit fixtures.
@@ -198,6 +200,41 @@ pub const OPERATIONS: &[Operation] = &[
         verb: "GET",
         authenticated: true,
     },
+    Operation {
+        name: "getAuthMethods",
+        path: "/api/auth/methods",
+        method: MethodFilter::GET,
+        verb: "GET",
+        authenticated: false,
+    },
+    Operation {
+        name: "startGoogle",
+        path: "/api/auth/google/start",
+        method: MethodFilter::POST,
+        verb: "POST",
+        authenticated: false,
+    },
+    Operation {
+        name: "completeGoogle",
+        path: "/api/auth/google/complete",
+        method: MethodFilter::POST,
+        verb: "POST",
+        authenticated: false,
+    },
+    Operation {
+        name: "getMySignInMethods",
+        path: "/api/me/sign-in-methods",
+        method: MethodFilter::GET,
+        verb: "GET",
+        authenticated: true,
+    },
+    Operation {
+        name: "disconnectGoogle",
+        path: "/api/me/google",
+        method: MethodFilter::DELETE,
+        verb: "DELETE",
+        authenticated: true,
+    },
 ];
 
 pub fn router(app: App) -> (Router, Vec<&'static str>) {
@@ -286,7 +323,13 @@ pub(crate) fn json_type(headers: &HeaderMap) -> bool {
         })
 }
 pub(crate) const SESSION_COOKIE: &str = "__Host-mlk_session";
+/// One sign-in flow with Google, sealed (`metrilark_identity::google`).
+pub(crate) const FLOW_COOKIE: &str = "__Host-mlk_google";
 fn cookie(headers: &HeaderMap) -> Option<RawToken> {
+    RawToken::parse(cookie_value(headers, SESSION_COOKIE)?).ok()
+}
+/// A repeated cookie is nobody's: a sibling site may have set one of the two.
+pub(crate) fn cookie_value<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
     let mut found = None;
     for header in headers.get_all(header::COOKIE) {
         // A cookie with non-ASCII bytes from a sibling site must not hide our session.
@@ -298,11 +341,11 @@ fn cookie(headers: &HeaderMap) -> Option<RawToken> {
             let Some((key, value)) = pair.trim().split_once('=') else {
                 continue;
             };
-            if key == SESSION_COOKIE {
+            if key == name {
                 if found.is_some() {
                     return None;
                 }
-                found = Some(RawToken::parse(value).ok()?);
+                found = Some(value);
             }
         }
     }
@@ -504,6 +547,20 @@ mod tests {
         assert!(cookie(&headers).is_some());
     }
     #[test]
+    fn a_repeated_cookie_is_refused() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            header::COOKIE,
+            HeaderValue::from_static("__Host-mlk_google=one; other=x"),
+        );
+        assert_eq!(cookie_value(&headers, FLOW_COOKIE), Some("one"));
+        headers.append(
+            header::COOKIE,
+            HeaderValue::from_static("__Host-mlk_google=two"),
+        );
+        assert_eq!(cookie_value(&headers, FLOW_COOKIE), None);
+    }
+    #[test]
     fn origin_is_exact_and_metadata_never_accepts_null() {
         let mut h = HeaderMap::new();
         assert!(!origin(&h, "https://example.test"));
@@ -582,12 +639,12 @@ mod tests {
     }
     #[test]
     fn inventory_is_exact() {
-        assert_eq!(OPERATIONS.len(), 18);
+        assert_eq!(OPERATIONS.len(), 23);
         let names = OPERATIONS
             .iter()
             .map(|o| o.name)
             .collect::<std::collections::BTreeSet<_>>();
-        assert_eq!(names.len(), 18);
+        assert_eq!(names.len(), 23);
         assert!(!names.contains("deleteMe"));
     }
 }

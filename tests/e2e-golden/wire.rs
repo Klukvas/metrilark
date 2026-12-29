@@ -221,6 +221,7 @@ impl Api {
             recovery_writes: Arc::new(crate::passwords::failures::FailureWrites::recovery()),
             registration_writes: Arc::new(crate::passwords::failures::FailureWrites::registration()),
             devices: Arc::new(DeviceLabels::new().expect("devices")),
+            google: None,
             origin: ORIGIN.into(),
             trusted_proxies: vec![],
             query_ch: Some(super::warehouse::query_ro()),

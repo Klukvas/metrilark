@@ -46,6 +46,7 @@ uuid = { workspace = true, features = ["serde", "v4"] }
 base64.workspace = true
 sha2.workspace = true
 subtle.workspace = true
+ureq.workspace = true
 url.workspace = true
 tracing.workspace = true
 
@@ -53,7 +54,7 @@ tracing.workspace = true
 # Paused clock for the report queue's wait tests; dev-only, as in metering and processing.
 tokio = { workspace = true, features = ["test-util"] }
 tower = { workspace = true, features = ["util"] }
-metrilark-testkit.workspace = true
+metrilark-testkit = { workspace = true, features = ["fake-google"] }
 metrilark-processing = { path = "../processing", features = ["test-hooks"] }
 metrilark-metering = { workspace = true, features = ["test-hooks"] }
 clickhouse = { workspace = true }

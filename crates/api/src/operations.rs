@@ -116,6 +116,8 @@ pub async fn run(app: &App, name: &str, request: Request) -> Result<Response, Ap
         .extensions()
         .get::<crate::http::RequestId>()
         .map(|id| id.0.clone());
+    let flow_cookie = crate::http::cookie_value(request.headers(), crate::http::FLOW_COOKIE)
+        .map(SecretString::from);
     let body = read_body(
         request.into_body(),
         body_limit(name),
@@ -178,6 +180,21 @@ pub async fn run(app: &App, name: &str, request: Request) -> Result<Response, Ap
         "changePassword" => super::passwords::change(app, required(&session)?, &body, device).await,
         "requestRecovery" => super::passwords::recovery(app, ip, &body).await,
         "register" => register(app, ip, &body).await,
+        "getAuthMethods" => Ok(super::google::methods(app)),
+        "startGoogle" | "completeGoogle" => {
+            let sender = super::google::Sender {
+                ip,
+                session: session.as_ref(),
+                device,
+                flow_cookie,
+                request_id,
+            };
+            if name == "startGoogle" {
+                super::google::start(app, &sender, &body).await
+            } else {
+                super::google::complete(app, &sender, &body).await
+            }
+        }
         "lookupInvitation" => super::tenancy::token::lookup(app, &body).await,
         "acceptInvitation" => {
             super::tenancy::token::accept(app, session.as_ref(), &body, device).await
@@ -219,7 +236,16 @@ pub async fn run(app: &App, name: &str, request: Request) -> Result<Response, Ap
 /// class, runs in the registration pool after the 202 (SEC-12).
 async fn register(app: &App, ip: IpAddr, body: &[u8]) -> Result<Response, ApiError> {
     let input: dto::Email = dto::parse(body)?;
-    let email = EmailForms::parse(&input.email)?;
+    submit_registration(app, ip, EmailForms::parse(&input.email)?).await?;
+    Ok(accepted())
+}
+
+/// Also the end of a Google sign-in whose mailbox Google does not vouch for.
+pub(crate) async fn submit_registration(
+    app: &App,
+    ip: IpAddr,
+    email: EmailForms,
+) -> Result<(), ApiError> {
     app.rates.check_mail(ip)?;
     app.auth.ensure_writable().await?;
     let mac = app.keys.limit_mac(email.limit());
@@ -229,8 +255,7 @@ async fn register(app: &App, ip: IpAddr, body: &[u8]) -> Result<Response, ApiErr
     let auth = auth.with_timing(Default::default());
     admit_registration(&app.registration_writes, async move {
         auth.registration(&email, mac).await
-    })?;
-    Ok(accepted())
+    })
 }
 
 /// Overflow and shutdown answer the same 503 whatever the address, without
@@ -337,6 +362,8 @@ async fn authenticated(
             Ok(StatusCode::NO_CONTENT.into_response())
         }
         "listMySecurityEvents" => events(app, session, query).await,
+        "getMySignInMethods" => super::google::my_methods(app, session).await,
+        "disconnectGoogle" => super::google::disconnect(app, session).await,
         _ => super::tenancy::run(app, name, session, path, query, body).await,
     }
 }

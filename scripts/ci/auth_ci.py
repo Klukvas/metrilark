@@ -45,6 +45,7 @@ API_PASSWORD_MIN_TESTS = {
     "exports::source_tests::": 8,
     "exports::download_tests::": 6,
     "exports::janitor_tests::": 5,
+    "google::http_tests::": 28,
 }
 API_TEST_FILTERS = [
     "passwords::",
@@ -68,6 +69,7 @@ API_TEST_FILTERS = [
     "exports::source_tests::",
     "exports::download_tests::",
     "exports::janitor_tests::",
+    "google::http_tests::",
 ]
 # The `fake` provider's signing key in schemathesis mode, shared by the API
 # and fake-provider like the stand's; a fixture value, never a real secret.

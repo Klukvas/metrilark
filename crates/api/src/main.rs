@@ -7,6 +7,7 @@ mod bounce;
 mod dto;
 mod error;
 mod exports;
+mod google;
 mod http;
 mod operations;
 mod passwords;
@@ -146,6 +147,7 @@ fn build(settings: &Settings) -> Result<CheckedComponents, &'static str> {
             starttls: config.smtp.starttls,
             env: settings.env,
             credentials,
+            google: config.google.is_enabled(),
         },
         keys.clone(),
     )
@@ -178,6 +180,7 @@ fn build(settings: &Settings) -> Result<CheckedComponents, &'static str> {
         recovery_writes: Arc::new(passwords::failures::FailureWrites::recovery()),
         registration_writes: Arc::new(passwords::failures::FailureWrites::registration()),
         devices: Arc::new(DeviceLabels::new().map_err(|_| "auth_device_rules")?),
+        google: google::GoogleClient::from_settings(&config.google, &config.origin, settings.env)?,
         origin: config.origin.clone(),
         trusted_proxies: config.trusted_proxies.clone(),
         query_ch: Some(query_ch),
@@ -382,6 +385,9 @@ fn auth_configuration_field(config: &AuthSettings, error: ConfigError) -> &'stat
         "auth.previous_peppers",
         "auth.smtp.starttls",
         "auth.smtp",
+        "auth.google.client_id",
+        "auth.google.client_secret",
+        "auth.google.fake_url",
     ];
     if let ConfigError::Invalid(messages) = error {
         for message in messages {

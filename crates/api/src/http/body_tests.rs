@@ -81,6 +81,7 @@ fn app() -> App {
         recovery_writes: Arc::new(crate::passwords::failures::FailureWrites::recovery()),
         registration_writes: Arc::new(crate::passwords::failures::FailureWrites::registration()),
         devices: Arc::new(DeviceLabels::new().expect("transport fixture")),
+        google: None,
         origin: "https://example.test".into(),
         trusted_proxies: vec![],
         query_ch: None,

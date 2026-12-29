@@ -12,7 +12,7 @@ use metrilark_identity::{
     EmailForms, PasswordVerification, RateLimit, RawToken, SecretString, SessionDigest,
     StoredPassword,
 };
-use metrilark_storage::auth::{NewSession, TokenKind};
+use metrilark_storage::auth::{GoogleLink, NewSession, TokenKind};
 use std::net::IpAddr;
 
 pub(crate) mod failures;
@@ -302,6 +302,11 @@ pub async fn change(
             &password,
             &new,
             app.keys.limit_mac(session.view.user.email.limit()),
+            if input.keep_google {
+                GoogleLink::Keep
+            } else {
+                GoogleLink::Remove
+            },
         )
         .await?;
     let mut response = StatusCode::NO_CONTENT.into_response();
@@ -310,7 +315,7 @@ pub async fn change(
 }
 
 #[cfg(all(test, feature = "test-hooks"))]
-mod tests;
+pub(crate) mod tests;
 
 #[cfg(all(test, feature = "test-hooks"))]
 mod timing_tests;

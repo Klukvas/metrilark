@@ -13,25 +13,61 @@ use std::time::Duration;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Outcome {
     Sent,
-    Transient(Option<i16>),
+    Transient(SmtpFailure),
     Rejected {
-        code: Option<i16>,
+        failure: SmtpFailure,
         suppress: bool,
     },
     /// Permanent failure on our side of the conversation: the letter itself is fine.
-    SenderRejected,
+    SenderRejected(SmtpFailure),
 }
-#[derive(Clone, Copy)]
-enum Stage {
+/// The step of a delivery attempt that failed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SmtpStage {
+    /// Refused before any connection: our own settings.
+    Config,
+    /// TCP connection, greeting or first EHLO.
     Connect,
+    /// STARTTLS and certificate check.
+    Tls,
+    Auth,
     Mail,
     Rcpt,
     Data,
+    /// The bound on the whole attempt ran out.
+    Timeout,
+}
+impl SmtpStage {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Config => "config",
+            Self::Connect => "connect",
+            Self::Tls => "tls",
+            Self::Auth => "auth",
+            Self::Mail => "mail",
+            Self::Rcpt => "rcpt",
+            Self::Data => "data",
+            Self::Timeout => "timeout",
+        }
+    }
+}
+/// All that telemetry may learn about a failed attempt. It never carries the
+/// error or reply text: both can hold addresses and credentials.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SmtpFailure {
+    pub stage: SmtpStage,
+    /// The SMTP reply code, when the server replied.
+    pub code: Option<i16>,
+}
+impl SmtpFailure {
+    const fn without_reply(stage: SmtpStage) -> Self {
+        Self { stage, code: None }
+    }
 }
 pub(super) async fn send(config: &MailConfig, recipient: &str, body: &[u8]) -> Outcome {
     match tokio::time::timeout(Duration::from_secs(10), send_inner(config, recipient, body)).await {
         Ok(result) => result,
-        Err(_) => Outcome::Transient(None),
+        Err(_) => Outcome::Transient(SmtpFailure::without_reply(SmtpStage::Timeout)),
     }
 }
 /// Credentials never cross the network in plain text. Without STARTTLS they
@@ -45,7 +81,7 @@ fn plain_auth_refused(config: &MailConfig) -> bool {
 }
 async fn send_inner(config: &MailConfig, recipient: &str, body: &[u8]) -> Outcome {
     if plain_auth_refused(config) {
-        return Outcome::SenderRejected;
+        return sender_rejected(SmtpStage::Config);
     }
     let hello = ClientId::Domain("metrilark".into());
     let mut connection = match AsyncSmtpConnection::connect_tokio1(
@@ -58,15 +94,15 @@ async fn send_inner(config: &MailConfig, recipient: &str, body: &[u8]) -> Outcom
     .await
     {
         Ok(c) => c,
-        Err(error) => return classify(&error, Stage::Connect),
+        Err(error) => return classify(&error, SmtpStage::Connect),
     };
     if config.starttls {
         let tls = match TlsParameters::new(config.host.clone()) {
             Ok(t) => t,
-            Err(_) => return Outcome::SenderRejected,
+            Err(_) => return sender_rejected(SmtpStage::Tls),
         };
         if let Err(error) = connection.starttls(tls, &hello).await {
-            return classify(&error, Stage::Connect);
+            return classify(&error, SmtpStage::Tls);
         }
     }
     if let Some((username, password)) = &config.credentials {
@@ -78,52 +114,59 @@ async fn send_inner(config: &MailConfig, recipient: &str, body: &[u8]) -> Outcom
             .auth(&[Mechanism::Plain, Mechanism::Login], &credentials)
             .await
         {
-            return classify(&error, Stage::Connect);
+            return classify(&error, SmtpStage::Auth);
         }
     }
     let sender = match config.from.parse::<lettre::message::Mailbox>() {
         Ok(s) => s.email,
-        Err(_) => return Outcome::SenderRejected,
+        Err(_) => return sender_rejected(SmtpStage::Config),
     };
     let recipient = match recipient.parse() {
         Ok(r) => r,
         Err(_) => {
             return Outcome::Rejected {
-                code: None,
+                failure: SmtpFailure::without_reply(SmtpStage::Rcpt),
                 suppress: false,
             };
         }
     };
     if let Err(error) = connection.command(Mail::new(Some(sender), vec![])).await {
-        return classify(&error, Stage::Mail);
+        return classify(&error, SmtpStage::Mail);
     }
     if let Err(error) = connection.command(Rcpt::new(recipient, vec![])).await {
-        return classify(&error, Stage::Rcpt);
+        return classify(&error, SmtpStage::Rcpt);
     }
     if let Err(error) = connection.command(Data).await {
-        return classify(&error, Stage::Data);
+        return classify(&error, SmtpStage::Data);
     }
     match connection.message(body).await {
         Ok(_) => Outcome::Sent,
-        Err(error) => classify(&error, Stage::Data),
+        Err(error) => classify(&error, SmtpStage::Data),
     }
 }
-fn classify(error: &lettre::transport::smtp::Error, stage: Stage) -> Outcome {
-    let code = error.status().map(|code| u16::from(code) as i16);
+fn sender_rejected(stage: SmtpStage) -> Outcome {
+    Outcome::SenderRejected(SmtpFailure::without_reply(stage))
+}
+fn classify(error: &lettre::transport::smtp::Error, stage: SmtpStage) -> Outcome {
+    let failure = SmtpFailure {
+        stage,
+        code: error.status().map(|code| u16::from(code) as i16),
+    };
+    let before_mail = matches!(stage, SmtpStage::Connect | SmtpStage::Tls | SmtpStage::Auth);
     // Before MAIL FROM, a TLS failure or a client-side refusal (no STARTTLS, no
     // compatible AUTH mechanism) is our configuration, not a passing outage.
-    if matches!(stage, Stage::Connect) && (error.is_tls() || error.is_client()) {
-        return Outcome::SenderRejected;
+    if before_mail && (error.is_tls() || error.is_client()) {
+        return Outcome::SenderRejected(failure);
     }
     if !error.is_permanent() {
-        return Outcome::Transient(code);
+        return Outcome::Transient(failure);
     }
-    if matches!(stage, Stage::Connect | Stage::Mail) {
-        return Outcome::SenderRejected;
+    if before_mail || stage == SmtpStage::Mail {
+        return Outcome::SenderRejected(failure);
     }
     // The bounded SMTP response is inspected only in memory and immediately dropped.
     // Never format the error into telemetry or a user-facing error.
-    let suppress = matches!(stage, Stage::Rcpt)
+    let suppress = stage == SmtpStage::Rcpt
         && error.source().is_some_and(|source| {
             let text = source.to_string();
             matches!(
@@ -131,7 +174,7 @@ fn classify(error: &lettre::transport::smtp::Error, stage: Stage) -> Outcome {
                 Some("5.1.1" | "5.1.10" | "5.2.1")
             )
         });
-    Outcome::Rejected { code, suppress }
+    Outcome::Rejected { failure, suppress }
 }
 
 #[cfg(test)]
@@ -261,7 +304,7 @@ mod tests {
             let config = config(host, port, env, Some("stand-user"));
             assert_eq!(
                 send(&config, "reader@example.test", LETTER).await,
-                Outcome::SenderRejected,
+                sender_rejected(SmtpStage::Config),
                 "{env:?} {host}"
             );
         }
@@ -270,15 +313,22 @@ mod tests {
     }
     #[tokio::test]
     async fn explicit_rcpt_and_data_stages_classify_exact_enhanced_codes() {
-        for (rcpt, data, suppress) in [
-            ("550 5.1.1 missing\r\n", "250 accepted\r\n", true),
-            ("550 5.1.10 null MX\r\n", "250 accepted\r\n", true),
-            ("550 5.2.1 disabled\r\n", "250 accepted\r\n", true),
-            ("550 recipient rejected\r\n", "250 accepted\r\n", false),
-            ("550 5.7.1 policy\r\n", "250 accepted\r\n", false),
+        use SmtpStage::{Data, Rcpt};
+        for (rcpt, data, stage, suppress) in [
+            ("550 5.1.1 missing\r\n", "250 accepted\r\n", Rcpt, true),
+            ("550 5.1.10 null MX\r\n", "250 accepted\r\n", Rcpt, true),
+            ("550 5.2.1 disabled\r\n", "250 accepted\r\n", Rcpt, true),
+            (
+                "550 recipient rejected\r\n",
+                "250 accepted\r\n",
+                Rcpt,
+                false,
+            ),
+            ("550 5.7.1 policy\r\n", "250 accepted\r\n", Rcpt, false),
             (
                 "250 recipient accepted\r\n",
                 "550 5.1.1 content rejected\r\n",
+                Data,
                 false,
             ),
         ] {
@@ -300,7 +350,10 @@ mod tests {
                 )
                 .await,
                 Outcome::Rejected {
-                    code: Some(550),
+                    failure: SmtpFailure {
+                        stage,
+                        code: Some(550)
+                    },
                     suppress
                 }
             );
@@ -309,5 +362,98 @@ mod tests {
                 .expect("bounded SMTP fixture")
                 .expect("server");
         }
+    }
+    /// Answers each command with the next reply, the greeting first, then
+    /// closes the connection.
+    async fn scripted(replies: &'static [&'static str]) -> u16 {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("SMTP listener");
+        let port = listener.local_addr().expect("address").port();
+        tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.expect("accept");
+            let mut io = BufReader::new(stream);
+            for (index, reply) in replies.iter().enumerate() {
+                if index > 0 {
+                    let mut line = String::new();
+                    io.read_line(&mut line).await.expect("command");
+                }
+                io.get_mut()
+                    .write_all(reply.as_bytes())
+                    .await
+                    .expect("reply");
+            }
+        });
+        port
+    }
+    const GREETING: &str = "220 fixture ESMTP\r\n";
+    const EHLO: &str = "250-fixture\r\n250 AUTH PLAIN LOGIN\r\n";
+    fn failure(stage: SmtpStage, code: Option<i16>) -> SmtpFailure {
+        SmtpFailure { stage, code }
+    }
+    async fn outcome(replies: &'static [&'static str], starttls: bool) -> Outcome {
+        let port = scripted(replies).await;
+        let user = (!starttls).then_some("stand-user");
+        let mut config = config("127.0.0.1", port, Some(DeployEnv::Test), user);
+        config.starttls = starttls;
+        send(&config, "reader@example.test", LETTER).await
+    }
+    #[tokio::test]
+    async fn each_stage_before_the_letter_is_told_apart() {
+        use SmtpStage::{Auth, Connect, Mail, Tls};
+        assert_eq!(
+            outcome(&["421 busy\r\n"], false).await,
+            Outcome::Transient(failure(Connect, Some(421)))
+        );
+        assert_eq!(
+            outcome(&["554 no service\r\n"], false).await,
+            Outcome::SenderRejected(failure(Connect, Some(554)))
+        );
+        // STARTTLS is not offered, then offered and refused for now.
+        assert_eq!(
+            outcome(&[GREETING, "250 fixture\r\n"], true).await,
+            Outcome::SenderRejected(failure(Tls, None))
+        );
+        assert_eq!(
+            outcome(
+                &[GREETING, "250-fixture\r\n250 STARTTLS\r\n", "454 later\r\n"],
+                true
+            )
+            .await,
+            Outcome::Transient(failure(Tls, Some(454)))
+        );
+        assert_eq!(
+            outcome(&[GREETING, EHLO, "535 5.7.8 refused\r\n"], false).await,
+            Outcome::SenderRejected(failure(Auth, Some(535)))
+        );
+        assert_eq!(
+            outcome(
+                &[GREETING, EHLO, "235 accepted\r\n", "550 5.7.1 sender\r\n"],
+                false
+            )
+            .await,
+            Outcome::SenderRejected(failure(Mail, Some(550)))
+        );
+        assert_eq!(
+            outcome(
+                &[GREETING, EHLO, "235 accepted\r\n", "451 later\r\n"],
+                false
+            )
+            .await,
+            Outcome::Transient(failure(Mail, Some(451)))
+        );
+    }
+    #[tokio::test]
+    async fn a_closed_port_fails_at_connect_without_a_reply_code() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("SMTP listener");
+        let port = listener.local_addr().expect("address").port();
+        drop(listener);
+        let config = config("127.0.0.1", port, None, None);
+        assert_eq!(
+            send(&config, "reader@example.test", LETTER).await,
+            Outcome::Transient(failure(SmtpStage::Connect, None))
+        );
     }
 }

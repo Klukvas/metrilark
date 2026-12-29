@@ -1580,7 +1580,7 @@
                   "type": "prometheus",
                   "uid": "prometheus"
                 },
-                "expr": "increase(email_smtp_failures_total[1h]) > 0 or (email_smtp_failures_total unless (email_smtp_failures_total <= last_over_time(email_smtp_failures_total[1d] offset 1h)))",
+                "expr": "increase(email_smtp_failures_total{kind!=\"transient\"}[1h]) > 0 or (email_smtp_failures_total{kind!=\"transient\"} unless (email_smtp_failures_total <= last_over_time(email_smtp_failures_total[1d] offset 1h)))",
                 "instant": true,
                 "range": false,
                 "refId": "query"

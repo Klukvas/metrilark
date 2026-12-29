@@ -16,6 +16,7 @@ use metrilark_core::deploy::DeployEnv;
 use metrilark_identity::{SecretString, SessionKeys};
 pub(crate) use service_templates::SdkEndOfSupport;
 pub use service_templates::maintenance_window_start;
+pub use smtp::{SmtpFailure, SmtpStage};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::{Mutex, Semaphore};
@@ -40,12 +41,12 @@ impl std::fmt::Debug for MailConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MailAlert {
     /// The recipient's server refused the letter for a reason other than a dead mailbox.
-    SmtpConfiguration,
+    SmtpConfiguration(SmtpFailure),
     /// The hourly cap on synchronous suppression writes was reached.
     SuppressionGuard,
     /// Our SMTP relay refused us: a 5xx before RCPT, a TLS failure or no usable
     /// STARTTLS/AUTH. Connection refused and timeouts stay transient. Sending pauses.
-    SmtpSender,
+    SmtpSender(SmtpFailure),
 }
 
 /// Letter kinds the worker sends. A row of any other kind is never picked up and
@@ -161,7 +162,7 @@ impl PgMail {
         let result = tokio::time::timeout(Duration::from_secs(30), self.poll_inner())
             .await
             .map_err(|_| AuthError::Unavailable)?;
-        if matches!(result, Ok(MailPoll::Alert(MailAlert::SmtpSender))) {
+        if matches!(result, Ok(MailPoll::Alert(MailAlert::SmtpSender(_)))) {
             *self.paused_until.lock().await = Some(Instant::now() + SENDER_PAUSE);
         }
         result

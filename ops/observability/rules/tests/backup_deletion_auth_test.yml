@@ -497,6 +497,15 @@ tests:
             exp_annotations:
               summary: "SMTP refused a letter for a reason other than the address"
               runbook_url: docs/operations/runbooks/email-bounces-suppression.md
+  - name: retried SMTP failures stay quiet
+    interval: 1m
+    input_series:
+      - series: 'email_smtp_failures_total{job="api",instance="api-1",kind="transient"}'
+        values: '_x10 1+1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: smtp_5xx_misrouted
+        exp_alerts: []
   - name: old SMTP failures stay quiet
     interval: 1m
     input_series:

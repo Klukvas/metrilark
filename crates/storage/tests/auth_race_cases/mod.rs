@@ -2,7 +2,7 @@
 //! (registration expiry G5, a new email change). The SMTP fixture parks the worker
 //! after the message body, so the competing action runs while SMTP is in flight.
 use super::*;
-use metrilark_storage::mail::MailAlert;
+use metrilark_storage::mail::{MailAlert, SmtpFailure, SmtpStage};
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::sync::oneshot;
@@ -309,7 +309,10 @@ pub(super) async fn sender_rejection_keeps_the_letter(auth: &PgAuth, db: &PgPool
     let sender = sender(port);
     assert_eq!(
         sender.poll().await.expect("poll"),
-        MailPoll::Alert(MailAlert::SmtpSender)
+        MailPoll::Alert(MailAlert::SmtpSender(SmtpFailure {
+            stage: SmtpStage::Mail,
+            code: Some(550)
+        }))
     );
     tokio::time::timeout(BOUND, server)
         .await

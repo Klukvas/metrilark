@@ -20,7 +20,17 @@
    sum(increase(email_suppression_sync_writes_total[1h]))
    sum(increase(email_suppression_fuse_tripped_total[1h]))
    ```
-2. Коды в логах `api` (Explore, Loki): `{service="api"} |= "auth mail delivery failed"`. Адресов в логах нет.
+2. Коды в логах `api` (Explore, Loki): `{service="api"} |= "auth mail delivery failed"`. Адресов и текста ответа в логах нет: `code` — вид отказа (`auth_mail_transient` — временный), `reason` — этап SMTP, `status` — код ответа сервера, если ответ был.
+
+   | `reason` | Что проверить |
+   | --- | --- |
+   | `connect`, `timeout` | Исходящий порт `smtp_port` закрыт или relay не отвечает |
+   | `tls` | Имя хоста `smtp_host` и сертификат, поддержка STARTTLS |
+   | `auth` | SMTP-логин и SMTP-ключ (`smtp-username`, `smtp-password`) |
+   | `mail` | Адрес или домен отправителя не подтверждён, SMTP не активирован у провайдера |
+   | `rcpt`, `data` | Квота, политика провайдера или содержимое письма |
+   | `config` | Адрес отправителя `mail_from`; учётные данные без STARTTLS запрещены |
+
 3. Для `sender` — relay провайдера: статус в панели провайдера, секреты `smtp-username` и `smtp-password`, домен отправителя (SPF, DKIM, DMARC; O-3).
 4. Для обращения клиента. Команды «только проверить адрес» нет: `email unsuppress` проверяет и сразу снимает. Если адрес не должен сниматься, сначала разберитесь с причиной по логам.
 
@@ -49,7 +59,7 @@ metrilark email unsuppress
 
 ### Письмо в `pending` с пустым `smtp_code`
 
-SMTP-соединение не дало ответа сервера: порт закрыт, таймаут или обрыв. Счётчик `email_smtp_failures_total` такие попытки не считает, после пятой письмо становится `failed`. Проверьте с сервера, что relay отвечает приветствием `220` на `smtp_host:smtp_port`. На single host провайдер сервера блокирует исходящие 587 и 465, поэтому там порт 2525 со STARTTLS.
+SMTP-соединение не дало ответа сервера: порт закрыт, таймаут или обрыв. Такие попытки считаются с `kind="transient"` и пишут `auth_mail_transient`, после пятой письмо становится `failed`. Проверьте с сервера, что relay отвечает приветствием `220` на `smtp_host:smtp_port`. На single host провайдер сервера блокирует исходящие 587 и 465, поэтому там порт 2525 со STARTTLS.
 
 ### `kind="refused"`
 

@@ -279,15 +279,18 @@ impl PgMail {
         if let Some(kind) = failure_kind(outcome) {
             metrics::counter!("email_smtp_failures_total", "kind" => kind).increment(1);
         }
-        if let smtp::Outcome::SenderRejected = outcome {
-            return release(tx, claim).await;
+        if let smtp::Outcome::SenderRejected(failure) = outcome {
+            return release(tx, claim, failure).await;
+        }
+        if let smtp::Outcome::Transient(failure) = outcome {
+            report_transient(failure);
         }
         let (state, code) = match outcome {
-            smtp::Outcome::SenderRejected => unreachable!("released above"),
+            smtp::Outcome::SenderRejected(_) => unreachable!("released above"),
             smtp::Outcome::Sent => ("sent", Some(250i16)),
-            smtp::Outcome::Transient(code) if claim.attempt < 5 => ("pending", code),
-            smtp::Outcome::Transient(code) | smtp::Outcome::Rejected { code, .. } => {
-                ("failed", code)
+            smtp::Outcome::Transient(failure) if claim.attempt < 5 => ("pending", failure.code),
+            smtp::Outcome::Transient(failure) | smtp::Outcome::Rejected { failure, .. } => {
+                ("failed", failure.code)
             }
         };
         let n=sqlx::query!("/*cp:mail_outcome_cas*/ UPDATE public.notification_outbox SET state=$3,smtp_code=$4,sent_at=CASE WHEN $3='sent' THEN now() ELSE sent_at END WHERE id=$1 AND state='sending' AND attempts=$2",claim.id,claim.attempt,state,code).execute(&mut **tx).await.map_err(AuthError::db)?.rows_affected();
@@ -302,15 +305,18 @@ impl PgMail {
         }
         match outcome {
             smtp::Outcome::Sent => Ok(MailPoll::Sent),
-            smtp::Outcome::SenderRejected => Ok(MailPoll::Alert(MailAlert::SmtpSender)),
+            smtp::Outcome::SenderRejected(failure) => {
+                Ok(MailPoll::Alert(MailAlert::SmtpSender(failure)))
+            }
             smtp::Outcome::Transient(_) => Ok(if state == "pending" {
                 MailPoll::Retried
             } else {
                 MailPoll::Failed
             }),
             smtp::Outcome::Rejected {
-                suppress: false, ..
-            } => Ok(MailPoll::Alert(MailAlert::SmtpConfiguration)),
+                failure,
+                suppress: false,
+            } => Ok(MailPoll::Alert(MailAlert::SmtpConfiguration(failure))),
             smtp::Outcome::Rejected { suppress: true, .. } => {
                 if !self.allow_suppression().await {
                     return Ok(MailPoll::Alert(MailAlert::SuppressionGuard));
@@ -447,32 +453,46 @@ fn record_cancel_window_letter_failed(kind: &str) {
     }
 }
 
-/// The closed `kind` of `email_smtp_failures_total`: a permanent refusal that
-/// is not about the address. `sender` is our relay or configuration (connect,
-/// STARTTLS, AUTH, MAIL FROM); `refused` is a 5xx at RCPT or DATA for another
-/// reason (quota, policy, message). Transient outcomes are retried and not counted.
+/// A failure the queue retries raises no alert, so this is its only trace.
+fn report_transient(failure: smtp::SmtpFailure) {
+    tracing::warn!(
+        code = "auth_mail_transient",
+        reason = failure.stage.as_str(),
+        status = failure.code,
+        "auth mail delivery failed"
+    );
+}
+
+/// The closed `kind` of `email_smtp_failures_total`. `sender` is a permanent
+/// failure of our relay or configuration (connect, STARTTLS, AUTH, MAIL FROM);
+/// `refused` is a 5xx at RCPT or DATA for a reason other than the address
+/// (quota, policy, message); `transient` is an attempt the queue retries or,
+/// after the last one, gives up on.
 fn failure_kind(outcome: smtp::Outcome) -> Option<&'static str> {
     match outcome {
-        smtp::Outcome::SenderRejected => Some("sender"),
+        smtp::Outcome::SenderRejected(_) => Some("sender"),
         smtp::Outcome::Rejected {
             suppress: false, ..
         } => Some("refused"),
-        smtp::Outcome::Sent
-        | smtp::Outcome::Transient(_)
-        | smtp::Outcome::Rejected { suppress: true, .. } => None,
+        smtp::Outcome::Transient(_) => Some("transient"),
+        smtp::Outcome::Sent | smtp::Outcome::Rejected { suppress: true, .. } => None,
     }
 }
 /// Our side failed (connect, STARTTLS, AUTH, MAIL FROM or local config), not the
 /// recipient: give the claim back without spending an attempt and void the token
 /// it minted, which was never delivered. The letter waits for a working sender.
-async fn release(tx: &mut Tx<'_>, claim: &Claim) -> Result<MailPoll, AuthError> {
+async fn release(
+    tx: &mut Tx<'_>,
+    claim: &Claim,
+    failure: smtp::SmtpFailure,
+) -> Result<MailPoll, AuthError> {
     let released = sqlx::query!("/*cp:mail_claim_release*/ UPDATE public.notification_outbox SET state='pending',attempts=attempts-1 WHERE id=$1 AND state='sending' AND attempts=$2",claim.id,claim.attempt).execute(&mut **tx).await.map_err(AuthError::db)?.rows_affected();
     sqlx::query!("/*cp:mail_claim_token_void*/ UPDATE public.one_time_token SET consumed_at=now(),new_email=NULL,new_email_canonical=NULL WHERE outbox_id=$1 AND consumed_at IS NULL",claim.id).execute(&mut **tx).await.map_err(AuthError::db)?;
     if released == 0 {
         // Cancelled while SMTP ran (expiry, newer request): nothing to give back.
         return Ok(MailPoll::Cancelled);
     }
-    Ok(MailPoll::Alert(MailAlert::SmtpSender))
+    Ok(MailPoll::Alert(MailAlert::SmtpSender(failure)))
 }
 pub(super) async fn cancel(tx: &mut Tx<'_>, id: Uuid) -> Result<(), AuthError> {
     sqlx::query!("/*cp:mail_cancel*/ UPDATE public.notification_outbox SET state='cancelled' WHERE id=$1 AND state IN ('pending','deferred','sending')",id).execute(&mut **tx).await.map_err(AuthError::db)?;
@@ -578,18 +598,25 @@ mod cancel_window_tests {
 
 #[cfg(test)]
 mod failure_kind_tests {
-    use super::{failure_kind, smtp::Outcome};
+    use super::{
+        failure_kind,
+        smtp::{Outcome, SmtpFailure, SmtpStage},
+    };
 
     #[test]
-    fn only_permanent_refusals_not_about_the_address_have_a_kind() {
-        let rejected = |suppress| Outcome::Rejected {
+    fn every_failure_not_about_the_address_has_a_kind() {
+        let failure = SmtpFailure {
+            stage: SmtpStage::Data,
             code: Some(552),
-            suppress,
         };
-        assert_eq!(failure_kind(Outcome::SenderRejected), Some("sender"));
+        let rejected = |suppress| Outcome::Rejected { failure, suppress };
+        assert_eq!(
+            failure_kind(Outcome::SenderRejected(failure)),
+            Some("sender")
+        );
         assert_eq!(failure_kind(rejected(false)), Some("refused"));
         assert_eq!(failure_kind(rejected(true)), None);
-        assert_eq!(failure_kind(Outcome::Transient(Some(451))), None);
+        assert_eq!(failure_kind(Outcome::Transient(failure)), Some("transient"));
         assert_eq!(failure_kind(Outcome::Sent), None);
     }
 }

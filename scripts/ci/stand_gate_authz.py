@@ -74,7 +74,7 @@ PROBE_BODY = {"gate_authz_probe": True}
 # Syntactically valid TypeIDs (OpenAPI patterns) that no stand row has.
 PLACEHOLDER_SUFFIX = "0" * 26
 PLACEHOLDERS = {
-    "user_id": "usr_", "invitation_id": "inv_", "key_id": "key_", "goal_id": "goal_", "funnel_id": "fnl_",
+    "user_id": "usr_", "invitation_id": "inv_", "key_id": "key_", "token_id": "rtk_", "goal_id": "goal_", "funnel_id": "fnl_",
     "export_id": "exp_", "property_deletion_id": "pdl_", "session_id": "ses_", "checkout_id": "chk_",
 }
 UNKNOWN_ORG = "org_" + PLACEHOLDER_SUFFIX

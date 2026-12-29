@@ -417,6 +417,22 @@ step_sdk_server_ts() {
   )
 }
 
+# The local MCP server over a loopback mock of the report API; `test` builds it first.
+step_sdk_mcp() {
+  [[ -f sdk/mcp/package.json ]] || skip_because "no sdk/mcp/ yet"
+  require_pinned_pnpm sdk/mcp
+  (
+    cd sdk/mcp
+    pnpm install --frozen-lockfile
+    pnpm run lint
+    pnpm run typecheck
+    pnpm run test
+    pnpm run build
+    # minimatch through ESLint is dev-only and moderate, as in sdk/server-ts.
+    pnpm audit --audit-level=high --ignore-unfixable
+  )
+}
+
 # Playwright runs on the host against the package's own mock on localhost:3184/3185;
 # the step owns no metrilark-ci services.
 step_sdk_browser() {

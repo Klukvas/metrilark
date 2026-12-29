@@ -79,6 +79,7 @@ fn target_prefix(target_type: &str) -> Option<&'static str> {
         "user" => "usr",
         "invitation" => "inv",
         "backend_key" => "key",
+        "api_read_token" => "rtk",
         "export" => "exp",
         "property_deletion" => "pdl",
         _ => return None,

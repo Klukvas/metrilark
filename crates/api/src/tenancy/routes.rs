@@ -155,6 +155,24 @@ pub const TENANCY_OPERATIONS: &[Operation] = &[
         "GET",
     ),
     op(
+        "listReadTokens",
+        "/api/v1/orgs/{org_id}/read-tokens",
+        MethodFilter::GET,
+        "GET",
+    ),
+    op(
+        "createReadToken",
+        "/api/v1/orgs/{org_id}/read-tokens",
+        MethodFilter::POST,
+        "POST",
+    ),
+    op(
+        "revokeReadToken",
+        "/api/v1/orgs/{org_id}/read-tokens/{token_id}",
+        MethodFilter::DELETE,
+        "DELETE",
+    ),
+    op(
         "listInvitations",
         "/api/v1/orgs/{org_id}/invitations",
         MethodFilter::GET,

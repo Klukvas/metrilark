@@ -9,11 +9,7 @@
 
 use super::queue::ReportQueueReject;
 use super::{DurationGuard, ReportParams, reject_to_api, report_environment, require_environment};
-use crate::{
-    dto,
-    error::ApiError,
-    http::{App, Session},
-};
+use crate::{bearer::Caller, dto, error::ApiError, http::App};
 use axum::{
     Json,
     http::StatusCode,
@@ -35,7 +31,7 @@ use serde_json::json;
 pub(super) struct RealtimeRequest<'a> {
     pub app: &'a App,
     pub repository: &'a PgProjects,
-    pub session: &'a Session,
+    pub caller: Caller<'a>,
     pub rule: &'a metrilark_control::authz::Rule,
     pub org: uuid::Uuid,
     pub project: uuid::Uuid,
@@ -137,21 +133,21 @@ pub(super) async fn realtime_report(
     params: &ReportParams,
 ) -> Result<Response, ApiError> {
     let environment = require_environment(params.environment.as_deref())?;
-    let (digest, rule, org, project) = (
-        &request.session.digest,
+    let (reader, rule, org, project) = (
+        request.caller.reader(),
         request.rule,
         request.org,
         request.project,
     );
     let ctx = request
         .repository
-        .report_context(digest, rule, org, project)
+        .report_context(reader, rule, org, project)
         .await
         .map_err(ApiError::from)?;
     let _permit = request
         .app
         .report_queue
-        .admit_as(org, request.session.view.user.id, false)
+        .admit_as(org, request.caller.user_id(), false)
         .await
         .map_err(ReportQueueReject::into_api_error)?;
     // Duration SLO on every post-admit exit (incl. CH / env errors).
@@ -161,7 +157,7 @@ pub(super) async fn realtime_report(
     };
     let env_uuid = request
         .repository
-        .environment_uuid(digest, rule, org, project, environment)
+        .environment_uuid(reader, rule, org, project, environment)
         .await
         .map_err(ApiError::from)?;
     let scope = RealtimeScope {
@@ -176,7 +172,7 @@ pub(super) async fn realtime_report(
     let window = realtime_window(watermark, now);
     let gap_rows = request
         .repository
-        .data_gaps_around(digest, rule, org, project, env_uuid, window.from, window.to)
+        .data_gaps_around(reader, rule, org, project, env_uuid, window.from, window.to)
         .await
         .map_err(ApiError::from)?;
     let gaps = merge_gaps(parse_gaps(scope, gap_rows)?);

@@ -141,6 +141,7 @@ def make(stack: Any, support: dict[str, Any]) -> dict[str, Any]:
         path = base + "/projects/" + project
         key_response = owner.request("POST", path + "/keys", 201, "createBackendKey", {"name": key_name, "environment": "production"})
         key = key_response["key"]["id"]
+        token_response = owner.request("POST", base + "/read-tokens", 201, "createReadToken", {"name": f"Gate token {label.upper()} {RUN}"})
         environments = owner.request("GET", path + "/environments", 200, "listEnvironments")
         invite_response = owner.request("POST", base + "/invitations", 201, "createInvitation", {"email": invite_email, "role": "viewer"})
         invitation = invite_response["id"]
@@ -152,10 +153,11 @@ def make(stack: Any, support: dict[str, Any]) -> dict[str, Any]:
         checkout = billing_checkout(stack, uid(org))
         export = export_job(stack, uid(org), uid(project), uid(owner.user_id))
         resources[label] = {"org_id": org, "project_id": project, "environment": "production", "key_id": key,
+                            "token_id": token_response["token"]["id"],
                             "invitation_id": invitation, "user_id": owner.user_id, "property_deletion_id": deletion,
                             "checkout_id": checkout, "export_id": export,
                             **analytics["ids"], "deleted_property_key": property_key,
-                            "markers": [*analytics["markers"], *private_markers(key_response), *private_markers(environments),
+                            "markers": [*analytics["markers"], *private_markers(key_response), *private_markers(token_response), *private_markers(environments),
                                         *private_markers(invite_response), *private_markers(deletion_response),
                                         org, project, key, invitation, deletion, checkout, export, org_name, project_name, key_name,
                                         invite_email, property_key, owner.user_id, owner.email,
@@ -216,6 +218,7 @@ def body(operation: dict[str, Any], fixture: dict[str, Any]) -> Any:
         "updateProject": {"name": f"Gate updated {RUN}", "timezone": "UTC"},
         "updateEnvironment": {"hostname_filter_enabled": False},
         "createBackendKey": {"name": f"Gate extra key {RUN}", "environment": "production"},
+        "createReadToken": {"name": f"Gate extra token {RUN}"},
         "requestPropertyDeletion": {"keys": [f"gate_private_{RUN}"]},
         "createGoal": {"name": f"Gate extra goal {RUN}", "match": {"type": "pageview", "path": "/gate-extra"}},
         "updateGoal": {"name": f"Gate renamed goal {RUN}"},

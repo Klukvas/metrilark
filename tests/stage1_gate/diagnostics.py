@@ -47,7 +47,7 @@ class Redactor:
                         result = re.sub(r"(?<![\w-])" + re.escape(variant) + r"(?![\w-])", "[redacted]", result)
                     else:
                         result = result.replace(variant, "[redacted]")
-        result = re.sub(r"mlk_(?:prod|stg)_(?:sk|pk|dt)_[A-Za-z0-9_-]+", "[redacted]", result)
+        result = re.sub(r"mlk_(?:(?:prod|stg)_(?:sk|pk|dt)|rt)_[A-Za-z0-9_-]+", "[redacted]", result)
         result = re.sub(r"(?i)(?:bearer\s+)[A-Za-z0-9._~+/-]+=*", "Bearer [redacted]", result)
         result = re.sub(r"\b[A-Za-z0-9_-]{32,}(?:\.[A-Za-z0-9_-]+)*\b",
                         lambda match: match[0] if match[0] in self.fixture_markers else "[redacted]", result)

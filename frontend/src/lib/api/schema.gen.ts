@@ -473,7 +473,7 @@ export interface paths {
         put?: never;
         /**
          * Задать новый пароль по ссылке восстановления
-         * @description Отзывает все сессии пользователя и выдаёт новую для этого браузера (ADR-0003 п. 9). Backend keys не трогаются.
+         * @description Отзывает все сессии и токены чтения пользователя и выдаёт новую сессию для этого браузера (ADR-0003 п. 9, ADR-0013). Backend keys не трогаются.
          */
         post: operations["confirmRecovery"];
         delete?: never;
@@ -515,8 +515,8 @@ export interface paths {
         put?: never;
         /**
          * Подтвердить новый email по ссылке
-         * @description Токен (срок 1 ч) из фрагмента URL. Отзывает все прочие сессии, на
-         *     старый адрес уходит уведомление (ADR-0003 п. 9). Если запрос пришёл с
+         * @description Токен (срок 1 ч) из фрагмента URL. Отзывает все прочие сессии и
+         *     токены чтения пользователя (ADR-0013), на старый адрес уходит уведомление (ADR-0003 п. 9). Если запрос пришёл с
          *     сессией этого пользователя (тогда нужен `X-CSRF-Token`), она
          *     ротируется — новый `Set-Cookie` (ADR-0003 п. 4); без сессии токен
          *     гасится, а вход — заново. Email меняется у владельца токена; сессия
@@ -669,7 +669,7 @@ export interface paths {
         put?: never;
         /**
          * Сменить пароль
-         * @description Отзывает прочие сессии и recovery-токены, ротирует текущую сессию, на адрес уходит уведомление (ADR-0003 п. 9).
+         * @description Отзывает прочие сессии, recovery-токены и токены чтения (ADR-0013), ротирует текущую сессию, на адрес уходит уведомление (ADR-0003 п. 9).
          */
         post: operations["changePassword"];
         delete?: never;
@@ -1297,6 +1297,64 @@ export interface paths {
          */
         post: operations["rotatePublicId"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orgs/{org_id}/read-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: components["parameters"]["OrgIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Мои токены чтения в организации
+         * @description Только токены самого пользователя; чужих не видит и owner. Секрет не
+         *     возвращается никогда — только `display_prefix`. Сначала действующие,
+         *     затем отозванные и истёкшие за последние 30 суток, по убыванию
+         *     `created_at`.
+         */
+        get: operations["listReadTokens"];
+        put?: never;
+        /**
+         * Выпустить токен чтения
+         * @description Секрет возвращается один раз в этом ответе. Срок обязателен: без
+         *     `expires_at` — 90 суток от выпуска, наибольший — 365 суток; не позже
+         *     текущего времени сервера — 422 с кодом поля `not_in_future`, дальше
+         *     365 суток — `too_far` (`/expires_at`). Больше 5 действующих токенов
+         *     пользователя в организации — 409 `limit_exceeded`. Смена пароля,
+         *     восстановление доступа и смена email отзывают все токены
+         *     пользователя; выход из организации и удаление аккаунта их удаляют.
+         */
+        post: operations["createReadToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orgs/{org_id}/read-tokens/{token_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: components["parameters"]["OrgIdPath"];
+                token_id: components["parameters"]["ReadTokenIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Отозвать свой токен чтения
+         * @description Защитное действие, без step-up. Действует со следующего запроса. Токен другого участника — 404. Повтор идемпотентен.
+         */
+        delete: operations["revokeReadToken"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2598,8 +2656,10 @@ export interface components {
                  *     `timezone_unsupported`; ссылка на объект, которого нет в
                  *     этом проекте (`primary_goal_id`), — `not_found`;
                  *     серверная цель основной (`primary_goal_id`, находка gate
-                 *     N3-18) — `no_visitor_identity`. Срок backend key не в
-                 *     будущем (`/expires_at`) — `not_in_future`. Период
+                 *     N3-18) — `no_visitor_identity`. Срок backend key или
+                 *     токена чтения не в будущем (`/expires_at`) —
+                 *     `not_in_future`; срок токена чтения дальше 365 суток —
+                 *     `too_far`. Период
                  *     отчёта (`FromQuery`, `path: query.from`) —
                  *     `from_after_to`, `period_too_long`, `period_in_future`.
                  */
@@ -2931,6 +2991,7 @@ export interface components {
         UserId: string;
         InvitationId: string;
         BackendKeyId: string;
+        ReadTokenId: string;
         GoalId: string;
         FunnelId: string;
         ExportId: string;
@@ -3451,6 +3512,37 @@ export interface components {
         BackendKeyCreated: {
             key: components["schemas"]["BackendKey"];
             /** @description Полный ключ — показывается один раз; сервер хранит только SHA-256. Префикс, 32 байта в base62 (43 символа), CRC32 тела в base62 (6 символов); упаковка — ADR-0003 п. 10. */
+            secret: string;
+        };
+        ReadToken: {
+            id: components["schemas"]["ReadTokenId"];
+            name: string;
+            /** @description Начало токена — чтобы отличить его в списке */
+            display_prefix: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            expires_at: string;
+            /**
+             * Format: date-time
+             * @description Обновляется не чаще раза в час, best-effort
+             */
+            last_used_at: string | null;
+            /** Format: date-time */
+            revoked_at: string | null;
+        };
+        ReadTokenList: {
+            items: components["schemas"]["ReadToken"][];
+        };
+        ReadTokenInput: {
+            /** @description Для чего токен, например имя клиента; без управляющих символов */
+            name: string;
+            /** Format: date-time */
+            expires_at?: string | null;
+        };
+        ReadTokenCreated: {
+            token: components["schemas"]["ReadToken"];
+            /** @description Полный токен — показывается один раз; сервер хранит только SHA-256. Упаковка — как у backend key (ADR-0003 п. 10). */
             secret: string;
         };
         ProjectSettings: {
@@ -4687,7 +4779,7 @@ export interface components {
          * @description Закрытый перечень действий аудита организации (ADR-0003 п. 14). Расширяется только вместе с ADR.
          * @enum {string}
          */
-        AuditAction: "member.invited" | "invitation.resent" | "invitation.revoked" | "invitation.accepted" | "member.role_changed" | "member.removed" | "ownership.transferred" | "organization.created" | "organization.renamed" | "project.created" | "project.updated" | "project.settings_updated" | "environment.hostname_filter_changed" | "key.created" | "key.revoked" | "public_id.rotated" | "export.requested" | "export.downloaded" | "project.deletion_requested" | "project.deletion_cancelled" | "project.deletion_fenced" | "project.deleted" | "organization.deletion_requested" | "organization.deletion_cancelled" | "organization.deletion_fenced" | "organization.deleted" | "organization.data_kept" | "organization.auto_deletion_scheduled" | "property.deletion_requested" | "property.purged" | "subscription.state_changed" | "subscription.plan_changed" | "subscription.cancel_scheduled" | "subscription.resumed" | "usage.credit_granted" | "operator.break_glass_deletion" | "operator.deletion_cancelled" | "operator.owner_assigned";
+        AuditAction: "member.invited" | "invitation.resent" | "invitation.revoked" | "invitation.accepted" | "member.role_changed" | "member.removed" | "ownership.transferred" | "organization.created" | "organization.renamed" | "project.created" | "project.updated" | "project.settings_updated" | "environment.hostname_filter_changed" | "key.created" | "key.revoked" | "read_token.created" | "read_token.revoked" | "public_id.rotated" | "export.requested" | "export.downloaded" | "project.deletion_requested" | "project.deletion_cancelled" | "project.deletion_fenced" | "project.deleted" | "organization.deletion_requested" | "organization.deletion_cancelled" | "organization.deletion_fenced" | "organization.deleted" | "organization.data_kept" | "organization.auto_deletion_scheduled" | "property.deletion_requested" | "property.purged" | "subscription.state_changed" | "subscription.plan_changed" | "subscription.cancel_scheduled" | "subscription.resumed" | "usage.credit_granted" | "operator.break_glass_deletion" | "operator.deletion_cancelled" | "operator.owner_assigned";
         /**
          * @description Кто сделал действие. `user_id` и `name` — только у `user`. Имя
          *     подставляется при чтении; у удалённого пользователя `name` = null и
@@ -4714,11 +4806,11 @@ export interface components {
             action: components["schemas"]["AuditAction"];
             target: {
                 /** @enum {string} */
-                type: "organization" | "project" | "environment" | "backend_key" | "user" | "invitation" | "subscription" | "export" | "deletion" | "property_deletion";
+                type: "organization" | "project" | "environment" | "backend_key" | "api_read_token" | "user" | "invitation" | "subscription" | "export" | "deletion" | "property_deletion";
                 id: string;
             };
             details?: components["schemas"]["AuditDetails"];
-        } & (unknown & unknown & unknown & unknown & unknown & unknown & unknown & unknown & unknown & unknown);
+        } & (unknown & unknown & unknown & unknown & unknown & unknown & unknown & unknown & unknown & unknown & unknown);
         /** @description Объединение полей подробностей; какие поля обязательны для действия, задаёт `AuditEvent.allOf`. Только идентификаторы, перечисления, числа и даты. */
         AuditDetails: {
             config_version?: number;
@@ -5382,6 +5474,7 @@ export interface components {
         UserIdPath: components["schemas"]["UserId"];
         InvitationIdPath: components["schemas"]["InvitationId"];
         KeyIdPath: components["schemas"]["BackendKeyId"];
+        ReadTokenIdPath: components["schemas"]["ReadTokenId"];
         GoalIdPath: components["schemas"]["GoalId"];
         FunnelIdPath: components["schemas"]["FunnelId"];
         ExportIdPath: components["schemas"]["ExportId"];
@@ -7168,6 +7261,88 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Environment"];
                 };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listReadTokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: components["parameters"]["OrgIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Токены, включая отозванные и истёкшие за 30 суток */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadTokenList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    createReadToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: components["parameters"]["OrgIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadTokenInput"];
+            };
+        };
+        responses: {
+            /** @description Токен выпущен */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadTokenCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["PayloadTooLarge"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    revokeReadToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: components["parameters"]["OrgIdPath"];
+                token_id: components["parameters"]["ReadTokenIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Токен отозван */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];

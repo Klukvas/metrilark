@@ -53,8 +53,9 @@ pub(crate) use staging_floor::staging_raw_floor;
 
 use crate::{
     authz::{self, Scope},
+    bearer::Caller,
     error::ApiError,
-    http::{App, Session},
+    http::App,
 };
 use axum::{
     Json,
@@ -109,18 +110,18 @@ pub(crate) const NO_CLICKHOUSE_OPERATIONS: [&str; 3] =
 pub async fn run(
     app: &App,
     name: &str,
-    session: &Session,
+    caller: Caller<'_>,
     path: &str,
     query: &str,
 ) -> Result<Response, ApiError> {
     let rule = authz::rule(name)?;
     let scope = Scope::parse(path);
-    let org = authz::admit(&app.tenancy, rule, session, scope).await?.0;
+    let org = authz::admit(&app.tenancy, rule, caller, scope).await?.0;
     if name == "getPortfolioReport" {
         let call = portfolio::PortfolioCall {
             app,
             repository: &app.auth.projects(),
-            session,
+            caller,
             rule,
             org,
         };
@@ -150,7 +151,7 @@ pub async fn run(
         "approvePropertyKey" => {
             let key = property_key.as_deref().expect("parsed");
             let view = repository
-                .approve_property_key(&session.digest, rule, org, project, key)
+                .approve_property_key(&caller.session()?.digest, rule, org, project, key)
                 .await
                 .map_err(ApiError::from)?;
             return Ok(Json(crate::projects::views::settings(&view)).into_response());
@@ -158,7 +159,7 @@ pub async fn run(
         "denyPropertyKey" => {
             let key = property_key.as_deref().expect("parsed");
             let view = repository
-                .deny_property_key(&session.digest, rule, org, project, key)
+                .deny_property_key(&caller.session()?.digest, rule, org, project, key)
                 .await
                 .map_err(ApiError::from)?;
             return Ok(Json(crate::projects::views::settings(&view)).into_response());
@@ -167,7 +168,7 @@ pub async fn run(
     }
 
     let view = repository
-        .get_project(&session.digest, rule, org, project)
+        .get_project(caller.reader(), rule, org, project)
         .await
         .map_err(ApiError::from)?;
 
@@ -176,7 +177,7 @@ pub async fn run(
         let request = realtime::RealtimeRequest {
             app,
             repository: &repository,
-            session,
+            caller,
             rule,
             org,
             project,
@@ -187,7 +188,7 @@ pub async fn run(
         return funnel::funnel_report(
             app,
             &repository,
-            session,
+            caller,
             rule,
             org,
             project,
@@ -201,10 +202,10 @@ pub async fn run(
         return timeseries::timeseries_report(
             app,
             &repository,
-            (&session.digest).into(),
+            caller.reader(),
             rule,
             org,
-            session.view.user.id,
+            caller.user_id(),
             project,
             &view,
             &params,
@@ -216,7 +217,7 @@ pub async fn run(
         let scope = estimate::EstimateScope {
             app,
             repository: &repository,
-            session,
+            session: caller.session()?,
             rule,
             org,
             project,
@@ -228,10 +229,10 @@ pub async fn run(
         return goals::goals_report(
             app,
             &repository,
-            (&session.digest).into(),
+            caller.reader(),
             rule,
             org,
-            session.view.user.id,
+            caller.user_id(),
             project,
             &view,
             &params,
@@ -243,11 +244,11 @@ pub async fn run(
         "listDimensions" => {
             require_environment(params.environment.as_deref())?;
             let hidden = repository
-                .hidden_property_keys(&session.digest, rule, org, project)
+                .hidden_property_keys(caller.reader(), rule, org, project)
                 .await
                 .map_err(ApiError::from)?;
             let registry = repository
-                .registry_dimension_keys(&session.digest, rule, org, project)
+                .registry_dimension_keys(caller.reader(), rule, org, project)
                 .await
                 .map_err(ApiError::from)?;
             let hidden_set: BTreeSet<&str> = hidden.iter().map(String::as_str).collect();
@@ -277,10 +278,10 @@ pub async fn run(
             let (frame, goal) = overview_frame::admit_overview(
                 app,
                 &repository,
-                (&session.digest).into(),
+                caller.reader(),
                 rule,
                 org,
-                session.view.user.id,
+                caller.user_id(),
                 project,
                 &view,
                 dimension,

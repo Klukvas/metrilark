@@ -1,7 +1,7 @@
 //! HTTP face of the role matrix (`metrilark_control::authz`): which organization
 //! a path names, and how a refusal reads on the wire. Session and CSRF are
 //! checked earlier by `http::policy`; membership, state and role here.
-use crate::{dto, error::ApiError, http::Session};
+use crate::{bearer::Caller, dto, error::ApiError};
 use axum::http::StatusCode;
 use metrilark_control::authz::{Denial, Role, Rule, rule_for};
 use metrilark_storage::tenancy::{PgTenancy, TenancyError};
@@ -9,7 +9,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 #[cfg(all(test, feature = "test-hooks"))]
-mod http_tests;
+pub(crate) mod http_tests;
 
 /// Ids an organization route carries in its path.
 #[derive(Debug, Clone, Copy)]
@@ -52,17 +52,22 @@ pub fn rule(name: &str) -> Result<&'static Rule, ApiError> {
 pub async fn admit(
     tenancy: &PgTenancy,
     rule: &Rule,
-    session: &Session,
+    caller: impl Into<Caller<'_>>,
     scope: Scope,
 ) -> Result<(Uuid, Role), ApiError> {
     let organization = scope
         .organization
         .ok_or(ApiError::from(Denial::NotMember))?;
-    let caller = session.view.user.id;
-    let acting_on_self = scope.user == Some(caller);
-    let role = tenancy
-        .admit(rule, organization, caller, acting_on_self)
-        .await?;
+    let role = match caller.into() {
+        Caller::Session(session) => {
+            let user = session.view.user.id;
+            let acting_on_self = scope.user == Some(user);
+            tenancy
+                .admit(rule, organization, user, acting_on_self)
+                .await?
+        }
+        Caller::Token(token) => tenancy.admit_read_token(rule, organization, token).await?,
+    };
     Ok((organization, role))
 }
 
@@ -102,6 +107,7 @@ impl From<TenancyError> for ApiError {
                 scope: Some(scope.as_str()),
                 ..Self::new(StatusCode::TOO_MANY_REQUESTS, "rate_limited")
             },
+            TenancyError::Validation(error) => Self::field_owned(error.path, error.code),
             TenancyError::InvalidTarget => Self::field("/user_id", "not_allowed"),
             TenancyError::AlreadyExists => Self::new(StatusCode::CONFLICT, "already_exists"),
             TenancyError::InvalidState => Self::new(StatusCode::CONFLICT, "invalid_state"),

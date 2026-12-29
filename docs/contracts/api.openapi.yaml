@@ -34,6 +34,13 @@ info:
     отмене подписки, решение координатора 2026-12-10 (4-12)).
     Организация выводится сервером только из `org_id` пути и членства
     пользователя сессии.
+    **Токен чтения** (ADR-0013): операции, у которых в `security` есть
+    `readToken`, принимают вместо cookie `Authorization: Bearer mlk_rt_…`.
+    Токен действует с ролью viewer и только в своей организации; в другой —
+    403 `not_member`. Неизвестный, истёкший или отозванный — 401
+    `unauthorized`; cookie сессии и bearer вместе — тоже 401. На остальных
+    операциях bearer не учитывается: запрос без сессии — 401. Лимиты
+    отчётов — общие с пользователем токена.
     Порядок проверок (консилиум 0-14): сессия → CSRF → членство →
     состояние организации → роль → объект → состояние проекта → step-up.
     - Нет сессии — 401 `unauthorized`.
@@ -116,6 +123,8 @@ tags:
     description: Проекты, среды, публичные идентификаторы
   - name: keys
     description: Backend keys (ingest:write)
+  - name: read-tokens
+    description: Токены чтения отчётов — личные токены участника для API-клиента (ADR-0013).
   - name: settings
     description: Настройки приватности и реестр ключей свойств
   - name: goals
@@ -815,7 +824,7 @@ paths:
       tags: [auth]
       operationId: confirmRecovery
       summary: Задать новый пароль по ссылке восстановления
-      description: Отзывает все сессии пользователя и выдаёт новую для этого браузера (ADR-0003 п. 9). Backend keys не трогаются.
+      description: Отзывает все сессии и токены чтения пользователя и выдаёт новую сессию для этого браузера (ADR-0003 п. 9, ADR-0013). Backend keys не трогаются.
       x-required-role: anonymous
       security: []
       requestBody:
@@ -879,8 +888,8 @@ paths:
       operationId: confirmEmailChange
       summary: Подтвердить новый email по ссылке
       description: |
-        Токен (срок 1 ч) из фрагмента URL. Отзывает все прочие сессии, на
-        старый адрес уходит уведомление (ADR-0003 п. 9). Если запрос пришёл с
+        Токен (срок 1 ч) из фрагмента URL. Отзывает все прочие сессии и
+        токены чтения пользователя (ADR-0013), на старый адрес уходит уведомление (ADR-0003 п. 9). Если запрос пришёл с
         сессией этого пользователя (тогда нужен `X-CSRF-Token`), она
         ротируется — новый `Set-Cookie` (ADR-0003 п. 4); без сессии токен
         гасится, а вход — заново. Email меняется у владельца токена; сессия
@@ -1105,7 +1114,7 @@ paths:
       tags: [me]
       operationId: changePassword
       summary: Сменить пароль
-      description: Отзывает прочие сессии и recovery-токены, ротирует текущую сессию, на адрес уходит уведомление (ADR-0003 п. 9).
+      description: Отзывает прочие сессии, recovery-токены и токены чтения (ADR-0013), ротирует текущую сессию, на адрес уходит уведомление (ADR-0003 п. 9).
       x-required-role: authenticated
       x-step-up: true
       security: [{ session: [], csrf: [] }]
@@ -1708,7 +1717,7 @@ paths:
       operationId: listProjects
       summary: Проекты организации
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       responses:
         '200':
           description: Проекты, включая `deleting.*` — с `lifecycle_state` и кратким `deletion`, чтобы UI показал ход удаления и кнопку отмены
@@ -2003,6 +2012,81 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Environment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  # ───────────────────────── токены чтения ─────────────────────────
+  /v1/orgs/{org_id}/read-tokens:
+    parameters:
+      - $ref: '#/components/parameters/OrgIdPath'
+    get:
+      tags: [read-tokens]
+      operationId: listReadTokens
+      summary: Мои токены чтения в организации
+      description: |
+        Только токены самого пользователя; чужих не видит и owner. Секрет не
+        возвращается никогда — только `display_prefix`. Сначала действующие,
+        затем отозванные и истёкшие за последние 30 суток, по убыванию
+        `created_at`.
+      x-required-role: viewer
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Токены, включая отозванные и истёкшие за 30 суток
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadTokenList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    post:
+      tags: [read-tokens]
+      operationId: createReadToken
+      summary: Выпустить токен чтения
+      description: |
+        Секрет возвращается один раз в этом ответе. Срок обязателен: без
+        `expires_at` — 90 суток от выпуска, наибольший — 365 суток; не позже
+        текущего времени сервера — 422 с кодом поля `not_in_future`, дальше
+        365 суток — `too_far` (`/expires_at`). Больше 5 действующих токенов
+        пользователя в организации — 409 `limit_exceeded`. Смена пароля,
+        восстановление доступа и смена email отзывают все токены
+        пользователя; выход из организации и удаление аккаунта их удаляют.
+      x-required-role: viewer
+      x-step-up: true
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReadTokenInput' }
+      responses:
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '201':
+          description: Токен выпущен
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadTokenCreated' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /v1/orgs/{org_id}/read-tokens/{token_id}:
+    parameters:
+      - $ref: '#/components/parameters/OrgIdPath'
+      - $ref: '#/components/parameters/ReadTokenIdPath'
+    delete:
+      tags: [read-tokens]
+      operationId: revokeReadToken
+      summary: Отозвать свой токен чтения
+      description: 'Защитное действие, без step-up. Действует со следующего запроса. Токен другого участника — 404. Повтор идемпотентен.'
+      x-required-role: viewer
+      security: [{ session: [], csrf: [] }]
+      responses:
+        '204': { description: Токен отозван }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -2322,7 +2406,7 @@ paths:
       summary: Каталог измерений для разбивок и фильтров
       description: Встроенные измерения и ключи свойств из реестра; для каждого — уровень (событие или визит) и можно ли фильтровать.
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       parameters:
         - $ref: '#/components/parameters/EnvironmentQuery'
       responses:
@@ -2347,7 +2431,7 @@ paths:
       operationId: listGoals
       summary: Цели проекта
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       responses:
         '200':
           description: Цели
@@ -2441,7 +2525,7 @@ paths:
       operationId: listFunnels
       summary: Воронки проекта
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       responses:
         '200':
           description: Воронки
@@ -2587,7 +2671,7 @@ paths:
         и `goal_events` — только с `goal_id`. Общие правила отчётов — в
         описании ответа `ReportError` и схемы `ReportEnvelope`.
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       parameters:
         - $ref: '#/components/parameters/EnvironmentQuery'
         - $ref: '#/components/parameters/FromQuery'
@@ -2636,7 +2720,7 @@ paths:
         (`unit: visitors`, `basis: hourly_unique`); за день, неделю и месяц
         — сумма visitor-дней (`unit: visitor_days`, `basis: daily_unique_sum`).
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       parameters:
         - $ref: '#/components/parameters/EnvironmentQuery'
         - $ref: '#/components/parameters/FromQuery'
@@ -2689,7 +2773,7 @@ paths:
         `limit` до 1000. Ключ, исключённый по кардинальности или удалённый,
         — 422 `filter_not_allowed`.
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       parameters:
         - $ref: '#/components/parameters/EnvironmentQuery'
         - $ref: '#/components/parameters/FromQuery'
@@ -2736,7 +2820,7 @@ paths:
       summary: Все цели проекта за период
       description: Серверные цели — только `goal_events` с подписью «подтверждено сервером»; `conversion_rate` у них null с `reason no_visitor_identity`.
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       parameters:
         - $ref: '#/components/parameters/EnvironmentQuery'
         - $ref: '#/components/parameters/FromQuery'
@@ -2773,7 +2857,7 @@ paths:
         воронки и ещё раз на каждом запросе: метка может появиться позже
         (privacy.md, «Отчёты и выдача»). Окно берётся из воронки.
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       parameters:
         - $ref: '#/components/parameters/EnvironmentQuery'
         - $ref: '#/components/parameters/FromQuery'
@@ -2811,7 +2895,7 @@ paths:
         «Realtime» (находка gate N3-19). После restore до шага 16 ADR-0008
         п. 14 — 503 `reports_restoring`.
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       parameters:
         - $ref: '#/components/parameters/EnvironmentQuery'
       responses:
@@ -2940,7 +3024,7 @@ paths:
         прошлый период хотя бы одного проекта null, у итогов `previous` и
         `change` null, как при `incomplete_baseline`.
       x-required-role: viewer
-      security: [{ session: [] }]
+      security: [{ session: [] }, { readToken: [] }]
       parameters:
         - $ref: '#/components/parameters/EnvironmentQuery'
         - $ref: '#/components/parameters/FromQuery'
@@ -3764,6 +3848,13 @@ components:
       type: http
       scheme: bearer
       description: Scoped backend key (проект, среда, операции). Только с сервера клиента.
+    readToken:
+      type: http
+      scheme: bearer
+      description: |
+        Токен чтения `mlk_rt_…` одного пользователя в одной организации
+        (ADR-0013). Только операции, где схема указана; роль — viewer. В
+        ingestion не действует.
     session:
       type: apiKey
       in: cookie
@@ -3852,6 +3943,11 @@ components:
       in: path
       required: true
       schema: { $ref: '#/components/schemas/BackendKeyId' }
+    ReadTokenIdPath:
+      name: token_id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/ReadTokenId' }
     GoalIdPath:
       name: goal_id
       in: path
@@ -4620,8 +4716,10 @@ components:
                   `timezone_unsupported`; ссылка на объект, которого нет в
                   этом проекте (`primary_goal_id`), — `not_found`;
                   серверная цель основной (`primary_goal_id`, находка gate
-                  N3-18) — `no_visitor_identity`. Срок backend key не в
-                  будущем (`/expires_at`) — `not_in_future`. Период
+                  N3-18) — `no_visitor_identity`. Срок backend key или
+                  токена чтения не в будущем (`/expires_at`) —
+                  `not_in_future`; срок токена чтения дальше 365 суток —
+                  `too_far`. Период
                   отчёта (`FromQuery`, `path: query.from`) —
                   `from_after_to`, `period_too_long`, `period_in_future`.
         required_role: { $ref: '#/components/schemas/Role' }
@@ -5044,6 +5142,9 @@ components:
     BackendKeyId:
       type: string
       pattern: '^key_[0-7][0-9a-hjkmnp-tv-z]{25}$'
+    ReadTokenId:
+      type: string
+      pattern: '^rtk_[0-7][0-9a-hjkmnp-tv-z]{25}$'
     GoalId:
       type: string
       pattern: '^goal_[0-7][0-9a-hjkmnp-tv-z]{25}$'
@@ -5786,6 +5887,44 @@ components:
           type: string
           description: Полный ключ — показывается один раз; сервер хранит только SHA-256. Префикс, 32 байта в base62 (43 символа), CRC32 тела в base62 (6 символов); упаковка — ADR-0003 п. 10.
           pattern: '^mlk_(prod|stg)_sk_[0-9A-Za-z]{49}$'
+    ReadToken:
+      type: object
+      additionalProperties: false
+      required: [id, name, display_prefix, created_at, expires_at, last_used_at, revoked_at]
+      properties:
+        id: { $ref: '#/components/schemas/ReadTokenId' }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        display_prefix: { type: string, pattern: '^mlk_rt_[0-9A-Za-z]{4}$', description: Начало токена — чтобы отличить его в списке }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        last_used_at: { type: [string, 'null'], format: date-time, description: 'Обновляется не чаще раза в час, best-effort' }
+        revoked_at: { type: [string, 'null'], format: date-time }
+    ReadTokenList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ReadToken' }
+    ReadTokenInput:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60, description: 'Для чего токен, например имя клиента; без управляющих символов' }
+        expires_at: { type: [string, 'null'], format: date-time }
+    ReadTokenCreated:
+      type: object
+      additionalProperties: false
+      required: [token, secret]
+      properties:
+        token: { $ref: '#/components/schemas/ReadToken' }
+        secret:
+          type: string
+          description: Полный токен — показывается один раз; сервер хранит только SHA-256. Упаковка — как у backend key (ADR-0003 п. 10).
+          pattern: '^mlk_rt_[0-9A-Za-z]{49}$'
 
     # ───────────── настройки этапа 2 и свойства ─────────────
     ProjectSettings:
@@ -7292,6 +7431,8 @@ components:
         - environment.hostname_filter_changed
         - key.created
         - key.revoked
+        - read_token.created
+        - read_token.revoked
         - public_id.rotated
         - export.requested
         - export.downloaded
@@ -7350,7 +7491,7 @@ components:
           properties:
             type:
               type: string
-              enum: [organization, project, environment, backend_key, user, invitation, subscription, export, deletion, property_deletion]
+              enum: [organization, project, environment, backend_key, api_read_token, user, invitation, subscription, export, deletion, property_deletion]
             id: { type: string, maxLength: 64 }
         details: { $ref: '#/components/schemas/AuditDetails' }
       allOf:
@@ -7382,6 +7523,8 @@ components:
                     else: { not: { required: [property_policy] } }
         - if: { properties: { action: { const: key.created } }, required: [action] }
           then: { required: [details], properties: { details: { required: [environment, scopes, display_suffix], propertyNames: { enum: [environment, scopes, display_suffix, expires_at] } } } }
+        - if: { properties: { action: { const: read_token.created } }, required: [action] }
+          then: { required: [details], properties: { details: { required: [expires_at], maxProperties: 1, properties: { expires_at: { type: string } } } } }
         - if: { properties: { action: { const: subscription.state_changed } }, required: [action] }
           then: { required: [details], properties: { details: { required: [from, to, source], maxProperties: 3 } } }
         - if: { properties: { action: { const: subscription.plan_changed } }, required: [action] }
@@ -7394,7 +7537,7 @@ components:
             properties:
               action:
                 not:
-                  enum: [member.role_changed, member.removed, project.updated, project.settings_updated, key.created, subscription.state_changed, subscription.plan_changed, usage.credit_granted, property.deletion_requested, property.purged]
+                  enum: [member.role_changed, member.removed, project.updated, project.settings_updated, key.created, read_token.created, subscription.state_changed, subscription.plan_changed, usage.credit_granted, property.deletion_requested, property.purged]
             required: [action]
           then: { not: { required: [details] } }
     AuditDetails:

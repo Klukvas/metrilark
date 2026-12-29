@@ -331,7 +331,7 @@ const ORGANIZATION_PREFIX: &str = "/api/v1/orgs/{org_id}";
 
 /// `template` with `organization` and well-formed values for every other
 /// path parameter: admission answers before any of them is looked up.
-fn concrete_path(template: &str, organization: &str) -> String {
+pub(crate) fn concrete_path(template: &str, organization: &str) -> String {
     let id = |prefix: &str| dto::typeid(prefix, Uuid::new_v4());
     let values = [
         ("{org_id}", organization.to_owned()),
@@ -341,6 +341,7 @@ fn concrete_path(template: &str, organization: &str) -> String {
         ("{funnel_id}", id("fnl")),
         ("{goal_id}", id("goal")),
         ("{key_id}", id("key")),
+        ("{token_id}", id("rtk")),
         ("{property_deletion_id}", id("pdl")),
         ("{checkout_id}", id("chk")),
         ("{export_id}", id("exp")),

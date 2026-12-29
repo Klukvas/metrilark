@@ -81,7 +81,7 @@ async fn load_gaps(
     let rows = call
         .repository
         .portfolio_gaps(
-            &call.session.digest,
+            call.caller.reader(),
             call.rule,
             call.org,
             &environments,

@@ -22,7 +22,7 @@ AUDIT_SCHEMA = "AuditEventPage"
 ACTOR_KINDS = ("user", "system", "operator", "provider")
 USER_FIELDS = {"kind", "user_id", "name", "user_deleted"}
 TARGET_PREFIXES = {"organization": "org", "project": "prj", "user": "usr", "invitation": "inv",
-                   "backend_key": "key", "export": "exp", "property_deletion": "pdl"}
+                   "backend_key": "key", "api_read_token": "rtk", "export": "exp", "property_deletion": "pdl"}
 TYPEID = re.compile(r"(?P<prefix>[a-z]+)_[0-7][0-9a-hjkmnp-tv-z]{25}", re.ASCII)
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.ASCII)
 ACTION_TARGETS = {
@@ -32,6 +32,7 @@ ACTION_TARGETS = {
     "organization.renamed": "organization", "organization.data_kept": "organization",
     "project.created": "project", "project.updated": "project", "project.settings_updated": "project",
     "key.created": "backend_key", "key.revoked": "backend_key",
+    "read_token.created": "api_read_token", "read_token.revoked": "api_read_token",
     "environment.hostname_filter_changed": "environment", "public_id.rotated": "environment",
     "property.deletion_requested": "property_deletion",
 }

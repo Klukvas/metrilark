@@ -328,7 +328,7 @@
       "path_ids": [],
       "implemented": true,
       "route_evidence": "crates/api/src/http.rs#operation%3DconfirmRecovery@sha256=00242dc5e832b4af",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmRecovery@sha256=32a5813673639328",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmRecovery@sha256=0287d64e2e5ccd40",
       "responses": [
         413,
         200,
@@ -339,7 +339,7 @@
         503
       ],
       "request_body": {
-        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmRecovery@sha256=32a5813673639328",
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmRecovery@sha256=0287d64e2e5ccd40",
         "required": true,
         "media_types": [
           "application/json"
@@ -410,7 +410,7 @@
       "path_ids": [],
       "implemented": true,
       "route_evidence": "crates/api/src/http.rs#operation%3DconfirmEmailChange@sha256=92ea927869e848f7",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmEmailChange@sha256=7b60d4937abc5296",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmEmailChange@sha256=3b2be53e6f5edfc0",
       "responses": [
         413,
         204,
@@ -422,7 +422,7 @@
         503
       ],
       "request_body": {
-        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmEmailChange@sha256=7b60d4937abc5296",
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DconfirmEmailChange@sha256=3b2be53e6f5edfc0",
         "required": true,
         "media_types": [
           "application/json"
@@ -643,7 +643,7 @@
       "path_ids": [],
       "implemented": true,
       "route_evidence": "crates/api/src/http.rs#operation%3DchangePassword@sha256=65fb0364a1b3815b",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePassword@sha256=2ed027f94481230f",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePassword@sha256=59c878dc20aff06b",
       "responses": [
         413,
         204,
@@ -655,7 +655,7 @@
         503
       ],
       "request_body": {
-        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePassword@sha256=2ed027f94481230f",
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePassword@sha256=59c878dc20aff06b",
         "required": true,
         "media_types": [
           "application/json"
@@ -1410,7 +1410,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistProjects@sha256=77fe48f54efa90f9",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistProjects@sha256=53613f73dadbab7d",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistProjects@sha256=a72193dcca9fe131",
       "responses": [
         200,
         401,
@@ -1805,6 +1805,115 @@
       "scope": "env",
       "owner_ticket": "1-06",
       "owner_evidence": "docs/backlog/README.md#row%3DcreateBackendKey%2CcreateProject%2CgetEnvironment%2CgetProject%2CgetProjectSettings%2ClistBackendKeys%2ClistEnvironments%2ClistProjects%2Cnull%2CrevokeBackendKey%2CrotatePublicId%2CupdateEnvironment%2CupdateProject%2CupdateProjectSettings@sha256=e216949c400b29f1",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "foreign_child"
+      ]
+    },
+    {
+      "operationId": "listReadTokens",
+      "method": "GET",
+      "path": "/v1/orgs/{org_id}/read-tokens",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistReadTokens@sha256=aa906b42a0115ab7",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistReadTokens@sha256=99fec018fc358cb6",
+      "responses": [
+        200,
+        401,
+        403,
+        409
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "org",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateReadToken%2ClistReadTokens%2CrevokeReadToken@sha256=defd0f98632cae89",
+      "scenarios": [
+        "safe_reads",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze"
+      ]
+    },
+    {
+      "operationId": "createReadToken",
+      "method": "POST",
+      "path": "/v1/orgs/{org_id}/read-tokens",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DcreateReadToken@sha256=f18661842965a4f6",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateReadToken@sha256=eae3af5d00cd10f5",
+      "responses": [
+        413,
+        201,
+        400,
+        401,
+        403,
+        409,
+        422
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcreateReadToken@sha256=eae3af5d00cd10f5",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/ReadTokenInput"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateReadToken%2ClistReadTokens%2CrevokeReadToken@sha256=defd0f98632cae89",
+      "scenarios": [
+        "csrf",
+        "foreign_org",
+        "nonexistent_org",
+        "deleted_org",
+        "freeze",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "revokeReadToken",
+      "method": "DELETE",
+      "path": "/v1/orgs/{org_id}/read-tokens/{token_id}",
+      "required_role": "viewer",
+      "path_ids": [
+        "org_id",
+        "token_id"
+      ],
+      "implemented": true,
+      "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DrevokeReadToken@sha256=a28a1f13f241c48e",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DrevokeReadToken@sha256=63aaa74577e57aa8",
+      "responses": [
+        204,
+        401,
+        403,
+        404,
+        409
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "org",
+      "owner_ticket": "1-06",
+      "owner_evidence": "docs/backlog/README.md#row%3DcreateReadToken%2ClistReadTokens%2CrevokeReadToken@sha256=defd0f98632cae89",
       "scenarios": [
         "csrf",
         "foreign_org",
@@ -2215,7 +2324,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/reports/routes.rs#operation%3DlistDimensions@sha256=819a382bbc990993",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistDimensions@sha256=d8c24209154895e8",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistDimensions@sha256=ea3051a644f1583d",
       "responses": [
         200,
         401,
@@ -2249,7 +2358,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistGoals@sha256=80996576c7c36a1e",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistGoals@sha256=953e72764604f9a2",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistGoals@sha256=061ccd99509e3862",
       "responses": [
         200,
         401,
@@ -2419,7 +2528,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/tenancy/routes.rs#operation%3DlistFunnels@sha256=873e3b2a4414acc7",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistFunnels@sha256=9886d66b470ecb53",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistFunnels@sha256=1fa341d2a8294ecd",
       "responses": [
         200,
         401,
@@ -2658,7 +2767,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetOverviewReport@sha256=147a558a7fd20d03",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetOverviewReport@sha256=5b5a82062fbc38e9",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetOverviewReport@sha256=2d9e0418b15ee935",
       "responses": [
         200,
         401,
@@ -2695,7 +2804,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetTimeseriesReport@sha256=f0ebbe438d455cbc",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetTimeseriesReport@sha256=fa4a92f60e89e40c",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetTimeseriesReport@sha256=0904cf7bb3e0098a",
       "responses": [
         200,
         401,
@@ -2733,7 +2842,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetBreakdownReport@sha256=ace42adfb3e48aae",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetBreakdownReport@sha256=004aa15fb3a6e57e",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetBreakdownReport@sha256=366acd7dd08b62a3",
       "responses": [
         200,
         401,
@@ -2770,7 +2879,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetGoalsReport@sha256=faea21d53a580259",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetGoalsReport@sha256=1d8d716274f48a08",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetGoalsReport@sha256=3770f0b7c169f28b",
       "responses": [
         200,
         401,
@@ -2808,7 +2917,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetFunnelReport@sha256=fda0d2a6c311f5d2",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetFunnelReport@sha256=a2cd2a7951eb9b43",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetFunnelReport@sha256=7c89420e2b8d1955",
       "responses": [
         200,
         401,
@@ -2845,7 +2954,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetRealtimeReport@sha256=ac2e531f0660a213",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetRealtimeReport@sha256=c032871eb2367915",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetRealtimeReport@sha256=c59ee8c743a08327",
       "responses": [
         200,
         401,
@@ -2918,7 +3027,7 @@
       ],
       "implemented": true,
       "route_evidence": "crates/api/src/reports/routes.rs#operation%3DgetPortfolioReport@sha256=bda9252736d8d75a",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetPortfolioReport@sha256=0bbdfbcfff633f0e",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetPortfolioReport@sha256=f495c1bf87a67651",
       "responses": [
         200,
         401,
@@ -3541,8 +3650,8 @@
     },
     {
       "schema": "AuditEvent",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#schema%3DAuditEvent@sha256=21ff66fff1adc900",
-      "sha256": "2e46aab463b77eb6bc50c2c8e78b403dd1659f22547948bfad170775d8d2c023",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#schema%3DAuditEvent@sha256=8736edfd93961778",
+      "sha256": "9c137265cada2f833a674960ab4b133ffa9d31d6b4f0255000f3a7e407da4937",
       "scenarios": [
         "audit.settings-update",
         "audit.roles-isolation"

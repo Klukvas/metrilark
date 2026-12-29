@@ -28,7 +28,7 @@ checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409, 
 # by contract the same answer as for a missing one. Organization limits (429,
 # 409) and the name rules (bidi, zero width, "://": 422) are not schema rules.
 [[operations]]
-include-operation-id-regex = "^(listOrganizations|createOrganization|getOrganization|updateOrganization|transferOwnership|listMembers|updateMemberRole|removeMember|listAuditEvents|listInvitations|createInvitation|revokeInvitation|resendInvitation|requestOrganizationDeletion|getOrganizationDeletion|cancelOrganizationDeletion|keepOrganizationData)$"
+include-operation-id-regex = "^(listOrganizations|createOrganization|getOrganization|updateOrganization|transferOwnership|listMembers|updateMemberRole|removeMember|listAuditEvents|listInvitations|createInvitation|revokeInvitation|resendInvitation|requestOrganizationDeletion|getOrganizationDeletion|cancelOrganizationDeletion|keepOrganizationData|listReadTokens|createReadToken|revokeReadToken)$"
 checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409, 422, 429]
 
 # deleteMe is in the contract but never fuzzed: it would delete the fuzzer's

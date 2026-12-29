@@ -1,0 +1,101 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_read_tokens_list*/ SELECT id,name,display_prefix,created_at,expires_at,last_used_at,revoked_at FROM public.api_read_token WHERE organization_id=$1 AND user_id=$2 AND ((revoked_at IS NULL AND expires_at>=now()-interval '30 days') OR revoked_at>=now()-interval '30 days') ORDER BY (revoked_at IS NULL AND expires_at>now()) DESC,created_at DESC,id DESC LIMIT 100",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "api_read_token",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "api_read_token",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "display_prefix",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "api_read_token",
+            "name": "display_prefix"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "api_read_token",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "api_read_token",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "last_used_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "api_read_token",
+            "name": "last_used_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "revoked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "api_read_token",
+            "name": "revoked_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "903f53b56f87e272b038c9307c07d4bf54c392a26bb25f75e0d00ad5481adf1e"
+}

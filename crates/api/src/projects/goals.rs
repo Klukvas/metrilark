@@ -26,10 +26,6 @@ pub(super) async fn run(
     } = request;
     let digest = &session.digest;
     match name {
-        "listGoals" => {
-            let items = repository.list_goals(digest, rule, *org, *project).await?;
-            Ok(Json(json!({"items": items.iter().map(view).collect::<Vec<_>>()})).into_response())
-        }
         "createGoal" => {
             let input = parse_goal_input(body)?;
             let created = repository
@@ -67,7 +63,7 @@ pub(super) async fn run(
     }
 }
 
-fn view(goal: &GoalView) -> Value {
+pub(super) fn view(goal: &GoalView) -> Value {
     json!({
         "id": dto::typeid("goal", goal.id),
         "name": goal.name,

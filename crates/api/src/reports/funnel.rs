@@ -8,8 +8,9 @@ use super::{
     DurationGuard, ReportParams, base_envelope, refuse_disallowed_filters, reject_to_api,
     report_days, report_environment, require_environment, to_query_facts,
 };
+use crate::bearer::Caller;
 use crate::error::ApiError;
-use crate::http::{App, Session};
+use crate::http::App;
 use axum::{
     Json,
     http::StatusCode,
@@ -36,7 +37,7 @@ use std::sync::Arc;
 pub(super) async fn funnel_report(
     app: &App,
     repository: &metrilark_storage::projects::PgProjects,
-    session: &Session,
+    caller: Caller<'_>,
     rule: &metrilark_control::authz::Rule,
     org: uuid::Uuid,
     project: uuid::Uuid,
@@ -55,7 +56,7 @@ pub(super) async fn funnel_report(
     let environment = require_environment(params.environment.as_deref())?;
 
     let ctx = repository
-        .report_context(&session.digest, rule, org, project)
+        .report_context(caller.reader(), rule, org, project)
         .await
         .map_err(ApiError::from)?;
 
@@ -75,7 +76,7 @@ pub(super) async fn funnel_report(
         .and_then(|s| crate::dto::parse_id("fnl", s))
         .ok_or_else(|| ApiError::new(StatusCode::NOT_FOUND, "not_found"))?;
     let funnel = repository
-        .get_funnel(&session.digest, rule, org, project, funnel_id)
+        .get_funnel(caller.reader(), rule, org, project, funnel_id)
         .await
         .map_err(ApiError::from)?;
     let steps: Arc<[StepMatch]> = parse_funnel_steps(&funnel.steps)
@@ -98,14 +99,14 @@ pub(super) async fn funnel_report(
         .map_err(reject_to_api)?;
 
     let hidden = repository
-        .hidden_property_keys(&session.digest, rule, org, project)
+        .hidden_property_keys(caller.reader(), rule, org, project)
         .await
         .map_err(ApiError::from)?;
     let hidden_set: HiddenPropertyKeys = hidden.into_iter().collect();
     // Probable-identifier / held keys re-checked on every request (privacy.md).
     refuse_disallowed_filters(
         repository,
-        (&session.digest).into(),
+        caller.reader(),
         rule,
         org,
         project,
@@ -117,7 +118,7 @@ pub(super) async fn funnel_report(
     let class = read_plan.class(req.period, false);
     let _permit = app
         .report_queue
-        .admit_as(org, session.view.user.id, class == ReportClass::Raw)
+        .admit_as(org, caller.user_id(), class == ReportClass::Raw)
         .await
         .map_err(ReportQueueReject::into_api_error)?;
     let mut duration = DurationGuard::new(class);
@@ -128,7 +129,7 @@ pub(super) async fn funnel_report(
 
     let env_id = report_environment(
         repository
-            .environment_uuid(&session.digest, rule, org, project, environment)
+            .environment_uuid(caller.reader(), rule, org, project, environment)
             .await
             .map_err(ApiError::from)?,
         environment,
@@ -168,7 +169,7 @@ pub(super) async fn funnel_report(
     };
     let merged = read_gaps(
         repository,
-        (&session.digest).into(),
+        caller.reader(),
         rule,
         gap_scope,
         gap_hull(interval, None),

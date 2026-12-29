@@ -904,6 +904,22 @@
         "created_at": "timestamp with time zone"
       },
       "unlogged": false
+    },
+    "api_read_token": {
+      "columns": {
+        "id": "uuid",
+        "organization_id": "uuid",
+        "user_id": "uuid",
+        "name": "text",
+        "token_hash": "bytea",
+        "display_prefix": "text",
+        "created_at": "timestamp with time zone",
+        "expires_at": "timestamp with time zone",
+        "last_used_at": "timestamp with time zone",
+        "revoked_at": "timestamp with time zone",
+        "revoke_reason": "text"
+      },
+      "unlogged": false
     }
   },
   "roles": {
@@ -1875,7 +1891,9 @@
     "operator.deletion_cancelled",
     "operator.owner_assigned",
     "operator.ingest.pause",
-    "operator.ingest.resume"
+    "operator.ingest.resume",
+    "read_token.created",
+    "read_token.revoked"
   ],
   "operator_actions": [
     "auth.revoke_user",

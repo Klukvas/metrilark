@@ -20,6 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MIGRATION = ROOT / "migrations/postgres/202612170001_operator_event_4_08"
 MAINTENANCE_NOTICE_MIGRATION = ROOT / "migrations/postgres/202612170003_operator_event_maintenance_notice"
+# ADR-0013 widens the audit_event CHECK later still: undone first, redone last.
+READ_TOKEN_MIGRATION = ROOT / "migrations/postgres/202612290001_api_read_token"
+LATER_MIGRATIONS = (READ_TOKEN_MIGRATION, MAINTENANCE_NOTICE_MIGRATION)
 OPERATOR_ACTIONS = ("ingest.pause", "ingest.resume", "org.internal_create")
 AUDIT_ACTIONS = ("operator.ingest.pause", "operator.ingest.resume")
 STILL_REFUSED = ("ingest.unknown", "org.internal_delete")
@@ -90,12 +93,14 @@ def operator_event_check_accepts_4_08_actions(pg) -> None:
 
 def operator_event_4_08_down_up(pg) -> None:
     head_shapes = pg.run(SHAPES)
-    pg.run("BEGIN;\n" + MAINTENANCE_NOTICE_MIGRATION.with_suffix(".down.sql").read_text() + "\nCOMMIT;")
+    for migration in LATER_MIGRATIONS:
+        pg.run("BEGIN;\n" + migration.with_suffix(".down.sql").read_text() + "\nCOMMIT;")
     try:
         down_up(pg)
     finally:
-        pg.run("BEGIN;\n" + MAINTENANCE_NOTICE_MIGRATION.with_suffix(".up.sql").read_text() + "\nCOMMIT;")
-    assert pg.run(SHAPES) == head_shapes, "4-08 S15b up after the S12 down/up differs from head"
+        for migration in reversed(LATER_MIGRATIONS):
+            pg.run("BEGIN;\n" + migration.with_suffix(".up.sql").read_text() + "\nCOMMIT;")
+    assert pg.run(SHAPES) == head_shapes, "the later ups after the S12 down/up differ from head"
 
 
 def down_up(pg) -> None:

@@ -77,7 +77,11 @@ pub(crate) async fn event(tx: &mut Tx<'_>, user_id: Uuid, action: &str) -> Resul
     sqlx::query!("/*cp:auth_event_insert*/ INSERT INTO public.account_event (user_id,action,hour_utc) VALUES ($1,$2,date_trunc('hour',now()))",user_id,action).execute(&mut **tx).await.map_err(AuthError::db)?;
     Ok(())
 }
+/// Everything that reads on the user's behalf ends together: sessions, and
+/// their read tokens in every organization (ADR-0013). The caller holds the
+/// user row, so no token is issued in between.
 pub(crate) async fn revoke_all(tx: &mut Tx<'_>, id: Uuid, reason: &str) -> Result<(), AuthError> {
+    sqlx::query!("/*cp:auth_read_tokens_revoke_all*/ UPDATE public.api_read_token SET revoked_at=now(),revoke_reason=$2 WHERE user_id=$1 AND revoked_at IS NULL",id,reason).execute(&mut **tx).await.map_err(AuthError::db)?;
     sqlx::query!("/*cp:auth_sessions_revoke_all*/ UPDATE public.auth_session SET revoked_at=now(),revoke_reason=$2 WHERE user_id=$1 AND revoked_at IS NULL",id,reason).execute(&mut **tx).await.map_err(AuthError::db)?;
     Ok(())
 }

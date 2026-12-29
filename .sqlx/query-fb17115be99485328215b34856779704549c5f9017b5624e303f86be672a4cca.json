@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:tenancy_read_tokens_active*/ SELECT id FROM public.api_read_token WHERE organization_id=$1 AND user_id=$2 AND revoked_at IS NULL AND expires_at>now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "api_read_token",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "fb17115be99485328215b34856779704549c5f9017b5624e303f86be672a4cca"
+}

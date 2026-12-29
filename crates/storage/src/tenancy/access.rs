@@ -1,8 +1,8 @@
 //! Facts the role matrix reads: the caller's membership and the organization's
 //! effective state. Never cached (ADR-0003 п. 6): one look per request.
-use super::{PgTenancy, TenancyError, stored_role};
+use super::{PgTenancy, ReadToken, TenancyError, stored_role};
 use crate::auth::transaction::Tx;
-use metrilark_control::authz::{Facts, OrgState, Role, Rule};
+use metrilark_control::authz::{Denial, Facts, OrgState, Role, Rule};
 use uuid::Uuid;
 
 impl PgTenancy {
@@ -15,8 +15,37 @@ impl PgTenancy {
         user: Uuid,
         acting_on_self: bool,
     ) -> Result<Role, TenancyError> {
+        self.admit_up_to(rule, organization, user, acting_on_self, Role::Owner)
+            .await
+    }
+
+    /// The same path for a read token: whatever its user is, it acts as a
+    /// viewer, and only in the organization it was issued for.
+    pub async fn admit_read_token(
+        &self,
+        rule: &Rule,
+        organization: Uuid,
+        token: &ReadToken,
+    ) -> Result<Role, TenancyError> {
+        if token.organization() != organization {
+            return Err(Denial::NotMember.into());
+        }
+        self.admit_up_to(rule, organization, token.user(), false, Role::Viewer)
+            .await
+    }
+
+    async fn admit_up_to(
+        &self,
+        rule: &Rule,
+        organization: Uuid,
+        user: Uuid,
+        acting_on_self: bool,
+        ceiling: Role,
+    ) -> Result<Role, TenancyError> {
         let mut tx = self.pool.begin().await.map_err(TenancyError::db)?;
-        let role = member_role(&mut tx, organization, user).await?;
+        let role = member_role(&mut tx, organization, user)
+            .await?
+            .map(|role| role.min(ceiling));
         let state = match role {
             Some(_) => org_state(&mut tx, organization, false).await?,
             None => OrgState::Gone,

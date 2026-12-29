@@ -661,6 +661,18 @@
       "request_hash",
       "checkout_id",
       "created_at"
+    ],
+    "api_read_token": [
+      "id",
+      "organization_id",
+      "user_id",
+      "name",
+      "display_prefix",
+      "created_at",
+      "expires_at",
+      "last_used_at",
+      "revoked_at",
+      "revoke_reason"
     ]
   },
   "sensitive_reads": {
@@ -816,6 +828,9 @@
       "cp_api"
     ],
     "provider_outbox.provider_ref": [
+      "cp_api"
+    ],
+    "api_read_token.token_hash": [
       "cp_api"
     ]
   },
@@ -1134,6 +1149,22 @@
       "billing_idempotency": {
         "S": "*",
         "I": "*"
+      },
+      "api_read_token": {
+        "S": "*",
+        "I": [
+          "organization_id",
+          "user_id",
+          "name",
+          "token_hash",
+          "display_prefix",
+          "expires_at"
+        ],
+        "U": [
+          "last_used_at",
+          "revoked_at",
+          "revoke_reason"
+        ]
       }
     },
     "cp_janitor": {
@@ -1324,6 +1355,13 @@
           "created_at"
         ],
         "D": "*"
+      },
+      "api_read_token": {
+        "S": [
+          "expires_at",
+          "revoked_at"
+        ],
+        "D": "*"
       }
     },
     "cp_operator_cli": {
@@ -1432,6 +1470,16 @@
       "project_settings": {
         "I": [
           "project_id"
+        ]
+      },
+      "api_read_token": {
+        "S": [
+          "user_id",
+          "revoked_at"
+        ],
+        "U": [
+          "revoked_at",
+          "revoke_reason"
         ]
       }
     },
@@ -1773,6 +1821,13 @@
       "billing_idempotency": {
         "S": {
           "except": []
+        }
+      },
+      "api_read_token": {
+        "S": {
+          "except": [
+            "token_hash"
+          ]
         }
       }
     },
@@ -2246,6 +2301,15 @@
           "state",
           "recipient"
         ]
+      },
+      "api_read_token": {
+        "S": [
+          "revoked_at"
+        ],
+        "U": [
+          "revoked_at",
+          "revoke_reason"
+        ]
       }
     },
     "cp_restore": {
@@ -2670,7 +2734,8 @@
     "checkout": "202612100001_billing_schema",
     "provider_outbox": "202612100001_billing_schema",
     "billing_rate": "202612100001_billing_schema",
-    "billing_idempotency": "202612100001_billing_schema"
+    "billing_idempotency": "202612100001_billing_schema",
+    "api_read_token": "202612290001_api_read_token"
   },
   "additive_columns": {
     "202611130007_janitor_invitation_expiry": {

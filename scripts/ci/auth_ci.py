@@ -21,7 +21,7 @@ API_PASSWORD_MIN_TESTS = {
     "passwords::timing_tests::": 4,
     "passwords::persistence_tests::": 5,
     "authz::http_tests::": 1,
-    "reports::http_tests::": 34,
+    "reports::http_tests::": 38,
     "reports::isolation_tests::": 2,
     "passwords::recovery_tests::": 9,
     "passwords::registration_tests::": 3,
@@ -299,6 +299,8 @@ def main() -> None:
     billing_operations = billing["inventory"]()
     exports = runpy.run_path(str(Path(__file__).with_name("exports_http.py")))
     export_operations = exports["inventory"]()
+    read_tokens = runpy.run_path(str(Path(__file__).with_name("read_tokens_http.py")))
+    read_token_operations = read_tokens["inventory"]()
     # The fuzzer reaches createCheckout's provider path (4-04 S8): a release
     # build has no provider and answers it 503 by design (D-11), which ST101
     # rightly calls a server error. Schemathesis mode therefore builds the API
@@ -343,7 +345,7 @@ def main() -> None:
         # the integration suites, whose mail cases require an isolated queue.
         run_storage_mail_queue_tests(integration)
         # Auth first: its mail cases expect the queue to hold only their letters.
-        for suite in ("auth_persistence", "tenancy_persistence", "projects_persistence", "backend_keys_persistence", "project_deletion", "diagnostic_tokens_persistence", "diagnostics_persistence", "diagnostics_cleanup_persistence"):
+        for suite in ("auth_persistence", "tenancy_persistence", "projects_persistence", "backend_keys_persistence", "read_tokens_persistence", "project_deletion", "diagnostic_tokens_persistence", "diagnostics_persistence", "diagnostics_cleanup_persistence"):
             subprocess.run(
                 [
                     "cargo",
@@ -448,6 +450,7 @@ def main() -> None:
             project_deletions["run"](origin, f"http://127.0.0.1:{mail_http}", args.mode in ("functional", "response-schemas", "schemathesis"), pg.name, garage.name)
             billing["run"](origin, f"http://127.0.0.1:{mail_http}", args.mode in ("functional", "response-schemas", "schemathesis"), pg.name)
             exports["run"](origin, f"http://127.0.0.1:{mail_http}", args.mode in ("functional", "response-schemas", "schemathesis"), pg.name)
+            read_tokens["run"](origin, f"http://127.0.0.1:{mail_http}", args.mode in ("functional", "response-schemas", "schemathesis"), pg.name)
             copy["check_bucket"](garage, pg.name, "metrilark104")
             # Invitation tokens, like auth ones, must never reach the database,
             # its WAL or a dump in the open (ADR-0003 п. 9).
@@ -463,7 +466,7 @@ def main() -> None:
                     op["operationId"]
                     for op in inventory
                     if op["operationId"] not in ("logout", "revokeMySession")
-                ] + tenancy_operations + project_operations + billing_operations + export_operations
+                ] + tenancy_operations + project_operations + billing_operations + export_operations + read_token_operations
                 # The harnesses above check the provider-less answers (billing_http.py:
                 # 503 temporarily_unavailable, webhook 404); the fuzzer runs against
                 # the same database with `fake` listed. Sessions live in Postgres,

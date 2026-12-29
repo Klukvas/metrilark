@@ -4,6 +4,7 @@ mod deletion;
 mod invitations;
 mod members;
 mod orgs;
+mod read_tokens;
 pub mod routes;
 pub mod token;
 mod usage;
@@ -65,6 +66,9 @@ pub async fn run(
         "cancelOrganizationDeletion" => deletion::cancel(&request).await,
         "keepOrganizationData" => deletion::keep_data(&request).await,
         "getUsage" => usage::get(&request).await,
+        "listReadTokens" => read_tokens::list(&request).await,
+        "createReadToken" => read_tokens::create(&request, body).await,
+        "revokeReadToken" => read_tokens::revoke(&request, path).await,
         _ => Err(ApiError::new(
             axum::http::StatusCode::NOT_FOUND,
             "not_found",

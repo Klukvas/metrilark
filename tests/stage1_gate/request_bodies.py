@@ -9,8 +9,8 @@ from typing import Any
 CONTROL = frozenset('''login register confirmRegistration requestRecovery confirmRecovery
 reauthenticate confirmEmailChange lookupInvitation acceptInvitation updateMe changePassword
 requestEmailChange createOrganization updateOrganization transferOwnership updateMemberRole
-createInvitation createProject updateProject updateEnvironment createBackendKey updateProjectSettings
-requestPropertyDeletion createGoal updateGoal createFunnel updateFunnel createDiagnosticToken
+createInvitation createProject updateProject updateEnvironment createBackendKey createReadToken
+updateProjectSettings requestPropertyDeletion createGoal updateGoal createFunnel updateFunnel createDiagnosticToken
 createExport createCheckout changePlan receiveBillingWebhook'''.split())
 BODY_IDS = CONTROL | {"ingestEvents"}
 

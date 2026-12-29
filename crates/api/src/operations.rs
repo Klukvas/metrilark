@@ -1,4 +1,5 @@
 use crate::{
+    bearer::Caller,
     dto,
     error::ApiError,
     http::{App, Session, clear_cookie, client_ip, set_cookie},
@@ -12,7 +13,10 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use metrilark_identity::{EmailForms, RawToken, SecretString};
-use metrilark_storage::auth::{AuthError, NewSession, TokenKind};
+use metrilark_storage::{
+    auth::{AuthError, NewSession, TokenKind},
+    tenancy::ReadToken,
+};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{future::Future, net::IpAddr};
@@ -80,6 +84,7 @@ pub async fn run(app: &App, name: &str, request: Request) -> Result<Response, Ap
         return super::billing::webhook::receive(app, request).await;
     }
     let session = request.extensions().get::<Session>().cloned();
+    let token = request.extensions().get::<ReadToken>().cloned();
     let ip = client_ip(app, &request);
     let query = request.uri().query().unwrap_or_default().to_owned();
     let path = request.uri().path().to_owned();
@@ -118,6 +123,10 @@ pub async fn run(app: &App, name: &str, request: Request) -> Result<Response, Ap
         request_id.as_deref(),
     )
     .await?;
+    if super::projects::reads::is_operation(name) {
+        let caller = caller(&session, &token)?;
+        return super::projects::reads::run(app, name, caller, &path).await;
+    }
     if super::projects::is_operation(name) {
         return super::projects::run(
             app,
@@ -131,7 +140,7 @@ pub async fn run(app: &App, name: &str, request: Request) -> Result<Response, Ap
         .await;
     }
     if super::reports::is_operation(name) {
-        return super::reports::run(app, name, required(&session)?, &path, &query).await;
+        return super::reports::run(app, name, caller(&session, &token)?, &path, &query).await;
     }
     if super::exports::is_operation(name) {
         return super::exports::run(
@@ -233,6 +242,17 @@ fn admit_registration(
     writes
         .try_submit(write)
         .map_err(|()| ApiError::unavailable())
+}
+/// `http::policy` sets a token only on the operations open to one, and never
+/// beside a session.
+fn caller<'a>(
+    session: &'a Option<Session>,
+    token: &'a Option<ReadToken>,
+) -> Result<Caller<'a>, ApiError> {
+    match token {
+        Some(token) => Ok(Caller::Token(token)),
+        None => required(session).map(Caller::Session),
+    }
 }
 fn required(session: &Option<Session>) -> Result<&Session, ApiError> {
     session

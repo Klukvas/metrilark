@@ -37,6 +37,7 @@ impl<'a> MakeWriter<'a> for Captured {
 const SECRETS: &[&str] = &[
     "mlk_prod_sk_panickey0123456789",
     "mlk_stg_dt_panictoken987654",
+    "mlk_rt_panicreader456789",
     "/v1/events?pid=p&dt=panic-dt-param",
     "#mlk_diag=panic-fragment",
     "https://app.metrilark.eu/reset#t=panic-reset-token",
@@ -52,6 +53,7 @@ const SECRETS: &[&str] = &[
 const LEAKS: &[&str] = &[
     "panickey0123456789",
     "panictoken987654",
+    "panicreader456789",
     "panic-dt-param",
     "panic-fragment",
     "panic-reset-token",

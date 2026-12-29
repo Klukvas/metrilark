@@ -1,6 +1,7 @@
 //! Dashboard auth composition: one primary pool for handlers, one constrained
 //! API-owned outbox pool, and the same primary handler pool for readiness.
 mod authz;
+mod bearer;
 mod billing;
 mod bounce;
 mod dto;

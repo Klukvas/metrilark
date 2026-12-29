@@ -8,6 +8,7 @@ mod goals;
 mod input;
 mod keys;
 mod property_keys;
+pub mod reads;
 mod step_match;
 pub(crate) mod views;
 
@@ -42,7 +43,6 @@ pub fn is_operation(name: &str) -> bool {
             | "revokeBackendKey"
             | "createDiagnosticToken"
             | "getDiagnostics"
-            | "listProjects"
             | "createProject"
             | "getProject"
             | "updateProject"
@@ -52,11 +52,9 @@ pub fn is_operation(name: &str) -> bool {
             | "rotatePublicId"
             | "getProjectSettings"
             | "updateProjectSettings"
-            | "listGoals"
             | "createGoal"
             | "updateGoal"
             | "deleteGoal"
-            | "listFunnels"
             | "createFunnel"
             | "getFunnel"
             | "updateFunnel"
@@ -83,22 +81,12 @@ pub async fn run(
         .projects()
         .with_deletion_notifications(app.keys.clone());
     let digest = &session.digest;
-    match name {
-        "listProjects" => {
-            let projects = repository.list_projects(digest, rule, org).await?;
-            return Ok(Json(
-                json!({"items":projects.iter().map(views::project).collect::<Vec<_>>()}),
-            )
-            .into_response());
-        }
-        "createProject" => {
-            let input = input::project(body)?;
-            let project = repository
-                .create_project(digest, rule, org, &input, app.plan.as_ref())
-                .await?;
-            return Ok((StatusCode::CREATED, Json(views::project(&project))).into_response());
-        }
-        _ => {}
+    if name == "createProject" {
+        let input = input::project(body)?;
+        let project = repository
+            .create_project(digest, rule, org, &input, app.plan.as_ref())
+            .await?;
+        return Ok((StatusCode::CREATED, Json(views::project(&project))).into_response());
     }
     let segments: Vec<_> = path.split('/').collect();
     let project = segments
@@ -143,15 +131,12 @@ pub async fn run(
     if name == "getDiagnostics" {
         return diagnostics::get(app, &request, query).await;
     }
-    if matches!(
-        name,
-        "listGoals" | "createGoal" | "updateGoal" | "deleteGoal"
-    ) {
+    if matches!(name, "createGoal" | "updateGoal" | "deleteGoal") {
         return goals::run(&request, name, &segments, body).await;
     }
     if matches!(
         name,
-        "listFunnels" | "createFunnel" | "getFunnel" | "updateFunnel" | "deleteFunnel"
+        "createFunnel" | "getFunnel" | "updateFunnel" | "deleteFunnel"
     ) {
         return funnels::run(&request, name, &segments, body).await;
     }

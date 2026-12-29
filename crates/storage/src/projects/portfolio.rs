@@ -3,11 +3,10 @@
 //! read-only transaction. A project in `deleting.*` is not in the portfolio
 //! (metrics.md «Портфель»; its data is on the way out).
 
-use super::{DataGapRow, PgProjects, ProjectError, diagnostics, guard};
+use super::{DataGapRow, PgProjects, ProjectError, ReportReader, diagnostics, guard};
 use crate::auth::transaction::Tx;
 use chrono::{DateTime, NaiveDate, Utc};
 use metrilark_control::authz::Rule;
-use metrilark_identity::SessionDigest;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use uuid::Uuid;
@@ -206,16 +205,15 @@ impl PgProjects {
     /// limit from a full list — review m3) with the report context of each, in the
     /// `kind` environment. The restore pause refuses the whole portfolio,
     /// as it refuses every report that reads ClickHouse.
-    pub async fn portfolio_context(
+    pub async fn portfolio_context<'r>(
         &self,
-        digest: &SessionDigest,
+        reader: impl Into<ReportReader<'r>>,
         rule: &Rule,
         org: Uuid,
         kind: &str,
     ) -> Result<PortfolioContext, ProjectError> {
         let mut tx = guard::begin_read(&self.pool).await?;
-        let auth = guard::enter_read(&mut tx, digest, rule, org).await?;
-        auth.step_up(rule)?;
+        guard::enter_organization(&mut tx, reader.into(), rule, org).await?;
         if super::diag_shared::reports_paused(&mut tx).await? {
             return Err(ProjectError::ReportsRestoring);
         }
@@ -243,9 +241,9 @@ impl PgProjects {
     /// touching `[start, end]`, grouped by environment: the fixed point of
     /// `data_gaps_around`, over every environment at once (a wider hull
     /// only reads more rows; gaps merge per environment).
-    pub async fn portfolio_gaps(
+    pub async fn portfolio_gaps<'r>(
         &self,
-        digest: &SessionDigest,
+        reader: impl Into<ReportReader<'r>>,
         rule: &Rule,
         org: Uuid,
         environments: &[Uuid],
@@ -253,8 +251,7 @@ impl PgProjects {
         end: DateTime<Utc>,
     ) -> Result<BTreeMap<Uuid, Vec<DataGapRow>>, ProjectError> {
         let mut tx = guard::begin_read(&self.pool).await?;
-        let auth = guard::enter_read(&mut tx, digest, rule, org).await?;
-        auth.step_up(rule)?;
+        guard::enter_organization(&mut tx, reader.into(), rule, org).await?;
         let (mut low, mut high) = (start, end);
         let rows = loop {
             let rows = sqlx::query!(

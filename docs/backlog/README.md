@@ -87,6 +87,7 @@ flowchart LR
 | organizations, members, invitations, audit | `listOrganizations`, `createOrganization`, `getOrganization`, `updateOrganization`, `transferOwnership`, `listMembers`, `updateMemberRole`, `removeMember`, `listInvitations`, `createInvitation`, `revokeInvitation`, `resendInvitation`, `lookupInvitation`, `acceptInvitation`, `listAuditEvents` | 1-05 |
 | organizations | `requestOrganizationDeletion`, `getOrganizationDeletion`, `cancelOrganizationDeletion`, `keepOrganizationData` | 1-05 (до fence), 4-06 (удаление данных) |
 | projects, keys, settings | `listProjects`, `createProject`, `getProject`, `updateProject`, `listEnvironments`, `getEnvironment`, `updateEnvironment`, `rotatePublicId`, `listBackendKeys`, `createBackendKey`, `revokeBackendKey`, `getProjectSettings`, `updateProjectSettings` | 1-06 (`Project.primary_goal_id` до 3-05 — `null`, колонку создаёт 3-05, m3-26) |
+| read-tokens | `listReadTokens`, `createReadToken`, `revokeReadToken` | 1-06 (добавлено 2026-12-29, [ADR-0013](../adr/0013-read-api-tokens.md)) |
 | projects, settings | `requestProjectDeletion`, `getProjectDeletion`, `cancelProjectDeletion`, `requestPropertyDeletion`, `getPropertyDeletion` | 1-06 (до fence), 4-06 (удаление данных) |
 | settings | `listPropertyKeys`, `approvePropertyKey`, `denyPropertyKey` | 3-04 (поверх реестров 3-02) |
 | reports | `getOverviewReport`, `getBreakdownReport`, `listDimensions` | 3-04 |

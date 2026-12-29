@@ -200,8 +200,8 @@ describe("AuditLog: states found by the independent QA", () => {
 
 describe("audit texts", () => {
   it("every action and target type has its own label", () => {
-    expect(Object.keys(AUDIT_ACTION_LABELS)).toHaveLength(38);
-    expect(new Set(Object.values(AUDIT_ACTION_LABELS)).size).toBe(38);
+    expect(Object.keys(AUDIT_ACTION_LABELS)).toHaveLength(40);
+    expect(new Set(Object.values(AUDIT_ACTION_LABELS)).size).toBe(40);
     expect(new Set(Object.values(AUDIT_TARGET_LABELS)).size).toBe(Object.keys(AUDIT_TARGET_LABELS).length);
   });
 

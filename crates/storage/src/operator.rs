@@ -173,6 +173,7 @@ impl PgOperator {
             return Err(AuthError::NotFound);
         }
         let n=sqlx::query!("/*cp:operator_user_revoke*/ UPDATE public.auth_session SET revoked_at=now(),revoke_reason='operator' WHERE user_id=$1 AND revoked_at IS NULL",user_id).execute(&mut *tx).await.map_err(AuthError::db)?.rows_affected();
+        sqlx::query!("/*cp:operator_user_read_tokens_revoke*/ UPDATE public.api_read_token SET revoked_at=now(),revoke_reason='operator' WHERE user_id=$1 AND revoked_at IS NULL",user_id).execute(&mut *tx).await.map_err(AuthError::db)?;
         sqlx::query!("/*cp:operator_revoke_audit*/ INSERT INTO public.operator_event (actor_kind,target_type,target_id,action) VALUES ('operator','user',$1,'auth.revoke_user')",user_id).execute(&mut *tx).await.map_err(AuthError::db)?;
         tx.commit().await.map_err(AuthError::db)?;
         Ok(n)

@@ -13264,5 +13264,227 @@
       ],
       "writes": []
     }
+  },
+  {
+    "name": "failover_read_tokens_revoke_all",
+    "path": "crates/ops/src/restore/cp_failover/auth.rs",
+    "role": "cp_failover",
+    "sql": "/*cp:failover_read_tokens_revoke_all*/ UPDATE public.api_read_token SET revoked_at=now(),revoke_reason='restore' WHERE revoked_at IS NULL",
+    "access": {
+      "table": "api_read_token",
+      "operation": "UPDATE",
+      "reads": [
+        "revoked_at"
+      ],
+      "writes": [
+        "revoke_reason",
+        "revoked_at"
+      ]
+    }
+  },
+  {
+    "name": "auth_read_tokens_revoke_all",
+    "path": "crates/storage/src/auth/transaction.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_read_tokens_revoke_all*/ UPDATE public.api_read_token SET revoked_at=now(),revoke_reason=$2 WHERE user_id=$1 AND revoked_at IS NULL",
+    "access": {
+      "table": "api_read_token",
+      "operation": "UPDATE",
+      "reads": [
+        "revoked_at",
+        "user_id"
+      ],
+      "writes": [
+        "revoke_reason",
+        "revoked_at"
+      ]
+    }
+  },
+  {
+    "name": "janitor_read_tokens_delete",
+    "path": "crates/storage/src/janitor.rs",
+    "role": "cp_janitor",
+    "sql": "/*cp:janitor_read_tokens_delete*/ DELETE FROM public.api_read_token WHERE revoked_at<=$1 OR expires_at<=$1",
+    "access": {
+      "table": "api_read_token",
+      "operation": "DELETE",
+      "reads": [
+        "expires_at",
+        "revoked_at"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "operator_user_read_tokens_revoke",
+    "path": "crates/storage/src/operator.rs",
+    "role": "cp_operator_cli",
+    "sql": "/*cp:operator_user_read_tokens_revoke*/ UPDATE public.api_read_token SET revoked_at=now(),revoke_reason='operator' WHERE user_id=$1 AND revoked_at IS NULL",
+    "access": {
+      "table": "api_read_token",
+      "operation": "UPDATE",
+      "reads": [
+        "revoked_at",
+        "user_id"
+      ],
+      "writes": [
+        "revoke_reason",
+        "revoked_at"
+      ]
+    }
+  },
+  {
+    "name": "projects_read_token",
+    "path": "crates/storage/src/projects/guard.rs",
+    "role": "cp_api",
+    "sql": "/*cp:projects_read_token*/ SELECT id FROM public.api_read_token WHERE id=$1 AND revoked_at IS NULL AND expires_at>now()",
+    "access": {
+      "table": "api_read_token",
+      "operation": "SELECT",
+      "reads": [
+        "expires_at",
+        "id",
+        "revoked_at"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "tenancy_read_token_lookup",
+    "path": "crates/storage/src/tenancy/read_tokens.rs",
+    "role": "cp_api",
+    "sql": "/*cp:tenancy_read_token_lookup*/ SELECT id,organization_id,user_id,last_used_at,now() AS server_now FROM public.api_read_token WHERE token_hash=$1 AND revoked_at IS NULL AND expires_at>now()",
+    "access": {
+      "table": "api_read_token",
+      "operation": "SELECT",
+      "reads": [
+        "expires_at",
+        "id",
+        "last_used_at",
+        "organization_id",
+        "revoked_at",
+        "token_hash",
+        "user_id"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "tenancy_read_token_use",
+    "path": "crates/storage/src/tenancy/read_tokens.rs",
+    "role": "cp_api",
+    "sql": "/*cp:tenancy_read_token_use*/ UPDATE public.api_read_token SET last_used_at=now() WHERE id=$1 AND (last_used_at IS NULL OR last_used_at<=now()-interval '1 hour')",
+    "access": {
+      "table": "api_read_token",
+      "operation": "UPDATE",
+      "reads": [
+        "id",
+        "last_used_at"
+      ],
+      "writes": [
+        "last_used_at"
+      ]
+    }
+  },
+  {
+    "name": "tenancy_read_tokens_list",
+    "path": "crates/storage/src/tenancy/read_tokens.rs",
+    "role": "cp_api",
+    "sql": "/*cp:tenancy_read_tokens_list*/ SELECT id,name,display_prefix,created_at,expires_at,last_used_at,revoked_at FROM public.api_read_token WHERE organization_id=$1 AND user_id=$2 AND ((revoked_at IS NULL AND expires_at>=now()-interval '30 days') OR revoked_at>=now()-interval '30 days') ORDER BY (revoked_at IS NULL AND expires_at>now()) DESC,created_at DESC,id DESC LIMIT 100",
+    "access": {
+      "table": "api_read_token",
+      "operation": "SELECT",
+      "reads": [
+        "created_at",
+        "display_prefix",
+        "expires_at",
+        "id",
+        "last_used_at",
+        "name",
+        "organization_id",
+        "revoked_at",
+        "user_id"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "tenancy_read_tokens_active",
+    "path": "crates/storage/src/tenancy/read_tokens.rs",
+    "role": "cp_api",
+    "sql": "/*cp:tenancy_read_tokens_active*/ SELECT id FROM public.api_read_token WHERE organization_id=$1 AND user_id=$2 AND revoked_at IS NULL AND expires_at>now()",
+    "access": {
+      "table": "api_read_token",
+      "operation": "SELECT",
+      "reads": [
+        "expires_at",
+        "id",
+        "organization_id",
+        "revoked_at",
+        "user_id"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "tenancy_read_token_insert",
+    "path": "crates/storage/src/tenancy/read_tokens.rs",
+    "role": "cp_api",
+    "sql": "/*cp:tenancy_read_token_insert*/ INSERT INTO public.api_read_token (organization_id,user_id,name,token_hash,display_prefix,expires_at) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,name,display_prefix,created_at,expires_at,last_used_at,revoked_at",
+    "access": {
+      "table": "api_read_token",
+      "operation": "INSERT",
+      "reads": [
+        "created_at",
+        "display_prefix",
+        "expires_at",
+        "id",
+        "last_used_at",
+        "name",
+        "revoked_at"
+      ],
+      "writes": [
+        "display_prefix",
+        "expires_at",
+        "name",
+        "organization_id",
+        "token_hash",
+        "user_id"
+      ]
+    }
+  },
+  {
+    "name": "tenancy_read_token_own",
+    "path": "crates/storage/src/tenancy/read_tokens.rs",
+    "role": "cp_api",
+    "sql": "/*cp:tenancy_read_token_own*/ SELECT id FROM public.api_read_token WHERE id=$1 AND organization_id=$2 AND user_id=$3",
+    "access": {
+      "table": "api_read_token",
+      "operation": "SELECT",
+      "reads": [
+        "id",
+        "organization_id",
+        "user_id"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "tenancy_read_token_revoke",
+    "path": "crates/storage/src/tenancy/read_tokens.rs",
+    "role": "cp_api",
+    "sql": "/*cp:tenancy_read_token_revoke*/ UPDATE public.api_read_token SET revoked_at=now(),revoke_reason='user' WHERE id=$1 AND revoked_at IS NULL",
+    "access": {
+      "table": "api_read_token",
+      "operation": "UPDATE",
+      "reads": [
+        "id",
+        "revoked_at"
+      ],
+      "writes": [
+        "revoke_reason",
+        "revoked_at"
+      ]
+    }
   }
 ]

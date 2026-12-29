@@ -15,11 +15,7 @@ use super::{
     DurationGuard, ReportParams, ZoneColumns, reject_to_api, require_environment,
     timezone_history_of,
 };
-use crate::{
-    dto,
-    error::ApiError,
-    http::{App, Session},
-};
+use crate::{bearer::Caller, dto, error::ApiError, http::App};
 use axum::{
     Json,
     http::StatusCode,
@@ -46,7 +42,7 @@ use serde_json::Value;
 pub(super) struct PortfolioCall<'a> {
     pub app: &'a App,
     pub repository: &'a PgProjects,
-    pub session: &'a Session,
+    pub caller: Caller<'a>,
     pub rule: &'a metrilark_control::authz::Rule,
     pub org: uuid::Uuid,
 }
@@ -233,7 +229,7 @@ pub(super) async fn portfolio_report(
     let org = call.org;
     let ctx = call
         .repository
-        .portfolio_context(&call.session.digest, call.rule, org, environment)
+        .portfolio_context(call.caller.reader(), call.rule, org, environment)
         .await
         .map_err(ApiError::from)?;
     if ctx.projects.len() > MAX_PORTFOLIO_PROJECTS {
@@ -267,7 +263,7 @@ pub(super) async fn portfolio_report(
     let _permit = call
         .app
         .report_queue
-        .admit_as(org, call.session.view.user.id, class == ReportClass::Raw)
+        .admit_as(org, call.caller.user_id(), class == ReportClass::Raw)
         .await
         .map_err(ReportQueueReject::into_api_error)?;
     // Duration SLO on every post-admit exit (CH errors included).

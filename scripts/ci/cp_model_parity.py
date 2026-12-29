@@ -418,6 +418,8 @@ FAILOVER_PARTIAL_SELECT = {
     "public_identifier": ("id", "environment_id", "suspended_at", "revoked_at"),
     "one_time_token": ("id", "kind", "user_id", "expires_at", "consumed_at"),
     "invitation": ("id", "state", "closed_at"),
+    # ADR-0013: `auth revoke-all` also revokes the read tokens a restored copy brings back.
+    "api_read_token": ("revoked_at",),
     # Stage 5 P2: S(− last_failed_at); the runner's failure moment is not restore data.
     "deletion_job": (
         "id", "kind", "organization_id", "project_id", "property_keys", "state", "lifecycle_seq",
@@ -431,6 +433,7 @@ FAILOVER_UPDATE = {
     "backend_key": ("suspended_at", "revoked_at", "revoke_reason"),
     "public_identifier": ("suspended_at", "revoked_at", "revoke_reason"),
     "auth_session": ("revoked_at", "revoke_reason"),
+    "api_read_token": ("revoked_at", "revoke_reason"),
     "one_time_token": ("expires_at", "new_email", "new_email_canonical"),
     "invitation": ("email", "email_canonical"),
     "provider_outbox": ("state",),

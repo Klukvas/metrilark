@@ -1,5 +1,5 @@
 //! Funnel CRUD (3-05 S2). Definitions stored as OpenAPI-shaped jsonb `{name, steps, window}`.
-use super::{PgProjects, ProjectError, guard};
+use super::{PgProjects, ProjectError, ReportReader, guard};
 use chrono::{DateTime, Utc};
 use metrilark_control::{
     authz::Rule,
@@ -20,17 +20,15 @@ pub struct FunnelView {
 }
 
 impl PgProjects {
-    pub async fn list_funnels(
+    pub async fn list_funnels<'r>(
         &self,
-        digest: &SessionDigest,
+        reader: impl Into<ReportReader<'r>>,
         rule: &Rule,
         org: Uuid,
         project: Uuid,
     ) -> Result<Vec<FunnelView>, ProjectError> {
         let mut tx = guard::begin_read(&self.pool).await?;
-        let auth = guard::enter_read(&mut tx, digest, rule, org).await?;
-        guard::project_read(&mut tx, org, project).await?;
-        auth.step_up(rule)?;
+        guard::enter_report(&mut tx, reader.into(), rule, org, project).await?;
         let rows = sqlx::query!(
             "/*cp:projects_funnels_list*/ SELECT id,definition,created_at,updated_at FROM public.funnel WHERE project_id=$1 ORDER BY created_at,id LIMIT 50",
             project
@@ -46,18 +44,16 @@ impl PgProjects {
         Ok(items)
     }
 
-    pub async fn get_funnel(
+    pub async fn get_funnel<'r>(
         &self,
-        digest: &SessionDigest,
+        reader: impl Into<ReportReader<'r>>,
         rule: &Rule,
         org: Uuid,
         project: Uuid,
         funnel: Uuid,
     ) -> Result<FunnelView, ProjectError> {
         let mut tx = guard::begin_read(&self.pool).await?;
-        let auth = guard::enter_read(&mut tx, digest, rule, org).await?;
-        guard::project_read(&mut tx, org, project).await?;
-        auth.step_up(rule)?;
+        guard::enter_report(&mut tx, reader.into(), rule, org, project).await?;
         let row = sqlx::query!(
             "/*cp:projects_funnel_get*/ SELECT id,definition,created_at,updated_at FROM public.funnel WHERE id=$1 AND project_id=$2",
             funnel,

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:janitor_read_tokens_delete*/ DELETE FROM public.api_read_token WHERE revoked_at<=$1 OR expires_at<=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e046641516d35e34910192b17cf488334d987a18cbde83065be6286369eeda0b"
+}

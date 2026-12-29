@@ -1,4 +1,4 @@
-use crate::{error::ApiError, operations};
+use crate::{bearer, error::ApiError, operations};
 use axum::{
     Extension, Router,
     body::Body,
@@ -15,7 +15,7 @@ use metrilark_identity::{
 use metrilark_storage::auth::{PgAuth, SessionView};
 use metrilark_storage::clickhouse::AnalyticsHttp;
 use metrilark_storage::lifecycle_copy::LifecycleCopy;
-use metrilark_storage::tenancy::PgTenancy;
+use metrilark_storage::tenancy::{PgTenancy, ReadToken};
 use std::{
     net::{IpAddr, SocketAddr},
     sync::Arc,
@@ -285,6 +285,7 @@ pub(crate) fn json_type(headers: &HeaderMap) -> bool {
                 && parts.all(|part| part.trim().eq_ignore_ascii_case("charset=utf-8"))
         })
 }
+pub(crate) const SESSION_COOKIE: &str = "__Host-mlk_session";
 fn cookie(headers: &HeaderMap) -> Option<RawToken> {
     let mut found = None;
     for header in headers.get_all(header::COOKIE) {
@@ -297,7 +298,7 @@ fn cookie(headers: &HeaderMap) -> Option<RawToken> {
             let Some((key, value)) = pair.trim().split_once('=') else {
                 continue;
             };
-            if key == "__Host-mlk_session" {
+            if key == SESSION_COOKIE {
                 if found.is_some() {
                     return None;
                 }
@@ -322,6 +323,7 @@ async fn policy(State(app): State<App>, mut request: Request, next: Next) -> Res
     let mut response = match result {
         Ok(()) => {
             let session = request.extensions().get::<Session>().cloned();
+            let token = request.extensions().get::<ReadToken>().cloned();
             let skip_touch =
                 op.is_some_and(|op| matches!(op.name, "getSession" | "login" | "requestRecovery"));
             let response = next.run(request).await;
@@ -332,6 +334,12 @@ async fn policy(State(app): State<App>, mut request: Request, next: Next) -> Res
             {
                 // The response is already final; a missed activity touch only delays idle expiry.
                 tracing::warn!(target: "metrilark_api::auth", code = "session_touch_failed", "session touch failed");
+            }
+            if !response.status().is_server_error()
+                && let Some(token) = token
+                && app.tenancy.record_read_token_use(&token).await.is_err()
+            {
+                tracing::warn!(target: "metrilark_api::auth", code = "read_token_use_failed", "read token use not recorded");
             }
             response
         }
@@ -378,6 +386,10 @@ async fn prepare(app: &App, request: &mut Request, op: Option<Operation>) -> Res
             ));
         }
         *request.body_mut() = Body::from(bytes);
+    }
+    if let Some(token) = bearer::authenticate(app, request.headers(), op).await? {
+        request.extensions_mut().insert(token);
+        return Ok(());
     }
     if let Some(token) = cookie(request.headers()) {
         let digest = token.session_digest();

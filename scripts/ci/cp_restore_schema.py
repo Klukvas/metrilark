@@ -25,9 +25,12 @@ ROLES_MIGRATION = ROOT / "migrations/postgres/202612160008_restore_roles"
 # 4-07 S6 grants cp_failover EXECUTE on its new registry_orphan_insert: a real
 # rollback undoes it first.
 BODIES_B_MIGRATION = ROOT / "migrations/postgres/202612160010_restore_bodies_b"
+READ_TOKEN_MIGRATION = ROOT / "migrations/postgres/202612290001_api_read_token"
 # 4-07 S7b and S21b add cp_restore column grants the S3 down does not name:
 # a real rollback undoes them first, newest first.
 LATER_GRANT_MIGRATIONS = (
+    # ADR-0013 grants cp_failover the revocation of api_read_token.
+    READ_TOKEN_MIGRATION,
     # 4-07 R-16 grants cp_failover EXECUTE on deletion_registry_seq_floor.
     ROOT / "migrations/postgres/202612190010_registry_seq_floor",
     ROOT / "migrations/postgres/202612170002_restore_environment_ids",
@@ -37,6 +40,8 @@ LATER_GRANT_MIGRATIONS = (
 # 4-08 S12 and S15b widen the same CHECK later: a real rollback undoes them
 # first, newest first.
 LATER_CHECK_MIGRATIONS = (
+    # ADR-0013 widens the audit_event CHECK that 4-08 S12 rewrites.
+    READ_TOKEN_MIGRATION,
     ROOT / "migrations/postgres/202612170003_operator_event_maintenance_notice",
     ROOT / "migrations/postgres/202612170001_operator_event_4_08",
 )

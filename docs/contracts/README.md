@@ -5,7 +5,7 @@
 | Файл | Что описывает | Раздел плана |
 | --- | --- | --- |
 | [event.schema.json](event.schema.json) | Клиентский payload одного события и пакета | «Контракты до параллельной разработки» → Событие |
-| [api.openapi.yaml](api.openapi.yaml) | Ingestion, auth, control и query API: 95 операций, роли (`x-required-role`), step-up, ошибки, формы отчётов | → Приём, Права, Запросы, Ответ отчёта |
+| [api.openapi.yaml](api.openapi.yaml) | Ingestion, auth, control и query API: 99 операций, роли (`x-required-role`), step-up, ошибки, формы отчётов | → Приём, Права, Запросы, Ответ отчёта |
 | [metrics.md](metrics.md) | Определения метрик, порядок событий, сравнение периодов, эталонный набор | → Аналитика |
 | [fixtures/](fixtures/README.md) | Эталонные случаи, векторы отпечатка и visitor, `verify.py` | → Аналитика, Событие |
 | [privacy.md](privacy.md) | Правила очистки URL, referrer, PII, лимиты свойств, что не сохраняется | → Приватность |
@@ -27,7 +27,7 @@
 | Пункт | Решение | Голоса |
 | --- | --- | --- |
 | Версия auth | `/api/session`, `/api/auth/*`, `/api/me/*` без версии, как названо в ADR-0003; остальное `/api/v1` | Единогласно |
-| Идентификаторы | TypeID: `org_`, `prj_`, `usr_`, `key_`, `inv_`, `goal_`, `fnl_`, `exp_`, `pdl_` (было `job_`, заменено в 0-14), `ses_`, `chk_`, `aud_` + UUIDv7 в base32 | Единогласно |
+| Идентификаторы | TypeID: `org_`, `prj_`, `usr_`, `key_`, `rtk_` (токен чтения, [ADR-0013](../adr/0013-read-api-tokens.md)), `inv_`, `goal_`, `fnl_`, `exp_`, `pdl_` (было `job_`, заменено в 0-14), `ses_`, `chk_`, `aud_` + UUIDv7 в base32 | Единогласно |
 | Чужая организация | Не член, несуществующая или удалённая — одинаковый 403 `not_member`; нехватка роли — 403 `insufficient_role` с `details.required_role`; внутри организации — 404; организация в `deleting.*` для члена — 409 `organization_deleting` (уточнено в 0-14, см. ниже) | 403 единогласно; имя кода роли — большинство (security, frontend) |
 | Синтаксис фильтра | `filter=<dimension>:<op>:<value>`; операторы `is`, `is_not`, `contains`, `not_contains`; несколько значений одного `dimension:op` — OR для `is`/`contains` и AND (NOT IN) для отрицаний; разные — AND; значение ≤ 512 байт; URL ≤ 8 КиБ | Порядок — большинство (security, frontend); `not_contains` — большинство (архитектор, frontend); 512 байт — большинство (security, frontend) |
 | Воронки | Сохранённый ресурс `funnels/{funnel_id}` и отчёт по нему; запрет «вероятного идентификатора» проверяется при сохранении и на каждом запросе | Единогласно |

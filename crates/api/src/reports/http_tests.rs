@@ -37,6 +37,7 @@ mod overview;
 mod overview_goal;
 mod portfolio;
 mod portfolio_live;
+mod read_token;
 mod realtime;
 mod registry;
 mod report_queue;

@@ -13,5 +13,6 @@ pub mod plan;
 pub mod project;
 pub mod property_key;
 pub mod public_id;
+pub mod read_token;
 
 pub mod backend_key;

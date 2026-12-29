@@ -103,6 +103,44 @@ async fn bad_unknown_and_repeated_header_credentials_are_401_before_body() {
     assert_eq!(headers["retry-after"], "5");
     assert_eq!(h.writer.calls(), 0);
 }
+/// ADR-0013: a read token is well-formed for the control API only.
+#[tokio::test]
+async fn a_read_token_is_401_on_every_channel_without_a_lookup() {
+    const READ: &str = "mlk_rt_00000000000000000000000000000000000000000002CZclj";
+    for source in [SourceClass::PublicBrowser, SourceClass::TrustedServer] {
+        let h = Harness::new(source);
+        for (name, value, uri) in [
+            (
+                "authorization",
+                format!("Bearer {READ}"),
+                "/v1/events".to_owned(),
+            ),
+            (
+                "x-metrilark-project",
+                READ.to_owned(),
+                "/v1/events".to_owned(),
+            ),
+            ("x-unused", String::new(), format!("/v1/events?pid={READ}")),
+        ] {
+            // `pid` in the query belongs to the simple text/plain request.
+            let content_type = if uri.contains("pid=") {
+                "text/plain"
+            } else {
+                "application/json"
+            };
+            let request = Request::builder()
+                .method("POST")
+                .uri(uri)
+                .header("content-type", content_type)
+                .header(name, value)
+                .body(Body::empty())
+                .expect("request");
+            assert_eq!(call(&h.router, request).await.0, 401, "{name}");
+        }
+        assert_eq!(h.control.lookups(), 0);
+        assert_eq!(h.writer.calls(), 0);
+    }
+}
 #[tokio::test]
 async fn auth_vectors_and_ascii_case_use_shared_crc_codecs() {
     let vectors: serde_json::Value = serde_json::from_str(include_str!(

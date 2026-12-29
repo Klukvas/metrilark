@@ -26,12 +26,6 @@ pub(super) async fn run(
     } = request;
     let digest = &session.digest;
     match name {
-        "listFunnels" => {
-            let items = repository
-                .list_funnels(digest, rule, *org, *project)
-                .await?;
-            Ok(Json(json!({"items": items.iter().map(view).collect::<Vec<_>>()})).into_response())
-        }
         "createFunnel" => {
             let input = parse_funnel_input(body)?;
             let created = repository
@@ -74,7 +68,7 @@ pub(super) async fn run(
     }
 }
 
-fn view(funnel: &FunnelView) -> Value {
+pub(super) fn view(funnel: &FunnelView) -> Value {
     json!({
         "id": dto::typeid("fnl", funnel.id),
         "name": funnel.name,

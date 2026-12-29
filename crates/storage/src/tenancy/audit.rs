@@ -21,6 +21,8 @@ pub(crate) enum Action {
     InvitationRevoked,
     InvitationAccepted,
     OrganizationDataKept,
+    ReadTokenCreated { expires_at: DateTime<Utc> },
+    ReadTokenRevoked,
 }
 impl Action {
     fn name(self) -> &'static str {
@@ -35,6 +37,8 @@ impl Action {
             Action::InvitationRevoked => "invitation.revoked",
             Action::InvitationAccepted => "invitation.accepted",
             Action::OrganizationDataKept => "organization.data_kept",
+            Action::ReadTokenCreated { .. } => "read_token.created",
+            Action::ReadTokenRevoked => "read_token.revoked",
         }
     }
     fn details(self) -> Value {
@@ -45,6 +49,7 @@ impl Action {
             Action::MemberRemoved { left } => {
                 json!({"reason": if left { "left" } else { "removed" }})
             }
+            Action::ReadTokenCreated { expires_at } => json!({"expires_at": expires_at}),
             _ => json!({}),
         }
     }
@@ -57,6 +62,7 @@ impl Action {
             | Action::InvitationResent
             | Action::InvitationRevoked
             | Action::InvitationAccepted => "invitation",
+            Action::ReadTokenCreated { .. } | Action::ReadTokenRevoked => "api_read_token",
             _ => "user",
         }
     }

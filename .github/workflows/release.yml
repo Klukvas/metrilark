@@ -6,9 +6,9 @@
 # the host back instead. The optional Environment variable HOST_SIZE picks a
 # host size of the single profile (§16: `small` for a 16 GB server); empty or
 # absent renders the full host, any other value fails the render step before
-# an image is built. The optional Environment variable SENTRY_DSN_BACKEND turns
+# an image is built. The optional Environment secret SENTRY_DSN_BACKEND turns
 # on error reporting of the Rust services (ADR-0012); empty or absent renders
-# `off`.
+# `off`. A secret, not a variable: GitHub prints variables in the public log.
 #
 # Who can reach a secret or a deploy: only `workflow_run` of a green `ci` run
 # for a push to main of this repository, or a manual dispatch on main by
@@ -100,10 +100,9 @@ jobs:
           BUCKET_CH: ${{ vars.BUCKET_CH }}
           BUCKET_EXPORTS: ${{ vars.BUCKET_EXPORTS }}
           BUCKET_EVIDENCE: ${{ vars.BUCKET_EVIDENCE }}
-          SENTRY_DSN_BACKEND: ${{ vars.SENTRY_DSN_BACKEND }}
         run: |
           for value in "$DEPLOY_HOST" "$DOMAIN_APP" "$DOMAIN_INGEST" "$DOCKERHUB_NAMESPACE" \
-            "$BUCKET_PG" "$BUCKET_CH" "$BUCKET_EXPORTS" "$BUCKET_EVIDENCE" "$SENTRY_DSN_BACKEND"; do
+            "$BUCKET_PG" "$BUCKET_CH" "$BUCKET_EXPORTS" "$BUCKET_EVIDENCE"; do
             if [ -n "$value" ]; then echo "::add-mask::$value"; fi
           done
 
@@ -282,7 +281,7 @@ jobs:
           METRILARK_OVERRIDE__BUCKETS_EVIDENCE: ${{ vars.BUCKET_EVIDENCE }}
           METRILARK_OVERRIDE__SINGLE_REGISTRY_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
           # Optional: empty or absent renders `off`.
-          METRILARK_OVERRIDE__SENTRY_DSN_BACKEND: ${{ vars.SENTRY_DSN_BACKEND }}
+          METRILARK_OVERRIDE__SENTRY_DSN_BACKEND: ${{ secrets.SENTRY_DSN_BACKEND }}
           HOST_SIZE: ${{ vars.HOST_SIZE }}
         run: |
           set -euo pipefail

@@ -890,6 +890,88 @@
         },
         "canonical": "https://example.com/users/:id/files/:redacted"
       }
+    },
+    {
+      "id": "slug-long",
+      "title": "Читаемый slug от 32 символов сохраняется",
+      "input": {
+        "url": "https://example.com/blog/how-to-use-claude-for-job-search"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/blog/how-to-use-claude-for-job-search",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/blog/how-to-use-claude-for-job-search"
+      }
+    },
+    {
+      "id": "slug-translit",
+      "title": "Транслитерированный slug с числом сохраняется",
+      "input": {
+        "url": "https://example.com/blog/kak-vybrat-fotoalbom-na-svadbu-v-2026-godu"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/blog/kak-vybrat-fotoalbom-na-svadbu-v-2026-godu",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/blog/kak-vybrat-fotoalbom-na-svadbu-v-2026-godu"
+      }
+    },
+    {
+      "id": "slug-uuid-suffix",
+      "title": "UUID с хвостом — не slug",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/k/3f2a9c1e-77ab-4d10-9e2b-aa01bc23de45-extra"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/k/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/k/:redacted"
+      }
+    },
+    {
+      "id": "slug-key-shape",
+      "title": "Форма API-ключа — не slug",
+      "rule": "segment:1",
+      "input": {
+        "url": "https://example.com/k/sk-live-not-a-real-key-only-for-this-test"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/k/:redacted",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": null,
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/k/:redacted"
+      }
     }
   ]
 }

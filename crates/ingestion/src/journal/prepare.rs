@@ -122,7 +122,7 @@ fn tags(keyring: &Keyring, object: &Value) -> Result<Vec<VersionedTag>, Rejectio
             Ok(VersionedTag {
                 kid,
                 fp_v: 1,
-                cleaner_version: 1,
+                cleaner_version: crate::pii::CLEANER_VERSION,
                 tag,
             })
         })

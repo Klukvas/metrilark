@@ -108,7 +108,7 @@ fn candidate(
     let tag = |kid: u8, tag: [u8; 16]| VersionedTag {
         kid,
         fp_v: 1,
-        cleaner_version: 1,
+        cleaner_version: metrilark_ingestion::pii::CLEANER_VERSION,
         tag,
     };
     let business_tags = event.business.iter().flat_map(|business| {

@@ -32,13 +32,16 @@ async fn seeded(seed: AfterLocks) -> Harness {
     harness(1, production(), hooks).await
 }
 
+const CLEANER: i16 = metrilark_ingestion::pii::CLEANER_VERSION.cast_signed();
+
 async fn store_event_key(admin: &PgPool, environment: Uuid, id: &str, at: DateTime<Utc>) {
-    sqlx::query("INSERT INTO journal.dedup_event_key (environment_id, source_class, event_id, accepted_at, organization_id, fp_tag, kid, fp_v, cleaner_version) VALUES ($1, 1, $2, $3, $4, $5, 1, 1, 1)")
+    sqlx::query("INSERT INTO journal.dedup_event_key (environment_id, source_class, event_id, accepted_at, organization_id, fp_tag, kid, fp_v, cleaner_version) VALUES ($1, 1, $2, $3, $4, $5, 1, 1, $6)")
         .bind(environment)
         .bind(id)
         .bind(at)
         .bind(ORGANIZATION)
         .bind(Event::new(id).fp.to_vec())
+        .bind(CLEANER)
         .execute(admin)
         .await
         .expect("stored event key");
@@ -197,7 +200,7 @@ async fn product_writer_stores_the_record_and_its_keys_column_by_column() {
             row.get::<i16, _>("payload_format"),
             row.get::<i16, _>("batch_index"),
         ),
-        (1, 1, 1, 0)
+        (1, CLEANER, 1, 0)
     );
     assert_eq!(
         (
@@ -251,7 +254,7 @@ async fn product_writer_stores_the_record_and_its_keys_column_by_column() {
             key.get::<i16, _>("fp_v"),
             key.get::<i16, _>("cleaner_version"),
         ),
-        (1, 1, 1)
+        (1, 1, CLEANER)
     );
     let business = sqlx::query("SELECT name, bk_tag, kid, accepted_at, organization_id FROM journal.dedup_business_key WHERE environment_id = $1 AND original_event_id = $2")
         .bind(environment)

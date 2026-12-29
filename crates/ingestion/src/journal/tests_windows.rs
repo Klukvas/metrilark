@@ -81,7 +81,8 @@ async fn version_mismatch_is_duplicate_observation_without_comparing_tags() {
     let input = request(&[event("version", instant(), None)], &writer);
     writer.write(input.clone()).await.expect("initial");
     let key = writer.snapshot().keys.events[0].clone();
-    for (fp_v, cleaner_version) in [(2, 1), (1, 2)] {
+    let current = crate::pii::CLEANER_VERSION;
+    for (fp_v, cleaner_version) in [(2, current), (1, current - 1)] {
         let fingerprint = VersionedTag {
             fp_v,
             cleaner_version,

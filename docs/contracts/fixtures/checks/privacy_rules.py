@@ -300,6 +300,45 @@ def shannon_entropy(value: str) -> float:
     return -sum(count / len(data) * math.log2(count / len(data)) for count in Counter(data).values())
 
 
+KEY_PREFIXES = frozenset("sk pk rk mlk whsec ghp gho ghs ghu ghr glpat pat xapp xoxa xoxb xoxp xoxs".split())
+MAIL_PROVIDERS = frozenset("gmail yahoo outlook hotmail icloud proton protonmail yandex ukr mail".split())
+MAIL_DOMAINS = frozenset("com net org ua ru me".split())
+VOWEL = re.compile(r"[aeiouy]")
+
+
+def _is_slugged_email(parts: list[str]) -> bool:
+    for index, part in enumerate(parts):
+        if part == "at" and parts[index + 1:index + 2] and parts[index + 1] in MAIL_PROVIDERS:
+            domain = next((item for item in parts[index + 2:] if item != "dot"), "")
+            if domain in MAIL_DOMAINS:
+                return True
+    return False
+
+
+def _is_readable_slug(value: str) -> bool:
+    """privacy.md, «Читаемый slug»: exempt from the «Секрет» heuristic only."""
+    parts = value.split("-")
+    if len(parts) < 3 or not KEY_PREFIXES.isdisjoint(parts) or _is_slugged_email(parts):
+        return False
+    words = long_words = unhexed = tags = digits = 0
+    for part in parts:
+        if re.fullmatch(r"[0-9]+", part):
+            digits += len(part)
+        elif re.fullmatch(r"[a-z]{1,24}", part):
+            if re.search(r"[^aeiouy]{6}", part):
+                return False
+            if len(part) > 1 and VOWEL.search(part):
+                words += 1
+                long_words += len(part) >= 5
+                unhexed += re.search(r"[g-z]", part) is not None
+        elif re.fullmatch(r"[a-z0-9]{1,4}", part):
+            tags += 1
+            digits += sum(character.isdigit() for character in part)
+        else:
+            return False
+    return digits <= 8 and tags <= 2 and unhexed >= 2 and long_words >= 2 and words * 2 >= len(parts)
+
+
 HEURISTICS: tuple[tuple[str, Callable[[str], bool]], ...] = (
     ("email", lambda value: EMAIL.search(value) is not None),
     ("jwt", lambda value: JWT.search(value) is not None),
@@ -310,7 +349,8 @@ HEURISTICS: tuple[tuple[str, Callable[[str], bool]], ...] = (
     ("ip", _is_ip),
     ("uuid", lambda value: UUID.fullmatch(value) is not None),
     ("hex", lambda value: HEX.fullmatch(value) is not None),
-    ("secret", lambda value: SECRET.fullmatch(value) is not None and shannon_entropy(value) >= 3.0),
+    ("secret", lambda value: SECRET.fullmatch(value) is not None and shannon_entropy(value) >= 3.0
+     and not _is_readable_slug(value)),
 )
 
 

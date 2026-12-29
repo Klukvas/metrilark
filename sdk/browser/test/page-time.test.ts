@@ -232,6 +232,6 @@ describe('contract', () => {
     const fields = Object.keys(payloads.find(({ id }) => id === 'P1')?.payload ?? {}).sort();
     for (const report of reports()) expect(Object.keys(report).sort()).toEqual(fields);
     expect(new Set(delivered().map(event => event.event_id)).size).toBe(delivered().length);
-    for (const request of sent) expect(new URL(request.url).searchParams.get('sdk')).toBe('browser/0.2.0');
+    for (const request of sent) expect(new URL(request.url).searchParams.get('sdk')).toBe('browser/0.2.1');
   });
 });

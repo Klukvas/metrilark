@@ -43,7 +43,7 @@
 ## Запросы как у SDK
 
 Каждый запрос повторяет браузерный SDK (`sdk/browser/src/queue.ts`):
-- `POST /v1/events?pid=<PublicId>&sdk=browser/0.2.0`, `Content-Type: text/plain;charset=UTF-8`, `Origin` сайта;
+- `POST /v1/events?pid=<PublicId>&sdk=browser/0.2.1`, `Content-Type: text/plain;charset=UTF-8`, `Origin` сайта;
 - тело `{"events":[{schema_version:1, event_id:<UUIDv7>, name, occurred_at, url, referrer?, properties?}]}`;
 - одно событие на запрос, поэтому EPS = запросов/с.
 

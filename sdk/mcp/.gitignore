@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Generated from docs/contracts/api.openapi.yaml by `pnpm gen:api`.
+src/api/schema.gen.ts

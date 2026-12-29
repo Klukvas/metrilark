@@ -12,6 +12,7 @@ mod throttle;
 mod tests;
 
 use std::fmt;
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::sync::mpsc::sync_channel;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -20,11 +21,13 @@ use sentry::transports::UreqHttpTransportOptions;
 use sentry::types::Dsn;
 use sentry::{ClientOptions, Transport, TransportOptions};
 use serde_json::Value;
+use ureq::middleware::{Middleware, MiddlewareNext};
 use ureq::tls::{TlsConfig, TlsProvider};
+use ureq::{Body, SendBody, http};
 
 use self::event::Origin;
 use self::throttle::Throttle;
-use crate::config::Settings;
+use crate::config::{ReportingSettings, SentrySettings, Settings};
 use crate::deploy::DeployEnv;
 
 /// The longest one request to Sentry may take, connect and TLS included.
@@ -43,6 +46,33 @@ struct Inner {
     transport: Arc<dyn Transport>,
     origin: Origin,
     throttle: Mutex<Throttle>,
+    answer: Answer,
+}
+
+/// The HTTP status the receiver gave the last request; `0` before one.
+#[derive(Clone, Default)]
+struct Answer(Arc<AtomicU16>);
+
+impl Middleware for Answer {
+    fn handle(
+        &self,
+        request: http::Request<SendBody<'_>>,
+        next: MiddlewareNext<'_>,
+    ) -> Result<http::Response<Body>, ureq::Error> {
+        let response = next.handle(request)?;
+        self.0.store(response.status().as_u16(), Ordering::Relaxed);
+        Ok(response)
+    }
+}
+
+/// What became of the reports queued so far.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Delivery {
+    Accepted,
+    /// The receiver answered with this HTTP status.
+    Refused(u16),
+    /// No answer within the shutdown timeout, or no connection at all.
+    NotDelivered,
 }
 
 impl fmt::Debug for ErrorReporter {
@@ -60,24 +90,53 @@ impl ErrorReporter {
         service: &'static str,
         version: &str,
     ) -> Option<Self> {
-        let dsn = settings.sentry.dsn()?;
-        let origin = Origin {
-            service,
-            release: settings
-                .sentry
-                .release()
-                .map_or_else(|| format!("metrilark@{version}"), str::to_owned),
-            environment: environment_label(settings.env),
-        };
-        Some(Self::with_transport(http_transport(dsn)?, origin))
+        Self::from_parts(&settings.sentry, settings.env, service, version)
     }
 
+    /// [`Self::from_settings`] for a caller that loaded no other section.
+    pub fn from_reporting(
+        settings: &ReportingSettings,
+        service: &'static str,
+        version: &str,
+    ) -> Option<Self> {
+        Self::from_parts(&settings.sentry, settings.env, service, version)
+    }
+
+    fn from_parts(
+        sentry: &SentrySettings,
+        environment: Option<DeployEnv>,
+        service: &'static str,
+        version: &str,
+    ) -> Option<Self> {
+        let dsn = sentry.dsn()?;
+        let origin = Origin {
+            service,
+            release: sentry
+                .release()
+                .map_or_else(|| format!("metrilark@{version}"), str::to_owned),
+            environment: environment_label(environment),
+        };
+        Self::over_http(dsn, origin)
+    }
+
+    fn over_http(dsn: Dsn, origin: Origin) -> Option<Self> {
+        let answer = Answer::default();
+        let transport = http_transport(dsn, answer.clone())?;
+        Some(Self::new(transport, origin, answer))
+    }
+
+    #[cfg(test)]
     fn with_transport(transport: Arc<dyn Transport>, origin: Origin) -> Self {
+        Self::new(transport, origin, Answer::default())
+    }
+
+    fn new(transport: Arc<dyn Transport>, origin: Origin, answer: Answer) -> Self {
         Self {
             inner: Arc::new(Inner {
                 transport,
                 origin,
                 throttle: Mutex::new(Throttle::default()),
+                answer,
             }),
         }
     }
@@ -95,6 +154,20 @@ impl ErrorReporter {
         if allowed {
             let event = event::build(safe, &self.inner.origin, fingerprint);
             self.inner.transport.send_envelope(event.into());
+        }
+    }
+
+    /// Waits for the queued reports as a stopping process does, then says
+    /// what the receiver answered. A flushed queue alone proves nothing: the
+    /// transport drops a refused report silently.
+    pub fn delivery(&self) -> Delivery {
+        if !self.flush() {
+            return Delivery::NotDelivered;
+        }
+        match self.inner.answer.0.load(Ordering::Relaxed) {
+            0 => Delivery::NotDelivered,
+            200..=299 => Delivery::Accepted,
+            status => Delivery::Refused(status),
         }
     }
 
@@ -134,6 +207,12 @@ impl Drop for FlushOnDrop {
     }
 }
 
+/// Logs the one synthetic error of the operator's delivery check, so it takes
+/// the path of any other error: redaction, allow-list, rate cap, transport.
+pub fn log_check_event() {
+    tracing::error!(code = "sentry_check", "error reporting check event");
+}
+
 /// An unset environment is reported as such, never guessed.
 fn environment_label(environment: Option<DeployEnv>) -> &'static str {
     environment.map_or("unset", |env| env.name())
@@ -141,7 +220,7 @@ fn environment_label(environment: Option<DeployEnv>) -> &'static str {
 
 /// rustls on ring, a hard timeout, no redirects and no proxy from the
 /// environment.
-fn http_transport(dsn: Dsn) -> Option<Arc<dyn Transport>> {
+fn http_transport(dsn: Dsn, answer: Answer) -> Option<Arc<dyn Transport>> {
     let mut client = ClientOptions::default();
     client.dsn = Some(dsn);
     let options = TransportOptions::try_from_client_options(&client)?;
@@ -149,6 +228,7 @@ fn http_transport(dsn: Dsn) -> Option<Arc<dyn Transport>> {
         .timeout_global(Some(REQUEST_TIMEOUT))
         .max_redirects(0)
         .proxy(None)
+        .middleware(answer)
         .tls_config(TlsConfig::builder().provider(TlsProvider::Rustls).build())
         .build()
         .new_agent();

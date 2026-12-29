@@ -26,7 +26,7 @@ pub use journal::{
 };
 pub use ledger_archive::{LedgerArchiveLockMode, LedgerArchiveSettings};
 pub use lifecycle_copy::LifecycleCopySettings;
-pub use sentry::SentrySettings;
+pub use sentry::{ReportingSettings, SentrySettings};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::net::SocketAddr;

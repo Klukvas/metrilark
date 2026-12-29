@@ -6,6 +6,7 @@
 pub const AGG_DAY_VERIFY_MISMATCH: &str = "agg_day_verify_mismatch";
 
 pub const MESSAGES: &[&str] = &[
+    "error reporting check event",
     "invalid configuration",
     "control plane migration failed",
     "clickhouse migration failed",

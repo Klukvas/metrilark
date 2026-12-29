@@ -1,8 +1,12 @@
 //! `[sentry]`: where the services report their errors (ADR-0012).
 
+use config::{Config, Environment, File, FileFormat};
 use secrecy::{ExposeSecret, SecretString};
 use sentry::types::{Dsn, Scheme};
 use serde::Deserialize;
+
+use super::{ConfigError, DEFAULTS_TOML, ENV_PREFIX, ENV_SEPARATOR, EnvSource};
+use crate::deploy::DeployEnv;
 
 /// The literal that switches reporting off, and the default.
 const OFF: &str = "off";
@@ -51,6 +55,43 @@ impl SentrySettings {
             errors.push(format!(
                 "sentry.release: at most {MAX_RELEASE_BYTES} of A-Z a-z 0-9 _ . @ + -"
             ));
+        }
+    }
+}
+
+/// What the delivery check reads: the keys a service reports with, from the
+/// same sources, and no other section, so it needs none of their secrets.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ReportingSettings {
+    #[serde(default)]
+    pub env: Option<DeployEnv>,
+    #[serde(default)]
+    pub sentry: SentrySettings,
+}
+
+impl ReportingSettings {
+    pub fn load() -> Result<Self, ConfigError> {
+        Self::load_from(EnvSource::Process)
+    }
+
+    pub fn load_from(env: EnvSource) -> Result<Self, ConfigError> {
+        let mut environment = Environment::with_prefix(ENV_PREFIX)
+            .prefix_separator(ENV_SEPARATOR)
+            .separator(ENV_SEPARATOR);
+        if let EnvSource::Map(map) = env {
+            environment = environment.source(Some(map));
+        }
+        let settings: Self = Config::builder()
+            .add_source(File::from_str(DEFAULTS_TOML, FileFormat::Toml))
+            .add_source(environment)
+            .build()?
+            .try_deserialize()?;
+        let mut errors = Vec::new();
+        settings.sentry.validate(&mut errors);
+        if errors.is_empty() {
+            Ok(settings)
+        } else {
+            Err(ConfigError::Invalid(errors))
         }
     }
 }

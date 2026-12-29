@@ -27,7 +27,7 @@ use tracing_subscriber::fmt::MakeWriter;
 
 use self::writer::{Mode, RedactingMakeWriter};
 
-pub use error_report::{ErrorReporter, FlushOnDrop};
+pub use error_report::{Delivery, ErrorReporter, FlushOnDrop, log_check_event};
 
 const DEFAULT_FILTER: &str = "info";
 const FILTER_ENV: &str = "RUST_LOG";

@@ -1,9 +1,10 @@
 //! What would leave the host, read from the serialised envelopes. Nothing
 //! here reaches the internet.
 
-use std::io::Write as _;
+use std::io::{BufRead as _, BufReader, Read as _, Write as _};
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use sentry::{Envelope, Transport};
@@ -11,7 +12,7 @@ use serde_json::{Value, json};
 
 use super::event::Origin;
 use super::throttle::MAX_EVENTS_PER_WINDOW;
-use super::{ErrorReporter, SHUTDOWN_FLUSH_TIMEOUT, environment_label, http_transport};
+use super::{Delivery, ErrorReporter, SHUTDOWN_FLUSH_TIMEOUT, environment_label, log_check_event};
 use crate::deploy::DeployEnv;
 use crate::telemetry::routes;
 use crate::telemetry::samples::{Captured, SECRETS};
@@ -232,7 +233,7 @@ fn an_unreachable_receiver_blocks_neither_reports_nor_shutdown() {
     let dsn = format!("https://public@127.0.0.1:{port}/1")
         .parse()
         .expect("dsn");
-    let reporter = ErrorReporter::with_transport(http_transport(dsn).expect("transport"), origin());
+    let reporter = ErrorReporter::over_http(dsn, origin()).expect("transport");
 
     let started = Instant::now();
     // Distinct codes get past the cap and overfill the queue.
@@ -247,4 +248,86 @@ fn an_unreachable_receiver_blocks_neither_reports_nor_shutdown() {
     // Dropping the transport would join its thread; production never does
     // (the subscriber holds it until exit), so neither does this test.
     std::mem::forget(reporter);
+}
+
+/// Answers one request with `status` and returns the body it was sent.
+fn receiver(status: &'static str) -> (u16, JoinHandle<String>) {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("loopback");
+    let port = listener.local_addr().expect("address").port();
+    let served = std::thread::spawn(move || {
+        let (stream, _) = listener.accept().expect("one connection");
+        let mut reader = BufReader::new(stream);
+        let mut length = 0;
+        loop {
+            let mut line = String::new();
+            reader.read_line(&mut line).expect("header");
+            let line = line.trim_end().to_ascii_lowercase();
+            if line.is_empty() {
+                break;
+            }
+            if let Some(value) = line.strip_prefix("content-length:") {
+                length = value.trim().parse().expect("length");
+            }
+        }
+        let mut body = vec![0; length];
+        reader.read_exact(&mut body).expect("body");
+        write!(
+            reader.get_mut(),
+            "HTTP/1.1 {status}\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+        )
+        .expect("answer");
+        String::from_utf8(body).expect("utf-8")
+    });
+    (port, served)
+}
+
+/// Sends the check event to a local receiver over the real transport.
+fn checked(status: &'static str) -> (Delivery, String) {
+    let (port, served) = receiver(status);
+    // Plain http only here: the settings accept nothing but https.
+    let dsn = format!("http://public@127.0.0.1:{port}/1")
+        .parse()
+        .expect("dsn");
+    let reporter = ErrorReporter::over_http(dsn, origin()).expect("transport");
+    let subscriber = build_subscriber(
+        LogFormat::Json,
+        Some("info"),
+        Captured::default(),
+        routes::RouteReader::default(),
+        Some(reporter.clone()),
+    )
+    .expect("valid");
+    tracing::subscriber::with_default(subscriber, log_check_event);
+    let delivery = reporter.delivery();
+    (delivery, served.join().expect("receiver"))
+}
+
+#[test]
+fn the_check_event_is_one_allow_listed_event_the_receiver_accepted() {
+    let (delivery, body) = checked("200 OK");
+    assert_eq!(delivery, Delivery::Accepted);
+    assert_eq!(body.matches("\"type\":\"event\"").count(), 1, "{body}");
+    let mut sent = event(&body);
+    let fields = sent.as_object_mut().expect("object");
+    for generated in ["event_id", "timestamp"] {
+        assert!(fields.remove(generated).is_some(), "{generated}");
+    }
+    assert_eq!(
+        sent,
+        json!({
+            "logger": "metrilark_core::telemetry::error_report",
+            "message": "error reporting check event",
+            "platform": "native",
+            "release": "metrilark@0.0.0",
+            "environment": "test",
+            "fingerprint": ["error reporting check event", "sentry_check", ""],
+            "tags": { "service": "api", "code": "sentry_check" },
+        })
+    );
+}
+
+#[test]
+fn a_report_the_receiver_refuses_is_not_called_delivered() {
+    let (delivery, _) = checked("403 Forbidden");
+    assert_eq!(delivery, Delivery::Refused(403));
 }

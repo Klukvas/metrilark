@@ -187,7 +187,8 @@ sdk_releases = '["browser/0.1.0","browser/0.2.0","browser/0.2.1","node/0.1.0"]'
 caddy_address = "172.30.0.10"
 # The transactional mail relay waits for the owner's provider (O-3).
 smtp_host = "smtp.invalid"
-smtp_port = 587
+# The server provider blocks outbound 587 and 465; the relay takes STARTTLS on 2525.
+smtp_port = 2525
 # The bounce mailbox reader (ADR-0003) waits for the owner's provider (O-3):
 # `disabled` keeps the poll stale (alert) and does not read the mounted key.
 bounce_provider = "disabled"

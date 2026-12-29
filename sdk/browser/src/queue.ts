@@ -3,7 +3,7 @@ import { byteLength, isRetryable, LIMITS, retryDelay } from './limits';
 import { dayKey, PageTime } from './page-time';
 import { parseResults } from './results';
 import type { ClientEvent, Notice } from './types';
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 export type EventBudget = Readonly<{ wall: number; monotonic: number }>;
 type Entry = Readonly<{ event: ClientEvent; json: string; diagnostic?: string; reportDay?: string; wall: number; monotonic: number; attempts: number; readyMono: number; batch?: number }>;
 type QueueOptions = Readonly<{ project: string; endpoint: string; debug?: boolean; onResult?: (notice: Notice) => void; onTerminal?: (code: string) => void }>;

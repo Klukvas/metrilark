@@ -65,7 +65,7 @@ export const createMockServer = () => createServer(async (request, response) => 
     return reply(202, { results });
   }
   if (url.pathname.startsWith('/dist/') || url.pathname.startsWith('/js/')) {
-    if (!/^\/(?:dist\/index\.js|js\/(?:v0\.2\.0\/)?script\.js)$/.test(url.pathname)) return reply(404, {});
+    if (!/^\/(?:dist\/index\.js|js\/(?:v0\.2\.1\/)?script\.js)$/.test(url.pathname)) return reply(404, {});
     try { const bytes = await readFile(new URL(url.pathname.startsWith('/js/') ? `../dist${url.pathname}` : `..${url.pathname}`, import.meta.url)); response.writeHead(200, { ...headers, 'Content-Type': 'text/javascript; charset=utf-8', 'Cross-Origin-Resource-Policy': 'cross-origin', 'X-Content-Type-Options': 'nosniff' }); return response.end(bytes); } catch { return reply(404, {}); }
   }
   response.writeHead(200, { 'Content-Type': 'text/html', ...headers, 'Referrer-Policy': 'no-referrer' });

@@ -20,7 +20,7 @@ async fn cleaner_mismatch_is_counted_only_after_the_ack() {
     let id = event_id("cleaner");
     // A key stored under another cleaner version: the product resolver treats
     // the repeat as the same event and reports one mismatch.
-    sqlx::query("INSERT INTO journal.dedup_event_key (environment_id, source_class, event_id, accepted_at, organization_id, fp_tag, kid, fp_v, cleaner_version) VALUES ($1, 1, $2, clock_timestamp() - interval '1 minute', $3, $4, 1, 1, 2)")
+    sqlx::query("INSERT INTO journal.dedup_event_key (environment_id, source_class, event_id, accepted_at, organization_id, fp_tag, kid, fp_v, cleaner_version) VALUES ($1, 1, $2, clock_timestamp() - interval '1 minute', $3, $4, 1, 1, 1)")
         .bind(environment)
         .bind(&id)
         .bind(ORGANIZATION)

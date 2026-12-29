@@ -40,7 +40,7 @@ async fn typed_record_enrichment_and_privacy_markers() {
             record.cleaner_version,
             record.payload_format
         ),
-        (1, 1, 1)
+        (1, crate::pii::CLEANER_VERSION, 1)
     );
     assert_no_private_markers(&record, &output, &writer);
 }

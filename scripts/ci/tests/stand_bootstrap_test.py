@@ -130,8 +130,8 @@ class DemoSiteTests(unittest.TestCase):
         for values in sorted((ROOT / "infra/envs").glob("*/values.toml")):
             with self.subTest(values.parent.name):
                 announced = json.loads(tomllib.loads(values.read_text())["app"]["sdk_releases"])
-                # A pinned tag keeps loading 0.1.0, so its version stays announced.
-                self.assertLessEqual({"browser/0.1.0", f"browser/{version}", "node/0.1.0"}, set(announced))
+                # A pinned tag keeps loading its old file, so published versions stay announced.
+                self.assertLessEqual({"browser/0.1.0", "browser/0.2.0", f"browser/{version}", "node/0.1.0"}, set(announced))
 
     def test_bounce_cursor_row_is_fake_only_and_only_once_the_table_exists(self) -> None:
         # 4-14 S7, B2-12: the table arrives with 4-08; before it the file is a no-op.

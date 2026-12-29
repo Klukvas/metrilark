@@ -105,7 +105,7 @@ CLICKHOUSE_DATABASE = "metrilark"
 GARAGE_BUCKET, GARAGE_REGION = "evidence", "garage"
 # Encrypted export files (4-06 S8, ADR-0007 п. 9); staging-up.sh creates it.
 EXPORTS_BUCKET = "exports"
-SDK_RELEASES = '["browser/0.2.0","node/0.1.0"]'
+SDK_RELEASES = '["browser/0.2.1","node/0.1.0"]'
 # Docker Desktop delivers Caddy's connections from 127.0.0.1.
 TRUSTED_PROXIES = '["127.0.0.1"]'
 # Same journal volume as .env.example's development value.

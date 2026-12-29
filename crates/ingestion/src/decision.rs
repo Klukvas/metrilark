@@ -319,7 +319,7 @@ fn enrich(
             BillClass::Billable
         },
         schema_version: event.schema_version,
-        cleaner_version: 1,
+        cleaner_version: crate::pii::CLEANER_VERSION,
         payload_format: 1,
         late: flags.late,
         clock_skew: flags.clock_skew,

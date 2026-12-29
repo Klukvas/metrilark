@@ -56,6 +56,34 @@ function isIp(value: string): boolean {
   if (!value.includes(':')) return false;
   try { return new URL(`http://[${value}]/`).hostname.startsWith('['); } catch { return false; }
 }
+/** First parts of common API-key shapes; such a value is never a slug. */
+const KEY_PREFIXES = ['sk', 'pk', 'rk', 'mlk', 'whsec', 'ghp', 'gho', 'ghs', 'ghu', 'ghr', 'glpat', 'pat', 'xapp', 'xoxa', 'xoxb', 'xoxp', 'xoxs'];
+/** `jane-doe-at-gmail-com`: an e-mail address written as a slug. */
+const MAIL_PROVIDERS = ['gmail', 'yahoo', 'outlook', 'hotmail', 'icloud', 'proton', 'protonmail', 'yandex', 'ukr', 'mail'];
+const MAIL_DOMAINS = ['com', 'net', 'org', 'ua', 'ru', 'me'];
+function isSluggedEmail(parts: readonly string[]): boolean {
+  return parts.some((part, index) => {
+    if (part !== 'at' || !MAIL_PROVIDERS.includes(parts[index + 1] ?? '')) return false;
+    const domain = parts.slice(index + 2).find((next) => next !== 'dot');
+    return MAIL_DOMAINS.includes(domain ?? '');
+  });
+}
+/** privacy.md «Читаемый slug»: exempt from the secret (entropy) heuristic only. */
+function isReadableSlug(value: string): boolean {
+  const parts = value.split('-');
+  if (parts.length < 3 || parts.some((part) => KEY_PREFIXES.includes(part)) || isSluggedEmail(parts)) return false;
+  let words = 0; let longWords = 0; let unhexed = 0; let tags = 0; let digits = 0;
+  for (const part of parts) {
+    if (/^[0-9]+$/.test(part)) {
+      digits += part.length;
+    } else if (/^[a-z]{1,24}$/.test(part)) {
+      if (/[^aeiouy]{6}/.test(part)) return false;
+      if (part.length > 1 && /[aeiouy]/.test(part)) { words += 1; if (part.length >= 5) longWords += 1; if (/[g-z]/.test(part)) unhexed += 1; }
+    } else if (/^[a-z0-9]{1,4}$/.test(part)) { tags += 1; digits += part.replace(/[^0-9]/g, '').length; }
+    else return false;
+  }
+  return digits <= 8 && tags <= 2 && unhexed >= 2 && longWords >= 2 && words * 2 >= parts.length;
+}
 export function isPii(value: string): boolean {
   const decoded = value;
   const encoded = new TextEncoder().encode(decoded);
@@ -66,7 +94,7 @@ export function isPii(value: string): boolean {
     || /^Bearer /i.test(decoded) || isCard(decoded) || isIban(decoded)
     || /^[+0-9 ().-]+$/.test(decoded) && (decoded.match(/[0-9]/g)?.length ?? 0) >= 9
     || isIp(decoded) || UUID.test(decoded) || /^[a-f0-9]{32,}$/i.test(decoded)
-    || decoded.length >= 32 && /^[A-Za-z0-9+/_=-]+$/.test(decoded) && entropy >= 3;
+    || decoded.length >= 32 && /^[A-Za-z0-9+/_=-]+$/.test(decoded) && entropy >= 3 && !isReadableSlug(decoded);
 }
 function percentDecode(value: string): string {
   // Decode valid escapes even beside malformed ones; replace invalid UTF-8 like WHATWG.

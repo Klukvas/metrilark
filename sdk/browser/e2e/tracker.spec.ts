@@ -16,7 +16,7 @@ test('manual mode, URL cleanup, credential omission and zero-preflight simple CO
   await page.evaluate(async () => { window.tracker.track('purchase', { plan: 'pro', customer_email: 'private@example.com' }); await window.tracker.flush(); });
   await expect.poll(async () => (await posts(request)).length).toBe(1);
   const record = (await posts(request))[0]; expect(record?.headers.cookie).toBeUndefined(); expect(record?.headers.referer).toBeUndefined();
-  assertPlainUtf8ContentType(record?.headers['content-type']); expect(record?.headers['x-metrilark-project']).toBeUndefined(); expect(record?.query.sdk).toBe('browser/0.2.0'); expect(record?.query.pid).toBe('mlk_prod_pk_00000000000000000000000000000test');
+  assertPlainUtf8ContentType(record?.headers['content-type']); expect(record?.headers['x-metrilark-project']).toBeUndefined(); expect(record?.query.sdk).toBe('browser/0.2.1'); expect(record?.query.pid).toBe('mlk_prod_pk_00000000000000000000000000000test');
   expect(record?.body.events[0]?.url).toBe('https://localhost/orders/:id?utm_source=ad'); expect(record?.raw).not.toContain('private');
   expect((await state(request)).filter(record => record.method === 'OPTIONS')).toHaveLength(0);
 });
@@ -57,7 +57,7 @@ test('diagnostic fragment becomes dt once and ordinary sending continues after40
 test('real navigation pagehide sends one plain beacon, same ID within limits', async ({ page, request }) => {
   await open(page); const id = await page.evaluate(() => window.tracker.track('leaving')); await page.goto('about:blank');
   await expect.poll(async () => (await posts(request)).length).toBe(1); const record = (await posts(request))[0];
-  expect(record?.query.dt).toBeUndefined(); expect(record?.query.pid).toBe('mlk_prod_pk_00000000000000000000000000000test'); expect(record?.query.sdk).toBe('browser/0.2.0'); assertPlainUtf8ContentType(record?.headers['content-type']); expect(record?.body.events[0]?.event_id).toBe(id); expect(Buffer.byteLength(record?.raw ?? '')).toBeLessThanOrEqual(60000);
+  expect(record?.query.dt).toBeUndefined(); expect(record?.query.pid).toBe('mlk_prod_pk_00000000000000000000000000000test'); expect(record?.query.sdk).toBe('browser/0.2.1'); assertPlainUtf8ContentType(record?.headers['content-type']); expect(record?.body.events[0]?.event_id).toBe(id); expect(Buffer.byteLength(record?.raw ?? '')).toBeLessThanOrEqual(60000);
 });
 test('time on page: a SPA transition and a real navigation report the visible time of their pageviews', async ({ page, request }) => {
   await open(page, '/?mode=auto'); await page.waitForTimeout(1_200);
@@ -91,7 +91,7 @@ for (const failure of ['drop', 'delay', 'unavailable', 'rate']) test(`fault inje
 test('published-path artifacts load with SRI and required headers from mock distribution', async ({ page, request }) => {
   const manifest = await import('../dist/manifest.json', { with: { type: 'json' } });
   await open(page); await page.evaluate(() => window.tracker.destroy());
-  for (const path of ['/js/script.js', '/js/v0.2.0/script.js']) {
+  for (const path of ['/js/script.js', '/js/v0.2.1/script.js']) {
     const response = await request.get(path); expect(response.headers()['cross-origin-resource-policy']).toBe('cross-origin'); expect(response.headers()['access-control-allow-origin']).toBe('*');
     const loaded = await page.evaluate(async ({ path, integrity }) => {
       const script = document.createElement('script'); script.src = `http://localhost:3185${path}`; script.integrity = integrity; script.crossOrigin = 'anonymous';
@@ -135,7 +135,7 @@ for (const scenario of [
 ]) test(`JavaScript reads CORS ${scenario.status}/${scenario.mode} and exposed response headers`, async ({ page, request }) => {
   await mode(request, scenario.mode); await open(page);
   const readable = await page.evaluate(async () => {
-    const response = await fetch('http://localhost:3185/v1/events?pid=mlk_prod_pk_00000000000000000000000000000test&sdk=browser/0.2.0', {
+    const response = await fetch('http://localhost:3185/v1/events?pid=mlk_prod_pk_00000000000000000000000000000test&sdk=browser/0.2.1', {
       method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify({ events: [{ schema_version: 1, event_id: crypto.randomUUID(), name: 'cors', occurred_at: new Date().toISOString() }] }),
     });
@@ -202,7 +202,7 @@ test('a 410 in one tab stops that tab only; the other keeps sending', async ({ p
 test('the published script starts from its tag in a real page, once per page', async ({ page, request }) => {
   await open(page); await page.evaluate(() => { window.tracker.destroy(); });
   const insert = (): Promise<void> => page.evaluate(() => new Promise<void>((resolve, reject) => {
-    const script = document.createElement('script'); script.src = '/js/v0.2.0/script.js';
+    const script = document.createElement('script'); script.src = '/js/v0.2.1/script.js';
     script.dataset.project = 'mlk_prod_pk_00000000000000000000000000000test'; script.dataset.endpoint = 'http://localhost:3185/v1/events';
     script.onload = () => resolve(); script.onerror = () => reject(new Error('script did not load')); document.head.append(script);
   }));

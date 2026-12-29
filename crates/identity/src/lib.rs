@@ -2,6 +2,7 @@
 mod banned;
 mod device;
 mod email;
+pub mod google;
 mod keys;
 mod password;
 mod rate;

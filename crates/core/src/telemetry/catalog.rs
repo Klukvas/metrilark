@@ -112,6 +112,7 @@ pub const MESSAGES: &[&str] = &[
     "night agg_day verify mismatch",
     "builder unexpectedly allowed ALTER DELETE on raw",
     "shut down",
+    "error reports not delivered before shutdown",
     "listening",
     "stopped",
     "request completed",

@@ -342,6 +342,7 @@ SDK сначала выполняет весь этап 1, включая защ
 - Access-логи LB, reverse proxy и CDN — без client IP или с усечённым до /24 (/48) IP. Access-лог `ingest.` выключен, кабинета — без query string ([ADR-0009](../adr/0009-tech-stack-hosting.md)).
 - Span трассировки и логи Rust пишут шаблон маршрута (`MatchedPath`), а не URI: в query отчётов лежат фильтры. Стандартный `TraceLayer` `tower-http` по умолчанию пишет URI целиком — его настраивают.
 - Caddy на `ingest.` удаляет входящие `Cookie` и `Referer` до Rust ([ADR-0010](../adr/0010-http-headers-cors.md) п. 2).
+- Если задан `sentry.dsn`, события `ERROR` своих крейтов после redaction уходят субпроцессору Sentry (регион ЕС): только поля из allowlist отправки, без идентификаторов, spans и данных запроса ([ADR-0012](../adr/0012-error-monitoring.md)).
 
 ### Служебные журналы СУБД
 

@@ -25,8 +25,11 @@ export function ReadTokenSecret({ organizationId, secret, onClose }: { readonly 
   return <div className="space-y-4">
     <p>Ключ показан один раз. Скопируйте его сейчас: после закрытия диалога он больше не будет показан.</p>
     <code data-testid="read-token-secret" className="block select-all break-all rounded-control border border-control-border p-3 text-sm">{secret}</code>
-    <button ref={copyRef} type="button" className={buttonClass} onClick={copySecret}>Скопировать ключ</button>
-    {copy === "copied" && <p role="status">Ключ скопирован.</p>}
+    <div className="flex flex-wrap items-center gap-3">
+      <button ref={copyRef} type="button" className={buttonClass} onClick={copySecret}>Скопировать ключ</button>
+      {/* Always mounted: a live region added together with its text is not announced. */}
+      <p role="status" aria-live="polite" className="text-sm text-text-secondary">{copy === "copied" ? "Ключ скопирован." : ""}</p>
+    </div>
     {copy === "failed" && <p role="alert">Не удалось скопировать. Выделите ключ и скопируйте вручную.</p>}
     <p className="text-sm text-text-secondary">Переменные окружения для MCP-сервера:</p>
     <SnippetBlock label="Переменные окружения для MCP-сервера" snippet={snippet} />

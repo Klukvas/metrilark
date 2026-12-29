@@ -30,35 +30,47 @@ afterEach(cleanup);
 
 interface Refusal { readonly status: number; readonly body: unknown; readonly headers?: Record<string, string> }
 
-function setup({ tokens = [] as readonly ReadToken[], createRefusals = [] as readonly Refusal[], revokeRefusal = undefined as Refusal | undefined, holdCreate = false, listRefusal = undefined as Refusal | undefined } = {}) {
+function setup({ tokens = [] as readonly ReadToken[], createRefusals = [] as readonly Refusal[], revokeRefusal = undefined as Refusal | undefined, holdCreate = false, listRefusal = undefined as Refusal | undefined, reauthRefusal = undefined as Refusal | undefined, createFails = false, createdElsewhere = [] as readonly ReadToken[], listFailsAfterRevoke = false } = {}) {
   let items = [...tokens];
   let release: () => void = () => undefined;
   const refusals = [...createRefusals];
   const bodies: unknown[] = [];
+  let listReads = 0;
+  let revoked = false;
   const answer = ({ status, body, headers }: Refusal) => Response.json(body, { status, ...(headers ? { headers } : {}) });
   const fetcher = vi.fn(async (request: Request) => {
-    if (request.url.endsWith("/auth/reauth")) return new Response(null, { status: 204 });
+    if (request.url.endsWith("/auth/reauth")) return reauthRefusal ? answer(reauthRefusal) : new Response(null, { status: 204 });
     if (request.method === "POST") {
       bodies.push(await request.json());
+      if (createFails) throw new TypeError("network down");
       if (holdCreate) await new Promise<void>((resolve) => { release = resolve; });
       const refusal = refusals.shift();
-      if (refusal) return answer(refusal);
+      if (refusal) {
+        items = [...items, ...createdElsewhere];
+        return answer(refusal);
+      }
       const created = token("Отчётный бот");
       items = [...items, created];
       return Response.json({ token: created, secret }, { status: 201 });
     }
     if (request.method === "DELETE") {
-      if (revokeRefusal) return answer(revokeRefusal);
+      revoked = true;
+      if (revokeRefusal) {
+        if (revokeRefusal.status === 404) items = [];
+        return answer(revokeRefusal);
+      }
       items = items.map((item) => request.url.endsWith(item.id) ? { ...item, revoked_at: "2026-01-02T00:00:00Z" } : item);
       return new Response(null, { status: 204 });
     }
+    listReads += 1;
+    if (listFailsAfterRevoke && revoked) return answer(refused(503, "temporarily_unavailable"));
     return listRefusal ? answer(listRefusal) : Response.json({ items });
   });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const services: AppServices = { api: createApiClient(fetcher, "https://app.test/api"), queryClient, epoch: new CacheEpoch(), csrfTokenRef: { current: null }, loseAccess: vi.fn() };
   render(<ServicesContext value={services}><QueryClientProvider client={queryClient}><StepUpProvider><ReadTokenView organizationId="org_fixture" /></StepUpProvider></QueryClientProvider></ServicesContext>);
   const posts = () => fetcher.mock.calls.filter(([request]) => request.method === "POST" && request.url.endsWith("/read-tokens"));
-  return { queryClient, fetcher, bodies, posts, services, release: () => release() };
+  return { queryClient, fetcher, bodies, posts, services, listReads: () => listReads, release: () => release() };
 }
 
 const createButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Создать ключ" });
@@ -141,11 +153,60 @@ describe("read token creation", () => {
     await waitFor(() => expect(screen.queryByText("Подтвердите действие")).toBeNull());
   });
 
-  it("explains a limit reached by a raced request", async () => {
-    setup({ createRefusals: [refused(409, "limit_exceeded")] });
+  it("explains a limit reached by a raced request, rereads the list and closes the way to another", async () => {
+    const elsewhere = [1, 2, 3, 4, 5].map((index) => token(`Бот ${index}`));
+    const { listReads } = setup({ createRefusals: [refused(409, "limit_exceeded")], createdElsewhere: elsewhere });
     await screen.findByText(empty);
     submit();
     expect((await screen.findByRole("alert")).textContent).toBe("Уже 5 действующих ключей чтения в этой организации. Отзовите ненужный ключ.");
+    expect(listReads()).toBe(2);
+    await screen.findByRole("heading", { name: "Бот 5" });
+    expect(createButton().getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("trims the name and refuses one made of spaces", async () => {
+    const { bodies, posts } = setup();
+    await screen.findByText(empty);
+    submit("   ");
+    await screen.findByText("Заполните поле.");
+    expect(document.activeElement).toBe(screen.getByLabelText("Название ключа"));
+    expect(posts()).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText("Название ключа"), { target: { value: "  Бот  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Создать" }));
+    await screen.findByTestId("read-token-secret");
+    expect((bodies[0] as { name: string }).name).toBe("Бот");
+  });
+
+  it("sends nothing more when the step-up is closed", async () => {
+    const { posts } = setup({ createRefusals: [refused(403, "reauth_required")] });
+    await screen.findByText(empty);
+    submit();
+    const stepUp = (await screen.findByText("Подтвердите действие")).closest("dialog");
+    if (stepUp === null) throw new Error("Missing step-up dialog");
+    fireEvent.click(within(stepUp).getByRole("button", { name: "Закрыть диалог" }));
+    await waitFor(() => expect(screen.queryByText("Подтвердите действие")).toBeNull());
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Создать" }).disabled).toBe(false));
+    expect(posts()).toHaveLength(1);
+  });
+
+  it("keeps the step-up open on a wrong password, without ending the session", async () => {
+    const { posts, services } = setup({ createRefusals: [refused(403, "reauth_required")], reauthRefusal: refused(403, "invalid_credentials") });
+    await screen.findByText(empty);
+    submit();
+    fireEvent.change(await screen.findByLabelText("Пароль"), { target: { value: "wrong synthetic value" } });
+    fireEvent.click(screen.getByRole("button", { name: "Подтвердить" }));
+    await screen.findByText("Неверный email или пароль");
+    expect(screen.queryByRole("button", { name: "Повторить" })).toBeNull();
+    expect(posts()).toHaveLength(1);
+    expect(services.loseAccess).not.toHaveBeenCalled();
+  });
+
+  it("says so when the request never reaches the server", async () => {
+    setup({ createFails: true });
+    await screen.findByText(empty);
+    submit();
+    expect((await screen.findByRole("alert")).textContent).toBe("Не удалось выполнить запрос. Проверьте соединение и повторите.");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Создать" }).disabled).toBe(false);
   });
 
   it.each([
@@ -165,6 +226,34 @@ describe("read token creation", () => {
     submit();
     await screen.findByText("Повтор станет доступен после ожидания.");
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Создать" }).disabled).toBe(true);
+  });
+
+  it.each([
+    ["copies", () => Promise.resolve(), "status", "Ключ скопирован."],
+    ["cannot copy", () => Promise.reject(new Error("denied")), "alert", "Не удалось скопировать. Выделите ключ и скопируйте вручную."],
+  ])("announces that it %s", async (_case, writeText, role, text) => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    setup();
+    await screen.findByText(empty);
+    submit();
+    await screen.findByTestId("read-token-secret");
+    // The status region exists before the click, so its new text is announced.
+    const regions = screen.getAllByRole("status");
+    fireEvent.click(screen.getByRole("button", { name: "Скопировать ключ" }));
+    const message = await screen.findByText(text);
+    expect(message.getAttribute("role")).toBe(role);
+    if (role === "status") expect(regions).toContain(message);
+    Reflect.deleteProperty(navigator, "clipboard");
+  });
+
+  it("drops the secret when Escape closes the dialog", async () => {
+    setup();
+    await screen.findByText(empty);
+    submit();
+    await screen.findByTestId("read-token-secret");
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.textContent).not.toContain(secret);
   });
 
   it("reports an ended session to the shell", async () => {
@@ -210,6 +299,25 @@ describe("read token list", () => {
     fireEvent.click(screen.getByRole("button", { name: "Подтвердить отзыв ключа" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Организация удаляется: ключи чтения недоступны.");
     expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("treats a 404 on revoke as done and rereads the list", async () => {
+    setup({ tokens: [token("Бот")], revokeRefusal: refused(404, "not_found") });
+    fireEvent.click(await screen.findByRole("button", { name: "Отозвать ключ «Бот»" }));
+    fireEvent.click(screen.getByRole("button", { name: "Подтвердить отзыв ключа" }));
+    await screen.findByText(empty);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("marks the key revoked even when the list cannot be reread", async () => {
+    setup({ tokens: [1, 2, 3, 4, 5].map((index) => token(`Бот ${index}`)), listFailsAfterRevoke: true });
+    fireEvent.click(await screen.findByRole("button", { name: "Отозвать ключ «Бот 1»" }));
+    fireEvent.click(screen.getByRole("button", { name: "Подтвердить отзыв ключа" }));
+    await screen.findByText("Сервис временно недоступен");
+    expect(screen.getByText("Отозван")).toBeTruthy();
+    expect(screen.getByText("Ключ «Бот 1» отозван.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Отозвать ключ «Бот 1»" })).toBeNull();
+    expect(createButton().getAttribute("aria-disabled")).toBeNull();
   });
 
   it("shows a failed list as an error, not as an empty one", async () => {

@@ -23,6 +23,7 @@ export function CreateReadTokenDialog({ organizationId, onClose, onChanged }: Di
   const { api, epoch } = useServices();
   const action = useAction();
   const [secret, setSecret] = useState<string | null>(null);
+  const [isNameBlank, setNameBlank] = useState(false);
   const mounted = useRef(true);
   const lifetimeId = useId();
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
@@ -30,8 +31,15 @@ export function CreateReadTokenDialog({ organizationId, onClose, onChanged }: Di
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const name = formText(data, "name");
+    const name = formText(data, "name").trim();
     const lifetime = readLifetime(formText(data, "lifetime"));
+    // `required` lets a name of spaces through.
+    setNameBlank(name === "");
+    if (name === "") {
+      const field = event.currentTarget.elements.namedItem("name");
+      if (field instanceof HTMLInputElement) field.focus();
+      return;
+    }
     void action.run(async () => {
       const generation = epoch.current();
       let created;
@@ -51,7 +59,7 @@ export function CreateReadTokenDialog({ organizationId, onClose, onChanged }: Di
   };
   return <Dialog title={secret === null ? "Новый ключ чтения" : "Сохраните ключ чтения"} onClose={onClose}>
     {secret !== null ? <ReadTokenSecret organizationId={organizationId} secret={secret} onClose={onClose} /> : <form className={formLayoutClass} onSubmit={submit}>
-      <Field label="Название ключа" name="name" autoComplete="off" required maxLength={NAME_MAX_LENGTH} data-autofocus error={action.fieldError("name")} />
+      <Field label="Название ключа" name="name" autoComplete="off" required maxLength={NAME_MAX_LENGTH} data-autofocus error={isNameBlank ? "Заполните поле." : action.fieldError("name")} />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={lifetimeId} className="text-sm font-semibold">Срок действия</label>
         <select id={lifetimeId} className={inputClass} name="lifetime" defaultValue={DEFAULT_LIFETIME_DAYS} aria-invalid={lifetimeError ? true : undefined} aria-describedby={lifetimeError ? `${lifetimeId}-error` : undefined}>

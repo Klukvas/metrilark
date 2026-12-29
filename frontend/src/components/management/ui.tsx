@@ -39,7 +39,7 @@ export function Dialog({ title, onClose, children }: { readonly title: string; r
     return () => { dialog?.close(); if (previous instanceof HTMLElement) previous.focus(); };
   }, []);
   return <dialog ref={ref} aria-labelledby={titleId} aria-modal="true" onCancel={(event) => { event.preventDefault(); onClose(); }} className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-card border border-control-border bg-surface p-6 text-text-primary backdrop:bg-black/40">
-    <div className="mb-5 flex items-start justify-between gap-4"><h2 id={titleId} className="text-xl font-semibold">{title}</h2><button type="button" className={buttonClass} onClick={onClose} aria-label="Закрыть диалог">Закрыть</button></div>
+    <div className="mb-5 flex items-start justify-between gap-4"><h2 id={titleId} className="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">{title}</h2><button type="button" className={buttonClass} onClick={onClose} aria-label="Закрыть диалог">Закрыть</button></div>
     {children}
   </dialog>;
 }

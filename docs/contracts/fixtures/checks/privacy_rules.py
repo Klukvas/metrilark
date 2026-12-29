@@ -300,6 +300,36 @@ def shannon_entropy(value: str) -> float:
     return -sum(count / len(data) * math.log2(count / len(data)) for count in Counter(data).values())
 
 
+KEY_PREFIXES = frozenset("sk pk rk mlk whsec ghp gho glpat xoxb xoxp".split())
+VOWEL = re.compile(r"[aeiouy]")
+
+
+def _is_readable_slug(value: str) -> bool:
+    """privacy.md, «Читаемый slug»: exempt from the «Секрет» heuristic only."""
+    parts = value.split("-")
+    if len(parts) < 3 or parts[0] in KEY_PREFIXES:
+        return False
+    words = unhexed = tags = digits = 0
+    for part in parts:
+        if re.fullmatch(r"[0-9]{1,8}", part):
+            digits += len(part)
+            if digits > 8:
+                return False
+            continue
+        digits = 0
+        if re.fullmatch(r"[a-z]{1,24}", part):
+            if re.search(r"[^aeiouy]{6}", part):
+                return False
+            if len(part) > 1 and VOWEL.search(part):
+                words += 1
+                unhexed += re.search(r"[g-z]", part) is not None
+        elif re.fullmatch(r"[a-z0-9]{1,7}", part):
+            tags += 1
+        else:
+            return False
+    return tags <= 2 and unhexed >= 2 and words * 2 >= len(parts)
+
+
 HEURISTICS: tuple[tuple[str, Callable[[str], bool]], ...] = (
     ("email", lambda value: EMAIL.search(value) is not None),
     ("jwt", lambda value: JWT.search(value) is not None),
@@ -310,7 +340,8 @@ HEURISTICS: tuple[tuple[str, Callable[[str], bool]], ...] = (
     ("ip", _is_ip),
     ("uuid", lambda value: UUID.fullmatch(value) is not None),
     ("hex", lambda value: HEX.fullmatch(value) is not None),
-    ("secret", lambda value: SECRET.fullmatch(value) is not None and shannon_entropy(value) >= 3.0),
+    ("secret", lambda value: SECRET.fullmatch(value) is not None and shannon_entropy(value) >= 3.0
+     and not _is_readable_slug(value)),
 )
 
 

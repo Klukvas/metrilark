@@ -3,6 +3,9 @@ use regex::Regex;
 use serde_json::{Map, Value};
 use std::net::IpAddr;
 
+/// Version of the stage-one rules of privacy.md, stored with every event.
+pub const CLEANER_VERSION: u16 = 2;
+
 static PATTERNS: std::sync::LazyLock<Vec<(&'static str, Result<Regex, regex::Error>)>> =
     std::sync::LazyLock::new(|| {
         [
@@ -61,12 +64,81 @@ pub(crate) fn redaction_rule(value: &str) -> Option<&'static str> {
         ("hex", matches(r"\A[0-9a-fA-F]{32,}\z", value)),
         (
             "secret",
-            matches(r"\A[A-Za-z0-9+/_=\-]{32,}\z", value) && entropy(value) >= 3.0,
+            matches(r"\A[A-Za-z0-9+/_=\-]{32,}\z", value)
+                && entropy(value) >= 3.0
+                && !is_readable_slug(value),
         ),
     ];
     checks
         .into_iter()
         .find_map(|(rule, found)| found.then_some(rule))
+}
+
+/// First parts of common API-key shapes; such a value is never a slug.
+const KEY_PREFIXES: [&str; 10] = [
+    "sk", "pk", "rk", "mlk", "whsec", "ghp", "gho", "glpat", "xoxb", "xoxp",
+];
+
+enum SlugPart {
+    Number(usize),
+    /// `is_word`: two letters or more with a vowel; `is_hex`: letters a–f only.
+    Letters {
+        is_word: bool,
+        is_hex: bool,
+    },
+    /// Short letter-digit mix such as `2fa` or `web3`.
+    Tag,
+}
+
+fn slug_part(part: &str) -> Option<SlugPart> {
+    let bytes = part.as_bytes();
+    let length = bytes.len();
+    let is_vowel = |byte: &u8| b"aeiouy".contains(byte);
+    if length == 0
+        || !bytes
+            .iter()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+    {
+        None
+    } else if bytes.iter().all(u8::is_ascii_digit) {
+        (length <= 8).then_some(SlugPart::Number(length))
+    } else if bytes.iter().all(u8::is_ascii_lowercase) {
+        let consonant_run = bytes.split(is_vowel).map(<[u8]>::len).max().unwrap_or(0);
+        (length <= 24 && consonant_run <= 5).then(|| SlugPart::Letters {
+            is_word: length >= 2 && bytes.iter().any(is_vowel),
+            is_hex: bytes.iter().all(u8::is_ascii_hexdigit),
+        })
+    } else {
+        (length <= 7).then_some(SlugPart::Tag)
+    }
+}
+
+/// privacy.md, «Читаемый slug»: exempt from the «Секрет» heuristic only.
+fn is_readable_slug(value: &str) -> bool {
+    let parts: Vec<&str> = value.split('-').collect();
+    if parts.len() < 3 || parts.first().is_some_and(|p| KEY_PREFIXES.contains(p)) {
+        return false;
+    }
+    let (mut words, mut unhexed, mut tags, mut digits) = (0, 0, 0, 0);
+    for part in &parts {
+        match slug_part(part) {
+            None => return false,
+            Some(SlugPart::Number(length)) => {
+                digits += length;
+                if digits > 8 {
+                    return false;
+                }
+                continue;
+            }
+            Some(SlugPart::Letters { is_word, is_hex }) => {
+                words += usize::from(is_word);
+                unhexed += usize::from(is_word && !is_hex);
+            }
+            Some(SlugPart::Tag) => tags += 1,
+        }
+        digits = 0;
+    }
+    tags <= 2 && unhexed >= 2 && words * 2 >= parts.len()
 }
 
 fn entropy(value: &str) -> f64 {

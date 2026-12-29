@@ -56,6 +56,28 @@ function isIp(value: string): boolean {
   if (!value.includes(':')) return false;
   try { return new URL(`http://[${value}]/`).hostname.startsWith('['); } catch { return false; }
 }
+/** First parts of common API-key shapes; such a value is never a slug. */
+const KEY_PREFIXES = ['sk', 'pk', 'rk', 'mlk', 'whsec', 'ghp', 'gho', 'glpat', 'xoxb', 'xoxp'];
+/** privacy.md «Читаемый slug»: exempt from the secret (entropy) heuristic only. */
+function isReadableSlug(value: string): boolean {
+  const parts = value.split('-');
+  if (parts.length < 3 || KEY_PREFIXES.includes(parts[0] ?? '')) return false;
+  let words = 0; let unhexed = 0; let tags = 0; let digits = 0;
+  for (const part of parts) {
+    if (/^[0-9]{1,8}$/.test(part)) {
+      digits += part.length;
+      if (digits > 8) return false;
+      continue;
+    }
+    digits = 0;
+    if (/^[a-z]{1,24}$/.test(part)) {
+      if (/[^aeiouy]{6}/.test(part)) return false;
+      if (part.length > 1 && /[aeiouy]/.test(part)) { words += 1; if (/[g-z]/.test(part)) unhexed += 1; }
+    } else if (/^[a-z0-9]{1,7}$/.test(part)) tags += 1;
+    else return false;
+  }
+  return tags <= 2 && unhexed >= 2 && words * 2 >= parts.length;
+}
 export function isPii(value: string): boolean {
   const decoded = value;
   const encoded = new TextEncoder().encode(decoded);
@@ -66,7 +88,7 @@ export function isPii(value: string): boolean {
     || /^Bearer /i.test(decoded) || isCard(decoded) || isIban(decoded)
     || /^[+0-9 ().-]+$/.test(decoded) && (decoded.match(/[0-9]/g)?.length ?? 0) >= 9
     || isIp(decoded) || UUID.test(decoded) || /^[a-f0-9]{32,}$/i.test(decoded)
-    || decoded.length >= 32 && /^[A-Za-z0-9+/_=-]+$/.test(decoded) && entropy >= 3;
+    || decoded.length >= 32 && /^[A-Za-z0-9+/_=-]+$/.test(decoded) && entropy >= 3 && !isReadableSlug(decoded);
 }
 function percentDecode(value: string): string {
   // Decode valid escapes even beside malformed ones; replace invalid UTF-8 like WHATWG.

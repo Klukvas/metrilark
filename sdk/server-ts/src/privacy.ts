@@ -88,6 +88,34 @@ function trimControlAndSpace(value: string): string {
   return trimEnd(value.slice(start), isTrimmed);
 }
 const isDot = (character: string): boolean => character === ".";
+/** First parts of common API-key shapes; such a value is never a slug. */
+const KEY_PREFIXES = ["sk", "pk", "rk", "mlk", "whsec", "ghp", "gho", "glpat", "xoxb", "xoxp"];
+/** privacy.md «Читаемый slug»: exempt from the secret (entropy) heuristic only. */
+function isReadableSlug(value: string): boolean {
+  const parts = value.split("-");
+  if (parts.length < 3 || KEY_PREFIXES.includes(parts[0] ?? "")) return false;
+  let words = 0;
+  let unhexed = 0;
+  let tags = 0;
+  let digits = 0;
+  for (const part of parts) {
+    if (/^[0-9]{1,8}$/.test(part)) {
+      digits += part.length;
+      if (digits > 8) return false;
+      continue;
+    }
+    digits = 0;
+    if (/^[a-z]{1,24}$/.test(part)) {
+      if (/[^aeiouy]{6}/.test(part)) return false;
+      if (part.length > 1 && /[aeiouy]/.test(part)) {
+        words += 1;
+        if (/[g-z]/.test(part)) unhexed += 1;
+      }
+    } else if (/^[a-z0-9]{1,7}$/.test(part)) tags += 1;
+    else return false;
+  }
+  return tags <= 2 && unhexed >= 2 && words * 2 >= parts.length;
+}
 export function pii(value: string): boolean {
   const digits = value.replace(/[^0-9]/g, "");
   const bytes = Buffer.from(value);
@@ -108,7 +136,10 @@ export function pii(value: string): boolean {
     isIP(value) !== 0 ||
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ||
     /^[0-9a-f]{32,}$/i.test(value) ||
-    (value.length >= 32 && /^[A-Za-z0-9+/_=-]+$/.test(value) && entropy >= 3)
+    (value.length >= 32 &&
+      /^[A-Za-z0-9+/_=-]+$/.test(value) &&
+      entropy >= 3 &&
+      !isReadableSlug(value))
   );
 }
 function privateKey(key: string): boolean {

@@ -288,7 +288,7 @@ MANDATORY_CASES = {name: frozenset(ids.split()) for name, ids in {
         "phone-local phone-9 phone-8 date dotted-number version ipv4 ipv6 ipv6-loopback ipv4-invalid "
         "ipv4-short uuid-lower uuid-upper uuid-braces hex-32 hex-64 hex-31 secret secret-symbols entropy-3 "
         "entropy-low secret-31 same-char secret-space already-redacted empty-string number-not-checked "
-        "boolean several "
+        "boolean several slug-readable slug-tokens "
     ),
     "properties.json": (
         "count-30 count-31 key-uppercase key-1 key-64 key-65 key-digit-first key-underscore-first key-hyphen "
@@ -329,7 +329,7 @@ MANDATORY_CASES = {name: frozenset(ids.split()) for name, ids in {
         "all-allowed-params click-ids other-params plus-is-space percent-utf8 encoded-plus value-case "
         "repeat-first len-128 len-129 len-128-utf8 len-130-utf8 email-value phone-plus-space jwt-value "
         "uuid-value ip-value long-email empty-value no-equals name-case name-encoded first-too-long "
-        "empty-pairs invalid-utf8 already-redacted ampersand-value equals-value hash-value params-in-fragment "
+        "slug-value empty-pairs invalid-utf8 already-redacted ampersand-value equals-value hash-value params-in-fragment "
         "path-input-params query-protected-chars query-plus-space empty-first long-first "
     ),
     "url_transport.json": (
@@ -341,7 +341,7 @@ MANDATORY_CASES = {name: frozenset(ids.split()) for name, ids in {
         "code-404 at-handle at-encoded ulid ulid-letters ulid-lowercase not-ulid-letter-i ulid-25 alnum-16 "
         "alnum-15 letters-16 hex-31 token-mixed token-lower token-16 token-15 slug-words slug-name "
         "slug-capitalized jwt bearer ipv4 ipv6 uuid hex-32 secret entropy-3 entropy-low card iban "
-        "iban-bad-checksum mixed markers "
+        "iban-bad-checksum mixed markers slug-long slug-translit slug-uuid-suffix slug-key-shape "
     ),
 }.items()}
 

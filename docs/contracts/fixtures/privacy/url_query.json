@@ -701,6 +701,26 @@
         },
         "canonical": "/"
       }
+    },
+    {
+      "id": "slug-value",
+      "title": "Длинное читаемое значение utm_campaign сохраняется",
+      "input": {
+        "url": "https://example.com/?utm_campaign=spring-sale-for-new-customers-2026"
+      },
+      "expected": {
+        "stored": {
+          "host": "example.com",
+          "path": "/",
+          "utm_source": null,
+          "utm_medium": null,
+          "utm_campaign": "spring-sale-for-new-customers-2026",
+          "utm_term": null,
+          "utm_content": null,
+          "ref": null
+        },
+        "canonical": "https://example.com/?utm_campaign=spring-sale-for-new-customers-2026"
+      }
     }
   ]
 }

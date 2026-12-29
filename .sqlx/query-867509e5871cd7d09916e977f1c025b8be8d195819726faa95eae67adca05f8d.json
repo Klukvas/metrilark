@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_session_owner*/ SELECT user_id,amr FROM public.auth_session WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth_session",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "amr",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "auth_session",
+            "name": "amr"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "867509e5871cd7d09916e977f1c025b8be8d195819726faa95eae67adca05f8d"
+}

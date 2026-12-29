@@ -209,3 +209,32 @@ async fn a_recovery_ends_the_link_the_sessions_and_the_keys() {
     assert_eq!(methods["password"], true);
     assert_eq!(methods["google"], Value::Null);
 }
+
+/// The new session replaces the caller's; how it began does not change.
+#[tokio::test]
+#[ignore = "requires dedicated task PostgreSQL LOGIN roles and psql on PATH"]
+async fn a_changed_address_keeps_how_the_session_began() {
+    let world = World::new().await;
+    let newcomer = gmail();
+    let google = Browser::sign_in(&world, &stranger(&newcomer)).await;
+    let email = gmail();
+    world.member(&email).await;
+    let password = Browser::log_in(&world, &email).await;
+    for (mut browser, email, method) in
+        [(google, newcomer, "google"), (password, email, "password")]
+    {
+        let target = mailbox("example.test");
+        let insert = r#"INSERT INTO public.one_time_token (kind,user_id,token_hash,expires_at,new_email,new_email_canonical,email_change_seq) SELECT 'email_change',id,decode(:'digest','hex'),now()+interval '1 hour',:'target',:'target',email_change_seq FROM public."user" WHERE email_canonical=:'email';"#;
+        let token = world.letter_token(insert, &[("email", &email), ("target", &target)]);
+        let before = browser.cookies.clone();
+        browser
+            .post(&world, "/api/auth/email/confirm", json!({"token": token}))
+            .await
+            .expect(StatusCode::NO_CONTENT);
+        assert_ne!(browser.cookies, before, "{method}: a new session");
+        assert!(browser.is_signed_in(&world).await);
+        let live = r#"FROM public.auth_session s JOIN public."user" u ON u.id=s.user_id WHERE u.email_canonical=:'email' AND s.revoked_at IS NULL AND s.amr=ARRAY[:'method']"#;
+        let values = [("email", target.as_str()), ("method", method)];
+        assert_eq!(count(live, &values), 1, "{method}");
+    }
+}

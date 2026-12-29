@@ -811,12 +811,13 @@
     "name": "auth_session_owner",
     "path": "crates/storage/src/auth/tokens.rs",
     "role": "cp_api",
-    "sql": "/*cp:auth_session_owner*/ SELECT user_id FROM public.auth_session WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",
+    "sql": "/*cp:auth_session_owner*/ SELECT user_id,amr FROM public.auth_session WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",
     "access": {
       "table": "auth_session",
       "operation": "SELECT",
       "reads": [
         "absolute_expires_at",
+        "amr",
         "id_hash",
         "idle_expires_at",
         "revoked_at",

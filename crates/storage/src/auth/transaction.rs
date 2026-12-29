@@ -16,6 +16,14 @@ impl SignInMethod {
             Self::Google => "google",
         }
     }
+    /// The method a stored session began with.
+    pub(crate) fn of(amr: &[String]) -> Self {
+        if amr.iter().any(|method| method == Self::Google.as_str()) {
+            Self::Google
+        } else {
+            Self::Password
+        }
+    }
 }
 
 pub(crate) type Tx<'a> = sqlx::Transaction<'a, sqlx::Postgres>;

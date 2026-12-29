@@ -46,7 +46,7 @@ API_PASSWORD_MIN_TESTS = {
     "exports::source_tests::": 8,
     "exports::download_tests::": 6,
     "exports::janitor_tests::": 5,
-    "google::http_tests::": 30,
+    "google::http_tests::": 31,
 }
 API_TEST_FILTERS = [
     "passwords::",

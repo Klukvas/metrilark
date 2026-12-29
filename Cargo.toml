@@ -69,6 +69,13 @@ chrono-tz = "0.10.4"
 clickhouse = "0.15.3"
 config = { version = "0.15.27", default-features = false, features = ["toml"] }
 metrics = "0.24.6"
+# Error reports (ADR-0012): the event type and the HTTP transport only. No
+# default integrations, panic handler or tracing layer (they bypass
+# redaction). TLS is rustls on ring, enabled on `ureq` below: sentry's own
+# `rustls` feature would also write reqwest and aws-lc into Cargo.lock.
+sentry = { version = "0.49.6", default-features = false, features = ["ureq"] }
+# `~3.5`: from 3.6 ureq's `rustls` feature builds aws-lc instead of ring.
+ureq = { version = "~3.5", default-features = false, features = ["rustls"] }
 # Only the in-process recorder and `render()`: /metrics is served by our own
 # ops listener, so the exporter's HTTP listener and push gateway stay out.
 metrics-exporter-prometheus = { version = "0.18.3", default-features = false }

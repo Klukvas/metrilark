@@ -23,6 +23,17 @@ pub enum DeployEnv {
 }
 
 impl DeployEnv {
+    /// The spelling `METRILARK__ENV` accepts.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Development => "development",
+            Self::Test => "test",
+            Self::Staging => "staging",
+            Self::StagingLocal => "staging-local",
+            Self::Production => "production",
+        }
+    }
+
     /// Nobody keeps its data or its secrets: relaxed rules apply.
     pub const fn is_disposable(self) -> bool {
         match self {

@@ -61,6 +61,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let at = DateTime::parse_from_rfc3339("2026-12-02T10:20:00Z")
             .expect("time")

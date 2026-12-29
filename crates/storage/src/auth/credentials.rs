@@ -1,4 +1,5 @@
-use super::transaction::{self, Tx};
+use super::google::{self, GoogleLink, PasswordState};
+use super::transaction::{self, SignInMethod, Tx};
 use super::{AuthError, NewSession, PasswordCandidate, PgAuth, SessionView};
 use metrilark_identity::{EmailForms, ExposeSecret, SecretString, SessionDigest, StoredPassword};
 
@@ -60,9 +61,10 @@ impl PgAuth {
         success(&mut tx, candidate, rehash).await?;
         transaction::event(&mut tx, owner.id, "login.succeeded").await?;
         if let Some(digest) = presented {
-            sqlx::query!("/*cp:auth_login_rotate*/ UPDATE public.auth_session SET revoked_at=now(),revoke_reason='login' WHERE id_hash=$1 AND user_id=$2 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",digest.as_bytes().as_slice(),owner.id).execute(&mut *tx).await.map_err(AuthError::db)?;
+            rotate_presented(&mut tx, owner.id, digest).await?;
         }
-        let session = transaction::create_session(&mut tx, owner, new).await?;
+        let session =
+            transaction::create_session(&mut tx, owner, new, SignInMethod::Password).await?;
         tx.commit().await.map_err(AuthError::db)?;
         Ok(Some(session))
     }
@@ -114,20 +116,28 @@ impl PgAuth {
             return Ok(false);
         }
         success(&mut tx, candidate, rehash).await?;
-        sqlx::query!("/*cp:auth_session_reauthenticate*/ UPDATE public.auth_session SET reauth_at=now() WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",digest.as_bytes().as_slice()).execute(&mut *tx).await.map_err(AuthError::db)?;
-        transaction::event(&mut tx, owner.id, "reauth.succeeded").await?;
+        mark_reauthenticated(&mut tx, owner.id, digest).await?;
         tx.commit().await.map_err(AuthError::db)?;
         Ok(true)
     }
+    /// A changed password also drops the Google link unless the user asks to
+    /// keep it: whoever held the account before may have added it (ADR-0014).
+    /// The first password of an account made by Google adds a way in and
+    /// takes none away.
     pub async fn change_password(
         &self,
         digest: &SessionDigest,
         password: &StoredPassword,
         new: &NewSession,
         limit_mac: [u8; 32],
+        link: GoogleLink,
     ) -> Result<SessionView, AuthError> {
         let mut tx = self.pool.begin().await.map_err(AuthError::db)?;
         let owner = transaction::session_locked(&mut tx, digest, true).await?;
+        let first = google::password_state(&mut tx, owner.id).await? == PasswordState::NeverSet;
+        if link == GoogleLink::Remove && !first {
+            google::unlink(&mut tx, owner.id, limit_mac).await?;
+        }
         replace_password(&mut tx, owner.id, password).await?;
         transaction::invalidate_tokens(&mut tx, owner.id).await?;
         // Invalidating tokens alone does not cancel an accepted email request.
@@ -136,10 +146,28 @@ impl PgAuth {
         transaction::revoke_all(&mut tx, owner.id, "password_changed").await?;
         transaction::event(&mut tx, owner.id, "password.changed").await?;
         transaction::notify(&mut tx, owner.id, "password.changed", limit_mac).await?;
-        let session = transaction::create_session(&mut tx, owner, new).await?;
+        let session =
+            transaction::create_session(&mut tx, owner, new, SignInMethod::Password).await?;
         tx.commit().await.map_err(AuthError::db)?;
         Ok(session)
     }
+}
+/// The browser's earlier session of the same user ends when it signs in again.
+pub(crate) async fn rotate_presented(
+    tx: &mut Tx<'_>,
+    user: uuid::Uuid,
+    digest: &SessionDigest,
+) -> Result<(), AuthError> {
+    sqlx::query!("/*cp:auth_login_rotate*/ UPDATE public.auth_session SET revoked_at=now(),revoke_reason='login' WHERE id_hash=$1 AND user_id=$2 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",digest.as_bytes().as_slice(),user).execute(&mut **tx).await.map_err(AuthError::db)?;
+    Ok(())
+}
+pub(crate) async fn mark_reauthenticated(
+    tx: &mut Tx<'_>,
+    user: uuid::Uuid,
+    digest: &SessionDigest,
+) -> Result<(), AuthError> {
+    sqlx::query!("/*cp:auth_session_reauthenticate*/ UPDATE public.auth_session SET reauth_at=now() WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",digest.as_bytes().as_slice()).execute(&mut **tx).await.map_err(AuthError::db)?;
+    transaction::event(tx, user, "reauth.succeeded").await
 }
 async fn credential_matches(
     tx: &mut Tx<'_>,

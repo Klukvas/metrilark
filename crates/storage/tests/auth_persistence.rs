@@ -137,8 +137,14 @@ async fn lifecycle(auth: &PgAuth, db: &PgPool) {
     let (view, first) = signup(auth, db, &address).await;
     assert!(view.reauthenticated_until.is_none());
     assert!(matches!(
-        auth.change_password(&first.digest, &password(), &new_session(), [0; 32])
-            .await,
+        auth.change_password(
+            &first.digest,
+            &password(),
+            &new_session(),
+            [0; 32],
+            metrilark_storage::auth::GoogleLink::Remove
+        )
+        .await,
         Err(AuthError::ReauthenticationRequired)
     ));
     let candidate = auth
@@ -156,9 +162,15 @@ async fn lifecycle(auth: &PgAuth, db: &PgPool) {
     assert_eq!(auth.sessions(&first.digest).await.expect("list").len(), 2);
     stepup(auth, &first, &address).await;
     let replacement = new_session();
-    auth.change_password(&first.digest, &password(), &replacement, [0; 32])
-        .await
-        .expect("change");
+    auth.change_password(
+        &first.digest,
+        &password(),
+        &replacement,
+        [0; 32],
+        metrilark_storage::auth::GoogleLink::Remove,
+    )
+    .await
+    .expect("change");
     assert!(
         auth.session(&first.digest, false)
             .await
@@ -535,6 +547,7 @@ async fn mail(auth: &PgAuth, db: &PgPool) {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         },
         keys(),
     )

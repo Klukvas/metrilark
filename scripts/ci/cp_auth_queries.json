@@ -961,31 +961,6 @@
     }
   },
   {
-    "name": "auth_session_insert",
-    "path": "crates/storage/src/auth/transaction.rs",
-    "role": "cp_api",
-    "sql": "/*cp:auth_session_insert*/ INSERT INTO public.auth_session (id_hash,user_id,idle_expires_at,absolute_expires_at,reauth_at,amr,device_label) VALUES ($1,$2,now()+interval '7 days',now()+interval '30 days',to_timestamp(0),ARRAY['password'],$3) RETURNING public_id,created_at,idle_expires_at,absolute_expires_at",
-    "access": {
-      "table": "auth_session",
-      "operation": "INSERT",
-      "reads": [
-        "absolute_expires_at",
-        "created_at",
-        "idle_expires_at",
-        "public_id"
-      ],
-      "writes": [
-        "absolute_expires_at",
-        "amr",
-        "device_label",
-        "id_hash",
-        "idle_expires_at",
-        "reauth_at",
-        "user_id"
-      ]
-    }
-  },
-  {
     "name": "auth_session_lock",
     "path": "crates/storage/src/auth/transaction.rs",
     "role": "cp_api",
@@ -5368,6 +5343,27 @@
     }
   },
   {
+    "name": "mail_candidates",
+    "path": "crates/storage/src/mail/queue.rs",
+    "role": "cp_api",
+    "sql": "/*cp:mail_candidates*/ SELECT id,user_id,registration_request_id,invitation_id FROM public.notification_outbox WHERE state IN ('pending','deferred','sending') AND kind IN ('registration','registration.exists','google.linked','google.unlinked','recovery','email_change.confirm','email_change.taken','email_change.notice','password.changed','password.disabled','membership.demoted','membership.removed','invitation','account.deleted','organization.deletion_scheduled','organization.deletion_cancelled','organization.owner_assigned','organization.auto_deletion_warning','organization.auto_deletion_scheduled','project.deletion_scheduled','project.deletion_cancelled','project.deleted','organization.deleted','quota.reached_80','quota.reached_100','quota.stopped','quota.trial_stopped','quota.anomaly','quota.upgrade_suggest','registry.property_key_auto_denied','registry.property_key_probable_identifier','registry.event_name_probable_identifier','registry.event_names_over_daily_limit','maintenance.planned','sdk.deprecation','restore.owner_notice','restore.user_notice','project.deletion_rescheduled','organization.deletion_rescheduled') AND (attempts=0 OR created_at<=now()-CASE attempts WHEN 1 THEN interval '1 minute' WHEN 2 THEN interval '6 minutes' WHEN 3 THEN interval '36 minutes' WHEN 4 THEN interval '396 minutes' ELSE interval '24 hours' END) ORDER BY state='deferred',created_at,id LIMIT 10",
+    "access": {
+      "table": "notification_outbox",
+      "operation": "SELECT",
+      "reads": [
+        "attempts",
+        "created_at",
+        "id",
+        "invitation_id",
+        "kind",
+        "registration_request_id",
+        "state",
+        "user_id"
+      ],
+      "writes": []
+    }
+  },
+  {
     "name": "auth_email_change_pending",
     "path": "crates/storage/src/auth/transaction.rs",
     "role": "cp_api",
@@ -5397,6 +5393,158 @@
         "absolute_expires_at",
         "id_hash",
         "idle_expires_at",
+        "revoked_at",
+        "user_id"
+      ],
+      "writes": [
+        "revoke_reason",
+        "revoked_at"
+      ]
+    }
+  },
+  {
+    "name": "auth_email_owner",
+    "path": "crates/storage/src/auth/google.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_email_owner*/ SELECT id FROM public.user WHERE email_canonical=$1 AND state='active'",
+    "access": {
+      "table": "user",
+      "operation": "SELECT",
+      "reads": [
+        "email_canonical",
+        "id",
+        "state"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "auth_identity_connected",
+    "path": "crates/storage/src/auth/google.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_identity_connected*/ SELECT created_at FROM public.user_identity WHERE user_id=$1 AND provider='google'",
+    "access": {
+      "table": "user_identity",
+      "operation": "SELECT",
+      "reads": [
+        "created_at",
+        "provider",
+        "user_id"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "auth_identity_delete",
+    "path": "crates/storage/src/auth/google.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_identity_delete*/ DELETE FROM public.user_identity WHERE user_id=$1 AND provider='google'",
+    "access": {
+      "table": "user_identity",
+      "operation": "DELETE",
+      "reads": [
+        "provider",
+        "user_id"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "auth_identity_insert",
+    "path": "crates/storage/src/auth/google.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_identity_insert*/ INSERT INTO public.user_identity (user_id,provider,subject) VALUES ($1,'google',$2) ON CONFLICT (provider,subject) DO NOTHING",
+    "access": {
+      "table": "user_identity",
+      "operation": "INSERT",
+      "reads": [
+        "provider",
+        "subject"
+      ],
+      "writes": [
+        "provider",
+        "subject",
+        "user_id"
+      ]
+    }
+  },
+  {
+    "name": "auth_identity_owner",
+    "path": "crates/storage/src/auth/google.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_identity_owner*/ SELECT user_id FROM public.user_identity WHERE provider='google' AND subject=$1",
+    "access": {
+      "table": "user_identity",
+      "operation": "SELECT",
+      "reads": [
+        "provider",
+        "subject",
+        "user_id"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "auth_password_insert_unset",
+    "path": "crates/storage/src/auth/google.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_password_insert_unset*/ INSERT INTO public.authenticator (user_id,kind,secret,pepper_kid,disabled_at) VALUES ($1,'password',$2,$3,now())",
+    "access": {
+      "table": "authenticator",
+      "operation": "INSERT",
+      "reads": [],
+      "writes": [
+        "disabled_at",
+        "kind",
+        "pepper_kid",
+        "secret",
+        "user_id"
+      ]
+    }
+  },
+  {
+    "name": "auth_password_state",
+    "path": "crates/storage/src/auth/google.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_password_state*/ SELECT disabled_at,created_at,updated_at FROM public.authenticator WHERE user_id=$1 AND kind='password'",
+    "access": {
+      "table": "authenticator",
+      "operation": "SELECT",
+      "reads": [
+        "created_at",
+        "disabled_at",
+        "kind",
+        "updated_at",
+        "user_id"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "auth_session_public_id",
+    "path": "crates/storage/src/auth/google.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_session_public_id*/ SELECT public_id FROM public.auth_session WHERE id_hash=$1",
+    "access": {
+      "table": "auth_session",
+      "operation": "SELECT",
+      "reads": [
+        "id_hash",
+        "public_id"
+      ],
+      "writes": []
+    }
+  },
+  {
+    "name": "auth_sessions_revoke_others",
+    "path": "crates/storage/src/auth/google.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_sessions_revoke_others*/ UPDATE public.auth_session SET revoked_at=now(),revoke_reason='user' WHERE user_id=$1 AND public_id<>$2 AND revoked_at IS NULL",
+    "access": {
+      "table": "auth_session",
+      "operation": "UPDATE",
+      "reads": [
+        "public_id",
         "revoked_at",
         "user_id"
       ],
@@ -7986,27 +8134,6 @@
         "organization_id",
         "stop_state",
         "window_start"
-      ],
-      "writes": []
-    }
-  },
-  {
-    "name": "mail_candidates",
-    "path": "crates/storage/src/mail/queue.rs",
-    "role": "cp_api",
-    "sql": "/*cp:mail_candidates*/ SELECT id,user_id,registration_request_id,invitation_id FROM public.notification_outbox WHERE state IN ('pending','deferred','sending') AND kind IN ('registration','registration.exists','recovery','email_change.confirm','email_change.taken','email_change.notice','password.changed','password.disabled','membership.demoted','membership.removed','invitation','account.deleted','organization.deletion_scheduled','organization.deletion_cancelled','organization.owner_assigned','organization.auto_deletion_warning','organization.auto_deletion_scheduled','project.deletion_scheduled','project.deletion_cancelled','project.deleted','organization.deleted','quota.reached_80','quota.reached_100','quota.stopped','quota.trial_stopped','quota.anomaly','quota.upgrade_suggest','registry.property_key_auto_denied','registry.property_key_probable_identifier','registry.event_name_probable_identifier','registry.event_names_over_daily_limit','maintenance.planned','sdk.deprecation','restore.owner_notice','restore.user_notice','project.deletion_rescheduled','organization.deletion_rescheduled') AND (attempts=0 OR created_at<=now()-CASE attempts WHEN 1 THEN interval '1 minute' WHEN 2 THEN interval '6 minutes' WHEN 3 THEN interval '36 minutes' WHEN 4 THEN interval '396 minutes' ELSE interval '24 hours' END) ORDER BY state='deferred',created_at,id LIMIT 10",
-    "access": {
-      "table": "notification_outbox",
-      "operation": "SELECT",
-      "reads": [
-        "attempts",
-        "created_at",
-        "id",
-        "invitation_id",
-        "kind",
-        "registration_request_id",
-        "state",
-        "user_id"
       ],
       "writes": []
     }
@@ -13283,6 +13410,18 @@
     }
   },
   {
+    "name": "failover_identities_delete_all",
+    "path": "crates/ops/src/restore/cp_failover/auth.rs",
+    "role": "cp_failover",
+    "sql": "/*cp:failover_identities_delete_all*/ DELETE FROM public.user_identity",
+    "access": {
+      "table": "user_identity",
+      "operation": "DELETE",
+      "reads": [],
+      "writes": []
+    }
+  },
+  {
     "name": "auth_read_tokens_revoke_all",
     "path": "crates/storage/src/auth/transaction.rs",
     "role": "cp_api",
@@ -13297,6 +13436,31 @@
       "writes": [
         "revoke_reason",
         "revoked_at"
+      ]
+    }
+  },
+  {
+    "name": "auth_session_insert",
+    "path": "crates/storage/src/auth/transaction.rs",
+    "role": "cp_api",
+    "sql": "/*cp:auth_session_insert*/ INSERT INTO public.auth_session (id_hash,user_id,idle_expires_at,absolute_expires_at,reauth_at,amr,device_label) VALUES ($1,$2,now()+interval '7 days',now()+interval '30 days',to_timestamp(0),$4,$3) RETURNING public_id,created_at,idle_expires_at,absolute_expires_at",
+    "access": {
+      "table": "auth_session",
+      "operation": "INSERT",
+      "reads": [
+        "absolute_expires_at",
+        "created_at",
+        "idle_expires_at",
+        "public_id"
+      ],
+      "writes": [
+        "absolute_expires_at",
+        "amr",
+        "device_label",
+        "id_hash",
+        "idle_expires_at",
+        "reauth_at",
+        "user_id"
       ]
     }
   },

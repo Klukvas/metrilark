@@ -74,6 +74,7 @@ fn sender(settings: &PostgresSettings, keys: &Arc<SessionKeys>) -> PgMail {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         },
         keys.clone(),
     )

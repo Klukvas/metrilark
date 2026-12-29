@@ -63,6 +63,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         }
     }
 

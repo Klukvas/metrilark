@@ -3,6 +3,21 @@ use chrono::{DateTime, Utc};
 use metrilark_identity::{EmailForms, SessionDigest};
 use uuid::Uuid;
 
+/// What proved the user when the session began (`auth_session.amr`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SignInMethod {
+    Password,
+    Google,
+}
+impl SignInMethod {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Password => "password",
+            Self::Google => "google",
+        }
+    }
+}
+
 pub(crate) type Tx<'a> = sqlx::Transaction<'a, sqlx::Postgres>;
 
 pub(crate) async fn user(tx: &mut Tx<'_>, id: Uuid) -> Result<UserView, AuthError> {
@@ -59,11 +74,13 @@ pub(crate) async fn create_session(
     tx: &mut Tx<'_>,
     owner: UserView,
     new: &NewSession,
+    method: SignInMethod,
 ) -> Result<SessionView, AuthError> {
     if new.device_label.chars().count() > 64 || new.device_label.chars().any(char::is_control) {
         return Err(AuthError::InvalidInput);
     }
-    let row=sqlx::query!("/*cp:auth_session_insert*/ INSERT INTO public.auth_session (id_hash,user_id,idle_expires_at,absolute_expires_at,reauth_at,amr,device_label) VALUES ($1,$2,now()+interval '7 days',now()+interval '30 days',to_timestamp(0),ARRAY['password'],$3) RETURNING public_id,created_at,idle_expires_at,absolute_expires_at",new.digest.as_bytes().as_slice(),owner.id,new.device_label).fetch_one(&mut **tx).await.map_err(AuthError::db)?;
+    let amr = [method.as_str().to_owned()];
+    let row=sqlx::query!("/*cp:auth_session_insert*/ INSERT INTO public.auth_session (id_hash,user_id,idle_expires_at,absolute_expires_at,reauth_at,amr,device_label) VALUES ($1,$2,now()+interval '7 days',now()+interval '30 days',to_timestamp(0),$4,$3) RETURNING public_id,created_at,idle_expires_at,absolute_expires_at",new.digest.as_bytes().as_slice(),owner.id,new.device_label,&amr[..]).fetch_one(&mut **tx).await.map_err(AuthError::db)?;
     Ok(SessionView {
         user: owner,
         public_id: row.public_id,

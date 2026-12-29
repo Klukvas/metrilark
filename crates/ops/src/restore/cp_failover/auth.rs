@@ -20,7 +20,9 @@ pub struct TokensExpired {
 }
 
 /// Revokes every live session and read token with reason `restore`: users
-/// sign in again and issue new tokens. The journal counts sessions only.
+/// sign in again and issue new tokens. Google links go too: a copy brings
+/// back links their users have already removed (ADR-0014). The journal counts
+/// sessions only.
 pub(super) async fn revoke_all(pool: &PgPool) -> Result<u64, FailoverError> {
     let mut tx = pool.begin().await?;
     let sessions = sqlx::query!(
@@ -34,6 +36,9 @@ pub(super) async fn revoke_all(pool: &PgPool) -> Result<u64, FailoverError> {
     )
     .execute(&mut *tx)
     .await?;
+    sqlx::query!("/*cp:failover_identities_delete_all*/ DELETE FROM public.user_identity")
+        .execute(&mut *tx)
+        .await?;
     let details = json!({"sessions": sessions});
     sqlx::query!(
         "/*cp:failover_revoke_all_audit*/ INSERT INTO public.operator_event (actor_kind,target_type,action,details) VALUES ('operator','system','auth.revoke_all',$1)",

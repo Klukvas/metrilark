@@ -19,6 +19,7 @@ fn sender() -> PgMail {
         starttls: false,
         env: None,
         credentials: None,
+        google: false,
     };
     PgMail::new(&settings("cp_api"), config, keys()).expect("sender")
 }

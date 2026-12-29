@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_identity_delete*/ DELETE FROM public.user_identity WHERE user_id=$1 AND provider='google'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d075bc68da216f2f7aff2782ba08dd9192e492a42199de69c2764ba9eaf662ee"
+}

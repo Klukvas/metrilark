@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:auth_identity_insert*/ INSERT INTO public.user_identity (user_id,provider,subject) VALUES ($1,'google',$2) ON CONFLICT (provider,subject) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "69848536ee95205893f6141cfd05fe3d81e900f56719b35d819a78b454107fb5"
+}

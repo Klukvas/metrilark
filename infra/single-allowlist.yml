@@ -63,6 +63,9 @@ allow:
   - key: nodes.main.disks
     category: hardware
     reason: the single host is a cloud server with one local disk, not the AX42's two NVMe drives.
+  - key: app.smtp_port
+    category: addresses
+    reason: the single host's provider blocks outbound 587 and 465; the relay accepts 2525.
 
 rewired:
   - service: control-pg

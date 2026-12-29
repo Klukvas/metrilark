@@ -157,7 +157,7 @@ class StableEvidenceTests(unittest.TestCase):
             with self.subTest(files=[str(file.relative_to(ROOT)) for file in group]):
                 status, output = self.check_inventory({file: "\n" + file.read_text() for file in group})
                 self.assertEqual(status, 0, output)
-                self.assertIn("inventory checked: 99 contract operations, 95 implemented, 31 Next pages", output)
+                self.assertIn("inventory checked: 99 contract operations, 95 implemented, 32 Next pages", output)
 
     def test_check_rejects_renamed_operation_id_before_regeneration(self) -> None:
         file = ROOT / "docs/contracts/api.openapi.yaml"
@@ -533,7 +533,7 @@ class ReviewRegressionTests(unittest.TestCase):
     def test_all_next_pages_include_account_and_require_private_directive(self) -> None:
         advanced = runpy.run_path(str(HERE / "advanced.py"))
         pages = advanced["next_boundary_pages"](INVENTORY["generate"]())
-        self.assertEqual(len(pages), 31)
+        self.assertEqual(len(pages), 32)
         self.assertTrue({"/account", "/", "/login", "/organizations/new"} <= {page["path"] for page in pages})
         for header in ("no-store", "private, x-no-store", "no-store, x-private"):
             response = SUPPORT["Response"](200, {"cache-control": header}, None, b"")

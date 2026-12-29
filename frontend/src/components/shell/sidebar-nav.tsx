@@ -42,6 +42,8 @@ function organizationItems(id: string): readonly NavItem[] {
     { label: "Потребление и подписка", href: `/o/${id}/billing`, sectionPrefix: `/o/${id}/billing/` },
     // The owner's audit journal (`…/settings/audit`) belongs to the organization's settings (4-13 R2).
     { label: "Настройки организации", href: `/o/${id}/settings`, sectionPrefix: `/o/${id}/settings/` },
+    // Personal tokens of this organization, next to the account they belong to (ADR-0013).
+    { label: "Ключи чтения", href: `/o/${id}/read-tokens` },
     { label: "Аккаунт", href: "/account" },
   ];
 }

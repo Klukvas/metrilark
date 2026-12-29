@@ -12,7 +12,7 @@ type CopyState = "idle" | "copied" | "failed";
  * copy button. The live region is always rendered, so «Скопировано» is
  * announced; render one block per stack (`key`) so a new snippet starts idle.
  */
-export function SnippetBlock({ snippet, label }: { readonly snippet: Snippet; readonly label: string }) {
+export function SnippetBlock({ snippet, label }: { readonly snippet: Pick<Snippet, "code" | "notes">; readonly label: string }) {
   const [copy, setCopy] = useState<CopyState>("idle");
   const copyCode = () => {
     if (!navigator.clipboard) { setCopy("failed"); return; }

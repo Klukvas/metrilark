@@ -4409,6 +4409,32 @@
       "fragment_token": false
     },
     {
+      "path": "/o/[org]/read-tokens",
+      "source": "frontend/src/app/o/[org]/read-tokens/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getCheckout",
+        "getDiagnostics",
+        "getSession",
+        "getSubscription",
+        "getUsage",
+        "listOrganizations",
+        "listPlans",
+        "listProjects",
+        "listReadTokens",
+        "previewPlanChange"
+      ],
+      "read_evidence": [
+        "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/components/read-tokens/read-token-view.tsx",
+        "frontend/src/lib/billing/billing-queries.ts",
+        "frontend/src/lib/queries.ts",
+        "frontend/src/lib/services.ts",
+        "frontend/src/lib/session/session-query.ts"
+      ],
+      "fragment_token": false
+    },
+    {
       "path": "/o/[org]/settings/audit",
       "source": "frontend/src/app/o/[org]/settings/audit/page.tsx",
       "session_boundary": true,

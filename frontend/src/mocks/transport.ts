@@ -12,6 +12,7 @@ import { handleIntegration } from "./integration";
 import { handleManagement } from "./management";
 import { handlePortfolio } from "./portfolio";
 import { handlePropertyRegistry } from "./property-registry";
+import { handleReadTokens } from "./read-tokens";
 import { handleReports, withRegistryHold } from "./reports";
 import { handleSettings } from "./settings";
 
@@ -171,7 +172,7 @@ async function route(request: Request): Promise<Response> {
     return response(200, { ...session, organizations: withRegistryHold(session.organizations) });
   }
   const handled = handleAuth(request.method, path, body) ?? handleGoals(request.method, path, body) ?? handleIntegration(request, path, body) ?? handleSettings(request, path, body) ?? handleBilling(request, path, body)
-    ?? handleExports(request, path, body) ?? handlePropertyRegistry(request, path, body) ?? handleAudit(request, path) ?? handleManagement(request.method, path, body);
+    ?? handleExports(request, path, body) ?? handlePropertyRegistry(request, path, body) ?? handleAudit(request, path) ?? handleReadTokens(request.method, path, body) ?? handleManagement(request.method, path, body);
   if (handled) return handled;
   if (request.method === "GET" && orgMatch !== null) return handleOrganization(orgMatch[1] ?? "", orgMatch[2] ?? "", url);
   return error(404, "not_found", "No mock for this route");

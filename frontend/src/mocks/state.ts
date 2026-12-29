@@ -31,7 +31,7 @@ export type MockDiagnosticToken = {
 export type MockExportJob = Schemas["ExportJob"] & { readonly polls: number };
 /** A property key deletion (4-13): `polls` counts `getPropertyDeletion`, one stage per poll. */
 export type MockPropertyDeletion = Schemas["PropertyDeletion"] & { readonly polls: number };
-const STATE_VERSION = 7;
+const STATE_VERSION = 8;
 export type MockState = {
   readonly version: typeof STATE_VERSION;
   readonly session: Schemas["CurrentSession"];
@@ -40,6 +40,8 @@ export type MockState = {
   readonly members: Readonly<Record<string, Schemas["MemberList"]>>;
   readonly invitations: Readonly<Record<string, Schemas["InvitationList"]>>;
   readonly keys: Readonly<Record<string, Schemas["BackendKeyList"]>>;
+  /** Read tokens per organization id (ADR-0013); the secret is never kept. */
+  readonly readTokens: Readonly<Record<string, readonly Schemas["ReadToken"][]>>;
   readonly environments: Readonly<Record<string, Schemas["EnvironmentList"]>>;
   readonly settings: Readonly<Record<string, Schemas["ProjectSettings"]>>;
   /** Goals and funnels per project id (4-02); a project without an entry has none. */
@@ -69,7 +71,7 @@ const DEMO_PROJECT_ID = mockReadProjects[MOCK_ORG_ID]?.items[0]?.id ?? "";
 const INITIAL: MockState = {
   version: STATE_VERSION, session: mockSession, organizations: mockOrganizations, projects: mockReadProjects,
   members: Object.fromEntries(mockOrganizations.map((organization) => [organization.id, { items: [...mockMembers] }])),
-  invitations: {}, keys: {}, environments: {}, settings: {}, goals: { [DEMO_PROJECT_ID]: goalList }, funnels: { [DEMO_PROJECT_ID]: funnelList }, diagnosticTokens: {}, billing: {}, deletions: {}, exports: {}, propertyDeletions: {}, propertyStatuses: {}, sessions: mockSessions, mail: [], consumedTokens: [], attempts: {}, reauthenticated: false, sequence: 100,
+  invitations: {}, keys: {}, readTokens: {}, environments: {}, settings: {}, goals: { [DEMO_PROJECT_ID]: goalList }, funnels: { [DEMO_PROJECT_ID]: funnelList }, diagnosticTokens: {}, billing: {}, deletions: {}, exports: {}, propertyDeletions: {}, propertyStatuses: {}, sessions: mockSessions, mail: [], consumedTokens: [], attempts: {}, reauthenticated: false, sequence: 100,
 };
 const STORAGE_KEY = "mlk_mock_state";
 let memory = INITIAL;

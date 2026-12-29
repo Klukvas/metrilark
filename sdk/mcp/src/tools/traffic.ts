@@ -1,15 +1,10 @@
 /** Overview, time series and breakdowns of one project. */
 import * as z from "zod";
-import { envelope, metric, parseResponse } from "../api/responses.js";
-import type { operations } from "../api/schema.gen.js";
+import { breakdown, overview, parseResponse, timeseries } from "../api/responses.js";
 import * as inputs from "../inputs.js";
 import { formatMetrics, formatPeriod, formatWarnings } from "../summary.js";
-import { defined, reportPeriod } from "./report-request.js";
+import { defined, reportPeriod, type Query } from "./report-request.js";
 import { defineTool, type ToolDefinition } from "./tool.js";
-
-type Query<Operation extends keyof operations> = NonNullable<
-  operations[Operation]["parameters"]["query"]
->;
 
 const reportFields = {
   project_id: inputs.projectId,
@@ -21,8 +16,6 @@ const reportFields = {
   goal_id: inputs.goalId.optional(),
 };
 
-const overviewData = envelope(z.looseObject({ metrics: z.array(metric).optional() }));
-
 const getOverview = defineTool({
   name: "get_overview",
   description:
@@ -32,7 +25,7 @@ const getOverview = defineTool({
   async run(input, context) {
     const { project_id, environment, compare, timezone, filter, goal_id } = input;
     const period = await reportPeriod(input, context);
-    const query: Query<"getOverviewReport"> = defined({
+    const query = defined<Query<"getOverviewReport">>({
       environment,
       ...period,
       timezone,
@@ -45,24 +38,13 @@ const getOverview = defineTool({
       { project_id },
       query,
     );
-    const report = parseResponse(overviewData, body);
+    const report = parseResponse(overview, body);
     const summary = `Overview ${formatPeriod(report, environment)}: ${formatMetrics(report.data.metrics ?? [])}.`;
     return { summary: summary + formatWarnings(report), data: report };
   },
 });
 
-const timeseriesData = envelope(
-  z.looseObject({
-    timeseries: z
-      .looseObject({
-        unit: z.string(),
-        points: z.array(z.looseObject({ value: z.number().nullable() })),
-      })
-      .optional(),
-  }),
-);
-
-function describeSeries(report: z.infer<typeof timeseriesData>): string {
+function describeSeries(report: z.infer<typeof timeseries>): string {
   const series = report.data.timeseries;
   if (series === undefined) return "no series";
   const values = series.points.flatMap((point) => (point.value === null ? [] : [point.value]));
@@ -89,7 +71,7 @@ const getTimeseries = defineTool({
   async run(input, context) {
     const { project_id, environment, compare, timezone, filter, goal_id, interval } = input;
     const period = await reportPeriod(input, context);
-    const query: Query<"getTimeseriesReport"> = defined({
+    const query = defined<Query<"getTimeseriesReport">>({
       environment,
       ...period,
       timezone,
@@ -104,19 +86,11 @@ const getTimeseries = defineTool({
       { project_id },
       query,
     );
-    const report = parseResponse(timeseriesData, body);
+    const report = parseResponse(timeseries, body);
     const summary = `${input.metric} by ${interval} ${formatPeriod(report, environment)}: ${describeSeries(report)}.`;
     return { summary: summary + formatWarnings(report), data: report };
   },
 });
-
-const breakdownData = envelope(
-  z.looseObject({
-    breakdown: z
-      .looseObject({ truncated: z.boolean(), rows: z.array(z.looseObject({})) })
-      .optional(),
-  }),
-);
 
 const getBreakdown = defineTool({
   name: "get_breakdown",
@@ -133,7 +107,7 @@ const getBreakdown = defineTool({
   async run(input, context) {
     const { project_id, dimension, environment, compare, timezone, filter, goal_id } = input;
     const period = await reportPeriod(input, context);
-    const query: Query<"getBreakdownReport"> = defined({
+    const query = defined<Query<"getBreakdownReport">>({
       environment,
       ...period,
       timezone,
@@ -148,10 +122,11 @@ const getBreakdown = defineTool({
       { project_id, dimension },
       query,
     );
-    const report = parseResponse(breakdownData, body);
-    const { rows = [], truncated = false } = report.data.breakdown ?? {};
-    const more = truncated ? ", more values are folded into `other`" : "";
-    const summary = `Breakdown by ${dimension} ${formatPeriod(report, environment)}: ${String(rows.length)} rows${more}.`;
+    const report = parseResponse(breakdown, body);
+    const block = report.data.breakdown;
+    const more = block?.truncated === true ? ", more values are folded into `other`" : "";
+    const size = block === undefined ? "not available" : `${String(block.rows.length)} rows${more}`;
+    const summary = `Breakdown by ${dimension} ${formatPeriod(report, environment)}: ${size}.`;
     return { summary: summary + formatWarnings(report), data: report };
   },
 });

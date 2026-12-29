@@ -1,5 +1,10 @@
 import { resolvePeriod, todayIn, type Period } from "../period.js";
+import type { operations } from "../api/schema.gen.js";
 import type { ToolContext } from "./tool.js";
+
+export type Query<Operation extends keyof operations> = NonNullable<
+  operations[Operation]["parameters"]["query"]
+>;
 
 interface PeriodInput {
   readonly project_id: string;
@@ -20,8 +25,13 @@ export async function reportPeriod(input: PeriodInput, context: ToolContext): Pr
   return resolvePeriod(input.from, input.to, today);
 }
 
-/** The contract's optional query parameters are omitted, never sent empty. */
-export function defined<T extends object>(query: T): { [K in keyof T]: Exclude<T[K], undefined> } {
+/**
+ * Drops unset parameters. `Q` is the operation's query type from the contract and
+ * must be named at the call site, so a renamed or removed parameter fails the build.
+ */
+export function defined<Q extends object = never>(
+  query: NoInfer<{ [K in keyof Q]: Q[K] | undefined }>,
+): Q {
   const entries = Object.entries(query).filter(([, value]) => value !== undefined);
-  return Object.fromEntries(entries) as { [K in keyof T]: Exclude<T[K], undefined> };
+  return Object.fromEntries(entries) as Q;
 }

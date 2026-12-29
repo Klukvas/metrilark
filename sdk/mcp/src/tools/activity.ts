@@ -1,12 +1,34 @@
 /** What is happening now, and all projects at once. */
 import * as z from "zod";
 import { parseResponse, portfolio, realtime } from "../api/responses.js";
-import type { operations } from "../api/schema.gen.js";
 import * as inputs from "../inputs.js";
 import { resolvePeriod } from "../period.js";
-import { formatMetrics, formatPeriod, formatWarnings } from "../summary.js";
-import { defined } from "./report-request.js";
+import { formatMetrics, formatPeriod } from "../summary.js";
+import { defined, type Query } from "./report-request.js";
 import { defineTool, type ToolDefinition } from "./tool.js";
+
+/** An unknown count must never read as zero. */
+function describeRealtime(report: z.infer<typeof realtime>): string {
+  const gaps = report.data_gaps.length > 0 ? " Warning: the window has data gaps." : "";
+  if (report.minutes.length === 0) return `no data yet.${gaps}`;
+  const known = report.minutes.flatMap(({ pageviews }) => (pageviews === null ? [] : [pageviews]));
+  const window = `from ${report.window.from} to ${report.window.to}`;
+  if (known.length === 0) return `pageviews unavailable ${window}.${gaps}`;
+  const total = String(known.reduce((sum, value) => sum + value, 0));
+  const unknown = report.minutes.length - known.length;
+  const partial =
+    unknown === 0
+      ? ""
+      : ` (partial: ${String(unknown)} of ${String(report.minutes.length)} minutes unavailable)`;
+  return `${total} pageviews ${window}${partial}.${gaps}`;
+}
+
+/** Gaps are declared per project; totals cover all of them, listed or not. */
+function portfolioWarning(projects: readonly { readonly data_gaps: readonly unknown[] }[]): string {
+  const gapped = projects.filter((project) => project.data_gaps.length > 0).length;
+  if (gapped === 0) return "";
+  return ` Warning: ${String(gapped)} of ${String(projects.length)} projects have data gaps, totals are incomplete.`;
+}
 
 const getRealtime = defineTool({
   name: "get_realtime",
@@ -16,12 +38,10 @@ const getRealtime = defineTool({
     const body = await api.get(
       "/v1/orgs/{org_id}/projects/{project_id}/reports/realtime",
       { project_id },
-      { environment },
+      defined<Query<"getRealtimeReport">>({ environment }),
     );
     const report = parseResponse(realtime, body);
-    const views = report.minutes.reduce((sum, minute) => sum + (minute.pageviews ?? 0), 0);
-    const summary = `Realtime (${environment}): ${String(views)} pageviews from ${report.window.from} to ${report.window.to}.`;
-    return { summary, data: report };
+    return { summary: `Realtime (${environment}): ${describeRealtime(report)}`, data: report };
   },
 });
 
@@ -39,7 +59,7 @@ const getPortfolio = defineTool({
   }),
   async run({ environment, compare, limit, ...input }, context) {
     const period = resolvePeriod(input.from, input.to, input.to ?? (await context.today()));
-    const query: NonNullable<operations["getPortfolioReport"]["parameters"]["query"]> = defined({
+    const query = defined<Query<"getPortfolioReport">>({
       environment,
       ...period,
       compare,
@@ -53,7 +73,7 @@ const getPortfolio = defineTool({
       (projects.length < total ? ` (${String(projects.length)} listed)` : "") +
       `; totals: ${formatMetrics(report.totals.metrics)}.`;
     return {
-      summary: summary + formatWarnings(report),
+      summary: summary + portfolioWarning(report.projects),
       data: { ...report, projects, projects_truncated: projects.length < total },
     };
   },

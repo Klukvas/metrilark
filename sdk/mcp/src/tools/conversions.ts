@@ -1,10 +1,9 @@
 /** Goal and funnel reports. */
 import * as z from "zod";
-import { envelope, metric, parseResponse } from "../api/responses.js";
-import type { operations } from "../api/schema.gen.js";
+import { funnel, goals, parseResponse } from "../api/responses.js";
 import * as inputs from "../inputs.js";
 import { formatPeriod, formatWarnings } from "../summary.js";
-import { defined, reportPeriod } from "./report-request.js";
+import { defined, reportPeriod, type Query } from "./report-request.js";
 import { defineTool, type ToolDefinition } from "./tool.js";
 
 const reportFields = {
@@ -16,11 +15,15 @@ const reportFields = {
   filter: inputs.filter,
 };
 
-const goalsData = envelope(
-  z.looseObject({
-    goals: z.looseObject({ rows: z.array(z.looseObject({ metrics: z.array(metric) })) }).optional(),
-  }),
-);
+function describeGoals(report: z.infer<typeof goals>): string {
+  const rows = report.data.goals?.rows;
+  if (rows === undefined) return "not available";
+  const events = rows
+    .flatMap((row) => row.metrics)
+    .filter((item) => item.key === "goal_events")
+    .reduce((sum, item) => sum + (item.value ?? 0), 0);
+  return `${String(rows.length)} goals, ${String(events)} goal events`;
+}
 
 const getGoalsReport = defineTool({
   name: "get_goals_report",
@@ -29,7 +32,7 @@ const getGoalsReport = defineTool({
   async run(input, context) {
     const { project_id, environment, compare, timezone, filter } = input;
     const period = await reportPeriod(input, context);
-    const query: NonNullable<operations["getGoalsReport"]["parameters"]["query"]> = defined({
+    const query = defined<Query<"getGoalsReport">>({
       environment,
       ...period,
       timezone,
@@ -41,36 +44,20 @@ const getGoalsReport = defineTool({
       { project_id },
       query,
     );
-    const report = parseResponse(goalsData, body);
-    const rows = report.data.goals?.rows ?? [];
-    const events = rows
-      .flatMap((row) => row.metrics)
-      .filter((item) => item.key === "goal_events")
-      .reduce((sum, item) => sum + (item.value ?? 0), 0);
-    const summary = `Goals ${formatPeriod(report, environment)}: ${String(rows.length)} goals, ${String(events)} goal events.`;
+    const report = parseResponse(goals, body);
+    const summary = `Goals ${formatPeriod(report, environment)}: ${describeGoals(report)}.`;
     return { summary: summary + formatWarnings(report), data: report };
   },
 });
 
-const funnelData = envelope(
-  z.looseObject({
-    funnel: z
-      .looseObject({
-        steps: z.array(z.looseObject({ visitors: z.number() })).nullable(),
-        conversion_rate: z.number().nullable(),
-      })
-      .optional(),
-  }),
-);
-
-function describeFunnel(report: z.infer<typeof funnelData>): string {
-  const funnel = report.data.funnel;
-  if (funnel === undefined || funnel.steps === null) return "no steps available";
-  const counts = funnel.steps.map((step) => String(step.visitors)).join(" -> ");
+function describeFunnel(report: z.infer<typeof funnel>): string {
+  const result = report.data.funnel;
+  if (result === undefined || result.steps === null) return "no steps available";
+  const counts = result.steps.map((step) => String(step.visitors)).join(" -> ");
   const rate =
-    funnel.conversion_rate === null
+    result.conversion_rate === null
       ? "n/a"
-      : `${String(Math.round(funnel.conversion_rate * 10_000) / 100)}%`;
+      : `${String(Math.round(result.conversion_rate * 10_000) / 100)}%`;
   return `visitor-days by step ${counts}, conversion ${rate}`;
 }
 
@@ -81,7 +68,7 @@ const getFunnelReport = defineTool({
   async run(input, context) {
     const { project_id, funnel_id, environment, timezone, filter } = input;
     const period = await reportPeriod(input, context);
-    const query: NonNullable<operations["getFunnelReport"]["parameters"]["query"]> = defined({
+    const query = defined<Query<"getFunnelReport">>({
       environment,
       ...period,
       timezone,
@@ -92,7 +79,7 @@ const getFunnelReport = defineTool({
       { project_id, funnel_id },
       query,
     );
-    const report = parseResponse(funnelData, body);
+    const report = parseResponse(funnel, body);
     const summary = `Funnel ${formatPeriod(report, environment)}: ${describeFunnel(report)}.`;
     return { summary: summary + formatWarnings(report), data: report };
   },

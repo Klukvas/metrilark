@@ -21,7 +21,11 @@ export interface ToolResult {
 
 export interface ToolDefinition {
   readonly name: string;
-  register(server: McpServer, context: ToolContext, redact: (text: string) => string): void;
+  register(
+    server: McpServer,
+    contextFor: (cancelled: AbortSignal) => ToolContext,
+    redact: (text: string) => string,
+  ): void;
 }
 
 interface ToolSpec<Input extends z.ZodObject> {
@@ -34,7 +38,7 @@ interface ToolSpec<Input extends z.ZodObject> {
 export function defineTool<Input extends z.ZodObject>(spec: ToolSpec<Input>): ToolDefinition {
   return {
     name: spec.name,
-    register(server, context, redact) {
+    register(server, contextFor, redact) {
       const text = (value: string) => ({ type: "text" as const, text: redact(value) });
       // The unparameterized type lets the SDK resolve its callback signature.
       const inputSchema: z.ZodObject = spec.input;
@@ -45,9 +49,12 @@ export function defineTool<Input extends z.ZodObject>(spec: ToolSpec<Input>): To
           inputSchema,
           annotations: { readOnlyHint: true },
         },
-        async (input) => {
+        async (input, request) => {
           try {
-            const { summary, data } = await spec.run(input as z.infer<Input>, context);
+            const { summary, data } = await spec.run(
+              input as z.infer<Input>,
+              contextFor(request.mcpReq.signal),
+            );
             const body = JSON.stringify({ notice: UNTRUSTED_NOTICE, data });
             return { content: [text(summary), text(body)] };
           } catch (error) {

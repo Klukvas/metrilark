@@ -109,7 +109,12 @@ describe("the token", () => {
       { status: 422, body: { code: TOKEN, details: { fields: [{ path: TOKEN, code: TOKEN }] } } },
       { status: 500, body: TOKEN },
       { body: TOKEN },
-      { body: { period: { from: "2026-12-01", to: "2026-12-02" }, data: { note: TOKEN } } },
+      {
+        body: {
+          period: { from: "2026-12-01", to: "2026-12-02" },
+          data: { metrics: [], note: TOKEN },
+        },
+      },
     ];
     for (const leak of leaks) {
       harness.api.next.push(leak);

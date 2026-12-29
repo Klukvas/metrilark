@@ -17,7 +17,7 @@ export async function startHarness(options: ClientOptions = {}) {
   const handle = serveStdio(
     serverFactory(config, {
       now: () => NOW,
-      sleep: (ms) => {
+      sleep: (ms: number) => {
         sleeps.push(ms);
         return Promise.resolve();
       },

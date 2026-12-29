@@ -18,30 +18,44 @@ The server is `sdk/mcp/dist/index.js`. Rebuild after pulling changes.
 
 A token belongs to one user in one organization, has the viewer role, always expires (90 days unless you choose otherwise, at most 365) and is shown once. Choose a short lifetime.
 
-The panel screen (account → read tokens) comes in a later release; use it when available. Until then create the token through the API: sign in to the panel, open the browser's developer console on that page and run the following with your organization id.
+A panel screen (account → read tokens) is the intended way to create and revoke tokens. It comes in a later release; use it when available.
+
+### Interim: create a token from the browser console
+
+Only until the panel screen exists. Sign in to the panel, open the developer console on that page, set your organization id and run:
 
 ```js
 const session = await (await fetch("/api/session")).json();
 console.log(session.organizations); // the organization id is org_…
 const org = "org_REPLACE_ME";
-const post = async (url, body) => {
+const send = async (method, url, body) => {
   const response = await fetch(url, {
-    method: "POST",
+    method,
     headers: { "content-type": "application/json", "x-csrf-token": session.csrf_token },
-    body: JSON.stringify(body),
+    body: body && JSON.stringify(body),
   });
-  return response.json();
+  const reply = response.status === 204 ? {} : await response.json();
+  if (response.ok) return reply;
+  if (reply.code === "invalid_credentials") throw new Error("Wrong password.");
+  throw new Error(`${url}: HTTP ${response.status} ${reply.code}`);
 };
 // Creating a token needs a fresh password confirmation. The dialog does not mask the input.
-await post("/api/auth/reauth", { password: prompt("Password") });
-const created = await post(`/api/v1/orgs/${org}/read-tokens`, {
+await send("POST", "/api/auth/reauth", { password: prompt("Password") });
+const created = await send("POST", `/api/v1/orgs/${org}/read-tokens`, {
   name: "mcp",
   expires_at: new Date(Date.now() + 30 * 86_400_000).toISOString(),
 });
-console.log(created.secret ?? created);
+console.log("token id (needed to revoke):", created.token.id);
+console.log("secret (shown once):", created.secret);
 ```
 
-To revoke it: `DELETE /api/v1/orgs/{org_id}/read-tokens/{token_id}` with the same session and `x-csrf-token` header. A password change or an access recovery revokes all of your tokens.
+To revoke it, run the first block up to the end of `send` again and then:
+
+```js
+await send("DELETE", `/api/v1/orgs/${org}/read-tokens/TOKEN_ID`);
+```
+
+A lost token id is listed by `GET /api/v1/orgs/{org_id}/read-tokens`. A password change or an access recovery revokes all of your tokens.
 
 ## Configuration
 
@@ -103,7 +117,7 @@ All read-only. Periods default to the last 30 days (at most 366), rows to 20 (at
 | `get_realtime`      | The last 30 minutes                                        | `getRealtimeReport`   |
 | `get_portfolio`     | All sites at once                                          | `getPortfolioReport`  |
 
-The server sends one request at a time, waits out a `Retry-After` of up to 30 seconds once, and shares the report limits with your panel session.
+The server sends one request at a time and shares the report limits with your panel session. One HTTP attempt may take 25 seconds; a whole tool call, with its time in the queue, one `Retry-After` wait of up to 30 seconds and every attempt, ends after 50 seconds at the latest. Cancelling the call in the client aborts its requests.
 
 ## Security
 

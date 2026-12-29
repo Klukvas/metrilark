@@ -41,13 +41,16 @@ export function redactor(config: Config): (text: string) => string {
 export function serverFactory(config: Config, options: ServerOptions = {}): () => McpServer {
   const api = createClient(config, options);
   const now = options.now ?? (() => new Date());
-  const context: ToolContext = { api, now, today: createToday(api, now) };
+  const contextFor = (cancelled: AbortSignal): ToolContext => {
+    const client = api.forCall(cancelled);
+    return { api: client, now, today: createToday(client, now) };
+  };
   return () => {
     const server = new McpServer(
       { name: "metrilark", version: "0.1.0" },
       { instructions: `Read-only web analytics reports from Metrilark. ${UNTRUSTED_NOTICE}` },
     );
-    for (const tool of tools) tool.register(server, context, redactor(config));
+    for (const tool of tools) tool.register(server, contextFor, redactor(config));
     return server;
   };
 }

@@ -2,6 +2,7 @@
 import * as z from "zod";
 import { itemList, parseResponse, projectList } from "../api/responses.js";
 import * as inputs from "../inputs.js";
+import { defined, type Query } from "./report-request.js";
 import { defineTool, type ToolDefinition } from "./tool.js";
 
 const listProjects = defineTool({
@@ -29,7 +30,7 @@ const listDimensions = defineTool({
     const body = await api.get(
       "/v1/orgs/{org_id}/projects/{project_id}/dimensions",
       { project_id },
-      { environment },
+      defined<Query<"listDimensions">>({ environment }),
     );
     const data = parseResponse(itemList, body);
     return { summary: `${String(data.items.length)} dimensions.`, data };

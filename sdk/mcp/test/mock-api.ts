@@ -86,10 +86,14 @@ function fixture(path: string, query: URLSearchParams): Reply {
       minutes: [{ pageviews: 2 }, { pageviews: null }, { pageviews: 5 }],
       pages: [{ path: "/", pageviews: 7 }],
       sources: [],
+      data_gaps: [],
     }),
     [`${base}/reports/portfolio`]: () => ({
       period: { from: query.get("from"), to: query.get("to") },
-      projects: [{ name: "Shop" }, { name: "Blog" }],
+      projects: [
+        { name: "Shop", data_gaps: [] },
+        { name: "Blog", data_gaps: [] },
+      ],
       totals: { metrics: [pageviews] },
     }),
   };

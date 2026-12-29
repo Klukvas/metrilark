@@ -54,7 +54,7 @@ const HAPPY: Record<string, { args: object; summary: string }> = {
   get_realtime: {
     args: { project_id },
     summary:
-      "Realtime (production): 7 pageviews from 2026-12-29T10:00:00Z to 2026-12-29T10:30:00Z.",
+      "Realtime (production): 7 pageviews from 2026-12-29T10:00:00Z to 2026-12-29T10:30:00Z (partial: 1 of 3 minutes unavailable).",
   },
   get_portfolio: {
     args: {},

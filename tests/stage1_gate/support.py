@@ -215,7 +215,7 @@ class Stack:
                   "public_identifier", "project_settings", "project_domain", "audit_event", "user",
                   "one_time_token", "registration_request", "property_key_registry", "deletion_job",
                   "deletion_registry", "lifecycle_event", "auth_session", "authenticator", "account_event",
-                  "notification_outbox")
+                  "notification_outbox", "user_identity")
         parts = [f"SELECT '{table}' AS kind,to_jsonb(t) AS row FROM public.\"{table}\" t" for table in tables]
         raw = self.sql("SELECT coalesce(json_agg(snapshot_rows),'[]'::json) FROM (" + " UNION ALL ".join(parts) + ") snapshot_rows;")
         return snapshot_digest(json.loads(raw))

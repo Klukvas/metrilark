@@ -12,6 +12,7 @@ LIFECYCLE = runpy.run_path(str(Path(__file__).with_name("lifecycle.py")))
 KNOWN = frozenset('''getSession login logout register confirmRegistration requestRecovery confirmRecovery
 reauthenticate confirmEmailChange getMe updateMe changePassword requestEmailChange cancelEmailChange
 listMySessions revokeMySession revokeOtherSessions listMySecurityEvents lookupInvitation acceptInvitation
+getAuthMethods startGoogle completeGoogle getMySignInMethods disconnectGoogle
 deleteMe requestProjectDeletion getProjectDeletion cancelProjectDeletion requestPropertyDeletion
 getPropertyDeletion listBackendKeys createBackendKey revokeBackendKey listOrganizations createOrganization
 listReadTokens createReadToken revokeReadToken

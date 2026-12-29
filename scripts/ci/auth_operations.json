@@ -106,5 +106,35 @@
     "path": "/me/security-events",
     "method": "get",
     "authenticated": true
+  },
+  {
+    "operationId": "getAuthMethods",
+    "path": "/auth/methods",
+    "method": "get",
+    "authenticated": false
+  },
+  {
+    "operationId": "startGoogle",
+    "path": "/auth/google/start",
+    "method": "post",
+    "authenticated": false
+  },
+  {
+    "operationId": "completeGoogle",
+    "path": "/auth/google/complete",
+    "method": "post",
+    "authenticated": false
+  },
+  {
+    "operationId": "getMySignInMethods",
+    "path": "/me/sign-in-methods",
+    "method": "get",
+    "authenticated": true
+  },
+  {
+    "operationId": "disconnectGoogle",
+    "path": "/me/google",
+    "method": "delete",
+    "authenticated": true
   }
 ]

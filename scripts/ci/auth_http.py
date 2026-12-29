@@ -45,6 +45,11 @@ OPERATIONS = {
     "revokeMySession",
     "revokeOtherSessions",
     "listMySecurityEvents",
+    "getAuthMethods",
+    "startGoogle",
+    "completeGoogle",
+    "getMySignInMethods",
+    "disconnectGoogle",
 }
 
 
@@ -78,7 +83,7 @@ class Harness:
                 for method, op in methods.items():
                     if isinstance(op, dict) and op.get("operationId") in OPERATIONS:
                         self.operations[(method.upper(), "/api" + path)] = op
-            assert len(self.operations) == 18
+            assert len(self.operations) == 23
             self.validator = Draft202012Validator
             self.formats = FormatChecker()
 
@@ -261,6 +266,7 @@ def snapshot(container: str, database: str = "metrilark104") -> str:
     sql = """SELECT md5(string_agg(row_to_json(t)::text, '' ORDER BY row_to_json(t)::text)) FROM (
       SELECT 'user' AS kind,to_jsonb(u) AS row FROM public.\"user\" u UNION ALL
       SELECT 'token',to_jsonb(t) FROM public.one_time_token t UNION ALL
+      SELECT 'identity',to_jsonb(i) FROM public.user_identity i UNION ALL
       SELECT 'request',to_jsonb(r) FROM public.registration_request r UNION ALL
       SELECT 'event',to_jsonb(e) FROM public.account_event e UNION ALL
       SELECT 'outbox',to_jsonb(o) FROM public.notification_outbox o
@@ -520,6 +526,11 @@ OUTAGE_CALLS = [
     ),
     ("POST", "/api/me/sessions/revoke-others", "revokeOtherSessions", None),
     ("GET", "/api/me/security-events", "listMySecurityEvents", None),
+    ("GET", "/api/auth/methods", "getAuthMethods", None),
+    ("POST", "/api/auth/google/start", "startGoogle", {"intent": "sign_in"}),
+    ("POST", "/api/auth/google/complete", "completeGoogle", {"code": "c", "state": "s"}),
+    ("GET", "/api/me/sign-in-methods", "getMySignInMethods", None),
+    ("DELETE", "/api/me/google", "disconnectGoogle", None),
 ]
 
 
@@ -659,6 +670,26 @@ def control_names(h: Harness) -> None:
             assert list(h.validator(schema).iter_errors({"name": name})), name
 
 
+def google_off(h: Harness) -> None:
+    """The default configuration: no Google, and nothing to disconnect (ADR-0014).
+    Called with a fresh step-up. The flow itself is tested against a loopback
+    stand-in in crates/api/src/google/http_tests."""
+    methods = h.request("GET", "/api/auth/methods", 200, "getAuthMethods", authenticated=False)
+    assert methods == {"google": False}
+    for path, operation, body in OFF_CALLS:
+        h.request("POST", path, 404, operation, body, authenticated=False)
+        assert "set-cookie" not in h.last_headers, operation
+    mine = h.request("GET", "/api/me/sign-in-methods", 200, "getMySignInMethods")
+    assert mine == {"password": True, "google": None, "google_available": False, "step_up": "password"}
+    h.request("DELETE", "/api/me/google", 404, "disconnectGoogle")
+
+
+OFF_CALLS = [
+    ("/api/auth/google/start", "startGoogle", {"intent": "sign_in"}),
+    ("/api/auth/google/complete", "completeGoogle", {"code": "c", "state": "s"}),
+]
+
+
 def run(h: Harness, container: str) -> None:
     password = "a-test-password-unique-2026!"
     suffix = str(time.time_ns())
@@ -747,6 +778,7 @@ def run(h: Harness, container: str) -> None:
     )
     assert reauth["reauth_at"] < reauth["valid_until"]
     assert h.request("GET", "/api/session", 200, "getSession")["session"]["id"] == own
+    google_off(h)
     before = snapshot(container)
     for _ in range(2):
         h.request("GET", "/api/me", 200, "getMe")

@@ -25,6 +25,7 @@ const eventLabels: Record<AccountEvent["kind"], string> = {
   "password.changed": "Пароль изменён", "password.disabled": "Вход по паролю отключён",
   "email.changed": "Email изменён", "recovery.completed": "Доступ восстановлен",
   "reauth.succeeded": "Пароль подтверждён", "reauth.failed": "Неудачная проверка пароля",
+  "google.linked": "Google привязан", "google.unlinked": "Google отвязан",
 };
 
 function SessionRow({ session, refresh }: { readonly session: Session; readonly refresh: () => Promise<void> }) {

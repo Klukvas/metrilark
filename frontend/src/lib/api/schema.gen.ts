@@ -534,6 +534,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Способы входа, включённые на этом сервере
+         * @description Страницы входа и регистрации показывают кнопку Google только при `google = true` (ADR-0014). По умолчанию `false`.
+         */
+        get: operations["getAuthMethods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/google/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Начать вход, привязку или step-up через Google
+         * @description Возвращает адрес страницы согласия Google и ставит запечатанную
+         *     cookie `__Host-mlk_google` на 10 минут (ADR-0014). Браузер переходит
+         *     по адресу сам; сервер к Google не обращается.
+         *     - `sign_in` — без условий;
+         *     - `link` — нужна сессия со свежим step-up: без сессии 401, без
+         *       step-up 403 `reauth_required`;
+         *     - `step_up` — нужна сессия аккаунта, у которого пароль никогда не
+         *       задавали; иначе 409 `password_required`: действующий пароль
+         *       вводится на `reauthenticate`, а отключённый задаётся заново через
+         *       восстановление доступа.
+         *     `return_to` — путь внутри кабинета; любое другое значение заменяется
+         *     на `/`. Лимит по IP-префиксу — 429. Вход через Google выключен — 404.
+         */
+        post: operations["startGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/google/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Завершить вход, привязку или step-up через Google
+         * @description Страница возврата передаёт `code` и `state` из адреса телом POST.
+         *     Cookie и `state` проверяются до обращения к Google. Исходы
+         *     (`outcome`):
+         *     - `signed_in` — выдана сессия, ответ ставит `__Host-mlk_session`;
+         *     - `confirmation_sent` — Google не ручается за этот ящик (не
+         *       `@gmail.com`): отправлено обычное письмо регистрации, сессии нет.
+         *       Ответ одинаков для занятого и свободного адреса;
+         *     - `linked`, `reauthenticated` — для привязки и step-up; id сессии
+         *       не меняется.
+         *     422 `google_sign_in_failed` — единый отказ: cookie нет, она чужая,
+         *     истекла или уже использована, `state` не совпал, Google отверг код,
+         *     ID token не прошёл проверку, адрес не подтверждён у Google или
+         *     аккаунт недоступен. 409 `google_account_conflict` — аккаунт уже
+         *     привязан к другому аккаунту Google или этот аккаунт Google — к
+         *     другому аккаунту: войти паролем или восстановить доступ. 409
+         *     `password_required` — пароль задан, step-up через Google не
+         *     действует. Step-up привязки истёк, пока открыта страница Google, —
+         *     403 `reauth_required`. Google недоступен или все обращения к нему
+         *     заняты — 503. Лимит по IP-префиксу — 429. Выключено — 404.
+         */
+        post: operations["completeGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/invitations/lookup": {
         parameters: {
             query?: never;
@@ -643,7 +732,8 @@ export interface paths {
         /**
          * События безопасности своего аккаунта
          * @description Журнал событий аккаунта (`account_event`, ADR-0003 п. 14): входы,
-         *     выходы, отзывы сессий, смена пароля и адреса, recovery, step-up.
+         *     выходы, отзывы сессий, смена пароля и адреса, recovery, step-up,
+         *     привязка и отвязка Google.
          *     Видит только сам пользователь; owner организаций его не видит.
          *     Неудачи входа и step-up агрегированы — одна строка на час.
          *     Хранится 13 месяцев, удаляется вместе с аккаунтом. Без IP,
@@ -669,10 +759,58 @@ export interface paths {
         put?: never;
         /**
          * Сменить пароль
-         * @description Отзывает прочие сессии, recovery-токены и токены чтения (ADR-0013), ротирует текущую сессию, на адрес уходит уведомление (ADR-0003 п. 9).
+         * @description Отзывает прочие сессии, recovery-токены и токены чтения (ADR-0013),
+         *     ротирует текущую сессию, на адрес уходит уведомление (ADR-0003 п. 9).
+         *     Привязка Google удаляется, если не передан `keep_google: true`:
+         *     её мог добавить тот, от кого меняют пароль (ADR-0014). Первый пароль
+         *     аккаунта, созданного через Google, привязку сохраняет.
          */
         post: operations["changePassword"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sign-in-methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Способы входа своего аккаунта
+         * @description Пароль, привязка Google и способ step-up (ADR-0014). Адрес и id
+         *     аккаунта Google не возвращаются: адрес сервер не хранит.
+         */
+        get: operations["getMySignInMethods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Отвязать Google
+         * @description Удаляет привязку, отзывает прочие сессии, на адрес аккаунта уходит
+         *     уведомление (ADR-0014). Без действующего пароля войти стало бы
+         *     нечем — 409 `password_required`. Привязки нет — 404. Работает и при
+         *     выключенном входе через Google.
+         */
+        delete: operations["disconnectGoogle"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2598,7 +2736,7 @@ export interface components {
              *     неизвестный код клиент трактует как общую ошибку.
              * @enum {string}
              */
-            code: "invalid_payload" | "payload_too_large" | "unsupported_media_type" | "request_timeout" | "unauthorized" | "forbidden" | "wrong_key_type" | "not_found" | "event_conflict" | "invalid_occurred_at" | "event_too_old" | "business_key_duplicate" | "hostname_not_allowed" | "diagnostic_token_invalid" | "quota_exceeded" | "rate_limited" | "temporarily_unavailable" | "invalid_query" | "validation_failed" | "not_member" | "insufficient_role" | "reauth_required" | "csrf_invalid" | "invalid_credentials" | "token_invalid" | "invitation_email_mismatch" | "already_exists" | "limit_exceeded" | "last_owner" | "invalid_state" | "version_conflict" | "precondition_required" | "filter_not_allowed" | "range_too_large" | "raw_not_retained" | "history_not_retained" | "project_deleting" | "export_not_ready" | "export_expired" | "login_required" | "event_name_blocked" | "https_required" | "project_unavailable" | "organization_deleting" | "deletion_not_cancellable" | "invalid_lifecycle_state" | "deletion_rate_limited" | "sole_owner" | "reports_restoring" | "billing_restoring" | "internal_error";
+            code: "invalid_payload" | "payload_too_large" | "unsupported_media_type" | "request_timeout" | "unauthorized" | "forbidden" | "wrong_key_type" | "not_found" | "event_conflict" | "invalid_occurred_at" | "event_too_old" | "business_key_duplicate" | "hostname_not_allowed" | "diagnostic_token_invalid" | "quota_exceeded" | "rate_limited" | "temporarily_unavailable" | "invalid_query" | "validation_failed" | "not_member" | "insufficient_role" | "reauth_required" | "csrf_invalid" | "invalid_credentials" | "token_invalid" | "google_sign_in_failed" | "google_account_conflict" | "password_required" | "invitation_email_mismatch" | "already_exists" | "limit_exceeded" | "last_owner" | "invalid_state" | "version_conflict" | "precondition_required" | "filter_not_allowed" | "range_too_large" | "raw_not_retained" | "history_not_retained" | "project_deleting" | "export_not_ready" | "export_expired" | "login_required" | "event_name_blocked" | "https_required" | "project_unavailable" | "organization_deleting" | "deletion_not_cancellable" | "invalid_lifecycle_state" | "deletion_rate_limited" | "sole_owner" | "reports_restoring" | "billing_restoring" | "internal_error";
             /** @description Безопасное сообщение без внутренних деталей. */
             message: string;
             request_id?: string;
@@ -3182,6 +3320,8 @@ export interface components {
         };
         NewPasswordRequest: {
             new_password: components["schemas"]["Password"];
+            /** @description Сохранить привязку Google при смене пароля (ADR-0014). Без поля — `false`. */
+            keep_google?: boolean;
         };
         TokenRequest: {
             token: components["schemas"]["OneTimeToken"];
@@ -3195,6 +3335,50 @@ export interface components {
             /** @description Обязателен без сессии (новый пользователь); с сессией запрещён. */
             password?: components["schemas"]["Password"];
             name?: string;
+        };
+        AuthMethods: {
+            google: boolean;
+        };
+        GoogleStartRequest: {
+            /** @enum {string} */
+            intent: "sign_in" | "link" | "step_up";
+            /** @description Путь внутри кабинета. Недопустимый заменяется на `/` без ошибки. */
+            return_to?: string | null;
+        };
+        GoogleStarted: {
+            /** Format: uri */
+            authorization_url: string;
+        };
+        GoogleCompleteRequest: {
+            /** @description Параметр `code` адреса возврата. */
+            code: string;
+            /** @description Параметр `state` адреса возврата. */
+            state: string;
+        };
+        GoogleCompleted: {
+            /** @enum {string} */
+            outcome: "signed_in" | "linked" | "reauthenticated" | "confirmation_sent";
+            /** @description Путь внутри кабинета, проверенный сервером. */
+            return_to: string;
+            /** @description Только при `signed_in`. */
+            session?: components["schemas"]["CurrentSession"];
+        };
+        MySignInMethods: {
+            /** @description Паролем можно войти. `false` — его не задавали или он отключён (ADR-0003 п. 8). */
+            password: boolean;
+            /** @description Привязка Google; `null` — её нет. */
+            google: null | {
+                /** Format: date-time */
+                connected_at: string;
+            };
+            /** @description Вход через Google включён на сервере. */
+            google_available: boolean;
+            /**
+             * @description Чем подтверждается действие с `x-step-up`: паролем, через Google
+             *     (пароль никогда не задавали) или сначала восстановлением доступа.
+             * @enum {string}
+             */
+            step_up: "password" | "google" | "recovery";
         };
         ReauthResult: {
             /** Format: date-time */
@@ -4845,7 +5029,7 @@ export interface components {
             /** Format: date-time */
             at: string;
             /** @enum {string} */
-            kind: "login.succeeded" | "login.failed" | "logout" | "session.revoked" | "sessions.revoked_others" | "password.changed" | "password.disabled" | "email.changed" | "recovery.completed" | "reauth.succeeded" | "reauth.failed";
+            kind: "login.succeeded" | "login.failed" | "logout" | "session.revoked" | "sessions.revoked_others" | "password.changed" | "password.disabled" | "email.changed" | "recovery.completed" | "reauth.succeeded" | "reauth.failed" | "google.linked" | "google.unlinked";
             /** @description Грубая метка устройства, как в `UserSession` (например «Chrome на macOS»). */
             device_label?: string | null;
             /** @description Для агрегированных `login.failed` и `reauth.failed` — число неудач за час; иначе 1. */
@@ -5305,6 +5489,7 @@ export interface components {
          * @description Конфликт с текущим состоянием: already_exists, limit_exceeded,
          *     last_owner, invalid_state (состояние объекта — например, закрытое
          *     приглашение), export_not_ready, login_required;
+         *     google_account_conflict и password_required (ADR-0014);
          *     удаление (ADR-0007, lifecycle.md) — `organization_deleting` и
          *     `project_deleting` (любая операция участника над сущностью в
          *     `deleting.*`, кроме `GET`/`POST`/`DELETE …/deletion`; у организации — в том
@@ -5584,6 +5769,8 @@ export interface components {
     headers: {
         /** @description Установка или очистка cookie `__Host-mlk_session`. */
         SessionCookie: string;
+        /** @description Установка cookie `__Host-mlk_google` — запечатанное состояние одного входа, 10 минут (ADR-0014). */
+        GoogleFlowCookie: string;
         /** @description `config_version` проекта в кавычках, например `"42"`. */
         ConfigETag: string;
         /** @description CORS хоста `ingest.` (ADR-0010 п. 2) — на всех ответах, включая ошибки Caddy. */
@@ -6139,6 +6326,105 @@ export interface operations {
             503: components["responses"]["AuthUnavailable"];
         };
     };
+    getAuthMethods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Способы входа */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthMethods"];
+                };
+            };
+            503: components["responses"]["AuthUnavailable"];
+        };
+    };
+    startGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Адрес страницы согласия */
+            200: {
+                headers: {
+                    "Set-Cookie": components["headers"]["GoogleFlowCookie"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleStarted"];
+                };
+            };
+            400: components["responses"]["AuthBadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["AuthUnsupportedMediaType"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["AuthUnavailable"];
+        };
+    };
+    completeGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleCompleteRequest"];
+            };
+        };
+        responses: {
+            /** @description Google подтвердил вход; что изменилось — в `outcome` */
+            200: {
+                headers: {
+                    /** @description Очистка `__Host-mlk_google`; при `signed_in` ещё и установка `__Host-mlk_session` отдельным заголовком. */
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleCompleted"];
+                };
+            };
+            400: components["responses"]["AuthBadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["AuthUnsupportedMediaType"];
+            /** @description google_sign_in_failed или validation_failed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["AuthUnavailable"];
+        };
+    };
     lookupInvitation: {
         parameters: {
             query?: never;
@@ -6347,6 +6633,52 @@ export interface operations {
             413: components["responses"]["PayloadTooLarge"];
             415: components["responses"]["AuthUnsupportedMediaType"];
             422: components["responses"]["ValidationFailed"];
+            503: components["responses"]["AuthUnavailable"];
+        };
+    };
+    getMySignInMethods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Способы входа */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySignInMethods"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            503: components["responses"]["AuthUnavailable"];
+        };
+    };
+    disconnectGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Привязка удалена */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            415: components["responses"]["AuthUnsupportedMediaType"];
             503: components["responses"]["AuthUnavailable"];
         };
     };

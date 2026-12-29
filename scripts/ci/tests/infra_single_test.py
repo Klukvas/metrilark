@@ -47,6 +47,9 @@ OWNER = {
     "buckets.evidence": "owner-evidence", "single.registry_namespace": "ownerspace",
 }
 OVERRIDES = {RENDER.override_name(key): value for key, value in OWNER.items()}
+# Optional, so not in OVERRIDES.
+SENTRY_OVERRIDE = "METRILARK_OVERRIDE__SENTRY_DSN_BACKEND"
+FAKE_DSN = "https://public@o0.ingest.de.sentry.io/1"
 # The test-environment gate files that nothing rendered for single may name.
 GATE_FILES = ("node-environment", "recovery.json", "recovery-compare.json")
 
@@ -110,6 +113,8 @@ class OverrideTests(unittest.TestCase):
         self.assertEqual(sorted(OVERRIDES), sorted(f"METRILARK_OVERRIDE__{name}" for name in (
             "DOMAINS_APP", "DOMAINS_INGEST", "APP_MAIL_FROM", "APP_SMTP_HOST", "BUCKETS_PG", "BUCKETS_CH",
             "BUCKETS_EXPORTS", "BUCKETS_EVIDENCE", "SINGLE_REGISTRY_NAMESPACE")))
+        self.assertEqual(sorted(RENDER.override_name(key) for key in RENDER.OVERRIDABLE),
+                         sorted([*OVERRIDES, SENTRY_OVERRIDE]))
 
     def test_a_release_without_an_override_fails_loudly(self) -> None:
         missing = {name: value for name, value in OVERRIDES.items() if not name.endswith("BUCKETS_PG")}
@@ -141,6 +146,49 @@ class OverrideTests(unittest.TestCase):
         values = RENDER.with_registry_namespace(RENDER.with_overrides(single_values(), OVERRIDES, RENDER.SINGLE, True))
         for key in RENDER.RELEASED_IMAGES:
             self.assertTrue(values[key].startswith("ownerspace/"), key)
+
+
+class SentryOverrideTests(unittest.TestCase):
+    """The one optional override (ADR-0012): unset or empty is `off`."""
+
+    def values(self, dsn: str | None) -> dict[str, str]:
+        given = OVERRIDES if dsn is None else {**OVERRIDES, SENTRY_OVERRIDE: dsn}
+        return RENDER.profile_values(RENDER.SINGLE, RELEASE, given)
+
+    def test_unset_and_empty_render_off(self) -> None:
+        for dsn in (None, "", "off"):
+            with self.subTest(dsn=dsn):
+                self.assertEqual(self.values(dsn)["sentry.dsn_backend"], "off")
+
+    def test_a_dsn_the_services_accept_is_rendered(self) -> None:
+        for dsn in (FAKE_DSN, "https://public@errors.example.test:8443/team/7"):
+            with self.subTest(dsn=dsn):
+                self.assertEqual(self.values(dsn)["sentry.dsn_backend"], dsn)
+
+    def test_any_other_value_is_refused_without_quoting_it(self) -> None:
+        for dsn in ("OFF", "http://public@errors.example.test/1", "https://errors.example.test/1",
+                    "https://public@errors.example.test", "https://public@errors.example.invalid/1",
+                    "https://public@o0.ingest.us.sentry.io/1", "https://public@o0.ingest.sentry.io/1",
+                    FAKE_DSN + "\n", FAKE_DSN + "$x"):
+            with self.subTest(dsn=dsn), self.assertRaises(RENDER.RenderError) as refused:
+                self.values(dsn)
+            self.assertIn("sentry.dsn_backend", str(refused.exception))
+            self.assertNotIn("public", str(refused.exception))
+
+    def test_the_release_is_named_by_its_sha(self) -> None:
+        self.assertEqual(self.values(None)["sentry.release"], f"metrilark@{RELEASE}")
+        self.assertEqual(RENDER.profile_values(RENDER.SINGLE, None, {})["sentry.release"], "unreleased")
+
+    @unittest.skipUnless(HAS_YAML, "the repository render needs PyYAML: the infra-policy step runs this in the CI venv")
+    def test_exactly_the_rust_services_get_both_settings(self) -> None:
+        files = RENDER.render(self.values(FAKE_DSN), profile=RENDER.SINGLE)
+        services = json.loads(files["single/compose.json"])["services"]
+        given = {name: (env["METRILARK__SENTRY__DSN"], env["METRILARK__SENTRY__RELEASE"])
+                 for name, service in services.items()
+                 if "METRILARK__SENTRY__DSN" in (env := service.get("environment") or {})}
+        self.assertEqual(given, {name: (FAKE_DSN, f"metrilark@{RELEASE}")
+                                 for name in ("api", "ingest", "worker", "salt-rotator")})
+        self.assertEqual([path for path, text in files.items() if FAKE_DSN in text], ["single/compose.json"])
 
 
 class ParityValueTests(unittest.TestCase):

@@ -11,7 +11,7 @@
 //!    writes ([`FORMATTER`]) are kept as is only when the value has the shape
 //!    the formatter produces; otherwise they count as unknown, so an event
 //!    field cannot hide behind them.
-//! 2. **Secret patterns.** Backend keys, diagnostic tokens, the `dt`
+//! 2. **Secret patterns.** Backend keys, diagnostic and read tokens, the `dt`
 //!    parameter, the `mlk_diag` fragment, query strings and fragments of URLs
 //!    and paths, sensitive headers, the session cookie, e-mail addresses and
 //!    IP addresses become `[redacted]` wherever they appear. Over-redaction is
@@ -49,13 +49,14 @@ fn encoded_prefix_literal(text: &str) -> String {
 }
 static SECRET_TOKEN_PATTERN: LazyLock<String> = LazyLock::new(|| {
     format!(
-        "(?i){}(?:{}|{}){}(?:{}|{}){}[0-9a-z_%-]*",
+        "(?i){}(?:(?:{}|{}){}(?:{}|{})|{}){}[0-9a-z_%-]*",
         encoded_prefix_literal("mlk_"),
         encoded_prefix_literal("prod"),
         encoded_prefix_literal("stg"),
         encoded_prefix_literal("_"),
         encoded_prefix_literal("sk"),
         encoded_prefix_literal("dt"),
+        encoded_prefix_literal("rt"),
         encoded_prefix_literal("_"),
     )
 });

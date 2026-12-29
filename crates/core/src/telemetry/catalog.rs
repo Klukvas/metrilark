@@ -56,6 +56,7 @@ pub const MESSAGES: &[&str] = &[
     "cancel recovery exhausted its attempts",
     "cancel recovery worker cap reached",
     "session touch failed",
+    "read token use not recorded",
     "cannot install the metrics recorder",
     "service stopped with an error",
     "configuration loaded",

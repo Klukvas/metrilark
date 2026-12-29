@@ -1,4 +1,4 @@
-//! Backend and diagnostic token prefixes, including percent-encoded bytes.
+//! Backend key, diagnostic and read token prefixes, including percent-encoded bytes.
 
 use super::*;
 
@@ -6,7 +6,14 @@ use super::*;
 fn each_secret_prefix_byte_may_be_percent_encoded_once_in_all_sinks() {
     let mut failures = Vec::new();
     let mut samples = Vec::new();
-    for prefix in ["mlk_prod_sk_", "mlk_stg_dt_", "MLK_PROD_SK_", "MLK_STG_DT_"] {
+    for prefix in [
+        "mlk_prod_sk_",
+        "mlk_stg_dt_",
+        "mlk_rt_",
+        "MLK_PROD_SK_",
+        "MLK_STG_DT_",
+        "MLK_RT_",
+    ] {
         samples.push(format!("/{prefix}canaryvalue_12-AB%2F%39"));
         for index in 0..prefix.len() {
             for upper_hex in [false, true] {
@@ -26,7 +33,7 @@ fn each_secret_prefix_byte_may_be_percent_encoded_once_in_all_sinks() {
         let full: String = prefix.bytes().map(|byte| format!("%{byte:02X}")).collect();
         samples.push(format!("/{full}canaryvalue_12-AB%2F%39"));
     }
-    assert_eq!(samples.len(), 100, "nonempty byte/case matrix");
+    assert_eq!(samples.len(), 132, "nonempty byte/case matrix");
     for text in &samples {
         for safe in [
             redact::redact_text(text).into_owned(),
@@ -96,6 +103,6 @@ fn each_secret_prefix_byte_may_be_percent_encoded_once_in_all_sinks() {
     );
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     eprintln!(
-        "log-canary: percent-prefix samples=100 text-sink checks=300 registered-route events=14 public-route controls=8"
+        "log-canary: percent-prefix samples=132 text-sink checks=396 registered-route events=14 public-route controls=8"
     );
 }

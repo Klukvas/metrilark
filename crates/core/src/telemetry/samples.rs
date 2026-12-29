@@ -20,6 +20,11 @@ pub(crate) const SECRETS: &[(&str, &str, &str)] = &[
         "4f8a2c9e7b1d3f5a",
     ),
     (
+        "read token",
+        "token mlk_rt_Zx81kQ4vN7sB2mT6",
+        "Zx81kQ4vN7sB2mT6",
+    ),
+    (
         "dt query parameter",
         "GET /v1/events?pid=x&dt=opaque-diag-value",
         "opaque-diag-value",

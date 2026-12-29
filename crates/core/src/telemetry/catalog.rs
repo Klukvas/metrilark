@@ -19,6 +19,7 @@ pub const MESSAGES: &[&str] = &[
     "request id generated",
     "google sign-in exchange failed",
     "google sign-in client rejected",
+    "google sign-in closed by refused codes",
     "auth janitor failed",
     "quota notice pass failed",
     "sdk deprecation pass failed",

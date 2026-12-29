@@ -289,6 +289,7 @@ fn quota_notice_job(notices: PgQuotaNotices) -> service::Job {
 /// event is an increase and not a series that appears already non-zero.
 fn zero_alert_counters() {
     metrics::counter!("auth_login_failures_total").increment(0);
+    metrics::counter!("auth_google_sign_in_closed_total").increment(0);
     metrics::counter!("email_cancel_window_letters_failed_total").increment(0);
     metrics::counter!("billing_reconcile_mismatches_total", "kind" => "changed").increment(0);
     metrics::counter!("billing_reconcile_mismatches_total", "kind" => "missing").increment(0);

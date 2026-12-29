@@ -22,6 +22,17 @@ groups:
           severity: alert
         annotations:
           summary: "More than 50 failed logins in a minute across the API (possible credential stuffing)"
+      # ADR-0014 п. 13. A hundred codes refused by Google within a minute close
+      # its sign-in on that API instance until they age. The counter grows at
+      # most once a minute per instance and exists at 0 from the start, so any
+      # increase is a closing. Signing in with a password keeps working.
+      - alert: google_sign_in_closed
+        expr: sum(increase(auth_google_sign_in_closed_total[10m])) > 0
+        labels:
+          severity: alert
+        annotations:
+          summary: "Google sign-in is closed for everyone for up to a minute: over 100 codes refused by Google in a minute"
+          runbook_url: docs/operations/runbooks/google-sign-in.md
       # ADR-0003 п. 8 (1-22, SEC-12). A recovery or registration transaction
       # that failed after its 202 (error, deadline or overflow) lost a letter
       # and nobody else sees it. The API creates every code series at 0 on

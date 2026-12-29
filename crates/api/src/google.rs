@@ -177,7 +177,9 @@ async fn redeem(
         .await
         .map_err(|error| match error {
             ExchangeError::Refused => {
-                app.rates.record_google_refused_grant();
+                if app.rates.record_google_refused_grant() {
+                    report_closed();
+                }
                 failed()
             }
             ExchangeError::Unavailable => ApiError::unavailable(),
@@ -189,6 +191,12 @@ async fn redeem(
         chrono::Utc::now(),
     )
     .map_err(|_| failed())
+}
+
+/// An operator is told: until the window passes nobody signs in with Google.
+fn report_closed() {
+    metrics::counter!("auth_google_sign_in_closed_total").increment(1);
+    tracing::warn!(target: "metrilark_api::auth", code = "google_refused_codes", "google sign-in closed by refused codes");
 }
 
 async fn apply(

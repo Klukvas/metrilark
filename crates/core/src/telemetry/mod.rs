@@ -27,7 +27,7 @@ use tracing_subscriber::fmt::MakeWriter;
 
 use self::writer::{Mode, RedactingMakeWriter};
 
-pub use error_report::{Delivery, ErrorReporter, FlushOnDrop, log_check_event};
+pub use error_report::{Delivery, ErrorReporter, FlushOnDrop};
 
 const DEFAULT_FILTER: &str = "info";
 const FILTER_ENV: &str = "RUST_LOG";
@@ -169,6 +169,20 @@ pub fn init_with_reporter(
     )?
     .try_init()?;
     install_panic_hook();
+    Ok(())
+}
+
+/// Logs the delivery check's event under a subscriber of its own, so no
+/// [`FILTER_ENV`] value can drop it before it reaches the reporter.
+pub fn send_check_event(reporter: ErrorReporter) -> Result<(), TelemetryError> {
+    let subscriber = build_subscriber(
+        LogFormat::Json,
+        Some("error"),
+        std::io::stdout,
+        startup_routes().clone(),
+        Some(reporter),
+    )?;
+    tracing::subscriber::with_default(subscriber, error_report::log_check_event);
     Ok(())
 }
 

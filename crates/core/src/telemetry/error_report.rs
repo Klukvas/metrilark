@@ -35,6 +35,9 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 /// How long a stopping process waits for queued reports. Small: the drain
 /// already uses most of the container's stop timeout.
 const SHUTDOWN_FLUSH_TIMEOUT: Duration = Duration::from_secs(1);
+/// How long the operator's delivery check waits. Above [`REQUEST_TIMEOUT`],
+/// so a slow first handshake is not reported as a failed delivery.
+const CHECK_TIMEOUT: Duration = REQUEST_TIMEOUT.saturating_add(Duration::from_secs(1));
 
 /// Cheap to clone; all clones share one queue and one rate cap.
 #[derive(Clone)]
@@ -90,32 +93,16 @@ impl ErrorReporter {
         service: &'static str,
         version: &str,
     ) -> Option<Self> {
-        Self::from_parts(&settings.sentry, settings.env, service, version)
+        let dsn = settings.sentry.dsn()?;
+        let origin = origin_of(&settings.sentry, settings.env, service, version);
+        Self::over_http(dsn, origin)
     }
 
-    /// [`Self::from_settings`] for a caller that loaded no other section.
-    pub fn from_reporting(
-        settings: &ReportingSettings,
-        service: &'static str,
-        version: &str,
-    ) -> Option<Self> {
-        Self::from_parts(&settings.sentry, settings.env, service, version)
-    }
-
-    fn from_parts(
-        sentry: &SentrySettings,
-        environment: Option<DeployEnv>,
-        service: &'static str,
-        version: &str,
-    ) -> Option<Self> {
-        let dsn = sentry.dsn()?;
-        let origin = Origin {
-            service,
-            release: sentry
-                .release()
-                .map_or_else(|| format!("metrilark@{version}"), str::to_owned),
-            environment: environment_label(environment),
-        };
+    /// The reporter of the operator's delivery check, service `cli`, from a
+    /// configuration that loaded no other section.
+    pub fn for_check(settings: &ReportingSettings, version: &str) -> Option<Self> {
+        let dsn = settings.sentry.dsn()?;
+        let origin = check_origin(settings, version);
         Self::over_http(dsn, origin)
     }
 
@@ -157,11 +144,11 @@ impl ErrorReporter {
         }
     }
 
-    /// Waits for the queued reports as a stopping process does, then says
+    /// Waits at most [`CHECK_TIMEOUT`] for the queued reports, then says
     /// what the receiver answered. A flushed queue alone proves nothing: the
     /// transport drops a refused report silently.
     pub fn delivery(&self) -> Delivery {
-        if !self.flush() {
+        if !self.flush(CHECK_TIMEOUT) {
             return Delivery::NotDelivered;
         }
         match self.inner.answer.0.load(Ordering::Relaxed) {
@@ -176,21 +163,18 @@ impl ErrorReporter {
         FlushOnDrop(self)
     }
 
-    /// Waits at most [`SHUTDOWN_FLUSH_TIMEOUT`]. The transport's own flush
+    /// Waits at most `timeout`. The transport's own flush
     /// can outlast its timeout while the queue is full, so it runs on a
     /// thread this one only waits for.
-    fn flush(&self) -> bool {
+    fn flush(&self, timeout: Duration) -> bool {
         let transport = Arc::clone(&self.inner.transport);
         let (done, finished) = sync_channel(1);
         let spawned = std::thread::Builder::new()
             .name("sentry-flush".to_owned())
             .spawn(move || {
-                let _ = done.send(transport.flush(SHUTDOWN_FLUSH_TIMEOUT));
+                let _ = done.send(transport.flush(timeout));
             });
-        spawned.is_ok()
-            && finished
-                .recv_timeout(SHUTDOWN_FLUSH_TIMEOUT)
-                .unwrap_or(false)
+        spawned.is_ok() && finished.recv_timeout(timeout).unwrap_or(false)
     }
 }
 
@@ -201,7 +185,7 @@ pub struct FlushOnDrop(ErrorReporter);
 
 impl Drop for FlushOnDrop {
     fn drop(&mut self) {
-        if !self.0.flush() {
+        if !self.0.flush(SHUTDOWN_FLUSH_TIMEOUT) {
             tracing::warn!("error reports not delivered before shutdown");
         }
     }
@@ -209,8 +193,27 @@ impl Drop for FlushOnDrop {
 
 /// Logs the one synthetic error of the operator's delivery check, so it takes
 /// the path of any other error: redaction, allow-list, rate cap, transport.
-pub fn log_check_event() {
+pub(super) fn log_check_event() {
     tracing::error!(code = "sentry_check", "error reporting check event");
+}
+
+fn origin_of(
+    sentry: &SentrySettings,
+    environment: Option<DeployEnv>,
+    service: &'static str,
+    version: &str,
+) -> Origin {
+    Origin {
+        service,
+        release: sentry
+            .release()
+            .map_or_else(|| format!("metrilark@{version}"), str::to_owned),
+        environment: environment_label(environment),
+    }
+}
+
+fn check_origin(settings: &ReportingSettings, version: &str) -> Origin {
+    origin_of(&settings.sentry, settings.env, "cli", version)
 }
 
 /// An unset environment is reported as such, never guessed.

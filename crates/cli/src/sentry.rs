@@ -3,7 +3,7 @@
 //! `[sentry]` section and the environment name only, and never prints the DSN.
 
 use metrilark_core::config::{ConfigError, ReportingSettings};
-use metrilark_core::telemetry::{self, Delivery, ErrorReporter, LogFormat};
+use metrilark_core::telemetry::{self, Delivery, ErrorReporter};
 
 use crate::{REPORTED, output};
 
@@ -12,11 +12,9 @@ pub(super) fn check() -> Result<(), &'static str> {
     if settings.sentry.dsn().is_none() {
         return output("error reporting is off (sentry.dsn = off): nothing sent\n");
     }
-    let reporter = ErrorReporter::from_reporting(&settings, "cli", env!("CARGO_PKG_VERSION"))
+    let reporter = ErrorReporter::for_check(&settings, env!("CARGO_PKG_VERSION"))
         .ok_or("sentry_check_transport_unavailable")?;
-    telemetry::init_with_reporter(LogFormat::Json, Some(reporter.clone()))
-        .map_err(|_| "telemetry_initialization_failed")?;
-    telemetry::log_check_event();
+    telemetry::send_check_event(reporter.clone()).map_err(|_| "telemetry_initialization_failed")?;
     match reporter.delivery() {
         Delivery::Accepted => output("error report accepted by the receiver\n"),
         Delivery::Refused(status) => {

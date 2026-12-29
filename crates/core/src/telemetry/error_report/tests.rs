@@ -12,7 +12,11 @@ use serde_json::{Value, json};
 
 use super::event::Origin;
 use super::throttle::MAX_EVENTS_PER_WINDOW;
-use super::{Delivery, ErrorReporter, SHUTDOWN_FLUSH_TIMEOUT, environment_label, log_check_event};
+use super::{
+    Delivery, ErrorReporter, SHUTDOWN_FLUSH_TIMEOUT, check_origin, environment_label,
+    log_check_event,
+};
+use crate::config::{EnvSource, ReportingSettings};
 use crate::deploy::DeployEnv;
 use crate::telemetry::routes;
 use crate::telemetry::samples::{Captured, SECRETS};
@@ -243,7 +247,7 @@ fn an_unreachable_receiver_blocks_neither_reports_nor_shutdown() {
     assert!(started.elapsed() < Duration::from_secs(1), "report blocked");
 
     let started = Instant::now();
-    assert!(!reporter.flush());
+    assert!(!reporter.flush(SHUTDOWN_FLUSH_TIMEOUT));
     assert!(started.elapsed() < SHUTDOWN_FLUSH_TIMEOUT + Duration::from_secs(1));
     // Dropping the transport would join its thread; production never does
     // (the subscriber holds it until exit), so neither does this test.
@@ -330,4 +334,32 @@ fn the_check_event_is_one_allow_listed_event_the_receiver_accepted() {
 fn a_report_the_receiver_refuses_is_not_called_delivered() {
     let (delivery, _) = checked("403 Forbidden");
     assert_eq!(delivery, Delivery::Refused(403));
+}
+
+#[test]
+fn the_check_event_names_the_cli_and_the_configured_release_and_environment() {
+    let environment = [
+        ("METRILARK__ENV", "production"),
+        ("METRILARK__SENTRY__RELEASE", "metrilark@abc123"),
+    ]
+    .map(|(key, value)| (key.to_owned(), value.to_owned()));
+    let settings = ReportingSettings::load_from(EnvSource::Map(environment.into())).expect("valid");
+    let recorder = Arc::new(Recorder::default());
+    let reporter =
+        ErrorReporter::with_transport(recorder.clone(), check_origin(&settings, "0.0.0"));
+    let subscriber = build_subscriber(
+        LogFormat::Json,
+        Some("error"),
+        Captured::default(),
+        routes::RouteReader::default(),
+        Some(reporter),
+    )
+    .expect("valid");
+    tracing::subscriber::with_default(subscriber, log_check_event);
+    let envelopes = recorder.0.lock().expect("recorder");
+    assert_eq!(envelopes.len(), 1);
+    let sent = event(&envelopes[0]);
+    assert_eq!(sent["tags"]["service"], "cli");
+    assert_eq!(sent["release"], "metrilark@abc123");
+    assert_eq!(sent["environment"], "production");
 }

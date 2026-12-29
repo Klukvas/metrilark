@@ -51,7 +51,8 @@ fn a_receiver_that_never_answers_is_a_failure_without_the_dsn() {
     let silent = TcpListener::bind("127.0.0.1:0").expect("loopback");
     let port = silent.local_addr().expect("address").port().to_string();
     let dsn = format!("https://{KEY}@127.0.0.1:{port}/424242");
-    let result = check(&[(DSN, &dsn)]);
+    // A log filter must not keep the event from being sent.
+    let result = check(&[(DSN, &dsn), ("RUST_LOG", "off")]);
     let text = text(&result);
     assert!(!result.status.success(), "{text}");
     assert!(text.ends_with("sentry_check_not_delivered\n"), "{text}");

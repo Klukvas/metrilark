@@ -571,11 +571,11 @@ class ReviewRegressionTests(unittest.TestCase):
         self.assertIn("e.ssr./login", scenarios)
         self.assertIn("e.ssr./organizations/new", scenarios)
         for variant in ("ssr", "rsc", "prefetch"):
-            self.assertEqual(len([name for name in scenarios if name.startswith(f"e.{variant}.")]), 31)
+            self.assertEqual(len([name for name in scenarios if name.startswith(f"e.{variant}.")]), 32)
         page_calls = [headers for path, headers in observed if not path.startswith("/api/")]
-        self.assertEqual(len(page_calls), 93)
-        self.assertEqual(sum(headers.get("RSC") == "1" for headers in page_calls), 62)
-        self.assertEqual(sum(headers.get("Next-Router-Prefetch") == "1" and headers.get("Purpose") == "prefetch" for headers in page_calls), 31)
+        self.assertEqual(len(page_calls), 96)
+        self.assertEqual(sum(headers.get("RSC") == "1" for headers in page_calls), 64)
+        self.assertEqual(sum(headers.get("Next-Router-Prefetch") == "1" and headers.get("Purpose") == "prefetch" for headers in page_calls), 32)
         self.assertFalse(any(row["difference"] for row in evidence.rows))
 
     def test_foreign_email_and_nested_resource_id_detected_both_directions(self) -> None:

@@ -58,6 +58,7 @@ STEPS=(
   "journal-live:(deferred, --full only) the restore journal suite, all 108 red controls, SQL fixtures, S6, E2, E3-E8, adapter repeat, the runtime suite, ingest and worker on an empty journal"
   "frontend:lint, typecheck, tests, API types, builds, Playwright e2e, pnpm audit"
   "sdk-server-ts:server TypeScript SDK: lint, typecheck, unit and loopback tests, build, pnpm audit"
+  "sdk-mcp:local read-only MCP server: lint, typecheck, tests over a mock API and stdio, build, pnpm audit"
   "sdk-browser:browser tracker: lint, types, bundle budget, unit, Playwright against the mock, pnpm audit"
   "sdk-live:production server SDK and browser tracker through real Caddy/ingest, exact test and journal evidence"
   "overload-live:G2-12 local two-tenant overload: bounded RSS/in-flight, contractual 503 body_budget/load_shed, neighbor 202"

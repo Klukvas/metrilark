@@ -29,7 +29,7 @@ MANDATORY_STEPS="postgres-schema,journal-schema"
 # Steps that never start a container. Every other step compares the Docker VM
 # clock with the host's first: tests that compare database time with host time
 # fail misleadingly when the VM clock drifts (it does after the Mac sleeps).
-HOST_ONLY_STEPS="ci-lib,fmt,clippy,test,doctest,deny,release-features,release-label,workflows,openapi,fixtures,ch-templates,tracing-macros,log-canary"
+HOST_ONLY_STEPS="ci-lib,fmt,clippy,test,doctest,deny,release-features,release-label,workflows,openapi,fixtures,ch-templates,tracing-macros,log-canary,sdk-mcp"
 CLOCK_SKEW_LIMIT_SECONDS=5
 # On a disposable CI runner only: build directories under target/ that no step
 # after the named one reads, removed once that step ends (<step>:<directory>).

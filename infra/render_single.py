@@ -67,11 +67,14 @@ OVERRIDABLE: Mapping[str, re.Pattern[str]] = {
     "buckets.exports": re.compile(BUCKET_NAME),
     "buckets.evidence": re.compile(BUCKET_NAME),
     "single.registry_namespace": re.compile(r"[a-z0-9]{4,30}"),
-    # `off`, or a DSN the services accept (ADR-0012): a sentry.io host must be
-    # in the EU region, so a wrong one fails the render and not the deploy.
+    # `off`, or an https DSN (ADR-0012): sentry.io, bare or under it, only in the
+    # EU region, and a port up to 65535. Most malformed values fail here; the
+    # services' own URL parser has the last word at start.
     "sentry.dsn_backend": re.compile(
-        r"off|https://[A-Za-z0-9]{1,64}@(?![a-z0-9.-]*(?<!\.de)\.sentry\.io[:/])"
-        r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?(?::[0-9]{1,5})?(?:/[A-Za-z0-9_-]{1,64}){0,3}/[0-9]{1,20}"),
+        r"off|https://[A-Za-z0-9]{1,64}@(?!(?:[a-z0-9.-]*(?<!\.de)\.)?sentry\.io[:/])"
+        r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?"
+        r"(?::(?:[0-9]{1,4}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]))?"
+        r"(?:/[A-Za-z0-9_-]{1,64}){0,3}/[0-9]{1,20}"),
 }
 # Keys a release may leave unset or empty, and what is rendered then.
 OPTIONAL_OVERRIDES: Mapping[str, str] = {"sentry.dsn_backend": "off"}

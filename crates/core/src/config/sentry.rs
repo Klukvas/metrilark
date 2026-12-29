@@ -74,7 +74,8 @@ fn parse_dsn(value: &str) -> Result<Option<Dsn>, &'static str> {
 /// sentry.io are ours to run and are not judged.
 fn is_sentry_outside_eu(host: &str) -> bool {
     let host = host.trim_end_matches('.').to_ascii_lowercase();
-    host.ends_with(".sentry.io") && !host.ends_with(".de.sentry.io")
+    // The bare host is the legacy US address.
+    (host == "sentry.io" || host.ends_with(".sentry.io")) && !host.ends_with(".de.sentry.io")
 }
 
 #[cfg(test)]
@@ -150,13 +151,16 @@ mod tests {
             "O0.INGEST.US.SENTRY.IO",
             "o0.ingest.us.sentry.io.",
             "de.sentry.io",
+            "sentry.io",
+            "SENTRY.IO",
+            "o123.ingest.sentry.io",
         ] {
             let error = load(Some(&format!("https://publickey@{host}/1")))
                 .expect_err(host)
                 .to_string();
             assert!(error.contains("must be in the EU region"), "{error}");
             assert!(!error.contains("publickey"), "{error}");
-            assert!(!error.to_ascii_lowercase().contains("o0.ingest"), "{error}");
+            assert!(!error.to_ascii_lowercase().contains(".ingest"), "{error}");
         }
     }
 

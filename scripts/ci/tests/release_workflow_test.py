@@ -526,7 +526,7 @@ class HostSize(unittest.TestCase):
 
     def render_step(self, host_size: str | None,
                     extra: dict[str, str] | None = None) -> tuple[subprocess.CompletedProcess, Path]:
-        scratch =Path(tempfile.mkdtemp())
+        scratch = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, scratch)
         (scratch / "bin").mkdir()
         # Not a symlink: an interpreter started through a link named python3 runs as the base

@@ -161,7 +161,9 @@ class SentryOverrideTests(unittest.TestCase):
                 self.assertEqual(self.values(dsn)["sentry.dsn_backend"], "off")
 
     def test_a_dsn_the_services_accept_is_rendered(self) -> None:
-        for dsn in (FAKE_DSN, "https://public@errors.example.test:8443/team/7"):
+        for dsn in (FAKE_DSN, "https://public@errors.example.test:8443/team/7",
+                    "https://public@notsentry.io/1", "https://public@sentry.io.example.test/1",
+                    "https://public@de-errors.example.test:65535/1"):
             with self.subTest(dsn=dsn):
                 self.assertEqual(self.values(dsn)["sentry.dsn_backend"], dsn)
 
@@ -169,6 +171,10 @@ class SentryOverrideTests(unittest.TestCase):
         for dsn in ("OFF", "http://public@errors.example.test/1", "https://errors.example.test/1",
                     "https://public@errors.example.test", "https://public@errors.example.invalid/1",
                     "https://public@o0.ingest.us.sentry.io/1", "https://public@o0.ingest.sentry.io/1",
+                    "https://public@sentry.io/1", "https://public@sentry.io:443/1",
+                    "https://public@us.sentry.io/1", "https://public@o123.ingest.sentry.io/1",
+                    "https://public@de.sentry.io/1", "https://public@errors.example.test:65536/1",
+                    "https://public@errors.example.test:99999/1",
                     FAKE_DSN + "\n", FAKE_DSN + "$x"):
             with self.subTest(dsn=dsn), self.assertRaises(RENDER.RenderError) as refused:
                 self.values(dsn)

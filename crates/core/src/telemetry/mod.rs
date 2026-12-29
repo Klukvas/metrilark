@@ -6,6 +6,7 @@
 mod canary;
 pub mod catalog;
 pub mod error;
+mod error_report;
 mod layer;
 mod panic;
 #[cfg(test)]
@@ -25,6 +26,8 @@ use tracing_subscriber::EnvFilter;
 use tracing_subscriber::fmt::MakeWriter;
 
 use self::writer::{Mode, RedactingMakeWriter};
+
+pub use error_report::{ErrorReporter, FlushOnDrop};
 
 const DEFAULT_FILTER: &str = "info";
 const FILTER_ENV: &str = "RUST_LOG";
@@ -114,6 +117,19 @@ pub fn subscriber_with_routes<M>(
 where
     M: for<'a> MakeWriter<'a> + Send + Sync + 'static,
 {
+    build_subscriber(format, directives, writer, routes, None)
+}
+
+fn build_subscriber<M>(
+    format: LogFormat,
+    directives: Option<&str>,
+    writer: M,
+    routes: routes::RouteReader,
+    reporter: Option<ErrorReporter>,
+) -> Result<Box<dyn Subscriber + Send + Sync>, TelemetryError>
+where
+    M: for<'a> MakeWriter<'a> + Send + Sync + 'static,
+{
     use tracing_subscriber::layer::SubscriberExt;
     let mode = match format {
         LogFormat::Json => Mode::Json,
@@ -125,6 +141,7 @@ where
             .with(layer::SafeLayer {
                 writer: RedactingMakeWriter::with_routes(writer, mode, routes.clone()),
                 routes,
+                reporter,
             }),
     ))
 }
@@ -132,14 +149,23 @@ where
 /// Installs the global subscriber and the panic hook. Call once, first thing
 /// in `main`.
 pub fn init(format: LogFormat) -> Result<(), TelemetryError> {
+    init_with_reporter(format, None)
+}
+
+/// [`init`] for a service that also reports its errors (ADR-0012).
+pub fn init_with_reporter(
+    format: LogFormat,
+    reporter: Option<ErrorReporter>,
+) -> Result<(), TelemetryError> {
     use tracing_subscriber::util::SubscriberInitExt;
 
     let directives = std::env::var(FILTER_ENV).ok();
-    subscriber_with_routes(
+    build_subscriber(
         format,
         directives.as_deref(),
         std::io::stdout,
         startup_routes().clone(),
+        reporter,
     )?
     .try_init()?;
     install_panic_hook();

@@ -155,6 +155,8 @@ jobs:
           METRILARK_OVERRIDE__BUCKETS_EXPORTS: rehearsal-exports
           METRILARK_OVERRIDE__BUCKETS_EVIDENCE: rehearsal-evidence
           METRILARK_OVERRIDE__SINGLE_REGISTRY_NAMESPACE: rehearsal
+          # Unset in the Environment reaches the render as empty.
+          METRILARK_OVERRIDE__SENTRY_DSN_BACKEND: ""
           # The size of the first host.
           HOST_SIZE: small
         run: $REHEARSE "Render the single profile with the real names"

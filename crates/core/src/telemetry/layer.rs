@@ -16,6 +16,7 @@ use tracing_subscriber::fmt::{
 use tracing_subscriber::layer::{Context, Layer};
 use tracing_subscriber::registry::LookupSpan;
 
+use super::error_report::ErrorReporter;
 use super::redact::{self, REDACTED};
 use super::routes::RouteReader;
 
@@ -62,6 +63,7 @@ fn bridge_target_contains_ip(target: &str) -> bool {
 pub(super) struct SafeLayer<M> {
     pub writer: M,
     pub routes: RouteReader,
+    pub reporter: Option<ErrorReporter>,
 }
 
 #[derive(Debug, Clone)]
@@ -175,8 +177,18 @@ where
         );
         fields.insert("target".to_owned(), Value::String(target.to_owned()));
         if let Ok(line) = serde_json::to_string(&fields) {
-            let mut writer = self.writer.make_writer();
-            let _ = writeln!(writer, "{line}");
+            {
+                let mut writer = self.writer.make_writer();
+                let _ = writeln!(writer, "{line}");
+            }
+            // Only our own errors leave the host, and only after the same
+            // second redaction pass stdout gets (ADR-0012).
+            if let Some(reporter) = &self.reporter
+                && !metadata_only
+                && *metadata.level() == Level::ERROR
+            {
+                reporter.report(&redact::redact_json_value(&line, &self.routes));
+            }
         }
     }
 }

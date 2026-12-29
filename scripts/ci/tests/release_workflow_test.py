@@ -39,6 +39,9 @@ OVERRIDES = {
     "METRILARK_OVERRIDE__BUCKETS_EVIDENCE": "BUCKET_EVIDENCE",
     "METRILARK_OVERRIDE__SINGLE_REGISTRY_NAMESPACE": "DOCKERHUB_NAMESPACE",
 }
+# Overrides from a secret that may be absent from the Environment.
+OPTIONAL_OVERRIDES = {"METRILARK_OVERRIDE__SENTRY_DSN_BACKEND": "SENTRY_DSN_BACKEND"}
+FAKE_DSN = "https://public@o0.ingest.de.sentry.io/1"
 ISSUED_SECRETS = {"SMTP_USERNAME", "SMTP_PASSWORD", "S3_EXPORTS_ACCESS_KEY_ID", "S3_EXPORTS_SECRET_KEY",
                   "S3_EVIDENCE_ACCESS_KEY_ID", "S3_EVIDENCE_SECRET_KEY", "S3_BACKUP_ACCESS_KEY_ID",
                   "S3_BACKUP_SECRET_KEY", "DNS_ACME_TOKEN"}
@@ -110,7 +113,9 @@ class ReleaseWorkflow(unittest.TestCase):
     def test_overrides_are_the_contract_names(self) -> None:
         env = step("release", "Render the single profile with the real names")["env"]
         overrides = {key: value for key, value in env.items() if key.startswith("METRILARK_OVERRIDE__")}
-        self.assertEqual(overrides, {key: f"${{{{ vars.{name} }}}}" for key, name in OVERRIDES.items()})
+        self.assertEqual(overrides, {
+            **{key: f"${{{{ vars.{name} }}}}" for key, name in OVERRIDES.items()},
+            **{key: f"${{{{ secrets.{name} }}}}" for key, name in OPTIONAL_OVERRIDES.items()}})
 
     def test_secrets_reach_steps_only_through_env(self) -> None:
         for job in load_workflow()["jobs"].values():
@@ -519,7 +524,8 @@ class HostSize(unittest.TestCase):
     absent renders the full host; a known size renders it; anything else
     fails the render step, which comes before any image is built."""
 
-    def render_step(self, host_size: str | None) -> tuple[subprocess.CompletedProcess, Path]:
+    def render_step(self, host_size: str | None,
+                    extra: dict[str, str] | None = None) -> tuple[subprocess.CompletedProcess, Path]:
         scratch = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, scratch)
         (scratch / "bin").mkdir()
@@ -529,7 +535,8 @@ class HostSize(unittest.TestCase):
         interpreter.write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} \"$@\"\n")
         interpreter.chmod(0o755)
         env = {"PATH": f"{scratch / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}", "SHA": SHA,
-               "RUNNER_TEMP": str(scratch), **{key: OWNER_NAMES[name] for key, name in OVERRIDES.items()}}
+               "RUNNER_TEMP": str(scratch), **{key: OWNER_NAMES[name] for key, name in OVERRIDES.items()},
+               **(extra or {})}
         if host_size is not None:
             env["HOST_SIZE"] = host_size
         result = subprocess.run(["bash", "-c", step("release", RENDER_STEP)["run"]], cwd=ROOT, env=env,
@@ -564,8 +571,44 @@ class HostSize(unittest.TestCase):
                 self.assertFalse(compose.exists())
 
 
+class SentryDsn(unittest.TestCase):
+    """The optional Environment secret SENTRY_DSN_BACKEND (ADR-0012): unset or
+    empty renders `off`; a set value is never printed by the render."""
+
+    def render_step(self, dsn: str | None) -> tuple[subprocess.CompletedProcess, Path]:
+        env = {} if dsn is None else {"METRILARK_OVERRIDE__SENTRY_DSN_BACKEND": dsn}
+        return HostSize.render_step(self, None, env)
+
+    def test_unset_empty_and_set_all_render(self) -> None:
+        for dsn, rendered in ((None, "off"), ("", "off"), (FAKE_DSN, FAKE_DSN)):
+            with self.subTest(dsn=dsn):
+                result, compose = self.render_step(dsn)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                environment = json.loads(compose.read_text())["services"]["api"]["environment"]
+                self.assertEqual(environment["METRILARK__SENTRY__DSN"], rendered)
+                self.assertEqual(environment["METRILARK__SENTRY__RELEASE"], f"metrilark@{SHA}")
+                self.assertNotIn(FAKE_DSN, result.stdout + result.stderr)
+
+    def test_a_refused_value_is_not_printed(self) -> None:
+        result, compose = self.render_step("https://publickey@o0.ingest.us.sentry.io/1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("publickey", result.stdout + result.stderr)
+        self.assertFalse(compose.exists())
+
+    def test_it_is_a_secret_never_a_variable(self) -> None:
+        # GitHub masks a secret everywhere; a variable would show in a step's env header.
+        self.assertNotIn("vars.SENTRY_DSN_BACKEND", WORKFLOW.read_text())
+        self.assertEqual(step("release", RENDER_STEP)["env"]["METRILARK_OVERRIDE__SENTRY_DSN_BACKEND"],
+                         "${{ secrets.SENTRY_DSN_BACKEND }}")
+
+    def test_only_the_render_step_reads_it(self) -> None:
+        readers = [(job, item["name"]) for job, body in load_workflow()["jobs"].items() for item in body["steps"]
+                   if "SENTRY_DSN_BACKEND" in str(item)]
+        self.assertEqual(readers, [("release", RENDER_STEP)])
+
+
 EARLY_STEP = "Every Environment value the run needs is set"
-OPTIONAL_VALUES = {"HOST_SIZE"}
+OPTIONAL_VALUES = {"HOST_SIZE", "SENTRY_DSN_BACKEND"}
 SECRET_VALUE = "canary-secret-value-4c1e"
 
 
@@ -602,7 +645,7 @@ class EarlyEnvironmentCheck(unittest.TestCase):
         for kind, names in referenced.items():
             for name in names:
                 self.assertEqual(env.get(name), "${{ %s.%s }}" % (kind, name), name)
-        self.assertNotIn("HOST_SIZE", env)
+        self.assertEqual(set(env) & OPTIONAL_VALUES, set())
         script = step("release", EARLY_STEP)["run"]
         for name in {*referenced["vars"], *referenced["secrets"]} - {"DEPLOY_HOST", "DEPLOY_PORT", "DEPLOY_USER",
                                                                     "DEPLOY_KNOWN_HOSTS", "DEPLOY_SSH_KEY"}:

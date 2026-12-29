@@ -54,6 +54,13 @@ tang_thumbprint = "PENDING-6-01"
 wireguard_cidr = "10.78.0.0/24"
 operator_wireguard_address = "10.78.0.10"
 
+[sentry]
+# Error reporting of the Rust services (ADR-0012): `off` or an https DSN. The
+# release overlays single's from METRILARK_OVERRIDE__SENTRY_DSN_BACKEND, when set,
+# and sets release to metrilark@<sha> in every profile.
+dsn_backend = "off"
+release = "unreleased"
+
 [hsts]
 # ADR-0010 п. 6: 300 s on staging, two years on production, no includeSubDomains.
 max_age = 63072000

@@ -136,6 +136,8 @@ scripts/ci/install-tools.sh
 
 Шаги `sdk-server-ts` и `sdk-browser` входят в обычный прогон и вместе занимают около минуты: lint, типы, тесты, сборка и `pnpm audit` каждого SDK, у трекера ещё бюджет бандла и Playwright против своего мока на `localhost:3184/3185`. Нужен закреплённый `pnpm` (`corepack enable`) и заранее установленный Chromium (`cd sdk/browser && pnpm exec playwright install chromium`); тесты серверного SDK используют `python3` и `openssl`. Контрактные тесты против настоящего ingestion в шаг не входят (2-32).
 
+Локальный MCP-сервер [`sdk/mcp`](sdk/mcp/README.md) даёт ассистенту (Claude Code, Claude Desktop) читать отчёты по токену чтения; его проверяет шаг `sdk-mcp` обычного прогона.
+
 Шаг, которому пока нечего проверять, пропускается с причиной и включается сам, когда появляется предмет:
 - `frontend` ждёт `frontend/`;
 - `get-safety`, `response-schemas` и `schemathesis` ждут маршрутов API;

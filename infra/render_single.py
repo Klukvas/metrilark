@@ -67,7 +67,19 @@ OVERRIDABLE: Mapping[str, re.Pattern[str]] = {
     "buckets.exports": re.compile(BUCKET_NAME),
     "buckets.evidence": re.compile(BUCKET_NAME),
     "single.registry_namespace": re.compile(r"[a-z0-9]{4,30}"),
+    # `off`, or an https DSN (ADR-0012): sentry.io, bare or under it, only in the
+    # EU region, and a port up to 65535. Most malformed values fail here; the
+    # services' own URL parser has the last word at start.
+    "sentry.dsn_backend": re.compile(
+        r"off|https://[A-Za-z0-9]{1,64}@(?!(?:[a-z0-9.-]*(?<!\.de)\.)?sentry\.io[:/])"
+        r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?"
+        r"(?::(?:[0-9]{1,4}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]))?"
+        r"(?:/[A-Za-z0-9_-]{1,64}){0,3}/[0-9]{1,20}"),
 }
+# Keys a release may leave unset or empty, and what is rendered then.
+OPTIONAL_OVERRIDES: Mapping[str, str] = {"sentry.dsn_backend": "off"}
+# Never quoted in an error: the release log is public.
+UNQUOTED_OVERRIDES = frozenset({"sentry.dsn_backend"})
 # Overridable keys that must differ from each other: Caddy serves one site per name.
 DISTINCT_OVERRIDES = (("domains.app", "domains.ingest"),)
 # What git holds in place of an overridable value: a render that still carries
@@ -136,10 +148,11 @@ def override_name(key: str) -> str:
 def with_overrides(values: Mapping[str, str], environ: Mapping[str, str], profile: str,
                    is_release: bool) -> dict[str, str]:
     """values with the real names of OVERRIDABLE from METRILARK_OVERRIDE__*.
-    Only a release of the single profile takes them, and then every one: a CI
-    check renders the placeholders reproducibly, and a release with a
-    placeholder left would deploy an unusable host. A variable outside the
-    list is refused always, so a typo never passes as a value silently unset."""
+    Only a release of the single profile takes them, and then every one but
+    OPTIONAL_OVERRIDES: a CI check renders the placeholders reproducibly, and a
+    release with a placeholder left would deploy an unusable host. A variable
+    outside the list is refused always, so a typo never passes as a value
+    silently unset."""
     known = {override_name(key): key for key in OVERRIDABLE}
     given = {name: value for name, value in environ.items() if name.startswith(OVERRIDE_PREFIX)}
     unknown = sorted(set(given) - set(known))
@@ -149,14 +162,19 @@ def with_overrides(values: Mapping[str, str], environ: Mapping[str, str], profil
         raise base.RenderError(f"{sorted(given)}: overrides apply only to `single --release`")
     if profile != SINGLE or not is_release:
         return dict(values)
-    missing = sorted(name for name in known if name not in given)
+    missing = sorted(name for name, key in known.items() if name not in given and key not in OPTIONAL_OVERRIDES)
     if missing:
         raise base.RenderError(f"--release of single needs {missing} (the GitHub Environment's variables)")
     result = dict(values)
     for name, key in known.items():
-        if not OVERRIDABLE[key].fullmatch(given[name]) or any(mark in given[name] for mark in PLACEHOLDER_MARKS):
-            raise base.RenderError(f"{name}: {given[name]!r} is not a valid {key}")
-        result[key] = given[name]
+        value = given.get(name, "")
+        if not value and key in OPTIONAL_OVERRIDES:
+            result[key] = OPTIONAL_OVERRIDES[key]
+            continue
+        if not OVERRIDABLE[key].fullmatch(value) or any(mark in value for mark in PLACEHOLDER_MARKS):
+            quoted = "the value" if key in UNQUOTED_OVERRIDES else repr(value)
+            raise base.RenderError(f"{name}: {quoted} is not a valid {key}")
+        result[key] = value
     for first, second in DISTINCT_OVERRIDES:
         if result[first] == result[second]:
             raise base.RenderError(f"{override_name(first)} and {override_name(second)} must name different hosts")

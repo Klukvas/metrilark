@@ -1,0 +1,36 @@
+{
+  "name": "@metrilark/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local read-only MCP server for Metrilark reports",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "bin": {
+    "metrilark-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "gen:api": "openapi-typescript ../../docs/contracts/api.openapi.yaml --output src/api/schema.gen.ts",
+    "build": "pnpm run gen:api && tsc -p tsconfig.build.json",
+    "typecheck": "pnpm run gen:api && tsc",
+    "lint": "pnpm run gen:api && eslint --max-warnings=0 . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "pnpm run build && vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.2",
+    "eslint": "10.14.0",
+    "openapi-typescript": "7.13.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "5.1.0"
+  }
+}

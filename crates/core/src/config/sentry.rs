@@ -64,7 +64,18 @@ fn parse_dsn(value: &str) -> Result<Option<Dsn>, &'static str> {
     if dsn.scheme() != Scheme::Https {
         return Err(PROBLEM);
     }
+    if is_sentry_outside_eu(dsn.host()) {
+        return Err("a sentry.io DSN must be in the EU region (a host under de.sentry.io)");
+    }
     Ok(Some(dsn))
+}
+
+/// Error events are promised to stay in the EU (ADR-0012). Hosts outside
+/// sentry.io are ours to run and are not judged.
+fn is_sentry_outside_eu(host: &str) -> bool {
+    let host = host.trim_end_matches('.').to_ascii_lowercase();
+    // The bare host is the legacy US address.
+    (host == "sentry.io" || host.ends_with(".sentry.io")) && !host.ends_with(".de.sentry.io")
 }
 
 #[cfg(test)]
@@ -129,6 +140,40 @@ mod tests {
             let error = load(Some(value)).expect_err(value).to_string();
             assert!(error.contains("sentry.dsn: must be `off`"), "{error}");
             assert!(!error.contains("example.invalid"), "{error}");
+        }
+    }
+
+    #[test]
+    fn a_sentry_io_dsn_outside_the_eu_stops_the_start() {
+        for host in [
+            "o0.ingest.us.sentry.io",
+            "o0.ingest.sentry.io",
+            "O0.INGEST.US.SENTRY.IO",
+            "o0.ingest.us.sentry.io.",
+            "de.sentry.io",
+            "sentry.io",
+            "SENTRY.IO",
+            "o123.ingest.sentry.io",
+        ] {
+            let error = load(Some(&format!("https://publickey@{host}/1")))
+                .expect_err(host)
+                .to_string();
+            assert!(error.contains("must be in the EU region"), "{error}");
+            assert!(!error.contains("publickey"), "{error}");
+            assert!(!error.to_ascii_lowercase().contains(".ingest"), "{error}");
+        }
+    }
+
+    #[test]
+    fn an_eu_or_self_hosted_dsn_is_accepted() {
+        for host in [
+            "o0.ingest.de.sentry.io",
+            "errors.example.invalid",
+            "sentry.io.example.invalid",
+            "notsentry.io",
+        ] {
+            let settings = load(Some(&format!("https://publickey@{host}/1"))).expect(host);
+            assert!(settings.sentry.dsn().is_some(), "{host}");
         }
     }
 }

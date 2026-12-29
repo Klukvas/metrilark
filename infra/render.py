@@ -43,7 +43,8 @@ memory file from secondary/; SELF is nodes.main, PEER nodes.secondary. The
 real domains, buckets, sender, SMTP host and registry namespace are not in
 git: with --release each key of OVERRIDABLE comes from the environment
 variable METRILARK_OVERRIDE__<KEY> (domains.app -> METRILARK_OVERRIDE__DOMAINS_APP),
-and the Metrilark images get the registry namespace as a prefix.
+and the Metrilark images get the registry namespace as a prefix. The error
+reporting DSN (sentry.dsn_backend) is the one optional key: unset or empty is `off`.
 `--size small` renders the single host for a smaller server (п. 16): the
 [memory] values and the budget of infra/sizes/small/size.toml, and its
 database memory files; release.yml passes it from the variable HOST_SIZE.
@@ -236,13 +237,14 @@ def load_values(profile: str, root: Path = ROOT) -> dict[str, str]:
 def profile_values(profile: str, release: str | None, environ: Mapping[str, str],
                    root: Path = ROOT, size: str = "") -> dict[str, str]:
     """What one profile renders with: its values, for single the size's memory
-    values, the overrides, the release's image tags and, for single, the
-    registry namespace."""
+    values, the overrides, the release's image tags and error-report release
+    name and, for single, the registry namespace."""
     if size and profile != SINGLE:
         raise RenderError(f"--size applies to the single profile only, not {profile}")
     values = with_size(load_values(profile, root), size, root) if size else load_values(profile, root)
     values = with_overrides(values, environ, profile, release is not None)
-    values = released(values, release, root) if release is not None else values
+    if release is not None:
+        values = {**released(values, release, root), "sentry.release": f"metrilark@{release}"}
     return with_registry_namespace(values) if profile == SINGLE else values
 
 

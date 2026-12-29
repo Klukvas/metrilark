@@ -25,6 +25,7 @@ use ureq::tls::{TlsConfig, TlsProvider};
 use self::event::Origin;
 use self::throttle::Throttle;
 use crate::config::Settings;
+use crate::deploy::DeployEnv;
 
 /// The longest one request to Sentry may take, connect and TLS included.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
@@ -66,7 +67,7 @@ impl ErrorReporter {
                 .sentry
                 .release()
                 .map_or_else(|| format!("metrilark@{version}"), str::to_owned),
-            environment: settings.env.map_or("development", |env| env.name()),
+            environment: environment_label(settings.env),
         };
         Some(Self::with_transport(http_transport(dsn)?, origin))
     }
@@ -84,15 +85,16 @@ impl ErrorReporter {
     /// Queues one redacted log event. Never blocks and never panics: it also
     /// runs inside the panic hook.
     pub(super) fn report(&self, safe: &Value) {
-        let report = event::build(safe, &self.inner.origin);
+        let fingerprint = event::fingerprint(safe);
         let allowed = self
             .inner
             .throttle
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .allow(report.fingerprint, Instant::now());
+            .allow(fingerprint.clone(), Instant::now());
         if allowed {
-            self.inner.transport.send_envelope(report.event.into());
+            let event = event::build(safe, &self.inner.origin, fingerprint);
+            self.inner.transport.send_envelope(event.into());
         }
     }
 
@@ -130,6 +132,11 @@ impl Drop for FlushOnDrop {
             tracing::warn!("error reports not delivered before shutdown");
         }
     }
+}
+
+/// An unset environment is reported as such, never guessed.
+fn environment_label(environment: Option<DeployEnv>) -> &'static str {
+    environment.map_or("unset", |env| env.name())
 }
 
 /// rustls on ring, a hard timeout, no redirects and no proxy from the

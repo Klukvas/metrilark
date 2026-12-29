@@ -15,24 +15,21 @@ pub(super) struct Origin {
     pub environment: &'static str,
 }
 
-pub(super) struct Report {
-    pub event: Event<'static>,
-    /// Message, code and location: the grouping and the rate cap key.
-    pub fingerprint: [String; 3],
+/// Message, code and location: the grouping and the rate cap key. Cheap, so
+/// the cap is asked before an event is built.
+pub(super) fn fingerprint(safe: &Value) -> [String; 3] {
+    let text = |key: &str| safe.get(key).and_then(printable);
+    [
+        text("message").unwrap_or_else(|| REDACTED.to_owned()),
+        text("code").unwrap_or_default(),
+        text("location").unwrap_or_default(),
+    ]
 }
 
 /// `safe` is a log line that already passed both redaction passes. Fields not
 /// named here (ids, spans, anything added later) never enter the event.
-pub(super) fn build(safe: &Value, origin: &Origin) -> Report {
+pub(super) fn build(safe: &Value, origin: &Origin, fingerprint: [String; 3]) -> Event<'static> {
     let text = |key: &str| safe.get(key).and_then(printable);
-    let message = text("message").unwrap_or_else(|| REDACTED.to_owned());
-    let code = text("code");
-    let location = text("location");
-    let fingerprint = [
-        message.clone(),
-        code.clone().unwrap_or_default(),
-        location.clone().unwrap_or_default(),
-    ];
     // An error inside a request names its route only on the span: the closed
     // template and method are taken from it, nothing else of the span.
     let of_request = |key: &str| {
@@ -46,8 +43,8 @@ pub(super) fn build(safe: &Value, origin: &Origin) -> Report {
     let error_code = text("error").and_then(|error| error.split(':').next().map(ToOwned::to_owned));
     let tags = [
         ("service", Some(origin.service.to_owned())),
-        ("code", code),
-        ("location", location),
+        ("code", text("code")),
+        ("location", text("location")),
         ("error_code", error_code),
         ("sqlstate", text("sqlstate")),
         ("route", of_request("route")),
@@ -57,18 +54,18 @@ pub(super) fn build(safe: &Value, origin: &Origin) -> Report {
     .into_iter()
     .filter_map(|(key, value)| value.map(|value| (key.to_owned(), value)))
     .collect();
-    let event = Event {
+    let [message, ..] = &fingerprint;
+    Event {
         level: Level::Error,
         logger: text("target"),
-        message: Some(message),
+        message: Some(message.clone()),
         platform: Cow::Borrowed("native"),
         release: Some(Cow::Owned(origin.release.clone())),
         environment: Some(Cow::Borrowed(origin.environment)),
-        fingerprint: Cow::Owned(fingerprint.iter().cloned().map(Cow::Owned).collect()),
+        fingerprint: Cow::Owned(fingerprint.into_iter().map(Cow::Owned).collect()),
         tags,
         ..Event::default()
-    };
-    Report { event, fingerprint }
+    }
 }
 
 /// Strings and numbers only; a redacted value is left out.

@@ -115,6 +115,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let mut context = Context::at(at("2027-01-10T09:00:00Z"), Some("Acme".into()));
         let (_, maintenance) =

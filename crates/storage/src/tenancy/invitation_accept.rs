@@ -12,7 +12,7 @@ use super::invitation_close::retire;
 use super::invitations::InvitationLookup;
 use super::orgs::memberships_room;
 use super::{PgTenancy, TenancyError, stored_role};
-use crate::auth::transaction::{self, Tx};
+use crate::auth::transaction::{self, SignInMethod, Tx};
 use crate::auth::{AuthError, NewSession, SessionView};
 use chrono::{DateTime, Utc};
 use metrilark_control::authz::{Denial, OrgState, Role};
@@ -225,7 +225,8 @@ impl PgTenancy {
         join(&mut tx, token, &live, user).await?;
         let owner = transaction::user(&mut tx, user).await?;
         transaction::event(&mut tx, owner.id, "login.succeeded").await?;
-        let session = transaction::create_session(&mut tx, owner, new).await?;
+        let session =
+            transaction::create_session(&mut tx, owner, new, SignInMethod::Password).await?;
         commit(tx).await?;
         Ok(session)
     }

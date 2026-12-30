@@ -8,6 +8,8 @@ use secrecy::{ExposeSecret, SecretString};
 use sha2::Sha256;
 use subtle::ConstantTimeEq;
 
+const GOOGLE_FLOW_LABEL: &[u8] = b"metrilark/auth/google-flow/v1";
+
 #[derive(Debug, thiserror::Error)]
 #[error("invalid_identity_key_configuration")]
 pub struct KeyError;
@@ -22,8 +24,20 @@ pub struct SessionKeys {
     current_kid: u32,
     csrf: [u8; 32],
     mail: [u8; 32],
-    previous: Option<([u8; 32], DateTime<Utc>)>,
+    google: [u8; 32],
+    previous: Option<PreviousKeys>,
     suppression: SecretString,
+}
+#[derive(Clone)]
+struct PreviousKeys {
+    csrf: [u8; 32],
+    google: [u8; 32],
+    rotated_at: DateTime<Utc>,
+}
+impl PreviousKeys {
+    fn accepted_at(&self, now: DateTime<Utc>) -> bool {
+        now >= self.rotated_at && now.signed_duration_since(self.rotated_at) < Duration::hours(24)
+    }
 }
 impl std::fmt::Debug for SessionKeys {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -44,18 +58,24 @@ impl SessionKeys {
         }
         let csrf = derive(&current, b"metrilark/auth/csrf/v1")?;
         let mail = derive(&current, b"metrilark/auth/email-limit/v1")?;
+        let google = derive(&current, GOOGLE_FLOW_LABEL)?;
         let previous = previous
             .map(|p| {
                 if p.kid == current_kid || p.secret.expose_secret().len() < 32 {
                     return Err(KeyError);
                 };
-                Ok((derive(&p.secret, b"metrilark/auth/csrf/v1")?, p.rotated_at))
+                Ok(PreviousKeys {
+                    csrf: derive(&p.secret, b"metrilark/auth/csrf/v1")?,
+                    google: derive(&p.secret, GOOGLE_FLOW_LABEL)?,
+                    rotated_at: p.rotated_at,
+                })
             })
             .transpose()?;
         Ok(Self {
             current_kid,
             csrf,
             mail,
+            google,
             previous,
             suppression,
         })
@@ -79,10 +99,10 @@ impl SessionKeys {
         let (old, eligible) = self
             .previous
             .as_ref()
-            .map(|(key, at)| {
+            .map(|previous| {
                 (
-                    mac(key, digest.as_bytes()),
-                    now >= *at && now.signed_duration_since(*at) < Duration::hours(24),
+                    mac(&previous.csrf, digest.as_bytes()),
+                    previous.accepted_at(now),
                 )
             })
             .unwrap_or(([0; 32], false));
@@ -93,6 +113,19 @@ impl SessionKeys {
     #[cfg(feature = "test-hooks")]
     pub fn verify_csrf_at(&self, digest: &SessionDigest, wire: &str, now: DateTime<Utc>) -> bool {
         self.verify_at(digest, wire, now)
+    }
+    /// The key new Google flows are sealed with.
+    pub(crate) fn google_flow(&self) -> &[u8; 32] {
+        &self.google
+    }
+    /// The keys a returning Google flow may be sealed with: a flow started
+    /// just before a rotation finishes on the previous one.
+    pub(crate) fn google_flow_accepted(
+        &self,
+        now: DateTime<Utc>,
+    ) -> impl Iterator<Item = &[u8; 32]> {
+        let previous = self.previous.as_ref().filter(|p| p.accepted_at(now));
+        std::iter::once(&self.google).chain(previous.map(|p| &p.google))
     }
     pub fn limit_mac(&self, limit: &str) -> [u8; 32] {
         mac(&self.mail, limit.as_bytes())

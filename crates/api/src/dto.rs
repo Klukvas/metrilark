@@ -34,6 +34,9 @@ pub struct Password {
 #[serde(deny_unknown_fields)]
 pub struct NewPassword {
     pub new_password: String,
+    /// Keep the Google link, which a password change otherwise removes.
+    #[serde(default)]
+    pub keep_google: bool,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -96,6 +96,7 @@ fn sender(port: u16) -> PgMail {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         },
         keys(),
     )

@@ -11,7 +11,7 @@ reauthenticate confirmEmailChange lookupInvitation acceptInvitation updateMe cha
 requestEmailChange createOrganization updateOrganization transferOwnership updateMemberRole
 createInvitation createProject updateProject updateEnvironment createBackendKey createReadToken
 updateProjectSettings requestPropertyDeletion createGoal updateGoal createFunnel updateFunnel createDiagnosticToken
-createExport createCheckout changePlan receiveBillingWebhook'''.split())
+createExport createCheckout changePlan receiveBillingWebhook startGoogle completeGoogle'''.split())
 BODY_IDS = CONTROL | {"ingestEvents"}
 
 

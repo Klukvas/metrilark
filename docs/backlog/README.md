@@ -83,6 +83,7 @@ flowchart LR
 | ingestion | `preflightEvents` | 1-01 (статический ответ Caddy), контрактный тест 1-02 |
 | ingestion | `getTrackerScript`, `getTrackerScriptVersion` | 2-04 (скрипт и SRI), маршруты Caddy 1-01 |
 | auth, me | `getSession`, `login`, `logout`, `register`, `confirmRegistration`, `requestRecovery`, `confirmRecovery`, `reauthenticate`, `confirmEmailChange`, `getMe`, `updateMe`, `changePassword`, `requestEmailChange`, `cancelEmailChange`, `listMySessions`, `revokeMySession`, `revokeOtherSessions`, `listMySecurityEvents` | 1-04 |
+| auth, me | `getAuthMethods`, `startGoogle`, `completeGoogle`, `getMySignInMethods`, `disconnectGoogle` | 1-04 (добавлено 2026-12-29, [ADR-0014](../adr/0014-google-sign-in.md)) |
 | me | `deleteMe` | 1-05 |
 | organizations, members, invitations, audit | `listOrganizations`, `createOrganization`, `getOrganization`, `updateOrganization`, `transferOwnership`, `listMembers`, `updateMemberRole`, `removeMember`, `listInvitations`, `createInvitation`, `revokeInvitation`, `resendInvitation`, `lookupInvitation`, `acceptInvitation`, `listAuditEvents` | 1-05 |
 | organizations | `requestOrganizationDeletion`, `getOrganizationDeletion`, `cancelOrganizationDeletion`, `keepOrganizationData` | 1-05 (до fence), 4-06 (удаление данных) |

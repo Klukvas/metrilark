@@ -393,7 +393,13 @@ async fn password_change_recovery_operator_and_account_deletion_end_tokens() {
 
     let changed = w.create(&w.member, w.org).await.unwrap().token.id;
     w.auth
-        .change_password(&w.member.digest, &password, &session(), [0; 32])
+        .change_password(
+            &w.member.digest,
+            &password,
+            &session(),
+            [0; 32],
+            metrilark_storage::auth::GoogleLink::Remove,
+        )
         .await
         .expect("password change");
     assert_eq!(w.reason(changed).await.as_deref(), Some("password_changed"));
@@ -462,8 +468,13 @@ async fn a_token_never_outlives_a_concurrent_password_change() {
         };
         let (created, changed) = tokio::join!(
             w.create(&member, w.org),
-            w.auth
-                .change_password(&member.digest, &password, &next, [0; 32])
+            w.auth.change_password(
+                &member.digest,
+                &password,
+                &next,
+                [0; 32],
+                metrilark_storage::auth::GoogleLink::Remove
+            )
         );
         changed.expect("password change");
         assert!(matches!(created, Ok(_) | Err(TenancyError::Unauthorized)));

@@ -194,6 +194,12 @@ from = ""
 # Credentials never go without STARTTLS, except to a loopback relay in
 # development, test or staging-local.
 starttls = true
+# Sign-in with Google (ADR-0014): `off`, or the client id of a web client. With
+# an id the API needs the secret from METRILARK__AUTH__GOOGLE__CLIENT_SECRET__FILE
+# (__VALUE only locally) and connects to Google; with `off` it never does. The
+# return address to register there is <auth.origin>/auth/google/callback.
+[auth.google]
+client_id = "off"
 
 # The `lifecycle/` copy of lifecycle events (ADR-0007 п. 11, ADR-0009): the API
 # writes `cancelled` there before a cancel commits. Empty values stop the API.

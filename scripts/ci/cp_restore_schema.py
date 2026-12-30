@@ -28,9 +28,12 @@ BODIES_B_MIGRATION = ROOT / "migrations/postgres/202612160010_restore_bodies_b"
 # `org.set_plan` widens the operator_event CHECK last.
 ORG_SET_PLAN_MIGRATION = ROOT / "migrations/postgres/202612290002_operator_event_org_set_plan"
 READ_TOKEN_MIGRATION = ROOT / "migrations/postgres/202612290001_api_read_token"
+USER_IDENTITY_MIGRATION = ROOT / "migrations/postgres/202612300001_user_identity"
 # 4-07 S7b and S21b add cp_restore column grants the S3 down does not name:
 # a real rollback undoes them first, newest first.
 LATER_GRANT_MIGRATIONS = (
+    # ADR-0014 grants cp_failover the removal of user_identity rows.
+    USER_IDENTITY_MIGRATION,
     # ADR-0013 grants cp_failover the revocation of api_read_token.
     READ_TOKEN_MIGRATION,
     # 4-07 R-16 grants cp_failover EXECUTE on deletion_registry_seq_floor.

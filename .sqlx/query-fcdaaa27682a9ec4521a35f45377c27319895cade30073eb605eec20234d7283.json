@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "/*cp:failover_identities_delete_all*/ DELETE FROM public.user_identity",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "fcdaaa27682a9ec4521a35f45377c27319895cade30073eb605eec20234d7283"
+}

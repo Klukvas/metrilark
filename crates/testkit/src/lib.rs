@@ -5,6 +5,8 @@
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
+#[cfg(feature = "fake-google")]
+pub mod fake_google;
 #[cfg(feature = "fake-provider")]
 pub mod fake_provider;
 pub mod recorder;

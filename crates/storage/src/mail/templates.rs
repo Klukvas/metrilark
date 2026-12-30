@@ -12,6 +12,11 @@ const CONFIRM_EMAIL_PATH: &str = "/confirm-email";
 const RECOVER_PATH: &str = "/recover";
 const CONFIRM_EMAIL_CHANGE_PATH: &str = "/confirm-email-change";
 const INVITE_PATH: &str = "/invite";
+/// The page that asks for a recovery letter; it takes no token.
+const RECOVERY_REQUEST_PATH: &str = "/recovery";
+/// Google does not vouch for this address (ADR-0014), so an attempt to sign in
+/// with it ends in the same letter as a registration.
+const GOOGLE_HINT: &str = " If you were signing in with Google: sign in with your password first, then connect Google in the Account section.";
 
 /// Per-row facts a fixed template may show: never free text from the actor.
 #[derive(Debug, Clone)]
@@ -135,6 +140,16 @@ pub(super) fn render(
             "Your account password was changed. Request recovery if you did not do this.",
             Some(RECOVER_PATH),
         ),
+        "google.linked" => (
+            "Google sign-in was connected to your Metrilark account",
+            "Your Metrilark account can now be opened with your Google account. If this was not you, recover access with the link below: recovery disconnects Google and signs out every device.",
+            Some(RECOVERY_REQUEST_PATH),
+        ),
+        "google.unlinked" => (
+            "Google sign-in was disconnected from your Metrilark account",
+            "Your Metrilark account can no longer be opened with your Google account. If this was not you, recover access with the link below.",
+            Some(RECOVERY_REQUEST_PATH),
+        ),
         "account.deleted" => (
             "Your Metrilark account was deleted",
             "Your Metrilark account was deleted. Organizations you belonged to keep their data; only a new invitation returns access. Backups that still hold your address expire within 35 days.",
@@ -148,6 +163,9 @@ pub(super) fn render(
         _ => return Err(AuthError::InvalidInput),
     };
     let mut body = text.to_owned();
+    if config.google && matches!(kind, "registration" | "registration.exists") {
+        body.push_str(GOOGLE_HINT);
+    }
     if let Some(path) = path {
         body.push_str("\n\n");
         body.push_str(&config.origin);
@@ -396,6 +414,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let token = RawToken::generate().expect("random token");
         let context = Context::at(Utc::now(), None);
@@ -416,6 +435,40 @@ mod tests {
         assert!(render(&config, "arbitrary", "reader@example.test", None, &context).is_err());
     }
     #[test]
+    fn letters_mention_google_only_while_it_is_offered() {
+        let config = |google| MailConfig {
+            host: "localhost".into(),
+            port: 25,
+            from: "robot@example.test".into(),
+            origin: "https://dashboard.example.test".into(),
+            starttls: false,
+            env: None,
+            credentials: None,
+            google,
+        };
+        let context = Context::at(Utc::now(), None);
+        // Long lines are quoted-printable: joined again before the search.
+        let text = |raw: Vec<u8>| {
+            let mail = String::from_utf8(raw).expect("utf8");
+            mail.replace("=\r\n", "")
+        };
+        for kind in ["registration", "registration.exists"] {
+            let letter = |google| {
+                let raw = render(&config(google), kind, "reader@example.test", None, &context);
+                text(raw.expect("template"))
+            };
+            assert!(!letter(false).contains("Google"), "{kind}");
+            assert!(letter(true).contains("connect Google in the Account section"));
+        }
+        for kind in ["google.linked", "google.unlinked"] {
+            let raw = render(&config(true), kind, "reader@example.test", None, &context);
+            let mail = text(raw.expect("template"));
+            assert!(mail.contains("recover access"), "{kind}");
+            assert!(mail.contains("https://dashboard.example.test/recovery"));
+        }
+    }
+
+    #[test]
     fn membership_letters_quote_and_cut_the_name_and_carry_no_link() {
         let config = MailConfig {
             host: "localhost".into(),
@@ -425,6 +478,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let at = DateTime::parse_from_rfc3339("2026-11-13T10:20:00Z").expect("time");
         let context = Context::at(at.with_timezone(&Utc), Some("A".repeat(70) + "TAIL"));
@@ -448,6 +502,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let at = DateTime::parse_from_rfc3339("2026-11-13T10:20:00Z").expect("time");
         let context = Context::at(at.with_timezone(&Utc), Some("Acme".into()));
@@ -475,6 +530,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let at = DateTime::parse_from_rfc3339("2026-11-13T10:20:00Z")
             .unwrap()
@@ -521,6 +577,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let at = DateTime::parse_from_rfc3339("2026-11-13T10:20:00Z").expect("time");
         let context = Context::at(at.with_timezone(&Utc), Some("A".repeat(70) + "TAIL"));
@@ -548,6 +605,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let token = RawToken::generate().expect("token");
         let mut context = Context::at(Utc::now(), Some("Pay now at evil.test ".repeat(5)));
@@ -593,6 +651,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let mut context = Context::at(Utc::now(), Some("Acme".into()));
         context.project_name = Some("Shop".into());

@@ -65,6 +65,31 @@ pub(crate) const SECRETS: &[(&str, &str, &str)] = &[
         "lone-session-value",
     ),
     (
+        "google flow cookie",
+        "set __Host-mlk_google=google-flow-value.seal",
+        "google-flow-value",
+    ),
+    (
+        "google authorization answer",
+        "/auth/google/callback?state=google-state-value&code=4/0Agoogle-code-value",
+        "google-",
+    ),
+    (
+        "google client secret",
+        "client GOCSPX-clientsecretvalue",
+        "clientsecretvalue",
+    ),
+    (
+        "google access token",
+        "token ya29.accesstokenvalue",
+        "accesstokenvalue",
+    ),
+    (
+        "google id token",
+        "token eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxIn0.idtokensignature",
+        "idtokensignature",
+    ),
+    (
         "csrf header",
         r#"{"x-csrf-token": "csrf-header-value"}"#,
         "csrf-header-value",

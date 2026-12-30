@@ -45,7 +45,7 @@ impl Write for Captured {
         Ok(())
     }
 }
-pub(super) fn settings(role: &str) -> PostgresSettings {
+pub(crate) fn settings(role: &str) -> PostgresSettings {
     PostgresSettings {
         host: "127.0.0.1".into(),
         port: std::env::var("METRILARK_AUTH_TEST_PG_PORT")
@@ -60,7 +60,7 @@ pub(super) fn settings(role: &str) -> PostgresSettings {
         password_file: None,
     }
 }
-pub(super) fn seed(email: &str, phc: &str) {
+pub(crate) fn seed(email: &str, phc: &str) {
     // psql variables quote fixture values as SQL literals; never interpolate SQL.
     let config = settings("postgres");
     let mut child = Command::new("psql")
@@ -108,7 +108,7 @@ SELECT id, 'password', :'phc', 1 FROM owner;
         "fixture insert failed"
     );
 }
-pub(super) fn engine(kid: u32, previous: Vec<PasswordPepper>) -> PasswordEngine {
+pub(crate) fn engine(kid: u32, previous: Vec<PasswordPepper>) -> PasswordEngine {
     PasswordEngine::new(
         PasswordPepper {
             kid,
@@ -262,7 +262,7 @@ async fn login_and_reauth_succeed_and_log_only_a_code_when_rehash_fails() {
     }
 }
 
-pub(super) fn app(passwords: PasswordEngine) -> App {
+pub(crate) fn app(passwords: PasswordEngine) -> App {
     let auth = PgAuth::new(&settings("cp_api")).expect("auth");
     let keys = Arc::new(
         SessionKeys::new(
@@ -285,6 +285,7 @@ pub(super) fn app(passwords: PasswordEngine) -> App {
         recovery_writes: Arc::new(crate::passwords::failures::FailureWrites::recovery()),
         registration_writes: Arc::new(crate::passwords::failures::FailureWrites::registration()),
         devices: Arc::new(DeviceLabels::new().expect("devices")),
+        google: None,
         origin: "http://127.0.0.1".into(),
         trusted_proxies: vec![],
         query_ch: None,

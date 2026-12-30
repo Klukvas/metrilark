@@ -1,4 +1,4 @@
-use super::transaction::{self, Tx};
+use super::transaction::{self, SignInMethod, Tx};
 use super::{AuthError, NewSession, PgAuth, SessionView, TokenKind};
 use metrilark_identity::{EmailForms, ExposeSecret, SessionDigest, StoredPassword, TokenDigest};
 use sqlx::Acquire;
@@ -82,7 +82,8 @@ impl PgAuth {
         scrub_registration(&mut tx, request).await?;
         let owner = transaction::user(&mut tx, id).await?;
         transaction::event(&mut tx, owner.id, "login.succeeded").await?;
-        let session = transaction::create_session(&mut tx, owner, new).await?;
+        let session =
+            transaction::create_session(&mut tx, owner, new, SignInMethod::Password).await?;
         tx.commit().await.map_err(AuthError::db)?;
         Ok(session)
     }
@@ -106,9 +107,13 @@ impl PgAuth {
         };
         super::requests::cancel_email(&mut tx, owner.id).await?;
         transaction::revoke_all(&mut tx, owner.id, "recovery").await?;
+        // The database drops the link on `recovery.completed` whichever binary
+        // writes it (ADR-0014); here it also leaves an event and a letter.
+        super::google::unlink(&mut tx, owner.id, mac).await?;
         transaction::event(&mut tx, owner.id, "recovery.completed").await?;
         transaction::notify(&mut tx, owner.id, "password.changed", mac).await?;
-        let session = transaction::create_session(&mut tx, owner, new).await?;
+        let session =
+            transaction::create_session(&mut tx, owner, new, SignInMethod::Password).await?;
         tx.commit().await.map_err(AuthError::db)?;
         Ok(session)
     }
@@ -163,18 +168,19 @@ impl PgAuth {
                 return Err(AuthError::db(error));
             }
         }
-        let rotate = if let Some(caller) = caller {
-            sqlx::query!("/*cp:auth_session_owner*/ SELECT user_id FROM public.auth_session WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",caller.as_bytes().as_slice()).fetch_optional(&mut *tx).await.map_err(AuthError::db)?.is_some_and(|r|r.user_id==id)
+        // The caller's session is replaced, not begun again: it keeps its method.
+        let rotated = if let Some(caller) = caller {
+            sqlx::query!("/*cp:auth_session_owner*/ SELECT user_id,amr FROM public.auth_session WHERE id_hash=$1 AND revoked_at IS NULL AND idle_expires_at>now() AND absolute_expires_at>now()",caller.as_bytes().as_slice()).fetch_optional(&mut *tx).await.map_err(AuthError::db)?.filter(|row|row.user_id==id).map(|row|SignInMethod::of(&row.amr))
         } else {
-            false
+            None
         };
         transaction::invalidate_tokens(&mut tx, id).await?;
         transaction::revoke_all(&mut tx, id, "email_changed").await?;
         transaction::event(&mut tx, id, "email.changed").await?;
         sqlx::query!("/*cp:auth_email_notice*/ INSERT INTO public.notification_outbox (kind,user_id,recipient,recipient_limit_hmac) VALUES ('email_change.notice',$1,$2,$3)",id,owner.email.raw(),old_mac.as_slice()).execute(&mut *tx).await.map_err(AuthError::db)?;
-        let result = if rotate {
+        let result = if let Some(method) = rotated {
             let updated_owner = transaction::user(&mut tx, id).await?;
-            Some(transaction::create_session(&mut tx, updated_owner, new).await?)
+            Some(transaction::create_session(&mut tx, updated_owner, new, method).await?)
         } else {
             None
         };
@@ -191,11 +197,22 @@ pub(crate) async fn new_user(
     name: Option<&str>,
     password: &StoredPassword,
 ) -> Result<Option<Uuid>, AuthError> {
-    let row=sqlx::query!("/*cp:auth_user_insert*/ INSERT INTO public.user (email,email_canonical,name) VALUES ($1,$2,$3) ON CONFLICT (email_canonical) DO NOTHING RETURNING id",email,canonical,name).fetch_optional(&mut **tx).await.map_err(AuthError::db)?;
-    let Some(row) = row else { return Ok(None) };
+    let Some(id) = insert_user(tx, email, canonical, name).await? else {
+        return Ok(None);
+    };
     let kid = i16::try_from(password.pepper_kid).map_err(|_| AuthError::InvalidInput)?;
-    sqlx::query!("/*cp:auth_password_insert*/ INSERT INTO public.authenticator (user_id,kind,secret,pepper_kid) VALUES ($1,'password',$2,$3)",row.id,password.phc.expose_secret(),kid).execute(&mut **tx).await.map_err(AuthError::db)?;
-    Ok(Some(row.id))
+    sqlx::query!("/*cp:auth_password_insert*/ INSERT INTO public.authenticator (user_id,kind,secret,pepper_kid) VALUES ($1,'password',$2,$3)",id,password.phc.expose_secret(),kid).execute(&mut **tx).await.map_err(AuthError::db)?;
+    Ok(Some(id))
+}
+/// The user row alone; the caller adds its password row in the same transaction.
+pub(crate) async fn insert_user(
+    tx: &mut Tx<'_>,
+    email: &str,
+    canonical: &str,
+    name: Option<&str>,
+) -> Result<Option<Uuid>, AuthError> {
+    let row=sqlx::query!("/*cp:auth_user_insert*/ INSERT INTO public.user (email,email_canonical,name) VALUES ($1,$2,$3) ON CONFLICT (email_canonical) DO NOTHING RETURNING id",email,canonical,name).fetch_optional(&mut **tx).await.map_err(AuthError::db)?;
+    Ok(row.map(|row| row.id))
 }
 async fn lookup(
     tx: &mut Tx<'_>,

@@ -32,6 +32,8 @@ pub struct MailConfig {
     /// loopback relay where the environment allows it (4-14, D-3).
     pub env: Option<DeployEnv>,
     pub credentials: Option<(SecretString, SecretString)>,
+    /// Whether sign-in with Google is offered; letters mention it only then.
+    pub google: bool,
 }
 impl std::fmt::Debug for MailConfig {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -52,9 +54,11 @@ pub enum MailAlert {
 /// Letter kinds the worker sends. A row of any other kind is never picked up and
 /// would wait silently, so a test ties this list to the candidate query, the
 /// templates and every kind the code writes.
-pub(crate) const MAIL_KINDS: [&str; 37] = [
+pub(crate) const MAIL_KINDS: [&str; 39] = [
     "registration",
     "registration.exists",
+    "google.linked",
+    "google.unlinked",
     "recovery",
     "email_change.confirm",
     "email_change.taken",
@@ -191,10 +195,11 @@ mod kinds {
     use std::collections::BTreeSet;
 
     const QUEUE: &str = include_str!("queue.rs");
-    const WRITERS: [&str; 9] = [
+    const WRITERS: [&str; 10] = [
         include_str!("../auth/requests.rs"),
         include_str!("../auth/credentials.rs"),
         include_str!("../auth/tokens.rs"),
+        include_str!("../auth/google.rs"),
         include_str!("../tenancy/letters.rs"),
         include_str!("../tenancy/invitations.rs"),
         include_str!("../tenancy/account.rs"),
@@ -272,6 +277,7 @@ mod kinds {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let token = metrilark_identity::RawToken::generate().expect("token");
         let context = templates::Context::at(chrono::Utc::now(), Some("Acme".into()));
@@ -309,6 +315,7 @@ mod tests {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         };
         let keys = Arc::new(
             SessionKeys::new(

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed, finite inventory for exactly the auth operations of ticket 1-04."""
+"""Fail-closed, finite inventory for exactly the auth operations of ticket 1-04 and ADR-0014."""
 from __future__ import annotations
 import json
 import re
@@ -11,15 +11,15 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def check() -> list[dict[str, object]]:
     inventory = json.loads((ROOT / "scripts/ci/auth_operations.json").read_text())
-    assert len(inventory) == 18
-    assert len({op["operationId"] for op in inventory}) == 18
+    assert len(inventory) == 23
+    assert len({op["operationId"] for op in inventory}) == 23
     contract = yaml.safe_load((ROOT / "docs/contracts/api.openapi.yaml").read_text())
     source = (ROOT / "crates/api/src/http.rs").read_text()
     actual = re.findall(
         r'Operation\s*\{\s*name:\s*"([^"]+)"\s*,\s*path:\s*"([^"]+)"\s*,\s*method:\s*MethodFilter::(GET|POST|PATCH|DELETE)\s*,\s*verb:\s*"(?:GET|POST|PATCH|DELETE)"\s*,\s*authenticated:\s*(true|false)\s*,?\s*\}',
         source,
     )
-    assert len(actual) == 18
+    assert len(actual) == 23
     for op in inventory:
         method = op["method"]
         path = op["path"]
@@ -40,7 +40,7 @@ def check() -> list[dict[str, object]]:
         op["operationId"] in {"deleteMe", "lookupInvitation", "acceptInvitation"}
         for op in inventory
     )
-    print("auth-inventory PASS operations=18 unsafe=14 csrf-exempt=0")
+    print("auth-inventory PASS operations=23 unsafe=17 csrf-exempt=0")
     return inventory
 
 

@@ -25,10 +25,13 @@ UNSAFE = frozenset(
         "cancelEmailChange",
         "revokeMySession",
         "revokeOtherSessions",
+        "startGoogle",
+        "completeGoogle",
+        "disconnectGoogle",
     )
 )
-# Explicit boundary: the 18 operations of 1-04 and the three auth-area
-# operations of 1-05; tags also include operations owned by later tickets.
+# Explicit boundary: the 18 operations of 1-04, the three auth-area
+# operations of 1-05 and the five of ADR-0014; tags also include operations owned by later tickets.
 UNAVAILABLE_OPS = frozenset(
     (
         "getSession", "login", "logout", "register", "confirmRegistration",
@@ -37,6 +40,8 @@ UNAVAILABLE_OPS = frozenset(
         "cancelEmailChange", "listMySessions", "revokeMySession",
         "revokeOtherSessions", "listMySecurityEvents",
         "lookupInvitation", "acceptInvitation", "deleteMe",
+        "getAuthMethods", "startGoogle", "completeGoogle", "getMySignInMethods",
+        "disconnectGoogle",
     )
 )
 UNAVAILABLE_REF = {"$ref": "#/components/responses/AuthUnavailable"}
@@ -79,7 +84,7 @@ def check_contract(document: dict) -> None:
         name for name, op in ops.items() if op["responses"].get("415") == response_ref
     }
     if attached != UNSAFE:
-        fail("auth:415", f"expected exactly 14 auth operations, got {sorted(attached)}")
+        fail("auth:415", f"expected exactly 17 auth operations, got {sorted(attached)}")
     for name in UNSAFE:
         bad = ops[name]["responses"].get("400")
         if bad and bad != {"$ref": "#/components/responses/AuthBadRequest"}:

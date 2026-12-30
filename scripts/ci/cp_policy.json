@@ -673,6 +673,11 @@
       "last_used_at",
       "revoked_at",
       "revoke_reason"
+    ],
+    "user_identity": [
+      "user_id",
+      "provider",
+      "created_at"
     ]
   },
   "sensitive_reads": {
@@ -831,6 +836,9 @@
       "cp_api"
     ],
     "api_read_token.token_hash": [
+      "cp_api"
+    ],
+    "user_identity.subject": [
       "cp_api"
     ]
   },
@@ -1165,6 +1173,15 @@
           "revoked_at",
           "revoke_reason"
         ]
+      },
+      "user_identity": {
+        "S": "*",
+        "I": [
+          "user_id",
+          "provider",
+          "subject"
+        ],
+        "D": "*"
       }
     },
     "cp_janitor": {
@@ -1365,6 +1382,12 @@
       }
     },
     "cp_operator_cli": {
+      "user_identity": {
+        "S": [
+          "user_id"
+        ],
+        "D": "*"
+      },
       "operator_event": {
         "S": "*",
         "I": "*"
@@ -1827,6 +1850,13 @@
         "S": {
           "except": [
             "token_hash"
+          ]
+        }
+      },
+      "user_identity": {
+        "S": {
+          "except": [
+            "subject"
           ]
         }
       }
@@ -2310,6 +2340,9 @@
           "revoked_at",
           "revoke_reason"
         ]
+      },
+      "user_identity": {
+        "D": "*"
       }
     },
     "cp_restore": {
@@ -2735,7 +2768,8 @@
     "provider_outbox": "202612100001_billing_schema",
     "billing_rate": "202612100001_billing_schema",
     "billing_idempotency": "202612100001_billing_schema",
-    "api_read_token": "202612290001_api_read_token"
+    "api_read_token": "202612290001_api_read_token",
+    "user_identity": "202612300001_user_identity"
   },
   "additive_columns": {
     "202611130007_janitor_invitation_expiry": {

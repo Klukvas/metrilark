@@ -157,7 +157,7 @@ class StableEvidenceTests(unittest.TestCase):
             with self.subTest(files=[str(file.relative_to(ROOT)) for file in group]):
                 status, output = self.check_inventory({file: "\n" + file.read_text() for file in group})
                 self.assertEqual(status, 0, output)
-                self.assertIn("inventory checked: 99 contract operations, 95 implemented, 32 Next pages", output)
+                self.assertIn("inventory checked: 104 contract operations, 100 implemented, 32 Next pages", output)
 
     def test_check_rejects_renamed_operation_id_before_regeneration(self) -> None:
         file = ROOT / "docs/contracts/api.openapi.yaml"
@@ -251,7 +251,7 @@ class RustEntryEvidenceTests(unittest.TestCase):
                     status, output = StableEvidenceTests().check_inventory({ROOT / file: changed})
                     self.assertEqual(status, 1, output)
                     self.assertIn("outside OpenAPI", output)
-        self.assertEqual(total, 95)
+        self.assertEqual(total, 100)
 
     def test_path_or_method_mutation_invalidates_only_selected_entry(self) -> None:
         index = INVENTORY["evidence_index"]()
@@ -472,7 +472,7 @@ class ReviewRegressionTests(unittest.TestCase):
                     INVENTORY["implemented_routes"]()
         literals = '\nconst URL: &str = "https://example.test/.route(";\nconst RAW: &str = r##"https://example.test/ /* .nest( */"##;'
         with self.mutate_source(file, original + literals):
-            self.assertEqual(len(INVENTORY["implemented_routes"]()), 95)
+            self.assertEqual(len(INVENTORY["implemented_routes"]()), 100)
         masked = INVENTORY["rust_code"]('let x = "https://x"; /* outer /* nested */ tail */ router. route(')
         self.assertNotIn("https", masked)
         self.assertNotIn("nested", masked)
@@ -500,7 +500,7 @@ class ReviewRegressionTests(unittest.TestCase):
         names = {operation["operationId"] for operation in data["operations"]}
         owners = INVENTORY["operation_owners"](ROOT, names)
         self.assertEqual(set(owners), names)
-        self.assertEqual(len(owners), 99)
+        self.assertEqual(len(owners), 104)
         for name, expected in {"preflightEvents": "1-01", "listPropertyKeys": "3-04", "approvePropertyKey": "3-04", "denyPropertyKey": "3-04"}.items():
             self.assertEqual(owners[name]["owner_ticket"], expected)
         lines = (ROOT / "docs/backlog/README.md").read_text().splitlines()

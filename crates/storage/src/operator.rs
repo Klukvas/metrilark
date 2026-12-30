@@ -163,6 +163,9 @@ impl PgOperator {
                 .map_err(|_| AuthError::Unavailable)?,
         })
     }
+    /// Ends everything that opens the account without its owner: sessions,
+    /// read tokens and the Google link (ADR-0014), which would otherwise let
+    /// the same Google account straight back in.
     pub async fn revoke_user(&self, user_id: Uuid) -> Result<u64, AuthError> {
         if user_id.is_nil() {
             return Err(AuthError::InvalidInput);
@@ -174,6 +177,7 @@ impl PgOperator {
         }
         let n=sqlx::query!("/*cp:operator_user_revoke*/ UPDATE public.auth_session SET revoked_at=now(),revoke_reason='operator' WHERE user_id=$1 AND revoked_at IS NULL",user_id).execute(&mut *tx).await.map_err(AuthError::db)?.rows_affected();
         sqlx::query!("/*cp:operator_user_read_tokens_revoke*/ UPDATE public.api_read_token SET revoked_at=now(),revoke_reason='operator' WHERE user_id=$1 AND revoked_at IS NULL",user_id).execute(&mut *tx).await.map_err(AuthError::db)?;
+        sqlx::query!("/*cp:operator_user_identity_delete*/ DELETE FROM public.user_identity WHERE user_id=$1",user_id).execute(&mut *tx).await.map_err(AuthError::db)?;
         sqlx::query!("/*cp:operator_revoke_audit*/ INSERT INTO public.operator_event (actor_kind,target_type,target_id,action) VALUES ('operator','user',$1,'auth.revoke_user')",user_id).execute(&mut *tx).await.map_err(AuthError::db)?;
         tx.commit().await.map_err(AuthError::db)?;
         Ok(n)

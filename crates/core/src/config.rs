@@ -15,7 +15,7 @@ mod worker;
 
 use crate::deploy::DeployEnv;
 use crate::telemetry::LogFormat;
-pub use auth::{AuthSecret, AuthSettings, PreviousPepperSettings, SmtpSettings};
+pub use auth::{AuthSecret, AuthSettings, GoogleSettings, PreviousPepperSettings, SmtpSettings};
 pub use billing::{BillingProvider, BillingSettings, FakeProviderSettings};
 use config::{Config, Environment, File, FileFormat};
 pub use databases::{ClickHouseSettings, PostgresSettings};

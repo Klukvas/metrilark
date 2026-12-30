@@ -52,6 +52,7 @@ async fn fixture(label: &str) -> (PgMail, sqlx::PgPool, Uuid) {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         },
         keys,
     )

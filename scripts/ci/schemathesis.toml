@@ -20,7 +20,7 @@ seed = 49900578532371508846120579849936614324
 # opaque page cursor depend on server state/policy, so valid JSON can receive 422.
 # Auth has no redirects. Its implemented outage response is specifically 503.
 [[operations]]
-include-operation-id-regex = "^(login|register|confirmRegistration|requestRecovery|confirmRecovery|reauthenticate|confirmEmailChange|changePassword|requestEmailChange|listMySecurityEvents)$"
+include-operation-id-regex = "^(login|register|confirmRegistration|requestRecovery|confirmRecovery|reauthenticate|confirmEmailChange|changePassword|requestEmailChange|listMySecurityEvents|startGoogle|completeGoogle)$"
 checks.positive_data_acceptance.expected-statuses = ["2XX", 401, 403, 404, 409, 422, 429, 503]
 
 # Organization routes (1-05 A1, invitations A2, deletion B). The fuzzer's user is a member

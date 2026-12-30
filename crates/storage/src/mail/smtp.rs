@@ -256,6 +256,7 @@ mod tests {
                     SecretString::from("fixture-password".to_owned()),
                 )
             }),
+            google: false,
         }
     }
     const LETTER: &[u8] = b"Subject: fixture\r\n\r\nfixture\r\n";
@@ -341,6 +342,7 @@ mod tests {
                 starttls: false,
                 env: None,
                 credentials: None,
+                google: false,
             };
             assert_eq!(
                 send(

@@ -1,4 +1,6 @@
 //! Per-process abuse budgets. Raw network addresses and email never enter cache keys.
+mod google;
+
 use crate::{EmailForms, TokenError, keys::mac};
 use governor::{DefaultDirectRateLimiter, Quota, RateLimiter};
 use moka::sync::Cache;
@@ -59,6 +61,7 @@ pub struct AuthRateLimiter {
     origin: Instant,
     state: Mutex<State>,
     global: DefaultDirectRateLimiter,
+    refused_grants: google::RefusedGrants,
 }
 #[derive(Debug)]
 #[must_use = "keep the attempt alive until login completes"]
@@ -114,6 +117,7 @@ impl AuthRateLimiter {
             global: RateLimiter::direct(Quota::per_second(
                 NonZeroU32::new(15).expect("positive rate"),
             )),
+            refused_grants: google::RefusedGrants::default(),
         })
     }
     pub fn check_login(

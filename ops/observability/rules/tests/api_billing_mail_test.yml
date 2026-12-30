@@ -36,6 +36,27 @@ tests:
       - eval_time: 10m
         alertname: auth_login_failures_high
         exp_alerts: []
+  - name: a closed Google sign-in alerts, then clears after 10 minutes
+    interval: 30s
+    input_series:
+      - series: 'auth_google_sign_in_closed_total{job="api",instance="api-1"}'
+        values: '0x20 1x60'
+      - series: 'auth_google_sign_in_closed_total{job="api",instance="api-2"}'
+        values: '0x80'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: google_sign_in_closed
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: google_sign_in_closed
+        exp_alerts:
+          - exp_labels: {severity: alert}
+            exp_annotations:
+              summary: "Google sign-in is closed for everyone for up to a minute: over 100 codes refused by Google in a minute"
+              runbook_url: docs/operations/runbooks/google-sign-in.md
+      - eval_time: 22m
+        alertname: google_sign_in_closed
+        exp_alerts: []
   - name: a mismatch counted by the pass alerts, then clears after 26 h
     interval: 30m
     input_series:

@@ -2,11 +2,14 @@
 mod account;
 mod credentials;
 mod db_error;
+mod google;
 mod requests;
 #[cfg(feature = "test-hooks")]
 pub mod timing;
 pub(crate) mod tokens;
 pub(crate) mod transaction;
+
+pub use google::{GoogleError, GoogleLink, GoogleLogin, PasswordState, SignInMethods};
 
 use chrono::{DateTime, NaiveDate, Utc};
 use metrilark_core::config::PostgresSettings;

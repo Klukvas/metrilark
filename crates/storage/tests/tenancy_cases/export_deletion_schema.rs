@@ -10,9 +10,11 @@ const DELETED_KINDS: [&str; 2] = ["project.deleted", "organization.deleted"];
 /// Every kind of `MAIL_KINDS` (`crates/storage/src/mail`) but the two
 /// "deleted" ones (the column has no CHECK on `kind`), plus one no ticket
 /// writes yet: the HMAC rule must not be an allow-list of today's kinds.
-const OTHER_KINDS: [&str; 36] = [
+const OTHER_KINDS: [&str; 38] = [
     "registration",
     "registration.exists",
+    "google.linked",
+    "google.unlinked",
     "recovery",
     "email_change.confirm",
     "email_change.taken",

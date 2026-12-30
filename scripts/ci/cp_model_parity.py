@@ -412,6 +412,8 @@ FAILOVER_RIGHTS = {
     "auth_session": "S",
     "provider_outbox": "S",
     "notification_outbox": "SI",
+    # ADR-0014: `auth revoke-all` drops the Google links a restored copy brings back.
+    "user_identity": "D",
 }
 FAILOVER_PARTIAL_SELECT = {
     "backend_key": ("id", "environment_id", "suspended_at", "revoked_at"),

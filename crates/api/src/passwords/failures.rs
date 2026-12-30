@@ -171,7 +171,7 @@ impl FailureWrites {
         }
     }
     #[cfg(all(test, feature = "test-hooks"))]
-    pub(super) async fn settle(&self) {
+    pub(crate) async fn settle(&self) {
         self.drain().await;
     }
     #[cfg(all(test, feature = "test-hooks"))]

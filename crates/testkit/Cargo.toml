@@ -25,6 +25,8 @@ fake-provider = [
     "dep:tokio",
     "dep:uuid",
 ]
+# The stand-in for Google's token endpoint (ADR-0014), for the tests of `api`.
+fake-google = ["dep:axum", "dep:base64", "dep:sha2", "dep:tokio", "dep:url"]
 
 [[bin]]
 name = "fake-provider"
@@ -52,6 +54,11 @@ secrecy = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true, features = ["sync"] }
 uuid = { workspace = true, optional = true, features = ["serde", "v4"] }
+
+# `fake-google` only.
+base64 = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+url = { workspace = true, optional = true }
 
 [lints]
 workspace = true

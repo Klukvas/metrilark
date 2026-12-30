@@ -1,12 +1,16 @@
 //! API authentication settings: master keys, peppers, the suppression
 //! key and SMTP, each secret from a value or a file.
 
+mod google;
+
 use super::{ConfigError, json_list};
 use crate::deploy::DeployEnv;
 use crate::secret::{self, SecretError};
 use secrecy::SecretString;
 use serde::Deserialize;
 use std::path::PathBuf;
+
+pub use google::GoogleSettings;
 
 /// Secret sources stay redacted even when a complete settings value is debugged.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -48,6 +52,7 @@ pub struct AuthSettings {
     pub previous_peppers: Vec<PreviousPepperSettings>,
     pub suppression_key: AuthSecret,
     pub smtp: SmtpSettings,
+    pub google: GoogleSettings,
     /// O-3 owns the production provider. An absent provider leaves the poll stale.
     pub bounce_provider: Option<String>,
     pub bounce_read_key: AuthSecret,
@@ -145,6 +150,7 @@ impl AuthSettings {
         if has_user != has_password {
             errors.push("auth.smtp: username and password must be paired".to_owned());
         }
+        self.google.validate(&mut errors);
         if errors.is_empty() {
             Ok(())
         } else {

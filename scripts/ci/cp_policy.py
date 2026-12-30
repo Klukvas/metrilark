@@ -135,6 +135,7 @@ ADDITIVE_FUNCTIONS = {
     "lifecycle_subscription_resumed",
 }
 ADDITIVE_TABLES = {
+    "user_identity": "202612300001_user_identity",
     "api_read_token": "202612290001_api_read_token",
     "email_bounce_cursor": "202612190002_email_bounce_cursor",
     "email_suppression": "202611130004_email_suppression",

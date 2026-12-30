@@ -29,6 +29,7 @@ fn sender() -> PgMail {
             starttls: false,
             env: None,
             credentials: None,
+            google: false,
         },
         keys(),
     )
@@ -155,7 +156,13 @@ pub(super) async fn lifecycle(auth: &PgAuth, db: &PgPool) {
             "password" => {
                 let rotated = new_session();
                 let changed = auth
-                    .change_password(&current.digest, &password(), &rotated, [0; 32])
+                    .change_password(
+                        &current.digest,
+                        &password(),
+                        &rotated,
+                        [0; 32],
+                        metrilark_storage::auth::GoogleLink::Remove,
+                    )
                     .await
                     .expect("change password");
                 assert!(changed.user.email_change_pending);

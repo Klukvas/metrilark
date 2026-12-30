@@ -85,6 +85,83 @@
         },
         {
           "annotations": {
+            "runbook_url": "docs/operations/runbooks/google-sign-in.md",
+            "summary": "Google sign-in is closed for everyone for up to a minute: over 100 codes refused by Google in a minute"
+          },
+          "condition": "threshold",
+          "data": [
+            {
+              "datasourceUid": "prometheus",
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "prometheus"
+                },
+                "expr": "sum(increase(auth_google_sign_in_closed_total[10m])) > 0",
+                "instant": true,
+                "range": false,
+                "refId": "query"
+              },
+              "queryType": "prometheus",
+              "refId": "query",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              }
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "is_number($query) || is_nan($query) || is_inf($query)",
+                "refId": "prometheus_math",
+                "type": "math"
+              },
+              "queryType": "math",
+              "refId": "prometheus_math"
+            },
+            {
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        0
+                      ],
+                      "type": "gt"
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "prometheus_math",
+                "refId": "threshold",
+                "type": "threshold"
+              },
+              "queryType": "threshold",
+              "refId": "threshold"
+            }
+          ],
+          "execErrState": "Error",
+          "for": "0s",
+          "isPaused": false,
+          "keepFiringFor": "0s",
+          "labels": {
+            "severity": "alert"
+          },
+          "missing_series_evals_to_resolve": 1,
+          "noDataState": "OK",
+          "title": "google_sign_in_closed",
+          "uid": "1adf3b53-be7d-50ab-9e33-66c4994b7d32"
+        },
+        {
+          "annotations": {
             "summary": "A registration or recovery letter was lost after its 202"
           },
           "condition": "threshold",

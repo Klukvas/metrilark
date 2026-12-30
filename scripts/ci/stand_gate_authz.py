@@ -82,7 +82,7 @@ UNKNOWN_PROJECT = "prj_" + PLACEHOLDER_SUFFIX
 # Without a body these change a real target: only roles that must be refused call them.
 BODILESS_REAL_TARGET = frozenset({
     "requestOrganizationDeletion", "cancelOrganizationDeletion", "keepOrganizationData",
-    "logout", "deleteMe", "cancelEmailChange", "revokeOtherSessions",
+    "logout", "deleteMe", "cancelEmailChange", "revokeOtherSessions", "disconnectGoogle",
 })
 # A password check may count against the login budget (10 per 10 minutes) even when the body is refused.
 SPENDS_LOGIN = frozenset({"reauthenticate", "changePassword"})

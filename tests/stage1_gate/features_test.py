@@ -27,8 +27,8 @@ class BodyTests(unittest.TestCase):
     def test_exact_request_body_set_limits_metadata_and_all_paths_resolve(self) -> None:
         operations = INVENTORY["generate"]()["operations"]
         bodies = [op for op in operations if op["request_body"] is not None]
-        self.assertEqual(len(bodies), 34)
-        self.assertEqual(sum(op["operationId"] in BODIES["CONTROL"] for op in bodies), 33)
+        self.assertEqual(len(bodies), 36)
+        self.assertEqual(sum(op["operationId"] in BODIES["CONTROL"] for op in bodies), 35)
         ids = {name: "fixture" for name in ("org_id", "project_id", "environment", "user_id", "key_id", "invitation_id", "goal_id", "funnel_id", "provider")}
         for operation in bodies:
             self.assertTrue(operation["request_body"]["required"])
@@ -83,8 +83,8 @@ class BodyTests(unittest.TestCase):
             "org_id", "project_id", "environment", "key_id", "user_id", "invitation_id")}}
         data = INVENTORY["generate"]()
         BODIES["run"](Stack(), data, fixture, Evidence(), SUPPORT, FIXTURES)
-        self.assertEqual(len(calls), 33)
-        self.assertEqual(len(results), 34)
+        self.assertEqual(len(calls), 35)
+        self.assertEqual(len(results), 36)
         # Only ingest; createCheckout, changePlan (4-04 S8, S9) and createExport (4-06 S9) are mounted.
         self.assertEqual(sum(isinstance(result, SUPPORT["NeedsVerdict"]) for _, result in results), 1)
         self.assertTrue(any(path.endswith("/settings") and size == 65537 for path, size in calls))

@@ -922,6 +922,123 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '503': { $ref: '#/components/responses/AuthUnavailable' }
+
+  /auth/methods:
+    get:
+      tags: [auth]
+      operationId: getAuthMethods
+      summary: Способы входа, включённые на этом сервере
+      description: Страницы входа и регистрации показывают кнопку Google только при `google = true` (ADR-0014). По умолчанию `false`.
+      x-required-role: anonymous
+      security: []
+      responses:
+        '200':
+          description: Способы входа
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthMethods' }
+        '503': { $ref: '#/components/responses/AuthUnavailable' }
+
+  /auth/google/start:
+    post:
+      tags: [auth]
+      operationId: startGoogle
+      summary: Начать вход, привязку или step-up через Google
+      description: |
+        Возвращает адрес страницы согласия Google и ставит запечатанную
+        cookie `__Host-mlk_google` на 10 минут (ADR-0014). Браузер переходит
+        по адресу сам; сервер к Google не обращается.
+        - `sign_in` — без условий;
+        - `link` — нужна сессия со свежим step-up: без сессии 401, без
+          step-up 403 `reauth_required`;
+        - `step_up` — нужна сессия аккаунта, у которого пароль никогда не
+          задавали; иначе 409 `password_required`: действующий пароль
+          вводится на `reauthenticate`, а отключённый задаётся заново через
+          восстановление доступа.
+        `return_to` — путь внутри кабинета; любое другое значение заменяется
+        на `/`. Лимит по IP-префиксу — 429. Вход через Google выключен — 404.
+      x-required-role: anonymous
+      security: [{}, { session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GoogleStartRequest' }
+      responses:
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '200':
+          description: Адрес страницы согласия
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/GoogleFlowCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GoogleStarted' }
+        '400': { $ref: '#/components/responses/AuthBadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '415': { $ref: '#/components/responses/AuthUnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/AuthUnavailable' }
+
+  /auth/google/complete:
+    post:
+      tags: [auth]
+      operationId: completeGoogle
+      summary: Завершить вход, привязку или step-up через Google
+      description: |
+        Страница возврата передаёт `code` и `state` из адреса телом POST.
+        Cookie и `state` проверяются до обращения к Google. Исходы
+        (`outcome`):
+        - `signed_in` — выдана сессия, ответ ставит `__Host-mlk_session`;
+        - `confirmation_sent` — Google не ручается за этот ящик (не
+          `@gmail.com`): отправлено обычное письмо регистрации, сессии нет.
+          Ответ одинаков для занятого и свободного адреса;
+        - `linked`, `reauthenticated` — для привязки и step-up; id сессии
+          не меняется.
+        422 `google_sign_in_failed` — единый отказ: cookie нет, она чужая,
+        истекла или уже использована, `state` не совпал, Google отверг код,
+        ID token не прошёл проверку, адрес не подтверждён у Google или
+        аккаунт недоступен. 409 `google_account_conflict` — аккаунт уже
+        привязан к другому аккаунту Google или этот аккаунт Google — к
+        другому аккаунту: войти паролем или восстановить доступ. 409
+        `password_required` — пароль задан, step-up через Google не
+        действует. Step-up привязки истёк, пока открыта страница Google, —
+        403 `reauth_required`. Google недоступен или все обращения к нему
+        заняты — 503. Лимит по IP-префиксу — 429. Выключено — 404.
+      x-required-role: anonymous
+      security: [{}, { session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GoogleCompleteRequest' }
+      responses:
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '200':
+          description: Google подтвердил вход; что изменилось — в `outcome`
+          headers:
+            Set-Cookie:
+              description: Очистка `__Host-mlk_google`; при `signed_in` ещё и установка `__Host-mlk_session` отдельным заголовком.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GoogleCompleted' }
+        '400': { $ref: '#/components/responses/AuthBadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '415': { $ref: '#/components/responses/AuthUnsupportedMediaType' }
+        '422':
+          description: google_sign_in_failed или validation_failed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/AuthUnavailable' }
+
   /auth/invitations/lookup:
     post:
       tags: [auth, invitations]
@@ -1089,7 +1206,8 @@ paths:
       summary: События безопасности своего аккаунта
       description: |
         Журнал событий аккаунта (`account_event`, ADR-0003 п. 14): входы,
-        выходы, отзывы сессий, смена пароля и адреса, recovery, step-up.
+        выходы, отзывы сессий, смена пароля и адреса, recovery, step-up,
+        привязка и отвязка Google.
         Видит только сам пользователь; owner организаций его не видит.
         Неудачи входа и step-up агрегированы — одна строка на час.
         Хранится 13 месяцев, удаляется вместе с аккаунтом. Без IP,
@@ -1114,7 +1232,12 @@ paths:
       tags: [me]
       operationId: changePassword
       summary: Сменить пароль
-      description: Отзывает прочие сессии, recovery-токены и токены чтения (ADR-0013), ротирует текущую сессию, на адрес уходит уведомление (ADR-0003 п. 9).
+      description: |
+        Отзывает прочие сессии, recovery-токены и токены чтения (ADR-0013),
+        ротирует текущую сессию, на адрес уходит уведомление (ADR-0003 п. 9).
+        Привязка Google удаляется, если не передан `keep_google: true`:
+        её мог добавить тот, от кого меняют пароль (ADR-0014). Первый пароль
+        аккаунта, созданного через Google, привязку сохраняет.
       x-required-role: authenticated
       x-step-up: true
       security: [{ session: [], csrf: [] }]
@@ -1134,6 +1257,47 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '415': { $ref: '#/components/responses/AuthUnsupportedMediaType' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
+        '503': { $ref: '#/components/responses/AuthUnavailable' }
+
+  /me/sign-in-methods:
+    get:
+      tags: [me]
+      operationId: getMySignInMethods
+      summary: Способы входа своего аккаунта
+      description: |
+        Пароль, привязка Google и способ step-up (ADR-0014). Адрес и id
+        аккаунта Google не возвращаются: адрес сервер не хранит.
+      x-required-role: authenticated
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Способы входа
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MySignInMethods' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/AuthUnavailable' }
+
+  /me/google:
+    delete:
+      tags: [me]
+      operationId: disconnectGoogle
+      summary: Отвязать Google
+      description: |
+        Удаляет привязку, отзывает прочие сессии, на адрес аккаунта уходит
+        уведомление (ADR-0014). Без действующего пароля войти стало бы
+        нечем — 409 `password_required`. Привязки нет — 404. Работает и при
+        выключенном входе через Google.
+      x-required-role: authenticated
+      x-step-up: true
+      security: [{ session: [], csrf: [] }]
+      responses:
+        '204': { description: Привязка удалена }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '415': { $ref: '#/components/responses/AuthUnsupportedMediaType' }
         '503': { $ref: '#/components/responses/AuthUnavailable' }
 
   /me/email:
@@ -3875,6 +4039,9 @@ components:
     SessionCookie:
       description: Установка или очистка cookie `__Host-mlk_session`.
       schema: { type: string }
+    GoogleFlowCookie:
+      description: Установка cookie `__Host-mlk_google` — запечатанное состояние одного входа, 10 минут (ADR-0014).
+      schema: { type: string }
     ConfigETag:
       description: '`config_version` проекта в кавычках, например `"42"`.'
       schema: { type: string }
@@ -4469,6 +4636,7 @@ components:
         Конфликт с текущим состоянием: already_exists, limit_exceeded,
         last_owner, invalid_state (состояние объекта — например, закрытое
         приглашение), export_not_ready, login_required;
+        google_account_conflict и password_required (ADR-0014);
         удаление (ADR-0007, lifecycle.md) — `organization_deleting` и
         `project_deleting` (любая операция участника над сущностью в
         `deleting.*`, кроме `GET`/`POST`/`DELETE …/deletion`; у организации — в том
@@ -4618,6 +4786,9 @@ components:
             - csrf_invalid
             - invalid_credentials
             - token_invalid
+            - google_sign_in_failed
+            - google_account_conflict
+            - password_required
             - invitation_email_mismatch
             - already_exists
             - limit_exceeded
@@ -5390,6 +5561,9 @@ components:
       required: [new_password]
       properties:
         new_password: { $ref: '#/components/schemas/Password' }
+        keep_google:
+          type: boolean
+          description: Сохранить привязку Google при смене пароля (ADR-0014). Без поля — `false`.
     TokenRequest:
       type: object
       additionalProperties: false
@@ -5413,6 +5587,74 @@ components:
           $ref: '#/components/schemas/Password'
           description: Обязателен без сессии (новый пользователь); с сессией запрещён.
         name: { type: string, minLength: 1, maxLength: 100 }
+    AuthMethods:
+      type: object
+      additionalProperties: false
+      required: [google]
+      properties:
+        google: { type: boolean }
+    GoogleStartRequest:
+      type: object
+      additionalProperties: false
+      required: [intent]
+      properties:
+        intent: { type: string, enum: [sign_in, link, step_up] }
+        return_to:
+          type: [string, 'null']
+          description: Путь внутри кабинета. Недопустимый заменяется на `/` без ошибки.
+    GoogleStarted:
+      type: object
+      additionalProperties: false
+      required: [authorization_url]
+      properties:
+        authorization_url: { type: string, format: uri }
+    GoogleCompleteRequest:
+      type: object
+      additionalProperties: false
+      required: [code, state]
+      properties:
+        code: { type: string, writeOnly: true, description: Параметр `code` адреса возврата. }
+        state: { type: string, writeOnly: true, description: Параметр `state` адреса возврата. }
+    GoogleCompleted:
+      type: object
+      additionalProperties: false
+      required: [outcome, return_to]
+      properties:
+        outcome:
+          type: string
+          enum: [signed_in, linked, reauthenticated, confirmation_sent]
+        return_to:
+          type: string
+          description: Путь внутри кабинета, проверенный сервером.
+        session:
+          $ref: '#/components/schemas/CurrentSession'
+          description: Только при `signed_in`.
+    MySignInMethods:
+      type: object
+      additionalProperties: false
+      required: [password, google, google_available, step_up]
+      properties:
+        password:
+          type: boolean
+          description: Паролем можно войти. `false` — его не задавали или он отключён (ADR-0003 п. 8).
+        google:
+          description: Привязка Google; `null` — её нет.
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required: [connected_at]
+              properties:
+                connected_at: { type: string, format: date-time }
+        google_available:
+          type: boolean
+          description: Вход через Google включён на сервере.
+        step_up:
+          type: string
+          enum: [password, google, recovery]
+          description: |
+            Чем подтверждается действие с `x-step-up`: паролем, через Google
+            (пароль никогда не задавали) или сначала восстановлением доступа.
     ReauthResult:
       type: object
       additionalProperties: false
@@ -7581,7 +7823,7 @@ components:
         at: { type: string, format: date-time }
         kind:
           type: string
-          enum: [login.succeeded, login.failed, logout, session.revoked, sessions.revoked_others, password.changed, password.disabled, email.changed, recovery.completed, reauth.succeeded, reauth.failed]
+          enum: [login.succeeded, login.failed, logout, session.revoked, sessions.revoked_others, password.changed, password.disabled, email.changed, recovery.completed, reauth.succeeded, reauth.failed, google.linked, google.unlinked]
         device_label:
           type: [string, 'null']
           maxLength: 64

@@ -444,6 +444,115 @@
       ]
     },
     {
+      "operationId": "getAuthMethods",
+      "method": "GET",
+      "path": "/auth/methods",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DgetAuthMethods@sha256=0d0b988685f798c0",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetAuthMethods@sha256=9d1f57753df3b413",
+      "responses": [
+        200,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "public",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcompleteGoogle%2CdisconnectGoogle%2CgetAuthMethods%2CgetMySignInMethods%2CstartGoogle@sha256=33064124680cb5ac",
+      "scenarios": [
+        "safe_reads"
+      ]
+    },
+    {
+      "operationId": "startGoogle",
+      "method": "POST",
+      "path": "/auth/google/start",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DstartGoogle@sha256=e3dfbec8ade28bd3",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DstartGoogle@sha256=ff3e2c660659cd4a",
+      "responses": [
+        413,
+        200,
+        400,
+        401,
+        403,
+        404,
+        409,
+        415,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DstartGoogle@sha256=ff3e2c660659cd4a",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/GoogleStartRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "public",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcompleteGoogle%2CdisconnectGoogle%2CgetAuthMethods%2CgetMySignInMethods%2CstartGoogle@sha256=33064124680cb5ac",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
+      "operationId": "completeGoogle",
+      "method": "POST",
+      "path": "/auth/google/complete",
+      "required_role": "anonymous",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DcompleteGoogle@sha256=aec63527560b8225",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DcompleteGoogle@sha256=1c563b83107edcf1",
+      "responses": [
+        413,
+        200,
+        400,
+        403,
+        404,
+        409,
+        415,
+        422,
+        429,
+        503
+      ],
+      "request_body": {
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DcompleteGoogle@sha256=1c563b83107edcf1",
+        "required": true,
+        "media_types": [
+          "application/json"
+        ],
+        "schemas": [
+          "#/components/schemas/GoogleCompleteRequest"
+        ],
+        "limit_bytes": 16384,
+        "limit_evidence": "docs/contracts/api.openapi.yaml#operationId%3DupdateProjectSettings@sha256=41d8fc96f39107af",
+        "scenario": "body.overflow"
+      },
+      "csrf": "origin-and-token",
+      "scope": "public",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcompleteGoogle%2CdisconnectGoogle%2CgetAuthMethods%2CgetMySignInMethods%2CstartGoogle@sha256=33064124680cb5ac",
+      "scenarios": [
+        "csrf",
+        "body.overflow"
+      ]
+    },
+    {
       "operationId": "lookupInvitation",
       "method": "POST",
       "path": "/auth/invitations/lookup",
@@ -619,7 +728,7 @@
       "path_ids": [],
       "implemented": true,
       "route_evidence": "crates/api/src/http.rs#operation%3DlistMySecurityEvents@sha256=5d22a3639558da98",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistMySecurityEvents@sha256=3913c47b0f058b8f",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DlistMySecurityEvents@sha256=a4b0c5127d33abbb",
       "responses": [
         200,
         401,
@@ -643,7 +752,7 @@
       "path_ids": [],
       "implemented": true,
       "route_evidence": "crates/api/src/http.rs#operation%3DchangePassword@sha256=65fb0364a1b3815b",
-      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePassword@sha256=59c878dc20aff06b",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePassword@sha256=aa6b4eb28f431389",
       "responses": [
         413,
         204,
@@ -655,7 +764,7 @@
         503
       ],
       "request_body": {
-        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePassword@sha256=59c878dc20aff06b",
+        "evidence": "docs/contracts/api.openapi.yaml#operationId%3DchangePassword@sha256=aa6b4eb28f431389",
         "required": true,
         "media_types": [
           "application/json"
@@ -674,6 +783,56 @@
       "scenarios": [
         "csrf",
         "body.overflow"
+      ]
+    },
+    {
+      "operationId": "getMySignInMethods",
+      "method": "GET",
+      "path": "/me/sign-in-methods",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DgetMySignInMethods@sha256=43afd73de7534d8a",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DgetMySignInMethods@sha256=3e835cd78dde5839",
+      "responses": [
+        200,
+        401,
+        503
+      ],
+      "request_body": null,
+      "csrf": "safe-read",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcompleteGoogle%2CdisconnectGoogle%2CgetAuthMethods%2CgetMySignInMethods%2CstartGoogle@sha256=33064124680cb5ac",
+      "scenarios": [
+        "safe_reads"
+      ]
+    },
+    {
+      "operationId": "disconnectGoogle",
+      "method": "DELETE",
+      "path": "/me/google",
+      "required_role": "authenticated",
+      "path_ids": [],
+      "implemented": true,
+      "route_evidence": "crates/api/src/http.rs#operation%3DdisconnectGoogle@sha256=c6e0ade5658a38b1",
+      "contract_evidence": "docs/contracts/api.openapi.yaml#operationId%3DdisconnectGoogle@sha256=b1e474d1675d75f8",
+      "responses": [
+        204,
+        401,
+        403,
+        404,
+        409,
+        415,
+        503
+      ],
+      "request_body": null,
+      "csrf": "origin-and-token",
+      "scope": "session",
+      "owner_ticket": "1-04",
+      "owner_evidence": "docs/backlog/README.md#row%3DcompleteGoogle%2CdisconnectGoogle%2CgetAuthMethods%2CgetMySignInMethods%2CstartGoogle@sha256=33064124680cb5ac",
+      "scenarios": [
+        "csrf"
       ]
     },
     {

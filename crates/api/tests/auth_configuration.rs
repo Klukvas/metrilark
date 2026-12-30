@@ -30,6 +30,16 @@ fn invalid_auth_configuration_names_the_field_without_its_value() {
             "auth.suppression_key",
         ),
         ("SMTP__PORT", "0", "auth.smtp"),
+        (
+            "GOOGLE__CLIENT_ID",
+            "opaque-client-canary",
+            "auth.google.client_id",
+        ),
+        (
+            "GOOGLE__CLIENT_ID",
+            "123-opaquecanary.apps.googleusercontent.com",
+            "auth.google.client_secret",
+        ),
     ] {
         let mut invocation = command(env!("CARGO_BIN_EXE_api"));
         invocation

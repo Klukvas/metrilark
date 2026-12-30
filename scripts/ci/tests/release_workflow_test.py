@@ -1020,7 +1020,9 @@ class GateScenarios(unittest.TestCase):
                 env = self.issued_env("age1" + "q" * 58) | {"GOOGLE_OAUTH_CLIENT_SECRET": secret}
                 result = self.run_step("release", "Hand over the issued secrets", [2], [PREVIOUS], **env)
                 self.assertEqual(result.returncode, 2)
-                self.assertEqual("install it again" in result.stdout, hinted)
+                # Exit 2 has other causes too: the hint names both, and asserts neither.
+                for part in ("older than this release", "install it again", "not printable ASCII or is over 4096"):
+                    self.assertEqual(part in result.stdout, hinted, part)
 
 
 if __name__ == "__main__":

@@ -550,7 +550,7 @@ jobs:
           done
           [ "$code" = 0 ] || echo "::error::issued ended with exit $code"
           if [ "$code" = 2 ] && [ -n "$GOOGLE_OAUTH_CLIENT_SECRET" ]; then
-            echo "::error::a gate installed before the Google sign-in refuses its secret: install it again (docs/operations/runbooks/single-host-deploy.md), then re-run"
+            echo "::error::the gate rejected the file. Either the gate on the host is older than this release and does not know the Google secret: install it again (docs/operations/runbooks/single-host-deploy.md); or one of the secrets is not printable ASCII or is over 4096 bytes: set it again. Then re-run"
           fi
           exit "$code"
 

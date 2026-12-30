@@ -24,7 +24,7 @@ const eventLabels: Record<AccountEvent["kind"], string> = {
   "session.revoked": "Сессия отозвана", "sessions.revoked_others": "Остальные сессии отозваны",
   "password.changed": "Пароль изменён", "password.disabled": "Вход по паролю отключён",
   "email.changed": "Email изменён", "recovery.completed": "Доступ восстановлен",
-  "reauth.succeeded": "Пароль подтверждён", "reauth.failed": "Неудачная проверка пароля",
+  "reauth.succeeded": "Действие подтверждено", "reauth.failed": "Неудачная проверка пароля",
   "google.linked": "Google привязан", "google.unlinked": "Google отвязан",
 };
 

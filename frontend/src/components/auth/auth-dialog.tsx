@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent, type RefObject } from "react";
 
 import { LoginForm, RegisterForm, useEmailRequest } from "@/components/auth/forms";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 
 export type AuthTab = "login" | "register";
 
@@ -94,6 +95,7 @@ export function AuthDialog({ tab, onTabChange, onClose, fallbackFocusRef }: Auth
       <div {...(isLetterSent ? {} : { role: "tabpanel", id: `${id}-panel`, "aria-labelledby": `${id}-tab-${tab}` })}>
         {tab === "login" ? <LoginForm typedEmail={registration} /> : <RegisterForm request={registration} sentTitleId={`${id}-sent`} />}
       </div>
+      {isLetterSent ? null : <GoogleSignIn />}
     </div>
   </dialog>;
 }

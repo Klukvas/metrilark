@@ -157,7 +157,7 @@ class StableEvidenceTests(unittest.TestCase):
             with self.subTest(files=[str(file.relative_to(ROOT)) for file in group]):
                 status, output = self.check_inventory({file: "\n" + file.read_text() for file in group})
                 self.assertEqual(status, 0, output)
-                self.assertIn("inventory checked: 104 contract operations, 100 implemented, 32 Next pages", output)
+                self.assertIn("inventory checked: 104 contract operations, 100 implemented, 33 Next pages", output)
 
     def test_check_rejects_renamed_operation_id_before_regeneration(self) -> None:
         file = ROOT / "docs/contracts/api.openapi.yaml"
@@ -533,7 +533,7 @@ class ReviewRegressionTests(unittest.TestCase):
     def test_all_next_pages_include_account_and_require_private_directive(self) -> None:
         advanced = runpy.run_path(str(HERE / "advanced.py"))
         pages = advanced["next_boundary_pages"](INVENTORY["generate"]())
-        self.assertEqual(len(pages), 32)
+        self.assertEqual(len(pages), 33)
         self.assertTrue({"/account", "/", "/login", "/organizations/new"} <= {page["path"] for page in pages})
         for header in ("no-store", "private, x-no-store", "no-store, x-private"):
             response = SUPPORT["Response"](200, {"cache-control": header}, None, b"")
@@ -571,11 +571,11 @@ class ReviewRegressionTests(unittest.TestCase):
         self.assertIn("e.ssr./login", scenarios)
         self.assertIn("e.ssr./organizations/new", scenarios)
         for variant in ("ssr", "rsc", "prefetch"):
-            self.assertEqual(len([name for name in scenarios if name.startswith(f"e.{variant}.")]), 32)
+            self.assertEqual(len([name for name in scenarios if name.startswith(f"e.{variant}.")]), 33)
         page_calls = [headers for path, headers in observed if not path.startswith("/api/")]
-        self.assertEqual(len(page_calls), 96)
-        self.assertEqual(sum(headers.get("RSC") == "1" for headers in page_calls), 64)
-        self.assertEqual(sum(headers.get("Next-Router-Prefetch") == "1" and headers.get("Purpose") == "prefetch" for headers in page_calls), 32)
+        self.assertEqual(len(page_calls), 99)
+        self.assertEqual(sum(headers.get("RSC") == "1" for headers in page_calls), 66)
+        self.assertEqual(sum(headers.get("Next-Router-Prefetch") == "1" and headers.get("Purpose") == "prefetch" for headers in page_calls), 33)
         self.assertFalse(any(row["difference"] for row in evidence.rows))
 
     def test_foreign_email_and_nested_resource_id_detected_both_directions(self) -> None:

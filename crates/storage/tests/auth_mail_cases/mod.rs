@@ -90,14 +90,18 @@ pub(super) async fn suppression(auth: &PgAuth, db: &PgPool) {
         let (id, address) = notice(auth, db).await;
         let (port, server) = smtp_fixture(rcpt, data).await;
         let result = sender(port).poll().await.expect("SMTP outcome");
-        assert_eq!(
-            result,
-            if should_suppress {
-                MailPoll::Failed
-            } else {
-                MailPoll::Alert(MailAlert::SmtpConfiguration)
-            }
-        );
+        if should_suppress {
+            assert_eq!(result, MailPoll::Failed);
+        } else {
+            assert!(
+                matches!(
+                    result,
+                    MailPoll::Alert(MailAlert::SmtpConfiguration(failure))
+                        if failure.code == Some(550)
+                ),
+                "{result:?}"
+            );
+        }
         tokio::time::timeout(Duration::from_secs(2), server)
             .await
             .expect("bounded fixture")

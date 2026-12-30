@@ -233,10 +233,11 @@ groups:
           runbook_url: docs/operations/runbooks/email-bounces-suppression.md
       # kind=sender: our relay or configuration; kind=refused: a 5xx at RCPT or
       # DATA that is not about the address. Neither writes to suppression.
+      # kind=transient is retried by the queue and does not alert.
       - alert: smtp_5xx_misrouted
         expr: >-
-          increase(email_smtp_failures_total[1h]) > 0
-          or (email_smtp_failures_total unless (email_smtp_failures_total <= last_over_time(email_smtp_failures_total[1d] offset 1h)))
+          increase(email_smtp_failures_total{kind!="transient"}[1h]) > 0
+          or (email_smtp_failures_total{kind!="transient"} unless (email_smtp_failures_total <= last_over_time(email_smtp_failures_total[1d] offset 1h)))
         labels:
           severity: alert
         annotations:

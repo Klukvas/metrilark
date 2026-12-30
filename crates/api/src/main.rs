@@ -420,14 +420,24 @@ fn auth_key(
 /// One code per alert, so a relay outage, a recipient rejection, the suppression
 /// cap and a database failure are told apart in logs and alerts.
 fn report_mail(result: Result<MailPoll, metrilark_storage::auth::AuthError>) {
-    let code = match result {
-        Ok(MailPoll::Alert(MailAlert::SmtpSender)) => "auth_mail_sender_rejected",
-        Ok(MailPoll::Alert(MailAlert::SmtpConfiguration)) => "auth_mail_recipient_rejected",
-        Ok(MailPoll::Alert(MailAlert::SuppressionGuard)) => "auth_mail_suppression_cap",
-        Err(_) => "auth_mail_failed",
+    let (code, failure) = match result {
+        Ok(MailPoll::Alert(MailAlert::SmtpSender(failure))) => {
+            ("auth_mail_sender_rejected", Some(failure))
+        }
+        Ok(MailPoll::Alert(MailAlert::SmtpConfiguration(failure))) => {
+            ("auth_mail_recipient_rejected", Some(failure))
+        }
+        Ok(MailPoll::Alert(MailAlert::SuppressionGuard)) => ("auth_mail_suppression_cap", None),
+        Err(_) => ("auth_mail_failed", None),
         Ok(_) => return,
     };
-    tracing::warn!(target: "metrilark_api::auth", code, "auth mail delivery failed");
+    tracing::warn!(
+        target: "metrilark_api::auth",
+        code,
+        reason = failure.map(|failure| failure.stage.as_str()),
+        status = failure.and_then(|failure| failure.code),
+        "auth mail delivery failed"
+    );
 }
 
 #[cfg(test)]

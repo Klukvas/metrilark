@@ -416,8 +416,9 @@ fn database_failure_hides_connection_values_and_ignores_other_databases() {
     assert!(!stdout.contains("private-"));
 }
 
-/// The deploy's one-shot containers pass the password on stdin: a pipe answers
-/// only the first read, so the command must reach the database after one.
+/// The one-shot containers of the deploy and of the operator runbook pass the
+/// password on stdin: a pipe answers only the first read, so the command must
+/// reach the database after one.
 #[test]
 fn a_password_piped_as_a_file_is_read_once() {
     // Port 1: nothing listens, so a command that got its password fails on the connection.
@@ -433,19 +434,19 @@ fn a_password_piped_as_a_file_is_read_once() {
     };
     for (command, section, target, code) in [
         (
-            "migrate",
+            &["migrate"][..],
             "METRILARK__MIGRATION_DB",
             postgres("METRILARK__MIGRATION_DB"),
             "control_plane_migration_connect_failed",
         ),
         (
-            "migrate-journal",
+            &["migrate-journal"],
             "METRILARK__JOURNAL_MIGRATION_DB",
             postgres("METRILARK__JOURNAL_MIGRATION_DB"),
             "journal_migration_connect_failed",
         ),
         (
-            "migrate-clickhouse",
+            &["migrate-clickhouse"],
             "METRILARK__CLICKHOUSE",
             vec![(
                 "METRILARK__CLICKHOUSE__URL".to_owned(),
@@ -453,10 +454,25 @@ fn a_password_piped_as_a_file_is_read_once() {
             )],
             "clickhouse_migration_execute_failed",
         ),
+        (
+            &[
+                "org",
+                "set-plan",
+                "--org",
+                "0190f1e2-7c4d-7a00-8000-000000000001",
+                "--plan",
+                "internal",
+                "--reason",
+                "own organization",
+            ],
+            "METRILARK__OPERATOR_DB",
+            postgres("METRILARK__OPERATOR_DB"),
+            "org_set_plan_failed",
+        ),
     ] {
         let mut child = Command::new(env!("CARGO_BIN_EXE_metrilark"))
             .env_clear()
-            .arg(command)
+            .args(command)
             .envs(target)
             .env(format!("{section}__PASSWORD_FILE"), "/dev/stdin")
             .stdin(Stdio::piped())
@@ -471,9 +487,37 @@ fn a_password_piped_as_a_file_is_read_once() {
             .write_all(b"private-password-canary\n")
             .expect("write the password");
         let result = child.wait_with_output().expect("CLI output");
-        assert!(!result.status.success(), "{command}");
-        assert_eq!(result.stderr, format!("{code}\n").as_bytes(), "{command}");
+        assert!(!result.status.success(), "{command:?}");
+        assert_eq!(result.stderr, format!("{code}\n").as_bytes(), "{command:?}");
+        let stdout = String::from_utf8(result.stdout).expect("UTF-8");
+        assert!(!stdout.contains("private-"), "{command:?}");
     }
+}
+
+/// `email unsuppress` reads its address from the same stdin, so the operator
+/// password cannot come from there too: one stream carrying both is refused as
+/// an address, before anything is read as a password, and nothing is echoed.
+#[test]
+fn one_stdin_cannot_carry_both_the_address_and_the_password() {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_metrilark"))
+        .env_clear()
+        .args(["email", "unsuppress"])
+        .env("METRILARK__OPERATOR_DB__PASSWORD_FILE", "/dev/stdin")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("run CLI process");
+    child
+        .stdin
+        .take()
+        .expect("stdin")
+        .write_all(b"private-address@example.test\nprivate-password-canary\n")
+        .expect("write both");
+    let result = child.wait_with_output().expect("CLI output");
+    assert!(!result.status.success());
+    assert!(result.stdout.is_empty());
+    assert_eq!(result.stderr, b"invalid_address\n");
 }
 
 #[test]

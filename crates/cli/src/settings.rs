@@ -363,7 +363,7 @@ fn forced_login_settings(
         Some(text) => builder.add_source(File::from_str(text, FileFormat::Toml)),
         None => builder,
     };
-    let settings: PostgresSettings = builder
+    let mut settings: PostgresSettings = builder
         .add_source(
             Environment::with_prefix(login.prefix)
                 .prefix_separator("__")
@@ -382,9 +382,10 @@ fn forced_login_settings(
     {
         return Err(login.invalid);
     }
-    settings
-        .password(login.section)
-        .map_err(|_| login.credentials_invalid)?;
+    // The only read, as in `load`: /dev/stdin is empty on a second one.
+    let password = settings.password(login.section);
+    settings.password = Some(password.map_err(|_| login.credentials_invalid)?);
+    settings.password_file = None;
     Ok(settings)
 }
 

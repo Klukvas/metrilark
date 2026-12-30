@@ -44,7 +44,8 @@ real domains, buckets, sender, SMTP host and registry namespace are not in
 git: with --release each key of OVERRIDABLE comes from the environment
 variable METRILARK_OVERRIDE__<KEY> (domains.app -> METRILARK_OVERRIDE__DOMAINS_APP),
 and the Metrilark images get the registry namespace as a prefix. The error
-reporting DSN (sentry.dsn_backend) is the one optional key: unset or empty is `off`.
+reporting DSN (sentry.dsn_backend) and the Google client id (google.client_id) are
+optional: unset or empty is `off`.
 `--size small` renders the single host for a smaller server (п. 16): the
 [memory] values and the budget of infra/sizes/small/size.toml, and its
 database memory files; release.yml passes it from the variable HOST_SIZE.

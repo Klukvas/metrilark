@@ -157,6 +157,8 @@ host_ready() {
   [[ -s "$ESCROW_PIN" ]] || refuse "$ESCROW_PIN is missing: run host/single-bootstrap.sh with --escrow-recipient first"
   python3 -I "$RELEASE_DIR/scripts/deploy/host_secrets.py" check-issued --store "$STORE" \
     || refuse "issued secrets are missing (named above): send them with the gate's \`issued\` verb"
+  python3 -I "$RELEASE_DIR/scripts/deploy/host_secrets.py" check-google --store "$STORE" --secrets "$SECRETS" \
+    --compose "$NODE_DIR/compose.json" || refuse "the sign-in with Google has a client id and no client secret (above)"
 }
 
 preflight() {

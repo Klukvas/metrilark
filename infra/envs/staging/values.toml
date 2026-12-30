@@ -54,6 +54,11 @@ operator_wireguard_address = "10.77.0.10"
 dsn_backend = "off"
 release = "unreleased"
 
+[google]
+# Sign-in with Google (ADR-0014): `off`, or the client id of a web client. The
+# API reads the client secret from the file google-oauth-client-secret.
+client_id = "off"
+
 [hsts]
 # ADR-0010 п. 6: 300 s on staging, two years on production, no includeSubDomains.
 max_age = 300

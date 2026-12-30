@@ -40,7 +40,11 @@ OVERRIDES = {
     "METRILARK_OVERRIDE__SINGLE_REGISTRY_NAMESPACE": "DOCKERHUB_NAMESPACE",
 }
 # Overrides from a secret that may be absent from the Environment.
-OPTIONAL_OVERRIDES = {"METRILARK_OVERRIDE__SENTRY_DSN_BACKEND": "SENTRY_DSN_BACKEND"}
+OPTIONAL_OVERRIDES = {"METRILARK_OVERRIDE__SENTRY_DSN_BACKEND": "SENTRY_DSN_BACKEND",
+                      "METRILARK_OVERRIDE__GOOGLE_CLIENT_ID": "GOOGLE_OAUTH_CLIENT_ID"}
+GOOGLE_STEP = "Google sign-in has both secrets or neither"
+GOOGLE_ID = "123456-abc9.apps.googleusercontent.com"
+GOOGLE_SECRET = "fixture-client-secret-0123"
 FAKE_DSN = "https://public@o0.ingest.de.sentry.io/1"
 ISSUED_SECRETS = {"SMTP_USERNAME", "SMTP_PASSWORD", "S3_EXPORTS_ACCESS_KEY_ID", "S3_EXPORTS_SECRET_KEY",
                   "S3_EVIDENCE_ACCESS_KEY_ID", "S3_EVIDENCE_SECRET_KEY", "S3_BACKUP_ACCESS_KEY_ID",
@@ -122,7 +126,8 @@ class ReleaseWorkflow(unittest.TestCase):
             for item in job["steps"]:
                 self.assertNotIn("${{", item.get("run", ""))
         issued = step("release", "Hand over the issued secrets")["env"]
-        self.assertEqual({key for key, value in issued.items() if "secrets." in value}, ISSUED_SECRETS)
+        self.assertEqual({key for key, value in issued.items() if "secrets." in value},
+                         ISSUED_SECRETS | {"GOOGLE_OAUTH_CLIENT_SECRET"})
         self.assertEqual(issued["OWNER_RECOVERY_AGE_RECIPIENT"], "${{ vars.OWNER_RECOVERY_AGE_RECIPIENT }}")
 
     def test_exit_codes_four_and_five_never_trigger_a_rollback(self) -> None:
@@ -607,8 +612,71 @@ class SentryDsn(unittest.TestCase):
         self.assertEqual(readers, [("release", RENDER_STEP)])
 
 
+class GoogleSignIn(unittest.TestCase):
+    """The optional pair GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET (ADR-0014): neither is `off`,
+    one alone stops the run before a build, the secret never reaches the render."""
+
+    def pair_step(self, client_id: str, secret: str) -> subprocess.CompletedProcess:
+        env = {"PATH": os.environ.get("PATH", ""), "GOOGLE_OAUTH_CLIENT_ID": client_id,
+               "GOOGLE_OAUTH_CLIENT_SECRET": secret}
+        return subprocess.run(["bash", "-e", "-c", step("release", GOOGLE_STEP)["run"]], env=env,
+                              capture_output=True, text=True, check=False)
+
+    def test_neither_and_both_pass(self) -> None:
+        for client_id, secret, state in (("", "", "off"), (GOOGLE_ID, GOOGLE_SECRET, "on")):
+            with self.subTest(state=state):
+                result = self.pair_step(client_id, secret)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"Google sign-in: {state}", result.stdout)
+                self.assertNotIn(GOOGLE_ID, result.stdout + result.stderr)
+                self.assertNotIn(GOOGLE_SECRET, result.stdout + result.stderr)
+
+    def test_one_alone_fails_naming_the_missing_one(self) -> None:
+        for client_id, secret, missing in ((GOOGLE_ID, "", "GOOGLE_OAUTH_CLIENT_SECRET"),
+                                           ("", GOOGLE_SECRET, "GOOGLE_OAUTH_CLIENT_ID")):
+            with self.subTest(missing=missing):
+                result = self.pair_step(client_id, secret)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(f"lacks {missing}:", result.stdout)
+                self.assertNotIn(GOOGLE_ID, result.stdout + result.stderr)
+                self.assertNotIn(GOOGLE_SECRET, result.stdout + result.stderr)
+
+    def test_a_malformed_value_fails_without_being_printed(self) -> None:
+        cases = [(value, GOOGLE_SECRET) for value in ("off", "OddValue", GOOGLE_ID + "\n", GOOGLE_ID + ".example.test")]
+        cases += [(GOOGLE_ID, value) for value in ("OddValue", "OddValue with spaces in it", "OddValue-0123456\nOddValue")]
+        for client_id, secret in cases:
+            with self.subTest(client_id=client_id, secret=secret):
+                result = self.pair_step(client_id, secret)
+                self.assertEqual(result.returncode, 1)
+                self.assertNotIn("OddValue", result.stdout + result.stderr)
+                self.assertNotIn(GOOGLE_SECRET, result.stdout + result.stderr)
+
+    def test_the_pair_is_checked_before_every_build_and_only_for_a_deploy(self) -> None:
+        names = [item.get("name") for item in steps("release")]
+        self.assertEqual(names.index(GOOGLE_STEP), names.index(EARLY_STEP) + 1)
+        self.assertEqual(step("release", GOOGLE_STEP)["if"], "steps.plan.outputs.mode == 'deploy'")
+
+    def test_unset_and_empty_render_off_and_a_set_id_is_rendered(self) -> None:
+        for client_id, rendered in ((None, "off"), ("", "off"), (GOOGLE_ID, GOOGLE_ID)):
+            with self.subTest(client_id=client_id):
+                env = {} if client_id is None else {"METRILARK_OVERRIDE__GOOGLE_CLIENT_ID": client_id}
+                result, compose = HostSize.render_step(self, None, env)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                environment = json.loads(compose.read_text())["services"]["api"]["environment"]
+                self.assertEqual(environment["METRILARK__AUTH__GOOGLE__CLIENT_ID"], rendered)
+                self.assertNotIn(GOOGLE_ID, result.stdout + result.stderr)
+
+    def test_the_secret_reaches_only_the_pair_check_and_the_gate(self) -> None:
+        readers = {name: [item["name"] for body in load_workflow()["jobs"].values() for item in body["steps"]
+                          if f"secrets.{name}" in str(item)]
+                   for name in ("GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET")}
+        self.assertEqual(readers, {"GOOGLE_OAUTH_CLIENT_ID": [GOOGLE_STEP, RENDER_STEP],
+                                   "GOOGLE_OAUTH_CLIENT_SECRET": [GOOGLE_STEP, "Hand over the issued secrets"]})
+        self.assertNotRegex(WORKFLOW.read_text(), r"vars\.GOOGLE_")
+
+
 EARLY_STEP = "Every Environment value the run needs is set"
-OPTIONAL_VALUES = {"HOST_SIZE", "SENTRY_DSN_BACKEND"}
+OPTIONAL_VALUES = {"HOST_SIZE", "SENTRY_DSN_BACKEND", "GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"}
 SECRET_VALUE = "canary-secret-value-4c1e"
 
 
@@ -913,7 +981,7 @@ class GateScenarios(unittest.TestCase):
         self.assertEqual(self.calls(), ["status"])
 
     def issued_env(self, recipient: str) -> dict[str, str]:
-        env = {name: f"value-{name.lower()}" for name in ISSUED_SECRETS}
+        env = {name: f"value-{name.lower()}" for name in ISSUED_SECRETS} | {"GOOGLE_OAUTH_CLIENT_SECRET": ""}
         return env | {"OWNER_RECOVERY_AGE_RECIPIENT": recipient}
 
     def test_bad_age_recipient_refused_before_the_gate(self) -> None:
@@ -934,7 +1002,25 @@ class GateScenarios(unittest.TestCase):
         self.assertEqual(sent["dns-acme-token"], "value-dns_acme_token")
         self.assertEqual(sent["clickhouse-backup-age-recipient"], recipient)
         self.assertEqual(sent["smtp-username"], "value-smtp_username")
+        # Without the Google secret a gate installed before it still takes the file.
         self.assertEqual(len(sent), 10)
+
+    def test_issued_sends_the_google_secret_only_when_it_is_set(self) -> None:
+        env = self.issued_env("age1" + "q" * 58) | {"GOOGLE_OAUTH_CLIENT_SECRET": GOOGLE_SECRET}
+        result = self.run_step("release", "Hand over the issued secrets", [0], [PREVIOUS], **env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        sent = (self.fake / "issued").read_text().splitlines()
+        self.assertIn(f"google-oauth-client-secret={GOOGLE_SECRET}", sent)
+        self.assertEqual(len(sent), 11)
+        self.assertNotIn(GOOGLE_SECRET, result.stdout + result.stderr)
+
+    def test_a_gate_that_refuses_the_google_secret_points_at_its_reinstall(self) -> None:
+        for secret, hinted in ((GOOGLE_SECRET, True), ("", False)):
+            with self.subTest(hinted=hinted):
+                env = self.issued_env("age1" + "q" * 58) | {"GOOGLE_OAUTH_CLIENT_SECRET": secret}
+                result = self.run_step("release", "Hand over the issued secrets", [2], [PREVIOUS], **env)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual("install it again" in result.stdout, hinted)
 
 
 if __name__ == "__main__":

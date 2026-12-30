@@ -285,6 +285,9 @@ services:
       METRILARK__AUTH__SMTP__STARTTLS: 'true'
       METRILARK__AUTH__SMTP__USERNAME__FILE: '/run/secrets/smtp-username'
       METRILARK__AUTH__SMTP__PASSWORD__FILE: '/run/secrets/smtp-password'
+      # `off` or a client id (ADR-0014); with `off` the API never opens the secret.
+      METRILARK__AUTH__GOOGLE__CLIENT_ID: '${METRILARK_GOOGLE_CLIENT_ID:?values}'
+      METRILARK__AUTH__GOOGLE__CLIENT_SECRET__FILE: '/run/secrets/google-oauth-client-secret'
       METRILARK__LIFECYCLE_COPY__ENDPOINT: '${METRILARK_S3_EVIDENCE_ENDPOINT:?values}'
       METRILARK__LIFECYCLE_COPY__BUCKET: '${METRILARK_BUCKETS_EVIDENCE:?values}'
       METRILARK__LIFECYCLE_COPY__REGION: '${METRILARK_S3_EVIDENCE_REGION:?values}'
@@ -305,6 +308,7 @@ services:
       - bounce-read-key
       - clickhouse-query-ro
       - control-pg-cp-api
+      - google-oauth-client-secret
       - s3-evidence-access-key-id
       - s3-evidence-secret-key
       - s3-exports-access-key-id
@@ -790,6 +794,8 @@ secrets:
     file: /etc/metrilark/secrets/control-pg-monitor
   control-pg-salt-rotator:
     file: /etc/metrilark/secrets/control-pg-salt-rotator
+  google-oauth-client-secret:
+    file: /etc/metrilark/secrets/google-oauth-client-secret
   ingest-fingerprint:
     file: /etc/metrilark/secrets/ingest-fingerprint
   journal-budget-sampler:

@@ -4,6 +4,9 @@
     python3 -I host_secrets.py placeholders
     python3 -I host_secrets.py check-issued --store /etc/metrilark/store
     python3 -I host_secrets.py issued-names
+    python3 -I host_secrets.py optional --store /etc/metrilark/store --secrets /etc/metrilark/secrets
+    python3 -I host_secrets.py check-google --store /etc/metrilark/store --secrets /etc/metrilark/secrets
+        --compose <single/compose.json>
     python3 -I host_secrets.py actor-config --kind readback|seed-sink --slot a|b
         --journal-root /srv/journal --incarnation <uuid> --database <name> --producer-uid <uid>
 
@@ -23,6 +26,13 @@ values are fixed words, not secrets.
 <store>/issued.env lacks a secret a third party issues. `issued-names` prints
 those manifest names, one per line (the deploy gate holds the same list).
 
+`optional` prints the dotenv of the issued secrets a release may lack
+(OPTIONAL_ISSUED) and issued.env does not hold: the value already in the
+secrets directory, else the fixed word. A delivered value stays because the
+automatic rollback goes back to a release that may still need it.
+`check-google` fails (exit 2) when compose.json switches the sign-in with
+Google on and neither place holds its client secret: the API would not start.
+
 `actor-config` prints the configuration of one slot actor (journal-readback or
 seed-sink) for /etc/metrilark/slot_<x>/: the keys of
 crates/ingestion/src/journal_readback/config.rs and of the seed sink's config.rs.
@@ -33,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import json
 import os
 import re
 import secrets
@@ -59,6 +70,11 @@ PLACEHOLDERS = {
     "s3-repo2-access-key-id": "unused-repo2-detached",
     "s3-repo2-secret-key": "unused-repo2-detached",
 }
+# Issued secrets a release may lack, and the word the reader's file holds then.
+GOOGLE_SECRET = "google-oauth-client-secret"
+OPTIONAL_ISSUED = {GOOGLE_SECRET: "disabled"}
+GOOGLE_CLIENT_ID = "METRILARK__AUTH__GOOGLE__CLIENT_ID"
+GOOGLE_OFF = "off"
 # Manifest name -> GitHub Environment name, where the rule (upper case, `-` -> `_`) does not hold.
 GITHUB_EXCEPTIONS = {
     "dns-acme-token": "DNS_ACME_TOKEN",
@@ -86,10 +102,10 @@ def generated_names(manifest: list[dict]) -> list[str]:
 
 
 def issued_names(manifest: list[dict]) -> list[str]:
-    """Secrets of node main a third party issues, without the placeholders."""
+    """Secrets of node main a third party issues, without the placeholders and the optional ones."""
     return [entry["name"] for entry in manifest if entry.get("source") == "issued"
             and NODE in entry.get("nodes", []) and not entry.get("operator_only")
-            and entry["name"] not in PLACEHOLDERS]
+            and entry["name"] not in PLACEHOLDERS and entry["name"] not in OPTIONAL_ISSUED]
 
 
 def github_name(name: str) -> str:
@@ -151,10 +167,40 @@ def generate(store: Path, manifest: list[dict]) -> list[str]:
     return added
 
 
-def missing_issued(store: Path, manifest: list[dict]) -> list[str]:
+def issued_values(store: Path) -> dict[str, str]:
     path = store / ISSUED_FILE
-    present = parse_dotenv(path.read_text()) if path.exists() else {}
+    return parse_dotenv(path.read_text()) if path.exists() else {}
+
+
+def missing_issued(store: Path, manifest: list[dict]) -> list[str]:
+    present = issued_values(store)
     return [name for name in issued_names(manifest) if not present.get(name)]
+
+
+def delivered_value(secrets_dir: Path, name: str) -> str:
+    """What an earlier release put into the reader's file; empty when there is none."""
+    path = secrets_dir / name
+    value = path.read_text() if path.exists() else ""
+    if value and not value.isprintable():
+        raise HostSecretsError(f"{path} is not one printable line")
+    return value
+
+
+def optional_values(store: Path, secrets_dir: Path) -> dict[str, str]:
+    """The optional secrets issued.env does not hold: the delivered value, else the fixed word."""
+    present = issued_values(store)
+    return {name: delivered_value(secrets_dir, name) or word
+            for name, word in OPTIONAL_ISSUED.items() if not present.get(name)}
+
+
+def google_lacks_secret(store: Path, secrets_dir: Path, compose: Path) -> bool:
+    try:
+        client_id = json.loads(compose.read_text())["services"]["api"]["environment"][GOOGLE_CLIENT_ID]
+    except (ValueError, KeyError, TypeError) as error:
+        raise HostSecretsError(f"{compose} does not give the api service {GOOGLE_CLIENT_ID}") from error
+    if client_id == GOOGLE_OFF:
+        return False
+    return optional_values(store, secrets_dir).get(GOOGLE_SECRET) == OPTIONAL_ISSUED[GOOGLE_SECRET]
 
 
 def actor_config(kind: str, slot: str, journal_root: str, incarnation: str, database: str,
@@ -187,6 +233,12 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("placeholders")
     commands.add_parser("check-issued").add_argument("--store", required=True, type=Path)
     commands.add_parser("issued-names")
+    optional = commands.add_parser("optional")
+    google = commands.add_parser("check-google")
+    google.add_argument("--compose", required=True, type=Path)
+    for command in (optional, google):
+        command.add_argument("--store", required=True, type=Path)
+        command.add_argument("--secrets", required=True, type=Path)
     actor = commands.add_parser("actor-config")
     actor.add_argument("--kind", required=True, choices=KINDS)
     actor.add_argument("--slot", required=True, choices=SLOTS)
@@ -205,6 +257,14 @@ def run(arguments: argparse.Namespace, manifest: list[dict]) -> int:
         sys.stdout.write(dotenv_text(PLACEHOLDERS))
     elif arguments.command == "issued-names":
         sys.stdout.write("".join(f"{name}\n" for name in issued_names(manifest)))
+    elif arguments.command == "optional":
+        sys.stdout.write(dotenv_text(optional_values(arguments.store, arguments.secrets)))
+    elif arguments.command == "check-google":
+        if google_lacks_secret(arguments.store, arguments.secrets, arguments.compose):
+            print(f"host_secrets: this release has a Google client id but the host has no {GOOGLE_SECRET} "
+                  f"(GitHub: {github_name(GOOGLE_SECRET)}); set both secrets in the GitHub Environment "
+                  "`production`, or neither, and release a new commit", file=sys.stderr)
+            return 2
     elif arguments.command == "check-issued":
         missing = missing_issued(arguments.store, manifest)
         if missing:

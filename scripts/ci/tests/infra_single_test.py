@@ -50,6 +50,8 @@ OVERRIDES = {RENDER.override_name(key): value for key, value in OWNER.items()}
 # Optional, so not in OVERRIDES.
 SENTRY_OVERRIDE = "METRILARK_OVERRIDE__SENTRY_DSN_BACKEND"
 FAKE_DSN = "https://public@o0.ingest.de.sentry.io/1"
+GOOGLE_OVERRIDE = "METRILARK_OVERRIDE__GOOGLE_CLIENT_ID"
+GOOGLE_ID = "123456-abc9.apps.googleusercontent.com"
 # The test-environment gate files that nothing rendered for single may name.
 GATE_FILES = ("node-environment", "recovery.json", "recovery-compare.json")
 
@@ -114,7 +116,7 @@ class OverrideTests(unittest.TestCase):
             "DOMAINS_APP", "DOMAINS_INGEST", "APP_MAIL_FROM", "APP_SMTP_HOST", "BUCKETS_PG", "BUCKETS_CH",
             "BUCKETS_EXPORTS", "BUCKETS_EVIDENCE", "SINGLE_REGISTRY_NAMESPACE")))
         self.assertEqual(sorted(RENDER.override_name(key) for key in RENDER.OVERRIDABLE),
-                         sorted([*OVERRIDES, SENTRY_OVERRIDE]))
+                         sorted([*OVERRIDES, SENTRY_OVERRIDE, GOOGLE_OVERRIDE]))
 
     def test_a_release_without_an_override_fails_loudly(self) -> None:
         missing = {name: value for name, value in OVERRIDES.items() if not name.endswith("BUCKETS_PG")}
@@ -149,7 +151,7 @@ class OverrideTests(unittest.TestCase):
 
 
 class SentryOverrideTests(unittest.TestCase):
-    """The one optional override (ADR-0012): unset or empty is `off`."""
+    """An optional override (ADR-0012): unset or empty is `off`."""
 
     def values(self, dsn: str | None) -> dict[str, str]:
         given = OVERRIDES if dsn is None else {**OVERRIDES, SENTRY_OVERRIDE: dsn}
@@ -195,6 +197,43 @@ class SentryOverrideTests(unittest.TestCase):
         self.assertEqual(given, {name: (FAKE_DSN, f"metrilark@{RELEASE}")
                                  for name in ("api", "ingest", "worker", "salt-rotator")})
         self.assertEqual([path for path, text in files.items() if FAKE_DSN in text], ["single/compose.json"])
+
+
+class GoogleOverrideTests(unittest.TestCase):
+    """The optional client id (ADR-0014): unset or empty is `off`; the secret is never a value."""
+
+    def values(self, client_id: str | None) -> dict[str, str]:
+        given = OVERRIDES if client_id is None else {**OVERRIDES, GOOGLE_OVERRIDE: client_id}
+        return RENDER.profile_values(RENDER.SINGLE, RELEASE, given)
+
+    def test_unset_and_empty_render_off_and_a_client_id_is_taken(self) -> None:
+        for client_id, rendered in ((None, "off"), ("", "off"), ("off", "off"), (GOOGLE_ID, GOOGLE_ID)):
+            with self.subTest(client_id=client_id):
+                self.assertEqual(self.values(client_id)["google.client_id"], rendered)
+
+    def test_any_other_value_is_refused_without_quoting_it(self) -> None:
+        for client_id in ("OFF", "abc9", "x-abc9.apps.googleusercontent.com", GOOGLE_ID + "\n", GOOGLE_ID + "$x",
+                          "123456-Abc9.apps.googleusercontent.com", GOOGLE_ID + ".example.test"):
+            with self.subTest(client_id=client_id), self.assertRaises(RENDER.RenderError) as refused:
+                self.values(client_id)
+            self.assertIn("google.client_id", str(refused.exception))
+            self.assertNotIn("bc9", str(refused.exception))
+
+    @unittest.skipUnless(HAS_YAML, "the repository render needs PyYAML: the infra-policy step runs this in the CI venv")
+    def test_only_the_api_gets_the_id_and_the_secret_as_a_file(self) -> None:
+        files = RENDER.render(self.values(GOOGLE_ID), profile=RENDER.SINGLE)
+        document = json.loads(files["single/compose.json"])
+        name = "google-oauth-client-secret"
+        given = {service: {key: value for key, value in (body.get("environment") or {}).items() if "GOOGLE" in key}
+                 for service, body in document["services"].items()}
+        self.assertEqual({service: found for service, found in given.items() if found},
+                         {"api": {"METRILARK__AUTH__GOOGLE__CLIENT_ID": GOOGLE_ID,
+                                  "METRILARK__AUTH__GOOGLE__CLIENT_SECRET__FILE": f"/run/secrets/{name}"}})
+        self.assertEqual([service for service, body in document["services"].items() if name in str(body.get("secrets"))],
+                         ["api"])
+        self.assertEqual(document["secrets"][name], {"file": f"/etc/metrilark/secrets/{name}"})
+        self.assertIn(f"{name} 65532 65532", files["single/host/secret-owners"])
+        self.assertEqual([path for path, text in files.items() if GOOGLE_ID in text], ["single/compose.json"])
 
 
 class ParityValueTests(unittest.TestCase):

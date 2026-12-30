@@ -21,7 +21,8 @@ REHEARSED = ["The checkout is the planned sha", "Free runner disk", "Build tools
              "Render the single profile with the real names", "Build images",
              "Push images and pin their digests", "Bundle"]
 NEVER = {"Mask the server, the domains and the names in this public log", "Plan",
-         "Every Environment value the run needs is set", "Docker Hub login", "SSH to the host",
+         "Every Environment value the run needs is set", "Google sign-in has both secrets or neither",
+         "Docker Hub login", "SSH to the host",
          "Current release on the host", "Upload the bundle", "Hand over the issued secrets",
          "Deploy or roll back", "Remove credentials"}
 CALL = re.compile(r'\$REHEARSE "([^"]+)"')

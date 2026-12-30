@@ -157,6 +157,7 @@ jobs:
           METRILARK_OVERRIDE__SINGLE_REGISTRY_NAMESPACE: rehearsal
           # Unset in the Environment reaches the render as empty.
           METRILARK_OVERRIDE__SENTRY_DSN_BACKEND: ""
+          METRILARK_OVERRIDE__GOOGLE_CLIENT_ID: ""
           # The size of the first host.
           HOST_SIZE: small
         run: $REHEARSE "Render the single profile with the real names"

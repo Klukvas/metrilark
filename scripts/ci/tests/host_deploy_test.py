@@ -303,8 +303,79 @@ class HostSecretsTests(unittest.TestCase):
         gate_names = subprocess.run(["bash", "-c", 'source "$1"; printf "%s\\n" "${ISSUED_NAMES[@]}"', "t",
                                      str(GATE)], capture_output=True, text=True, timeout=30, check=True).stdout.split()
         self.assertEqual(sorted(gate_names), sorted(ISSUED))
+        optional = subprocess.run(["bash", "-c", 'source "$1"; printf "%s\\n" "${OPTIONAL_ISSUED_NAMES[@]}"', "t",
+                                   str(GATE)], capture_output=True, text=True, timeout=30, check=True).stdout.split()
+        self.assertEqual(sorted(optional), sorted(HOST_SECRETS.OPTIONAL_ISSUED))
+        self.assertFalse(set(optional) & set(ISSUED))
+        # Each is a secret of node main in the manifest: the release writes its file.
+        self.assertLessEqual(set(optional), {entry["name"] for entry in MANIFEST
+                                             if entry["source"] == "issued" and "main" in entry.get("nodes", [])})
         self.assertEqual(HOST_SECRETS.github_name("clickhouse-backup-age-recipient"), "OWNER_RECOVERY_AGE_RECIPIENT")
         self.assertEqual(HOST_SECRETS.github_name("s3-backup-secret-key"), "S3_BACKUP_SECRET_KEY")
+
+    def optional(self) -> dict[str, str]:
+        result = self.run_tool("optional", "--store", str(self.store), "--secrets", str(self.store / "secrets"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        return HOST_SECRETS.parse_dotenv(result.stdout)
+
+    def deliver(self, value: str) -> None:
+        (self.store / "secrets").mkdir(exist_ok=True)
+        (self.store / "secrets" / HOST_SECRETS.GOOGLE_SECRET).write_text(value)
+
+    def test_an_optional_secret_is_the_issued_one_the_delivered_one_or_the_word(self) -> None:
+        name = HOST_SECRETS.GOOGLE_SECRET
+        self.assertEqual(self.optional(), {name: "disabled"})
+        # Switched off: a rollback to the release before still finds its secret.
+        self.deliver("delivered-client-secret")
+        self.assertEqual(self.optional(), {name: "delivered-client-secret"})
+        (self.store / "issued.env").write_text(f"{name}={CANARY}\n")
+        self.assertEqual(self.optional(), {})
+
+    def test_a_delivered_file_that_is_not_one_line_is_refused_unquoted(self) -> None:
+        self.deliver(f"{CANARY}\nauth-pepper=x")
+        result = self.run_tool("optional", "--store", str(self.store), "--secrets", str(self.store / "secrets"))
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn(CANARY, result.stdout + result.stderr)
+
+    def check_google(self, client_id: str) -> subprocess.CompletedProcess[str]:
+        compose = self.store / "compose.json"
+        compose.write_text(json.dumps({"services": {"api": {"environment": {
+            "METRILARK__AUTH__GOOGLE__CLIENT_ID": client_id}}}}))
+        return self.run_tool("check-google", "--store", str(self.store), "--secrets", str(self.store / "secrets"),
+                             "--compose", str(compose))
+
+    def test_a_client_id_without_a_secret_is_refused_before_anything_changes(self) -> None:
+        client_id = "1-a.apps.googleusercontent.com"
+        self.assertEqual(self.check_google("off").returncode, 0)
+        for prepare in (lambda: None, lambda: self.deliver("disabled")):
+            prepare()
+            result = self.check_google(client_id)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("GOOGLE_OAUTH_CLIENT_SECRET", result.stderr)
+        self.deliver(CANARY)
+        self.assertEqual(self.check_google(client_id).returncode, 0)
+        self.deliver("disabled")
+        (self.store / "issued.env").write_text(f"{HOST_SECRETS.GOOGLE_SECRET}={CANARY}\n")
+        self.assertEqual(self.check_google(client_id).returncode, 0)
+        (self.store / "compose.json").write_text("{}")
+        broken = self.run_tool("check-google", "--store", str(self.store), "--secrets", str(self.store / "secrets"),
+                               "--compose", str(self.store / "compose.json"))
+        self.assertEqual((broken.returncode, len(broken.stderr.splitlines())), (1, 1))
+        # Wired into the preflight, whose refusal is exit 2 with nothing changed.
+        self.assertIn("host_secrets.py\" check-google", host_source().split("host_ready() {", 1)[1].split("\n}\n")[0])
+
+    def test_the_release_reads_each_secret_once(self) -> None:
+        name = HOST_SECRETS.GOOGLE_SECRET
+        (self.store / "generated.env").write_text("auth-pepper=p\n")
+        for issued, wanted in (("smtp-password=s\n", "disabled"), (f"smtp-password=s\n{name}=g\n", "g")):
+            with self.subTest(wanted=wanted):
+                (self.store / "issued.env").write_text(issued)
+                result = host_function('RELEASE_DIR="$1"; STORE="$2"; SECRETS="$2/secrets"; secrets_env', str(ROOT),
+                                       str(self.store))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                lines = [line for line in result.stdout.splitlines() if line.startswith(f"{name}=")]
+                self.assertEqual(lines, [f"{name}={wanted}"])
 
     def test_actor_configs_carry_the_keys_of_the_actors(self) -> None:
         result = self.run_tool("actor-config", "--kind", "readback", "--slot", "b", "--journal-root", "/srv/journal",

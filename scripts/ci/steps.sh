@@ -36,7 +36,7 @@ run_bash_checks() {
 step_ci_lib() {
   # Stage 6: the floors of the suites the work packages add, set from the
   # merged tree (a floor only goes up).
-  local HOST_DEPLOY_TESTS=91 DEPLOY_GATE_TESTS=24 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
+  local HOST_DEPLOY_TESTS=95 DEPLOY_GATE_TESTS=25 RELEASE_SECRETS_TESTS=16 RELEASE_ORDER_TESTS=38
   local SINGLE_BOOTSTRAP_CHECKS=184
   bash scripts/ci/tests/ci_lock_test.sh
   run_offline_tests 22 scripts/ci/tests 'ci_lib_test.py'
@@ -116,7 +116,7 @@ step_ci_lib() {
   run_offline_tests 16 scripts/ci/tests 'infra_disk_test.py'
   # Stage 6 (single host): its generation from deploy/main.yml, the owner's
   # overrides, the pair production/single and the single rule variants.
-  run_offline_tests 90 scripts/ci/tests 'infra_single_test.py'
+  run_offline_tests 93 scripts/ci/tests 'infra_single_test.py'
   run_offline_tests 21 scripts/ci/tests 'infra_single_pins_test.py'
   # Stage 6 (п. 16): the host sizes of the single profile, category host-size
   # of infra-parity and memory-budget and database-memory at a size.
@@ -214,7 +214,7 @@ step_release_label() { python3 -I scripts/ci/release_label.py; }
 
 step_workflows() {
   # Stage 6 (WP3): the floors of its two suites, set from the merged tree.
-  local WORKFLOW_LINT_TESTS=44 RELEASE_WORKFLOW_TESTS=73
+  local WORKFLOW_LINT_TESTS=44 RELEASE_WORKFLOW_TESTS=81
   # 2026-12-25: the release job's build tools against stubs shaped like the real CLI.
   local RELEASE_BUILD_TOOLS_TESTS=7
   # 2026-12-25: the ci job release-build, which rehearses the release's build steps.
@@ -1221,7 +1221,7 @@ step_infra_policy() {
   run_venv_tests 82 'infra_compose_policy_test.py'
   run_venv_tests 5 'infra_compose_policy_single_test.py'
   run_venv_tests 32 'infra_app_rules_test.py'
-  run_venv_tests 90 'infra_single_test.py'
+  run_venv_tests 93 'infra_single_test.py'
   run_venv_tests 21 'infra_single_pins_test.py'
   run_venv_tests 55 'infra_size_test.py'
   run_venv_tests 3 'placeholder_scan_render_test.py'

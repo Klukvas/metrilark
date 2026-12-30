@@ -7,7 +7,8 @@
 #   upload <sha>                          a tar.zst bundle on stdin (<= 256 MiB, <= 1 GiB unpacked)
 #                                         -> /var/lib/metrilark/releases/<sha>
 #   issued                                dotenv `<manifest-name>=<value>` on stdin (<= 64 KiB):
-#                                         every issued secret, nothing else -> /etc/metrilark/store/issued.env
+#                                         every issued secret, the optional ones or not, nothing else
+#                                         -> /etc/metrilark/store/issued.env
 #   deploy <sha>                          releases/<sha>/scripts/deploy/host-deploy.sh <sha>
 #   deploy <sha> --restart-control-plane  the same, accepting a control-pg recreate
 #   rollback <sha>                        releases/<sha>/scripts/deploy/host-deploy.sh --rollback <sha>
@@ -74,6 +75,10 @@ RESTART_FLAG=--restart-control-plane
 ISSUED_NAMES=(s3-exports-access-key-id s3-exports-secret-key s3-evidence-access-key-id s3-evidence-secret-key
   s3-backup-access-key-id s3-backup-secret-key smtp-username smtp-password clickhouse-backup-age-recipient
   dns-acme-token)
+# Issued secrets a release may leave out (host_secrets.py OPTIONAL_ISSUED, held
+# equal by the same test). The release never replaces this gate: a new name
+# reaches it only when the operator installs it again (the runbook above).
+OPTIONAL_ISSUED_NAMES=(google-oauth-client-secret)
 EXIT_REFUSED=1
 EXIT_REJECTED=2
 # EX_TEMPFAIL: another request holds the lock; the workflow asks again only on this code.
@@ -115,7 +120,7 @@ parse_request() {
 
 is_issued_name() {
   local name
-  for name in "${ISSUED_NAMES[@]}"; do
+  for name in "${ISSUED_NAMES[@]}" "${OPTIONAL_ISSUED_NAMES[@]}"; do
     [[ "$1" != "$name" ]] || return 0
   done
   return 1
@@ -123,7 +128,7 @@ is_issued_name() {
 
 issued_text() {
   # $1 the dotenv: prints it back line by line when every line is an issued
-  # name once with a printable value and every issued name is there.
+  # name once with a printable value and every issued name but the optional is there.
   local line name value seen=" "
   local -a lines=()
   while IFS= read -r line || [[ -n "$line" ]]; do
@@ -167,10 +172,10 @@ issued() {
   text="$(head -c $((ISSUED_LIMIT + 1)); echo x)"
   text="${text%x}"
   ((${#text} <= ISSUED_LIMIT)) || reject "issued: more than $ISSUED_LIMIT bytes"
-  checked="$(issued_text "$text")" || reject "issued: every line must be <issued manifest name>=<printable value>, each name once, all of: ${ISSUED_NAMES[*]}"
+  checked="$(issued_text "$text")" || reject "issued: every line must be <issued manifest name>=<printable value>, each name once, all of: ${ISSUED_NAMES[*]}; optional: ${OPTIONAL_ISSUED_NAMES[*]}"
   store_ready
   printf '%s\n' "$checked" | write_private "$ISSUED_FILE"
-  echo "deploy-gate: issued.env written (${#ISSUED_NAMES[@]} names)" >&2
+  echo "deploy-gate: issued.env written ($(grep -c . <<<"$checked") names)" >&2
 }
 
 # Python, -I, reading the tar stream on stdin: every member a regular file or

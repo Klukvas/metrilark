@@ -44,8 +44,9 @@ ingest_host() { service_field caddy environment METRILARK_INGEST_HOST; }
 standby_address() { service_field journal-pg-b networks data ipv4_address; }
 
 secrets_env() {
-  # The dotenv release_secrets.py reads: generated, issued, the placeholders.
+  # The dotenv release_secrets.py reads: generated, issued, the optional ones not issued, the placeholders.
   cat "$STORE/generated.env" "$STORE/issued.env"
+  python3 -I "$RELEASE_DIR/scripts/deploy/host_secrets.py" optional --store "$STORE" --secrets "$SECRETS"
   python3 -I "$RELEASE_DIR/scripts/deploy/host_secrets.py" placeholders
 }
 

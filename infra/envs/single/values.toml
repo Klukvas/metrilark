@@ -61,6 +61,12 @@ operator_wireguard_address = "10.78.0.10"
 dsn_backend = "off"
 release = "unreleased"
 
+[google]
+# Sign-in with Google (ADR-0014): `off`, or the client id of a web client. The
+# release overlays it from METRILARK_OVERRIDE__GOOGLE_CLIENT_ID, when set; the
+# client secret is no value: it reaches the API as the file google-oauth-client-secret.
+client_id = "off"
+
 [hsts]
 # ADR-0010 п. 6: 300 s on staging, two years on production, no includeSubDomains.
 max_age = 63072000

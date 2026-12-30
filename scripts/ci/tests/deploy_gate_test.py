@@ -193,6 +193,16 @@ class GateIssuedTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(sorted(result.stdout.splitlines()), sorted(text.splitlines()))
 
+    def test_an_optional_name_may_come_once_or_not_at_all(self) -> None:
+        optional = "google-oauth-client-secret"
+        self.assertNotIn(optional, ISSUED)
+        result = gate("issued_text", self.full() + f"{optional}=value-g\n")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn(f"{optional}=value-g", result.stdout.splitlines())
+        for label, lines in {"twice": f"{optional}=a\n{optional}=b\n", "empty": f"{optional}=\n"}.items():
+            with self.subTest(case=label):
+                self.assertNotEqual(gate("issued_text", self.full() + lines).returncode, 0)
+
     def test_unknown_duplicate_missing_or_odd_lines_are_refused(self) -> None:
         cases = {"unknown": self.full() + "auth-pepper=x\n", "placeholder": self.full() + "bounce-read-key=x\n",
                  "duplicate": self.full() + f"{ISSUED[0]}=again\n", "missing": self.full().split("\n", 1)[1],

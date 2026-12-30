@@ -44,6 +44,49 @@ Smoke после деплоя (job `smoke`, п. 7): `https://app.<domain>/login`
 - **Проверить доставку** (на хосте, от root): `docker exec metrilark-worker-1 metrilark sentry check` — берёт `METRILARK__SENTRY__*` и `METRILARK__ENV` контейнера текущего релиза, базу и другие секреты не читает и шлёт одно синтетическое событие (`code=sentry_check`, `service=cli`). `error report accepted by the receiver` — принято; `error reporting is off …` — DSN не задан, ничего не отправлено (код 0). Ненулевой код: `sentry_check_refused` (строкой выше HTTP-статус), `sentry_check_not_delivered` (нет ответа за 6 с, а также сразу при ошибке DNS, TLS или соединения), `sentry_configuration_invalid`. DSN не печатается.
 - **Почему секрет, а не variable.** Журнал Actions публичен, а значения variables GitHub печатает в заголовке `env:` шага. Зная DSN, любой может засорить проект чужими событиями; если это случилось, замените client key в Sentry.
 
+## Вход через Google
+
+Секреты `GOOGLE_OAUTH_CLIENT_ID` и `GOOGLE_OAUTH_CLIENT_SECRET` окружения `production` ([ADR-0014](../../adr/0014-google-sign-in.md)): необязательны, но только вместе. Нет обоих — вход выключен (`METRILARK__AUTH__GOOGLE__CLIENT_ID=off`), в файле секрета слово `disabled`, API его не открывает. Есть один — релиз падает на шаге «Google sign-in has both secrets or neither» до сборки образов и называет недостающий; там же проверяется форма обоих, значения не печатаются.
+
+Client id попадает в `compose.json` релиза. Секрет клиента — нет: он идёт через `issued` шлюза в `/etc/metrilark/store/issued.env` и файлом `/etc/metrilark/secrets/google-oauth-client-secret` в контейнер `api`.
+
+**Включить** (по порядку):
+
+1. Один раз переустановить шлюз (следующий раздел). Прежний шлюз не знает имени `google-oauth-client-secret`: релиз с заданным секретом он отклонит на шаге «Hand over the issued secrets» (код 2), на хосте останется прежний релиз. Пока секреты не заданы, релизы проходят и с прежним шлюзом.
+2. В Google Cloud, по порядку (названия разделов и требования — в документации Google):
+   - сначала должна открываться публичная страница политики конфиденциальности Metrilark: ссылка на неё нужна для экрана согласия;
+   - настроить экран согласия (consent screen): название, домашняя страница, ссылка на политику, домен, права только `openid`, `email`, `profile`; затем опубликовать его. Нужна ли проверка со стороны Google — см. документацию Google;
+   - создать клиент Web application с одним адресом возврата `https://<domain>/auth/google/callback`.
+3. Подряд: `gh secret set GOOGLE_OAUTH_CLIENT_ID --env production -R <repo>` и `gh secret set GOOGLE_OAUTH_CLIENT_SECRET --env production -R <repo>` (значения вводит владелец). Релиз, начатый между ними, упадёт до сборки.
+4. Выпустить **новый коммит** в `main`. Повторный `release` уже развёрнутого sha вход не включит: шлюз оставляет прежний бандл, а с ним и `off`. У нового sha другой тег образа и другой client id, поэтому `api` пересоздаётся сам; отдельный перезапуск не нужен.
+5. Проверить: `curl -fsS https://<domain>/api/auth/methods` → `"google":true`; затем войти через Google. В логах `api` нет `google_client_rejected`.
+
+**Сменить секрет клиента:** добавить новый в Google Cloud, `gh secret set GOOGLE_OAUTH_CLIENT_SECRET …`, выпустить новый коммит, проверить вход, затем удалить старый в Google Cloud. Повторный `release` того же sha перепишет файл секрета, но сервисы не перезапустит: `api` продолжит работать со старым значением до пересоздания контейнера.
+
+**Выключить:** удалить оба секрета (`gh secret delete … --env production -R <repo>`) и выпустить новый коммит. Срочно — удалить client secret в Google Cloud: вход через Google перестанет завершаться, пароли работают. Доставленный файл секрета на хосте остаётся: автоматический откат может вернуть релиз, где вход включён, и без файла `api` не стартует. Поэтому после выключения секрет нужно отозвать в Google Cloud.
+
+**Откат** на прежний релиз берёт client id из его `compose.json`, а секрет — текущий файл на хосте. Preflight деплоя отказывает (код 2, ничего не изменено), если у релиза есть client id, а секрета нет ни в `issued.env`, ни в файле.
+
+Не проверено на стенде: доставка секрета настоящим шлюзом и вход с настоящим Google.
+
+## Переустановить шлюз
+
+Релиз не обновляет `/usr/local/sbin/metrilark-deploy-gate`: его ставит только bootstrap или оператор. Нужно, когда меняется `scripts/deploy/deploy-gate.sh`; для входа через Google — один раз. Новая версия лежит в каждом бандле, поэтому сначала должен пройти релиз с нужным коммитом. Делать, когда ни один `release` не идёт.
+
+На хосте под `metrilark-ops`:
+
+```sh
+SHA=<sha из current= в status>
+NEW=/var/lib/metrilark/releases/$SHA/scripts/deploy/deploy-gate.sh
+sudo grep -c google-oauth-client-secret "$NEW"   # не 0: в бандле нужная версия
+sudo bash -n "$NEW"
+sudo install -o 0 -g 0 -m 0755 "$NEW" /usr/local/sbin/metrilark-deploy-gate.new
+sudo mv -f /usr/local/sbin/metrilark-deploy-gate.new /usr/local/sbin/metrilark-deploy-gate
+sudo cmp "$NEW" /usr/local/sbin/metrilark-deploy-gate && echo ok
+```
+
+Затем с машины, где есть ключ деплоя: `ssh metrilark-deploy@<deploy-host> status` → `current=<sha>`. Правило sudo и ключ не меняются. Новый шлюз принимает и релизы без секрета Google. Не проверено на стенде.
+
 ## Размер хоста
 
 Variable `HOST_SIZE` окружения `production` ([план](../../plans/stage-6/single-host.md) п. 16): пусто или нет — полный размер (32 ГБ); `small` — сервер на 16 ГБ (ClickHouse 6g, control-pg 1536m, journal-pg-a 1536m, worker 768m; лимиты в сумме 13 184 MiB при бюджете 13 312 MiB). Вне контейнеров на ОС, Docker и page cache остаётся ≈ 2 GiB (сервер «16 ГБ» видит ≈ 15,2–15,6 GiB), swap бутстрап не настраивает; лимиты — потолки, не расход. Любое другое значение валит шаг рендера в CI до сборки образов. Размер задаётся **до первого деплоя** и совпадает с рендером бутстрапа: смена на живом хосте меняет compose-хеш ClickHouse (data-шаг откажет, `clickhouse_compose_guard`, runbook [clickhouse-lts](clickhouse-lts.md)) и файлы памяти control-pg (нужен `--restart-control-plane`) и journal-pg-a. Проверено только локально, в одноразовом контейнере (план, п. 16.8). Не проверено на стенде: память под реальными слияниями и бэкапами, память бэкендов PostgreSQL над партициями, задержка записи журнала на shared vCPU. Системные логи ClickHouse без TTL растут на диске (п. 16.9) — следить за свободным местом.
@@ -79,7 +122,7 @@ status
 `<sha>` — 40 строчных hex-символов. Иное (пустая строка, длиннее 128 символов, символ вне `[a-z0-9 -]`, лишнее слово, аргумент у самого шлюза) — строка `deploy-gate: request refused` и код 1; запрос и stdin никогда не печатаются.
 
 - `upload`: сначала проверка места — на файловой системе `/var/lib/metrilark/releases` должно быть свободно ≥ 2 GiB (распакованный лимит 1 GiB + запас 1 GiB), иначе код 2. Stdin ≤ 256 MiB (tar.zst), распакованный tar ≤ 1 GiB; сжатый поток и tar идут только через pipe, на диск пишется только дерево, в новый каталог `releases/.incoming-<sha>.*`. Ссылки, абсолютные пути, `..`, устройства, превышение лимита — отказ (код 2), каталог удаляется целиком. Остатки прерванной загрузки (`.incoming-*`) удаляются под блокировкой следующей. `release.json` должен назвать этот `<sha>` и sha256 каждого файла дерева: файл лишний, отсутствующий или изменённый — отказ (код 2). Preflight `host-deploy.sh` повторяет ту же сверку перед каждым деплоем и откатом. Затем каталог встаёт на место `releases/<sha>`; если `<sha>` развёрнут (`current=` или `/opt/metrilark` указывают на него), остаётся развёрнутая копия, загрузка отбрасывается.
-- `issued`: stdin ≤ 64 KiB, строки `<имя manifest>=<значение>`, каждое из имён ровно один раз, значение — печатные ASCII до 4096 байт: `s3-exports-access-key-id`, `s3-exports-secret-key`, `s3-evidence-access-key-id`, `s3-evidence-secret-key`, `s3-backup-access-key-id`, `s3-backup-secret-key`, `smtp-username`, `smtp-password`, `clickhouse-backup-age-recipient`, `dns-acme-token`. Файл `/etc/metrilark/store/issued.env` заменяется целиком (0600 root, временный файл и rename). Имя GitHub → manifest: нижний регистр, `_` → `-`; исключения `DNS_ACME_TOKEN` → `dns-acme-token`, `OWNER_RECOVERY_AGE_RECIPIENT` → `clickhouse-backup-age-recipient`.
+- `issued`: stdin ≤ 64 KiB, строки `<имя manifest>=<значение>`, каждое из имён ровно один раз, значение — печатные ASCII до 4096 байт: `s3-exports-access-key-id`, `s3-exports-secret-key`, `s3-evidence-access-key-id`, `s3-evidence-secret-key`, `s3-backup-access-key-id`, `s3-backup-secret-key`, `smtp-username`, `smtp-password`, `clickhouse-backup-age-recipient`, `dns-acme-token`; `google-oauth-client-secret` — не больше одного раза, строки может не быть. Файл `/etc/metrilark/store/issued.env` заменяется целиком (0600 root, временный файл и rename). Имя GitHub → manifest: нижний регистр, `_` → `-`; исключения `DNS_ACME_TOKEN` → `dns-acme-token`, `OWNER_RECOVERY_AGE_RECIPIENT` → `clickhouse-backup-age-recipient`.
 - `status`: блокировку не берёт и не ждёт. Ровно одна строка `current=<sha>` или `current=none`, затем `kept=<sha>` на каждый сохранённый релиз. `current=` — содержимое `/var/lib/metrilark/state/current`, которое пишет только шаг `record` (атомарно, после всех проверок); упавший релиз туда не попадает, автоматический откат записывает прежний sha. Секретов в выводе нет.
 - `deploy`, `rollback`: `releases/<sha>/scripts/deploy/host-deploy.sh` запускается отсоединённо: своя сессия (`setsid -w`, шлюз ждёт именно её), пустое окружение (только фиксированный `PATH`), stdin `/dev/null`, вывод — в `/var/lib/metrilark/state/deploy-logs/<UTC>-<verb>-<sha>.log` (0600 в каталоге 0700, хранятся 30 последних, каждый не больше 16 MiB: дальше одна строка об обрезке, прогон продолжается). Шлюз пересылает журнал в сессию, пока она жива, и выходит с кодом `host-deploy.sh`. Оборванная сессия или отменённый job CI прогон не останавливают; блокировку держит сам прогон до своего конца. После обрыва исход виден по `status` и журналу.
 - Один запрос за раз (`flock /run/metrilark-deploy-gate.lock`): пока он занят, `upload`, `issued`, `deploy`, `rollback` сразу выходят с кодом **75** и ничего не меняют, в очередь не встают.
@@ -90,7 +133,7 @@ status
 
 | Шаг | Первый запуск | Следующие |
 |---|---|---|
-| preflight | нет файлов `/etc/metrilark/node-environment`, `recovery.json`, `recovery-compare.json`; root; `flock /run/metrilark-deploy.lock` (занят → 75); бандл целый по `release.json`; проверка заглушек рендера (правило ниже); `compose-profiles` = `single`; есть `/etc/metrilark/escrow-recipient`; все выданные секреты есть; версия SDK одна в `package.json`, `app.sdk_releases`, `sdk_release.sql`; память сервера (правило ниже): `MemTotal` ≥ бюджет релиза + 2048 MiB; ≥ 10 GiB свободно; guard образа ClickHouse | то же |
+| preflight | нет файлов `/etc/metrilark/node-environment`, `recovery.json`, `recovery-compare.json`; root; `flock /run/metrilark-deploy.lock` (занят → 75); бандл целый по `release.json`; проверка заглушек рендера (правило ниже); `compose-profiles` = `single`; есть `/etc/metrilark/escrow-recipient`; все выданные секреты есть; при заданном client id Google есть и его секрет; версия SDK одна в `package.json`, `app.sdk_releases`, `sdk_release.sql`; память сервера (правило ниже): `MemTotal` ≥ бюджет релиза + 2048 MiB; ≥ 10 GiB свободно; guard образа ClickHouse | то же |
 | pull | `docker pull` по digest из `images.lock`, локальный тег, сверка ID; прочие закреплённые образы рендера; guard control-pg (пересоздание — только с `--restart-control-plane`, и не во время копии pgBackRest; смена мажора PostgreSQL — отказ) | то же |
 | secrets | `host_secrets.py generate` → `/etc/metrilark/store/generated.env`; эскроу `host/single-escrow.sh` (сбой → код 2, данных ещё нет); `release_secrets.py tar --node single` → `/etc/metrilark/secrets` (каждый файл через rename) | дописываются только недостающие значения; файлы секретов, которых больше нет в manifest, называются в журнале и остаются: удаляет человек |
 | install | `/opt/metrilark` → `releases/<sha>/single` (ссылка, через rename); бинарники актёров; `host/apply.sh` через `/opt/metrilark` | то же |

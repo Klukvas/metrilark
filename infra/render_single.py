@@ -75,11 +75,13 @@ OVERRIDABLE: Mapping[str, re.Pattern[str]] = {
         r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?"
         r"(?::(?:[0-9]{1,4}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]))?"
         r"(?:/[A-Za-z0-9_-]{1,64}){0,3}/[0-9]{1,20}"),
+    # `off`, or the client id the API accepts (crates/core/src/config/auth/google.rs).
+    "google.client_id": re.compile(r"off|[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com"),
 }
 # Keys a release may leave unset or empty, and what is rendered then.
-OPTIONAL_OVERRIDES: Mapping[str, str] = {"sentry.dsn_backend": "off"}
+OPTIONAL_OVERRIDES: Mapping[str, str] = {"sentry.dsn_backend": "off", "google.client_id": "off"}
 # Never quoted in an error: the release log is public.
-UNQUOTED_OVERRIDES = frozenset({"sentry.dsn_backend"})
+UNQUOTED_OVERRIDES = frozenset({"sentry.dsn_backend", "google.client_id"})
 # Overridable keys that must differ from each other: Caddy serves one site per name.
 DISTINCT_OVERRIDES = (("domains.app", "domains.ingest"),)
 # What git holds in place of an overridable value: a render that still carries

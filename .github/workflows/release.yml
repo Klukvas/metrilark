@@ -9,6 +9,10 @@
 # an image is built. The optional Environment secret SENTRY_DSN_BACKEND turns
 # on error reporting of the Rust services (ADR-0012); empty or absent renders
 # `off`. A secret, not a variable: GitHub prints variables in the public log.
+# The optional pair GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET turns
+# on the sign-in with Google (ADR-0014): the id is rendered, the secret goes
+# through the gate's `issued`. Neither: `off`; only one: the run fails before
+# an image is built.
 #
 # Who can reach a secret or a deploy: only `workflow_run` of a green `ci` run
 # for a push to main of this repository, or a manual dispatch on main by
@@ -220,6 +224,30 @@ jobs:
           fi
           echo "every required Environment value is set"
 
+      - name: Google sign-in has both secrets or neither
+        # Before any build: one without the other would stop the API at its start.
+        # Neither is the default, off. A value is tested for its form and never printed.
+        if: steps.plan.outputs.mode == 'deploy'
+        env:
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          if [ -z "$GOOGLE_OAUTH_CLIENT_ID" ] && [ -z "$GOOGLE_OAUTH_CLIENT_SECRET" ]; then
+            echo "Google sign-in: off (neither secret is set)"
+            exit 0
+          fi
+          for name in GOOGLE_OAUTH_CLIENT_ID GOOGLE_OAUTH_CLIENT_SECRET; do
+            [ -n "${!name}" ] || { echo "::error::Environment production has one Google secret but lacks $name: set both, or delete both to keep the sign-in off"; exit 1; }
+          done
+          # The forms the API accepts (crates/core/src/config/auth/google.rs).
+          [[ "$GOOGLE_OAUTH_CLIENT_ID" =~ ^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$ ]] \
+            || { echo "::error::GOOGLE_OAUTH_CLIENT_ID is not a web client id (<number>-<id>.apps.googleusercontent.com)"; exit 1; }
+          [[ "$GOOGLE_OAUTH_CLIENT_SECRET" =~ ^[!-~]{16,}$ ]] \
+            || { echo "::error::GOOGLE_OAUTH_CLIENT_SECRET must be one line of at least 16 printable characters without spaces"; exit 1; }
+          echo "Google sign-in: on (both secrets are set)"
+
       - name: Checkout the commit ci tested
         if: steps.plan.outputs.mode == 'deploy'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -282,6 +310,7 @@ jobs:
           METRILARK_OVERRIDE__SINGLE_REGISTRY_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
           # Optional: empty or absent renders `off`.
           METRILARK_OVERRIDE__SENTRY_DSN_BACKEND: ${{ secrets.SENTRY_DSN_BACKEND }}
+          METRILARK_OVERRIDE__GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
           HOST_SIZE: ${{ vars.HOST_SIZE }}
         run: |
           set -euo pipefail
@@ -481,6 +510,8 @@ jobs:
           S3_BACKUP_SECRET_KEY: ${{ secrets.S3_BACKUP_SECRET_KEY }}
           DNS_ACME_TOKEN: ${{ secrets.DNS_ACME_TOKEN }}
           OWNER_RECOVERY_AGE_RECIPIENT: ${{ vars.OWNER_RECOVERY_AGE_RECIPIENT }}
+          # Optional: absent, no line is sent and the host writes the word `disabled`.
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
           BUSY_TRIES: "10"
           BUSY_WAIT_S: "60"
         run: |
@@ -488,6 +519,7 @@ jobs:
           # GitHub name -> manifest name (§5): lower case, `_` -> `-`, two exceptions.
           names="SMTP_USERNAME SMTP_PASSWORD S3_EXPORTS_ACCESS_KEY_ID S3_EXPORTS_SECRET_KEY S3_EVIDENCE_ACCESS_KEY_ID
             S3_EVIDENCE_SECRET_KEY S3_BACKUP_ACCESS_KEY_ID S3_BACKUP_SECRET_KEY DNS_ACME_TOKEN OWNER_RECOVERY_AGE_RECIPIENT"
+          if [ -n "$GOOGLE_OAUTH_CLIENT_SECRET" ]; then names="$names GOOGLE_OAUTH_CLIENT_SECRET"; fi
           manifest_name() {
             case "$1" in
               DNS_ACME_TOKEN) echo dns-acme-token ;;
@@ -517,6 +549,9 @@ jobs:
             sleep "$BUSY_WAIT_S"
           done
           [ "$code" = 0 ] || echo "::error::issued ended with exit $code"
+          if [ "$code" = 2 ] && [ -n "$GOOGLE_OAUTH_CLIENT_SECRET" ]; then
+            echo "::error::the gate rejected the file. Either the gate on the host is older than this release and does not know the Google secret: install it again (docs/operations/runbooks/single-host-deploy.md); or one of the secrets is not printable ASCII or is over 4096 bytes: set it again. Then re-run"
+          fi
           exit "$code"
 
       - name: Deploy or roll back

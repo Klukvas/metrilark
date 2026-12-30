@@ -9,8 +9,11 @@
  */
 export const TOKEN_PAGE_PREFIXES = ["/recover", "/confirm-email", "/invite", "/confirm-email-change"] as const;
 
+/** Google returns here with a one-time code in the query (ADR-0014); no mail links to it. */
+export const GOOGLE_CALLBACK_PATH = "/auth/google/callback";
+
 export function isTokenPage(pathname: string): boolean {
-  return TOKEN_PAGE_PREFIXES.some(
+  return [...TOKEN_PAGE_PREFIXES, GOOGLE_CALLBACK_PATH].some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }

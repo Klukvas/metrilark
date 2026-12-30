@@ -59,7 +59,10 @@ afterEach(() => {
 
 function open(path: string, fetcher: BaseFetch = signedOut, { hasSessionCookie = false } = {}) {
   window.history.replaceState(null, "", path);
-  const fetchSpy = vi.fn(fetcher);
+  // The dialog asks, without a session, whether the Google sign-in is on.
+  const fetchSpy = vi.fn((request: Request) => new URL(request.url).pathname === "/api/auth/methods"
+    ? Promise.resolve(Response.json({ google: false }))
+    : fetcher(request));
   const services = { ...createServices(fetchSpy, "https://app.test/api"), loseAccess: vi.fn() };
   render(<ServicesContext value={services}><QueryClientProvider client={services.queryClient}><StepUpProvider><StartScreen hasSessionCookie={hasSessionCookie} /></StepUpProvider></QueryClientProvider></ServicesContext>);
   return { fetchSpy, services };
@@ -70,14 +73,15 @@ const selectedTab = () => screen.getByRole("tab", { selected: true }).textConten
 const HEADLINE = "Аналитика сайтов и событий внутри приложений";
 
 describe("deep links", () => {
-  it.each([["/login", "Вход", "Пароль"], ["/register", "Регистрация", "Email"]])("%s opens the dialog on «%s» without reading the session", (path, tab, field) => {
+  it.each([["/login", "Вход", "Пароль"], ["/register", "Регистрация", "Email"]])("%s opens the dialog on «%s» without reading the session", async (path, tab, field) => {
     const { fetchSpy } = open(path);
     const dialog = screen.getByRole("dialog", { name: tab });
     expect(selectedTab()).toBe(tab);
     expect(within(dialog).getByLabelText(field)).toBeTruthy();
     expect(document.activeElement).toBe(within(dialog).getByLabelText("Email"));
     expect(screen.getByText(HEADLINE).closest("[inert]")).not.toBeNull();
-    expect(fetchSpy).not.toHaveBeenCalled();
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
+    expect(fetchSpy.mock.calls.map(([request]) => new URL(request.url).pathname)).toEqual(["/api/auth/methods"]);
   });
 
   it("closing goes to `/`, uncovers the page at once and focuses the link to the same dialog", async () => {

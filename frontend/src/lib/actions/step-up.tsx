@@ -6,6 +6,8 @@ import { programmaticFocusClass } from "@/components/controls";
 import { LiveRegion } from "@/components/live-region";
 import { Dialog, Field, primaryButtonClass } from "@/components/management/ui";
 import { actionErrorText } from "@/lib/actions/messages";
+import { useStepUpMethod } from "@/lib/actions/step-up-method";
+import { StepUpWithoutPassword } from "@/lib/actions/step-up-without-password";
 import { useCooldown } from "@/lib/actions/use-cooldown";
 import { waitText } from "@/lib/actions/wait-text";
 import { unwrap } from "@/lib/api/client";
@@ -62,6 +64,7 @@ export function StepUpProvider({ children }: { readonly children: ReactNode }) {
 
 function StepUpDialog({ onClose, onRetry }: { readonly onClose: () => void; readonly onRetry: () => Promise<void> }) {
   const { api, loseAccess } = useServices();
+  const method = useStepUpMethod();
   const [password, setPassword] = useState("");
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -95,7 +98,7 @@ function StepUpDialog({ onClose, onRetry }: { readonly onClose: () => void; read
   };
   return <Dialog title="Подтвердите действие" onClose={() => { if (!ready || !lock.current) onClose(); }}>
     <LiveRegion message={busy ? (ready ? "Повторяем действие…" : "Проверяем пароль…") : ready ? "Пароль принят." : ""} />
-    {ready ? <div className="flex flex-col gap-4"><p>Пароль подтверждён. Повторите исходное действие.</p><button ref={retryButtonRef} type="button" className={`${primaryButtonClass} ${programmaticFocusClass}`} aria-disabled={busy || undefined} onClick={() => void retry()}>{busy ? "Повторяем…" : "Повторить"}</button></div> : <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void confirm(); }}>
+    {ready ? <div className="flex flex-col gap-4"><p>Пароль подтверждён. Повторите исходное действие.</p><button ref={retryButtonRef} type="button" className={`${primaryButtonClass} ${programmaticFocusClass}`} aria-disabled={busy || undefined} onClick={() => void retry()}>{busy ? "Повторяем…" : "Повторить"}</button></div> : method !== "password" ? <StepUpWithoutPassword method={method} /> : <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void confirm(); }}>
       <p className="text-sm text-text-secondary">Для этого действия нужен ваш текущий пароль.</p>
       <Field label="Пароль" name="password" type="password" autoComplete="current-password" required data-autofocus value={password} onChange={(event) => setPassword(event.target.value)} />
       {error === null ? null : <p role="alert" className="text-sm text-danger">{actionErrorText(error)}</p>}

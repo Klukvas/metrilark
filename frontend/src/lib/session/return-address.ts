@@ -12,7 +12,7 @@ const DECODE_ROUNDS = 3;
 const PLACEHOLDER_ORIGIN = "https://return-address.invalid";
 const CONTROL_OR_BACKSLASH = /[\u0000-\u001f\u007f\\]/u;
 /** Pages of the signed-out zone: returning to them would loop or mean nothing. */
-const SIGNED_OUT_PREFIXES = ["/login", "/register", "/recovery", "/recover", "/invite", "/confirm-email", "/confirm-email-change"];
+const SIGNED_OUT_PREFIXES = ["/login", "/register", "/recovery", "/recover", "/invite", "/confirm-email", "/confirm-email-change", "/auth"];
 
 function isHostileAfterDecoding(value: string): boolean {
   let current = value;

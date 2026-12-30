@@ -3845,11 +3845,15 @@
       "source": "frontend/src/app/(start)/login/page.tsx",
       "session_boundary": true,
       "read_operations": [
+        "getAuthMethods",
         "getDiagnostics",
+        "getMySignInMethods",
         "getSession",
         "listProjects"
       ],
       "read_evidence": [
+        "frontend/src/components/auth/google-sign-in.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/queries.ts",
         "frontend/src/lib/services.ts",
         "frontend/src/lib/session/session-presence.ts",
@@ -3862,11 +3866,15 @@
       "source": "frontend/src/app/(start)/page.tsx",
       "session_boundary": true,
       "read_operations": [
+        "getAuthMethods",
         "getDiagnostics",
+        "getMySignInMethods",
         "getSession",
         "listProjects"
       ],
       "read_evidence": [
+        "frontend/src/components/auth/google-sign-in.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/queries.ts",
         "frontend/src/lib/services.ts",
         "frontend/src/lib/session/session-presence.ts",
@@ -3879,11 +3887,15 @@
       "source": "frontend/src/app/(start)/register/page.tsx",
       "session_boundary": true,
       "read_operations": [
+        "getAuthMethods",
         "getDiagnostics",
+        "getMySignInMethods",
         "getSession",
         "listProjects"
       ],
       "read_evidence": [
+        "frontend/src/components/auth/google-sign-in.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/queries.ts",
         "frontend/src/lib/services.ts",
         "frontend/src/lib/session/session-presence.ts",
@@ -3899,6 +3911,7 @@
         "getCheckout",
         "getDiagnostics",
         "getMe",
+        "getMySignInMethods",
         "getSession",
         "getSubscription",
         "getUsage",
@@ -3913,6 +3926,8 @@
         "frontend/src/components/account/account-view.tsx",
         "frontend/src/components/account/security-lists.tsx",
         "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/lib/actions/step-up-method.ts",
+        "frontend/src/lib/auth/sign-in-methods.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/queries.ts",
         "frontend/src/lib/services.ts",
@@ -3921,13 +3936,29 @@
       "fragment_token": false
     },
     {
+      "path": "/auth/google/callback",
+      "source": "frontend/src/app/auth/google/callback/page.tsx",
+      "session_boundary": true,
+      "read_operations": [
+        "getMySignInMethods",
+        "getSession"
+      ],
+      "read_evidence": [
+        "frontend/src/lib/actions/step-up-method.ts",
+        "frontend/src/lib/services.ts"
+      ],
+      "fragment_token": false
+    },
+    {
       "path": "/confirm-email",
       "source": "frontend/src/app/confirm-email/page.tsx",
       "session_boundary": true,
       "read_operations": [
+        "getMySignInMethods",
         "getSession"
       ],
       "read_evidence": [
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/services.ts"
       ],
       "fragment_token": true
@@ -3937,9 +3968,11 @@
       "source": "frontend/src/app/confirm-email-change/page.tsx",
       "session_boundary": true,
       "read_operations": [
+        "getMySignInMethods",
         "getSession"
       ],
       "read_evidence": [
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/services.ts"
       ],
       "fragment_token": true
@@ -3949,10 +3982,12 @@
       "source": "frontend/src/app/invite/page.tsx",
       "session_boundary": true,
       "read_operations": [
+        "getMySignInMethods",
         "getSession"
       ],
       "read_evidence": [
         "frontend/src/components/auth/invitation-form.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/services.ts"
       ],
       "fragment_token": true
@@ -3963,10 +3998,12 @@
       "session_boundary": true,
       "read_operations": [
         "getDiagnostics",
+        "getMySignInMethods",
         "getSession",
         "listProjects"
       ],
       "read_evidence": [
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/queries.ts",
         "frontend/src/lib/services.ts",
         "frontend/src/lib/session/session-query.ts"
@@ -3980,6 +4017,7 @@
       "read_operations": [
         "getCheckout",
         "getDiagnostics",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getProjectDeletion",
         "getSession",
@@ -3993,6 +4031,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/queries.ts",
@@ -4008,6 +4047,7 @@
       "read_operations": [
         "getCheckout",
         "getDiagnostics",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getProjectDeletion",
         "getSession",
@@ -4021,6 +4061,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/queries.ts",
@@ -4036,6 +4077,7 @@
       "read_operations": [
         "getCheckout",
         "getDiagnostics",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getProjectDeletion",
         "getSession",
@@ -4049,6 +4091,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/queries.ts",
@@ -4068,6 +4111,7 @@
         "getFunnel",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4090,6 +4134,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/goals/goal-queries.ts",
@@ -4112,6 +4157,7 @@
         "getFunnel",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4132,6 +4178,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/goals/goal-queries.ts",
@@ -4153,6 +4200,7 @@
         "getFunnel",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4173,6 +4221,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/goals/goal-queries.ts",
@@ -4194,6 +4243,7 @@
         "getFunnel",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4214,6 +4264,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/goals/goal-queries.ts",
@@ -4235,6 +4286,7 @@
         "getFunnel",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4255,6 +4307,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/goals/goal-queries.ts",
@@ -4275,6 +4328,7 @@
         "getDiagnostics",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4295,6 +4349,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/integration/integration-queries.ts",
@@ -4317,6 +4372,7 @@
         "getFunnel",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4337,6 +4393,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/goals/goal-queries.ts",
@@ -4357,6 +4414,7 @@
         "getDiagnostics",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4375,6 +4433,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/queries.ts",
@@ -4395,6 +4454,7 @@
         "getDiagnostics",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4412,6 +4472,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/queries.ts",
@@ -4432,6 +4493,7 @@
         "getExport",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4450,6 +4512,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/exports/export-queries.ts",
@@ -4467,6 +4530,7 @@
       "read_operations": [
         "getCheckout",
         "getDiagnostics",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getProjectDeletion",
         "getProjectSettings",
@@ -4486,6 +4550,7 @@
         "frontend/src/components/management/key-view.tsx",
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/integration/integration-queries.ts",
@@ -4506,6 +4571,7 @@
         "getDiagnostics",
         "getFunnelReport",
         "getGoalsReport",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getOverviewReport",
         "getProjectDeletion",
@@ -4526,6 +4592,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/queries.ts",
@@ -4544,6 +4611,7 @@
       "read_operations": [
         "getCheckout",
         "getDiagnostics",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getPortfolioReport",
         "getProjectDeletion",
@@ -4558,6 +4626,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/queries.ts",
@@ -4574,6 +4643,7 @@
       "read_operations": [
         "getCheckout",
         "getDiagnostics",
+        "getMySignInMethods",
         "getSession",
         "getSubscription",
         "getUsage",
@@ -4586,6 +4656,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/read-tokens/read-token-view.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/queries.ts",
         "frontend/src/lib/services.ts",
@@ -4600,6 +4671,7 @@
       "read_operations": [
         "getCheckout",
         "getDiagnostics",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getProjectDeletion",
         "getSession",
@@ -4614,6 +4686,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/audit/audit-queries.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
@@ -4630,6 +4703,7 @@
       "read_operations": [
         "getCheckout",
         "getDiagnostics",
+        "getMySignInMethods",
         "getOrganizationDeletion",
         "getProjectDeletion",
         "getSession",
@@ -4643,6 +4717,7 @@
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/reports/lifecycle-gate.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/deletion/deletion-target.ts",
         "frontend/src/lib/queries.ts",
@@ -4658,6 +4733,7 @@
       "read_operations": [
         "getCheckout",
         "getDiagnostics",
+        "getMySignInMethods",
         "getSession",
         "getSubscription",
         "getUsage",
@@ -4672,6 +4748,7 @@
         "frontend/src/components/management/organization-queries.ts",
         "frontend/src/components/management/team-invitations.tsx",
         "frontend/src/components/management/team-view.tsx",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/billing/billing-queries.ts",
         "frontend/src/lib/queries.ts",
         "frontend/src/lib/services.ts",
@@ -4685,12 +4762,14 @@
       "session_boundary": true,
       "read_operations": [
         "getDiagnostics",
+        "getMySignInMethods",
         "getSession",
         "listOrganizations",
         "listProjects"
       ],
       "read_evidence": [
         "frontend/src/components/management/organization-queries.ts",
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/queries.ts",
         "frontend/src/lib/services.ts",
         "frontend/src/lib/session/session-query.ts"
@@ -4702,9 +4781,11 @@
       "source": "frontend/src/app/recover/page.tsx",
       "session_boundary": true,
       "read_operations": [
+        "getMySignInMethods",
         "getSession"
       ],
       "read_evidence": [
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/services.ts"
       ],
       "fragment_token": true
@@ -4714,9 +4795,11 @@
       "source": "frontend/src/app/recovery/page.tsx",
       "session_boundary": true,
       "read_operations": [
+        "getMySignInMethods",
         "getSession"
       ],
       "read_evidence": [
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/services.ts"
       ],
       "fragment_token": false
@@ -4726,9 +4809,11 @@
       "source": "frontend/src/app/test/server-error/page.tsx",
       "session_boundary": true,
       "read_operations": [
+        "getMySignInMethods",
         "getSession"
       ],
       "read_evidence": [
+        "frontend/src/lib/actions/step-up-method.ts",
         "frontend/src/lib/services.ts"
       ],
       "fragment_token": false

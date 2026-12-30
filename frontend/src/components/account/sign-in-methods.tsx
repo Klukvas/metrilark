@@ -8,19 +8,17 @@ import { accountPanelClass, destructiveButtonClass, secondaryButtonClass } from 
 import { useAction } from "@/lib/actions/use-action";
 import { unwrap } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
-import { GMAIL_RELINK_TEXT, googleErrorText } from "@/lib/auth/google-texts";
+import { GMAIL_RELINK_TEXT, googleErrorText, NEEDS_PASSWORD_TEXT } from "@/lib/auth/google-texts";
 import type { SignInMethods, useSignInMethods } from "@/lib/auth/sign-in-methods";
 import { useGoogleStart } from "@/lib/auth/use-google-start";
 import { useServices } from "@/lib/services";
 import { formatDate } from "@/lib/time/format";
 
-const NEEDS_PASSWORD_TEXT = "Чтобы отключить Google, сначала задайте пароль: без него войти в аккаунт будет нечем.";
-
 function ConnectGoogle() {
   const google = useGoogleStart("link", () => "/account");
   return <>
     <p className="text-sm text-text-secondary">Подключите Google, чтобы входить без ввода пароля.</p>
-    <AuthFeedback action={google.action} message={googleErrorText(google.action.error)} />
+    <AuthFeedback action={google.action} message={googleErrorText(google.action.error, "link")} />
     <button type="button" onClick={google.start} disabled={google.disabled} className={`${secondaryButtonClass} gap-3 self-start`}>
       <GoogleMark />
       Подключить Google
@@ -32,11 +30,15 @@ function ConnectedGoogle({ methods, onChanged, onDisconnected }: { readonly meth
   const { api } = useServices();
   const action = useAction();
   const disconnect = () => void action.run(async () => {
-    unwrap(await api.DELETE("/me/google"));
+    try {
+      unwrap(await api.DELETE("/me/google"));
+    } catch (error) {
+      // Already removed, in another tab for one: read the methods again instead of refusing.
+      if (!(error instanceof ApiError && error.status === 404)) throw error;
+    }
     onDisconnected();
     await onChanged();
   });
-  const isPasswordMissing = action.error instanceof ApiError && action.error.code === "password_required";
   return <>
     <p className="flex flex-wrap items-center gap-2 text-sm">
       <GoogleMark />
@@ -45,7 +47,7 @@ function ConnectedGoogle({ methods, onChanged, onDisconnected }: { readonly meth
     </p>
     <p className="text-sm text-text-secondary">{methods.password ? "После отключения остальные сессии будут завершены." : NEEDS_PASSWORD_TEXT}</p>
     <p className="text-sm text-text-secondary">{GMAIL_RELINK_TEXT}</p>
-    <AuthFeedback action={action} message={isPasswordMissing ? NEEDS_PASSWORD_TEXT : googleErrorText(action.error)} />
+    <AuthFeedback action={action} message={googleErrorText(action.error, "disconnect")} />
     <button type="button" onClick={disconnect} disabled={!methods.password || action.pending || action.remaining > 0} className={`${destructiveButtonClass} self-start`}>Отключить Google</button>
   </>;
 }

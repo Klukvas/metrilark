@@ -22,7 +22,7 @@ export function GoogleSignIn() {
   const google = useGoogleStart("sign_in", () => returnPathFromSearch(window.location.search));
   if (methods.data?.google !== true) return null;
   return <div className={`${authPanel} mt-5 border-t border-border pt-5`}>
-    <AuthFeedback action={google.action} message={googleErrorText(google.action.error)} />
+    <AuthFeedback action={google.action} message={googleErrorText(google.action.error, "sign_in")} />
     <button type="button" onClick={google.start} disabled={google.disabled} className={`${publicSecondaryButtonClass} min-h-12 w-full gap-3 px-4 text-text-primary!`}>
       <GoogleMark />
       Продолжить с Google

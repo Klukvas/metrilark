@@ -38,12 +38,19 @@ export function ProfileForm({ user, onChanged }: { readonly user: User; readonly
   </form>;
 }
 
-/** A change of password drops Google unless asked to keep it; a first password keeps it (ADR-0014 п. 9). */
-function GoogleOnPasswordChange({ methods }: { readonly methods: SignInMethods }) {
-  if (!methods.password) return <p className="text-sm text-text-secondary">Вход через Google останется подключённым.</p>;
+/**
+ * A change of password drops Google unless asked to keep it; only a password
+ * never set keeps it anyway (ADR-0014 п. 9). The API says «never set» only as
+ * `step_up: "google"`: otherwise `password: false` may also be a locked
+ * password, whose change drops the link, so nothing is promised then.
+ */
+function GoogleOnPasswordChange({ methods }: { readonly methods: SignInMethods | undefined }) {
+  if (methods === undefined) return <p className="text-sm text-text-secondary">Если к аккаунту подключён Google, смена пароля может отключить его. {GMAIL_RELINK_TEXT}</p>;
+  if (methods.google === null) return null;
+  if (methods.step_up === "google") return <p className="text-sm text-text-secondary">Вход через Google останется подключённым.</p>;
   return <div className="flex flex-col gap-2 text-sm">
     <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="keep_google" className="size-5 shrink-0" />Оставить вход через Google</label>
-    <p className="text-text-secondary">Без этой отметки Google будет отключён. {GMAIL_RELINK_TEXT}</p>
+    <p className="text-text-secondary">Без этой отметки Google {methods.password ? "будет отключён" : "может быть отключён"}. {GMAIL_RELINK_TEXT}</p>
   </div>;
 }
 
@@ -76,7 +83,7 @@ export function PasswordForm({ methods, onChanged }: { readonly methods?: SignIn
     <AuthField label="Новый пароль" name="new_password" type="password" autoComplete="new-password" required hint={PASSWORD_HINT} error={action.fieldError("new_password")} />
     <AuthField label="Повторите пароль" name="confirm_password" type="password" autoComplete="new-password" required error={mismatch ? "Пароли не совпадают" : undefined} />
     <p className="text-sm text-text-secondary">После смены пароля остальные сессии будут завершены.</p>
-    {methods?.google ? <GoogleOnPasswordChange methods={methods} /> : null}
+    <GoogleOnPasswordChange methods={methods} />
     {saved && <p role="status" className="text-sm">Пароль изменён</p>}
     <AuthFeedback action={action} />
     <button className={`${primaryButtonClass} self-start`} disabled={action.pending || action.remaining > 0}>Сменить пароль</button>

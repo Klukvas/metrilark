@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PasswordForm } from "@/components/account/profile-forms";
 import { SignInMethodsSection } from "@/components/account/sign-in-methods";
+import { AuthDialog } from "@/components/auth/auth-dialog";
 import { GoogleCallback } from "@/components/auth/google-callback";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { StepUpProvider } from "@/lib/actions/step-up";
@@ -80,7 +81,23 @@ describe("Google button", () => {
     });
     fireEvent.click(await screen.findByRole("button", BUTTON));
     await waitFor(() => expect(location.assign).toHaveBeenCalledWith("https://accounts.google.com/o/oauth2/v2/auth?x=1"));
+    // The browser is still on the page: a second flow would replace the cookie of the first.
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", BUTTON).disabled).toBe(true));
     expect(sent.at(-1)).toEqual({ route: "POST /auth/google/start", body: { intent: "sign_in", return_to: "/account" } });
+  });
+});
+
+describe("sign-in dialog without an answer about Google", () => {
+  it("hides the button and keeps the password form usable", async () => {
+    const { routes } = setup(<AuthDialog tab="login" onTabChange={() => {}} onClose={() => {}} fallbackFocusRef={{ current: null }} />, {
+      "GET /auth/methods": failureOf(503, "temporarily_unavailable"),
+    });
+    await waitFor(() => expect(routes()).toContain("GET /auth/methods"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.queryByRole("button", { name: "Продолжить с Google" })).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Войти" }).disabled).toBe(false);
+    expect(screen.getByLabelText<HTMLInputElement>("Email").disabled).toBe(false);
   });
 });
 
@@ -108,6 +125,24 @@ describe("account sign-in methods", () => {
     expect(routes()).toContain("DELETE /me/google");
   });
 
+  it("reads the methods again, without an error, when the link is already gone", async () => {
+    let current = LINKED;
+    const { routes } = setup(<Section />, {
+      "GET /me/sign-in-methods": () => Response.json(current),
+      "DELETE /me/google": () => { current = { ...LINKED, google: null }; return failureOf(404, "not_found")(); },
+    });
+    fireEvent.click(await screen.findByRole("button", DISCONNECT));
+    expect(await screen.findByRole("button", { name: "Подключить Google" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(routes().filter((route) => route === "GET /me/sign-in-methods")).toHaveLength(2);
+  });
+
+  it("does not send a signed-in user to the password on an outage", async () => {
+    setup(<Section />, { "GET /me/sign-in-methods": json(LINKED), "DELETE /me/google": failureOf(503, "temporarily_unavailable") });
+    fireEvent.click(await screen.findByRole("button", DISCONNECT));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/^Не удалось отключить Google/);
+  });
+
   it("does not offer to disconnect an account without a password", async () => {
     setup(<Section />, { "GET /me/sign-in-methods": json({ ...LINKED, password: false, step_up: "google" }) });
     expect((await screen.findByRole<HTMLButtonElement>("button", DISCONNECT)).disabled).toBe(true);
@@ -133,8 +168,24 @@ describe("password change with Google connected", () => {
   });
 
   it("says nothing about Google when none is connected", async () => {
+    await change(false, { ...LINKED, google: null });
+    expect(screen.queryByText(/Google/)).toBeNull();
+  });
+
+  it("warns while the methods are unknown", async () => {
     await change(false, undefined);
-    expect(screen.queryByLabelText("Оставить вход через Google")).toBeNull();
+    expect(screen.getByText(/смена пароля может отключить его/).textContent).toContain(GMAIL_RELINK_TEXT);
+  });
+
+  it("promises to keep Google only for a password never set", async () => {
+    await change(false, { ...LINKED, password: false, step_up: "google" });
+    expect(screen.getByText("Вход через Google останется подключённым.")).toBeTruthy();
+  });
+
+  it("promises nothing when the password may be a locked one", async () => {
+    expect(await change(true, { ...LINKED, password: false, step_up: "recovery" })).toEqual({ new_password: "a long passphrase here", keep_google: true });
+    expect(screen.queryByText(/останется/)).toBeNull();
+    expect(screen.getByText(/может быть отключён/)).toBeTruthy();
   });
 });
 
@@ -173,13 +224,25 @@ describe("Google callback page", () => {
     expect(sent).toEqual([{ route: "POST /auth/google/complete", body: { code: "c1", state: "s1" } }]);
   });
 
+  it("returns to the account after connecting Google", async () => {
+    const { location } = complete({ "POST /auth/google/complete": json({ outcome: "linked", return_to: "/account" }) });
+    await waitFor(() => expect(location.replace).toHaveBeenCalledWith("https://app.test/account"));
+  });
+
+  it("asks to repeat the action after a step-up, without leaving by itself", async () => {
+    const { location } = complete({ "POST /auth/google/complete": json({ outcome: "reauthenticated", return_to: "/account" }) });
+    expect(await screen.findByText(/Действие подтверждено через Google/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Вернуться" }).getAttribute("href")).toBe("/account");
+    expect(location.replace).not.toHaveBeenCalled();
+  });
+
   it("says where to connect Google after a confirmation letter", async () => {
     complete({ "POST /auth/google/complete": json({ outcome: "confirmation_sent", return_to: "/" }) });
     expect(await screen.findByText(/подключите Google в разделе «Аккаунт»/)).toBeTruthy();
   });
 
   it.each([
-    [422, "google_sign_in_failed", /Начните вход заново/],
+    [422, "google_sign_in_failed", /Начните заново/],
     [409, "google_account_conflict", /Войдите с паролем или восстановите доступ/],
     [503, "temporarily_unavailable", /сейчас недоступен/],
   ])("explains a %i %s", async (status, code, text) => {
@@ -205,10 +268,13 @@ describe("Google helpers", () => {
 
   it("maps the contract codes and leaves the rest to the shared texts", () => {
     for (const code of ["google_sign_in_failed", "google_account_conflict", "password_required", "not_found", "temporarily_unavailable"] as const) {
-      expect(googleErrorText(new ApiError(409, code, "refused")), code).toBeTruthy();
+      expect(googleErrorText(new ApiError(409, code, "refused"), "complete"), code).toBeTruthy();
     }
-    expect(googleErrorText(new ApiError(429, "rate_limited", "refused"))).toBeUndefined();
-    expect(googleErrorText(new Error("offline"))).toBeUndefined();
+    expect(googleErrorText(new ApiError(429, "rate_limited", "refused"), "complete")).toBeUndefined();
+    expect(googleErrorText(new Error("offline"), "complete")).toBeUndefined();
+    for (const operation of ["complete", "link", "disconnect", "step_up"] as const) {
+      expect(googleErrorText(new ApiError(503, "temporarily_unavailable", "refused"), operation), operation).not.toMatch(/с паролем/);
+    }
   });
 
   it("keeps the callback out of referrers and return addresses", () => {

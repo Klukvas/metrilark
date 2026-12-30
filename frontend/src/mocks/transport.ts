@@ -172,7 +172,7 @@ async function route(request: Request): Promise<Response> {
     const { session } = readState();
     return response(200, { ...session, organizations: withRegistryHold(session.organizations) });
   }
-  const handled = handleGoogle(request.method, path) ?? handleAuth(request.method, path, body) ?? handleGoals(request.method, path, body) ?? handleIntegration(request, path, body) ?? handleSettings(request, path, body) ?? handleBilling(request, path, body)
+  const handled = handleGoogle(request.method, path, body) ?? handleAuth(request.method, path, body) ?? handleGoals(request.method, path, body) ?? handleIntegration(request, path, body) ?? handleSettings(request, path, body) ?? handleBilling(request, path, body)
     ?? handleExports(request, path, body) ?? handlePropertyRegistry(request, path, body) ?? handleAudit(request, path) ?? handleReadTokens(request.method, path, body) ?? handleManagement(request.method, path, body);
   if (handled) return handled;
   if (request.method === "GET" && orgMatch !== null) return handleOrganization(orgMatch[1] ?? "", orgMatch[2] ?? "", url);

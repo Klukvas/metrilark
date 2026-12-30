@@ -14,7 +14,7 @@ function ConfirmWithGoogle() {
   const error = google.action.error;
   return <div className="flex flex-col gap-4">
     <p className="text-sm text-text-secondary">У аккаунта нет пароля. Подтвердите действие через Google, затем вернитесь и повторите его: введённое на этой странице не сохранится.</p>
-    {error === null ? null : <p role="alert" className="text-sm text-danger">{googleErrorText(error) ?? actionErrorText(error)}</p>}
+    {error === null ? null : <p role="alert" className="text-sm text-danger">{googleErrorText(error, "step_up") ?? actionErrorText(error)}</p>}
     <button type="button" data-autofocus onClick={google.start} disabled={google.disabled} className={`${secondaryButtonClass} gap-3`}>
       <GoogleMark />
       Подтвердить через Google

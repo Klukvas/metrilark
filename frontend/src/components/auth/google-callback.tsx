@@ -86,7 +86,7 @@ function CompleteSignIn({ answer }: { readonly answer: CodeAnswer }) {
   if (completed?.outcome === "reauthenticated") return <Reauthenticated returnTo={completed.return_to} />;
   return <div className={authPanel}>
     {completed !== null && <p role="status" className="text-sm">Открываем кабинет…</p>}
-    <AuthFeedback action={action} message={googleErrorText(action.error)} />
+    <AuthFeedback action={action} message={googleErrorText(action.error, "complete")} />
     {action.error != null && <StartAgain />}
   </div>;
 }

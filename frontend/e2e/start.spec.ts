@@ -207,7 +207,7 @@ for (const width of [1440, 768, 390, 320]) {
 
 for (const { visitor, session, colour } of [
   { visitor: "a visitor without a session", session: "none", colour: "rgb(255, 255, 255)" },
-  { visitor: "a member on the way to the organization", session: "active", colour: "rgb(250, 248, 245)" },
+  { visitor: "a member on the way to the organization", session: "active", colour: "rgb(250, 250, 250)" },
 ]) {
   test(`the first paint of \`/\` has the right palette for ${visitor}`, async ({ browser }) => {
     // Without scripts the screen stays as the server drew it.

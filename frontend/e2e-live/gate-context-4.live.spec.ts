@@ -180,7 +180,7 @@ test("gate 4: a late answer for the previous environment does not replace the ch
   await useDemoSession(page);
   const visibleText = async (target: typeof page): Promise<string> =>
     (await target.locator("main").innerText())
-      .replace(/Обработано до[^\n]*/g, "")
+      .replace(/ · данные до[^\n]*/g, "")
       .trim();
   await page.goto(`${overviewPath(stand)}?env=staging`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

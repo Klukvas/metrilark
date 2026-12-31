@@ -5,12 +5,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { PeriodPicker } from "@/components/reports/period-picker";
+import { PeriodPicker, PeriodSlots } from "@/components/reports/period-picker";
 import { createApiClient } from "@/lib/api/client";
 import { CacheEpoch } from "@/lib/query/epoch";
 import type { ProjectScope } from "@/lib/query/keys";
 import type { RangeEstimate } from "@/lib/reports/report-queries";
 import { ServicesContext, type AppServices } from "@/lib/services";
+import { formatDayRange } from "@/lib/time/format";
 import { resolvePeriod } from "@/lib/url/period";
 import { DEFAULT_REPORT_STATE, type ReportState } from "@/lib/url/report-state";
 
@@ -55,11 +56,12 @@ function setup(answer: Answer, initial: Partial<ReportState> = {}) {
     return <PeriodPicker scope={SCOPE} timezone={TIMEZONE} state={state} onChange={(next) => { changes.push(next); setState(next); }} />;
   }
   const wrap = (children: ReactNode) => <ServicesContext value={services}><QueryClientProvider client={queryClient}>{children}</QueryClientProvider></ServicesContext>;
-  const view = render(wrap(<main><Harness /></main>));
+  const view = render(wrap(<main><PeriodSlots><Harness /></PeriodSlots></main>));
   return { ...view, requests, changes };
 }
 
 const preset = (name: string) => screen.getByRole("button", { name });
+const datesButton = () => screen.getByRole("button", { name: /^Свои даты: / });
 const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
 
 describe("PeriodPicker", () => {
@@ -128,7 +130,7 @@ describe("PeriodPicker", () => {
     fireEvent.click(offer);
     expect(changes.map((state) => state.period)).toEqual([{ kind: "custom", from: "2026-10-08", to: "2026-11-10" }]);
     expect(screen.queryByText("Период недоступен")).toBeNull();
-    expect(document.activeElement?.textContent).toBe("Период: 8\u00A0окт.\u00A0– 10\u00A0нояб.\u00A02026");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Свои даты: 8\u00A0окт.\u00A0– 10\u00A0нояб.\u00A02026" }));
   });
 
   it("offers the period both reports allow when both refuse", async () => {
@@ -181,6 +183,7 @@ describe("PeriodPicker", () => {
 
   it("own dates: a start after the end is marked on both fields, keeps the values and the focus on the start", async () => {
     const { changes } = setup(answerBoth(ALLOWED_OVERVIEW, ALLOWED_SERIES));
+    fireEvent.click(datesButton());
     const from = screen.getByLabelText<HTMLInputElement>("С");
     const to = screen.getByLabelText<HTMLInputElement>("По");
     fireEvent.change(from, { target: { value: "2026-11-09" } });
@@ -208,5 +211,57 @@ describe("PeriodPicker", () => {
     ]);
     for (const button of presets) expect(button.getAttribute("tabindex")).toBeNull();
     await expectNoAxeViolations(container);
+  });
+
+  it("one dates button carries the resolved range, for a preset and for own dates", () => {
+    setup(answerBoth(ALLOWED_OVERVIEW, ALLOWED_SERIES), { period: { kind: "custom", from: "2026-11-01", to: "2026-11-07" } });
+    const button = datesButton();
+    expect(button.textContent).toBe("Свои даты: 1–7\u00A0нояб.\u00A02026 ▾");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByText(/^Период:/)).toBeNull();
+    expect(screen.queryByText("Свои даты", { selector: "summary" })).toBeNull();
+    cleanup();
+    setup(answerBoth(ALLOWED_OVERVIEW, ALLOWED_SERIES));
+    const range = resolvePeriod({ kind: "preset", preset: "7d" }, TIMEZONE, new Date());
+    expect(screen.getByRole("button", { name: `Свои даты: ${formatDayRange(range.from, range.to)}` }).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("the dates button opens the form below, focuses «С», and Escape or applying closes it and returns the focus", async () => {
+    const { changes } = setup(answerBoth(ALLOWED_OVERVIEW, ALLOWED_SERIES));
+    fireEvent.click(datesButton());
+    expect(datesButton().getAttribute("aria-expanded")).toBe("true");
+    const from = screen.getByLabelText<HTMLInputElement>("С");
+    expect(document.activeElement).toBe(from);
+    expect(document.getElementById(datesButton().getAttribute("aria-controls") ?? "")?.contains(from)).toBe(true);
+    fireEvent.keyDown(from, { key: "Escape" });
+    expect(screen.queryByLabelText("С")).toBeNull();
+    expect(document.activeElement).toBe(datesButton());
+    fireEvent.click(datesButton());
+    fireEvent.change(screen.getByLabelText("С"), { target: { value: "2026-11-02" } });
+    fireEvent.change(screen.getByLabelText("По"), { target: { value: "2026-11-05" } });
+    fireEvent.click(screen.getByRole("button", { name: "Применить даты" }));
+    await settle();
+    expect(changes.map((state) => state.period)).toEqual([{ kind: "custom", from: "2026-11-02", to: "2026-11-05" }]);
+    expect(screen.queryByLabelText("С")).toBeNull();
+    expect(document.activeElement).toBe(datesButton());
+  });
+
+  it("a refusal after a preset click with the form closed is shown and announced in the permanent live region", async () => {
+    const { container } = setup(answerBoth(ALLOWED_OVERVIEW, RAW_DENIED_SERIES));
+    const region = container.querySelector('[aria-live="polite"]');
+    fireEvent.click(preset("12 месяцев"));
+    await screen.findByText("Период недоступен");
+    expect(container.querySelector('[aria-live="polite"]')).toBe(region);
+    expect(region?.textContent).toContain("Период недоступен");
+  });
+
+  it("without the timezone the dates button says the period is loading and is disabled", () => {
+    const queryClient = new QueryClient();
+    const services: AppServices = { api: createApiClient(() => Promise.resolve(json(200, {})), "https://app.test/api"), queryClient, epoch: new CacheEpoch(), csrfTokenRef: { current: null }, loseAccess: vi.fn() };
+    render(<ServicesContext value={services}><QueryClientProvider client={queryClient}><PeriodSlots>
+      <PeriodPicker scope={SCOPE} timezone={null} state={DEFAULT_REPORT_STATE} onChange={() => undefined} />
+    </PeriodSlots></QueryClientProvider></ServicesContext>);
+    const button = screen.getByRole<HTMLButtonElement>("button", { name: "Период загружается" });
+    expect(button.disabled).toBe(true);
   });
 });

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { destructiveButtonClass, primaryButtonClass, secondaryButtonClass } from "@/components/controls";
+import { primaryButtonClass, quietDestructiveButtonClass, rowActionButtonClass } from "@/components/controls";
 import { DataText } from "@/components/data/data-text";
 import { GoalCondition } from "@/components/goals/goal-condition";
 import { ActionFeedback } from "@/components/management/ui";
@@ -52,18 +52,19 @@ interface ItemProps extends Omit<GoalListProps, "goals" | "onCreate"> {
 }
 
 function PrimaryControl({ goal, goalId, isPrimary, isBusy, onPrimary }: { readonly goal: Goal; readonly goalId: GoalId; readonly isPrimary: boolean; readonly isBusy: boolean; readonly onPrimary: ItemProps["onPrimary"] }) {
-  if (isPrimary) return <RowButton action="Снять основную" goal={goal} className={secondaryButtonClass} disabled={isBusy} onClick={() => onPrimary(null)} />;
+  if (isPrimary) return <RowButton action="Снять основную" goal={goal} className={rowActionButtonClass} disabled={isBusy} onClick={() => onPrimary(null)} />;
   if (!isBrowserGoal(goal.match)) return <span className="text-xs text-text-secondary">Серверная цель не может быть основной.</span>;
-  return <RowButton action="Сделать основной" goal={goal} className={secondaryButtonClass} disabled={isBusy} onClick={() => onPrimary(goalId)} />;
+  return <RowButton action="Сделать основной" goal={goal} className={rowActionButtonClass} disabled={isBusy} onClick={() => onPrimary(goalId)} />;
 }
 
 function GoalItem({ goal, primaryGoalId, canManage, isBusy, onPrimary, onRename, onDelete }: ItemProps) {
   const goalId = parseGoalId(goal.id);
   const isPrimary = goal.id === primaryGoalId;
-  const actions: ReactNode = !canManage || goalId === null ? null : <div className="flex flex-wrap items-center gap-2">
+  // One compact row, like a project's row: the primary choice, then rename and a quiet delete (the dialog asks for the rest).
+  const actions: ReactNode = !canManage || goalId === null ? null : <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
     <PrimaryControl goal={goal} goalId={goalId} isPrimary={isPrimary} isBusy={isBusy} onPrimary={onPrimary} />
-    <RowButton action="Переименовать" goal={goal} className={secondaryButtonClass} onClick={() => onRename(goal, goalId)} />
-    <RowButton action="Удалить" goal={goal} className={destructiveButtonClass} onClick={() => onDelete(goal, goalId)} />
+    <RowButton action="Переименовать" goal={goal} className={rowActionButtonClass} onClick={() => onRename(goal, goalId)} />
+    <RowButton action="Удалить" goal={goal} className={quietDestructiveButtonClass} onClick={() => onDelete(goal, goalId)} />
   </div>;
   return <li className="flex flex-col gap-2 border-t border-border py-3 first:border-t-0">
     <div className="flex min-w-0 flex-col gap-1">

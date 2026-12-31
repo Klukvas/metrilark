@@ -3,6 +3,7 @@
 import { onlineManager } from "@tanstack/react-query";
 import type { ComponentProps, ReactNode } from "react";
 
+import { secondaryButtonClass } from "@/components/controls";
 import { FailureView, type FailureViewProps } from "@/components/reports/failure-view";
 import { useReportDeleting } from "@/components/reports/lifecycle-gate";
 import { ReportSkeleton } from "@/components/reports/loading";
@@ -65,7 +66,7 @@ function EmptyData({ hasFilters, onResetFilters, empty }: { readonly hasFilters:
   return <div className="flex flex-col gap-2 text-sm">
     <p className="font-semibold">Нет результатов</p>
     <p className="text-text-secondary">За период нет данных, которые подходят под фильтры.</p>
-    {onResetFilters ? <button type="button" onClick={onResetFilters} className="min-h-11 self-start rounded-control border border-control-border bg-surface px-3">Сбросить фильтры</button> : null}
+    {onResetFilters ? <button type="button" onClick={onResetFilters} className={`${secondaryButtonClass} self-start`}>Сбросить фильтры</button> : null}
   </div>;
 }
 

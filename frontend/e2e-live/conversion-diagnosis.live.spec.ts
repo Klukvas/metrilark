@@ -12,7 +12,7 @@ import { demoStand, openDemoOverview, reportPath, waitForReportScreen, type Demo
  * visitors of this run reach the checkout page — two from «paid», who sign
  * up, two from «social», who do not. The owner picks the signup goal on the
  * overview, turns on the comparison, reads the goal's KPI, filters by the
- * «social» source from the detailed UTM source report, opens the funnel from
+ * «social» source from the detailed «UTM-источник» report, opens the funnel from
  * the sidebar with that filter and sees the drop at the last step, takes the
  * filter off and walks Back and Forward with the period kept. Answers that
  * arrive in reverse order leave the screen on the last request's answer, and
@@ -33,7 +33,7 @@ let funnel: LiveItem | null = null;
 
 const projectPath = (stand: DemoStand): string => `/o/${stand.organization}/p/${stand.project}`;
 const chips = (page: Page) => page.getByRole("list", { name: "Применённые фильтры" });
-const socialChip = (page: Page) => chips(page).getByText(`UTM source равно ${social}`);
+const socialChip = (page: Page) => chips(page).getByText(`UTM-источник равно ${social}`);
 const steps = (page: Page) => page.getByRole("region", { name: "Отчёт воронки" }).getByRole("table", { name: "Шаги воронки" });
 /** «Дошли» of each step, in order: the first cell of each body row. */
 const reached = async (page: Page): Promise<number[]> => (await steps(page).locator("tbody tr td:first-of-type").allTextContents())
@@ -81,13 +81,13 @@ test("goal → comparison → a source as a filter → the funnel with that filt
 
   // The goal's KPI: the run's two signups; the week before had none of this run's events, so no base to compare with
   // (metrics.md: prev = 0 → no_baseline; a stand younger than two weeks gives incomplete_baseline first).
-  await expect(goalEvents(page).locator(".text-lg")).toHaveText(/^2(?!\d)/);
+  await expect(goalEvents(page).locator(".kpi-value .precise-value")).toHaveText(/^2(?!\d)/);
   await expect(goalEvents(page)).toContainText(/(?:Нет|Неполная) база для сравнения/);
 
   const sources = page.getByRole("region", { name: "Источники", exact: true });
-  await sources.getByRole("tab", { name: "UTM source" }).click();
-  await sources.getByRole("link", { name: "Все — UTM source" }).click();
-  await waitForReportScreen(page, "UTM source");
+  await sources.getByRole("tab", { name: "UTM-источники" }).click();
+  await sources.getByRole("link", { name: "Все — UTM-источники" }).click();
+  await waitForReportScreen(page, "UTM-источник");
   await expect(page).toHaveURL(new RegExp(`${reportPath(stand, "utm_source")}\\?`));
   // The run's source among every other run's: search narrows the rows to it.
   await page.getByRole("searchbox", { name: "Поиск по значениям" }).fill(social);
@@ -103,7 +103,7 @@ test("goal → comparison → a source as a filter → the funnel with that filt
   // The drop: the «social» visitors reach the checkout, nobody signs up.
   await expect.poll(() => reached(page)).toEqual(SOCIAL);
 
-  await page.getByRole("button", { name: `Удалить фильтр: UTM source равно ${social}` }).click();
+  await page.getByRole("button", { name: `Удалить фильтр: UTM-источник равно ${social}` }).click();
   await expect(socialChip(page)).toHaveCount(0);
   await expect.poll(() => reached(page)).toEqual(ALL);
 
@@ -142,7 +142,7 @@ test("answers in reverse order: the screen keeps the answer to the last request"
   const query = new URLSearchParams({ period: "7d", filter: `utm_source:is:${social}` });
   await page.goto(`${projectPath(stand)}/funnels/${id}?${query.toString()}`);
   await expect(socialChip(page)).toBeVisible();
-  await page.getByRole("button", { name: `Удалить фильтр: UTM source равно ${social}` }).click();
+  await page.getByRole("button", { name: `Удалить фильтр: UTM-источник равно ${social}` }).click();
   await expect.poll(() => reached(page)).toEqual(ALL);
 
   await staleIsServed;

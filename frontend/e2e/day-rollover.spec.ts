@@ -19,10 +19,10 @@ const BEFORE_MIDNIGHT = new Date("2026-12-15T21:59:50Z");
 const REQUESTS_KEY = "mlk_report_requests";
 
 const requestCounts = (page: Page) => page.evaluate((key) => JSON.parse(sessionStorage.getItem(key) ?? "{}") as Record<string, number>, REQUESTS_KEY);
-const period = (page: Page) => page.getByText(/^Период: /);
+const period = (page: Page) => page.getByRole("button", { name: /^Свои даты: / });
 /** The report requests that carry dates (the list of dimensions does not). */
 const datedRequests = async (page: Page) => (await reportRequestRanges(page)).filter((range) => range.to !== null);
-const periodText = (from: string, to: string) => `Период: ${formatDayRange(from, to)}`;
+const periodText = (from: string, to: string) => `Свои даты: ${formatDayRange(from, to)} ▾`;
 
 test("overview at midnight: one request per block, the header and the data switch together, focus and the open values stay", async ({ page }) => {
   await startPageClock(page, BEFORE_MIDNIGHT);

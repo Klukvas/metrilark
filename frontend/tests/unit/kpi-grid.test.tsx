@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { KpiGrid, type KpiGridProps } from "@/components/reports/kpi-grid";
 import { METRIC_LABELS, valueLabel } from "@/components/reports/metric";
-import { METRIC_DEFINITIONS, USAGE_MONTH_NOTE, isOverviewMetric } from "@/lib/reports/metric-definitions";
+import { ESTIMATE_NOTE, METRIC_DEFINITIONS, USAGE_MONTH_NOTE, isOverviewMetric } from "@/lib/reports/metric-definitions";
 import type { Report } from "@/lib/reports/types";
 import { parseGoalId } from "@/lib/url/ids";
 
@@ -32,14 +32,17 @@ function card(label: string): HTMLElement {
   if (!item) throw new Error(`No card ${label}`);
   return item;
 }
+/** A card's duration may break between its parts, so it uses ordinary spaces where a table uses non-breaking ones. */
+const spaced = (text: string | null): string => (text ?? "").replace(/\s/g, " ");
 const cardLabels = () => within(screen.getByRole("list", { name: "Показатели" })).getAllByRole("button").map((button) => button.textContent);
 
 describe("KpiGrid", () => {
-  it("lays the cards out two to a row from the narrowest screen, with the definitions of all of them in one block for phones", () => {
+  it("lays the cards out two to a row from the narrowest screen, with the definitions of all of them in one block at every width", () => {
     renderGrid(previousInGap);
     expect(screen.getByRole("list", { name: "Показатели" }).className).toContain("grid-cols-2");
     const block = screen.getByText("Как считаются показатели").closest("details");
-    expect(block?.className).toContain("sm:hidden");
+    expect(block?.className).not.toMatch(/hidden/);
+    expect(screen.queryByText(/^Как считается/)).toBeNull();
     for (const metric of (previousInGap.data.metrics ?? []).filter(isOverviewMetric)) {
       expect(block?.textContent).toContain(METRIC_DEFINITIONS[metric.key]);
     }
@@ -50,7 +53,7 @@ describe("KpiGrid", () => {
     expect(cardLabels()).toEqual(previousInGap.data.metrics?.map((metric) => METRIC_LABELS[metric.key]));
     for (const metric of previousInGap.data.metrics ?? []) {
       const text = card(METRIC_LABELS[metric.key]).textContent;
-      expect(text).toContain(valueLabel(metric.value, metric.unit));
+      expect(spaced(text)).toContain(spaced(valueLabel(metric.value, metric.unit)));
       expect(text).toContain("Прошлый период: Данные недоступны");
     }
   });
@@ -60,8 +63,11 @@ describe("KpiGrid", () => {
     expect(cardLabels()).toHaveLength(8);
     for (const metric of comparisonFailed.data.metrics ?? []) {
       const text = card(METRIC_LABELS[metric.key]).textContent;
-      expect(text).toContain(valueLabel(metric.value, metric.unit));
-      expect(text).not.toMatch(/Нет базы|п\.п\.|%\s*$|Прошлый период/);
+      expect(spaced(text)).toContain(spaced(valueLabel(metric.value, metric.unit)));
+      expect(text).not.toMatch(/Нет базы|п\.п\.|Прошлый период/);
+      // No change line under the number: the only small lines left are the conversion's parts.
+      const notes = [...card(METRIC_LABELS[metric.key]).querySelectorAll("span.text-xs:not(.exact-value)")].map((note) => note.textContent ?? "");
+      expect(notes.filter((note) => note.includes("%"))).toEqual([]);
     }
   });
 
@@ -98,7 +104,7 @@ describe("KpiGrid", () => {
     const conversion = card(METRIC_LABELS.conversion_rate);
     expect(conversion.textContent).toContain("3,9 %");
     expect(conversion.textContent).toContain(`${valueLabel(46, "count")} из ${valueLabel(1180, "count")} посетителей по дням`);
-    expect(conversion.textContent).toContain("Приблизительно");
+    expect(conversion.textContent).toContain("≈\u202fПриблизительно: ");
     expect(card(METRIC_LABELS.goal_events).textContent).toContain("52");
     expect(card(METRIC_LABELS.goal_events).textContent).not.toContain("Подтверждено сервером");
   });
@@ -111,10 +117,17 @@ describe("KpiGrid", () => {
     expect(card(METRIC_LABELS.goal_events).textContent).toContain("Подтверждено сервером");
   });
 
-  it("marks estimates and small samples", () => {
+  it("marks estimates with «≈» and a spoken «Приблизительно:», never with the visible word, and small samples", () => {
     renderGrid(overviewLowSampleGoal, { goal: GOAL });
-    expect(card(METRIC_LABELS.visitors).textContent).toContain("Приблизительно");
-    expect(card(METRIC_LABELS.pageviews).textContent).not.toContain("Приблизительно");
+    const visitors = card(METRIC_LABELS.visitors);
+    const sign = visitors.querySelector("[title='Приблизительное значение']");
+    expect(sign?.textContent).toBe("≈\u202f");
+    expect(sign?.getAttribute("aria-hidden")).toBe("true");
+    expect(within(visitors).getByText("Приблизительно:").className).toContain("sr-only");
+    const visible = visitors.cloneNode(true) as HTMLElement;
+    for (const hidden of visible.querySelectorAll(".sr-only")) hidden.remove();
+    expect(visible.textContent).not.toContain("Приблизительно");
+    expect(card(METRIC_LABELS.pageviews).textContent).not.toMatch(/≈|Приблизительно/);
     const conversion = card(METRIC_LABELS.conversion_rate);
     expect(conversion.textContent).toContain("Мало данных: меньше 30 в знаменателе");
     expect(conversion.textContent).not.toContain("Мало наблюдений");
@@ -129,25 +142,53 @@ describe("KpiGrid", () => {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith("bounce_rate");
   });
 
-  it("definitions are closed until their summary is activated, which a keyboard reaches natively", () => {
-    renderGrid(previousInGap);
-    const details = card(METRIC_LABELS.visitors).querySelector("details");
-    const summary = details?.querySelector("summary");
-    expect(summary?.textContent).toBe(`Как считается — ${METRIC_LABELS.visitors}`);
+  it("the one disclosure is closed until its summary is activated and holds every explanation of the block", () => {
+    renderGrid({ ...previousInGap, legacy_metrics_v_days: ["2026-11-10"] }, { context: { project_timezone: "Europe/Kyiv", first_analytic_date: "2026-03-01" } });
+    const summary = screen.getByText("Как считаются показатели");
+    const details = summary.closest("details");
     expect(details?.open).toBe(false);
-    if (!summary) throw new Error("No summary");
     fireEvent.click(summary);
     expect(details?.open).toBe(true);
-    expect(details?.textContent).toContain(METRIC_DEFINITIONS.visitors);
-    expect(details?.textContent).toContain("Это оценка, а не число людей");
+    const text = details?.textContent ?? "";
+    expect(text).toContain(METRIC_DEFINITIONS.visitors);
+    expect(text).toContain(ESTIMATE_NOTE);
+    expect(text).toContain("Первый аналитический день: 1\u00A0мар.\u00A02026 · Europe/Kyiv");
+    expect(text).toContain("Определения метрик v1");
+    expect(text).toContain(USAGE_MONTH_NOTE);
+    expect(text).toContain("Дни 10\u00A0нояб.\u00A02026 посчитаны по прежним определениям метрик.");
+    expect(document.querySelectorAll("details")).toHaveLength(1);
   });
 
-  it("names the version of the definitions and the UTC month of usage, and lists legacy days", () => {
-    renderGrid({ ...previousInGap, legacy_metrics_v_days: ["2026-11-10"] });
-    const summary = screen.getByText("Определения метрик v1");
-    const block = summary.closest("details");
-    expect(block?.textContent).toContain(USAGE_MONTH_NOTE);
-    expect(block?.textContent).toContain("Дни 10\u00A0нояб.\u00A02026 посчитаны по прежним определениям метрик.");
+  it("a duration reads in minutes and seconds, with «Точно:» only when the label rounds it", () => {
+    const withDuration = (value: number) => ({ ...previousInGap, data: { ...previousInGap.data, metrics: (previousInGap.data.metrics ?? []).map((metric) => metric.key === "visit_duration" ? { ...metric, value } : metric) } });
+    renderGrid(withDuration(125));
+    const whole = card(METRIC_LABELS.visit_duration);
+    // The «≈» sits inside the value's inline block, so it never wraps away from the first part.
+    expect(spaced(whole.querySelector(".precise-value")?.textContent ?? "")).toBe("≈ Приблизительно: 2 мин 5 с");
+    expect(whole.textContent).not.toContain("Точно");
+    cleanup();
+    renderGrid(withDuration(125.4));
+    expect(card(METRIC_LABELS.visit_duration).querySelector(".precise-value[title]")?.getAttribute("title")).toBe("Точно: 125,4 с");
+    cleanup();
+    renderGrid(withDuration(3725));
+    // The card breaks a long duration between its parts only: ordinary spaces between, non-breaking ones inside.
+    expect(card(METRIC_LABELS.visit_duration).querySelector(".precise-value")?.textContent).toBe("≈\u202fПриблизительно: 1\u00A0ч 2\u00A0мин 5\u00A0с");
+  });
+
+  it("an estimate of zero or with no value has no «≈»", () => {
+    const metrics = (previousInGap.data.metrics ?? []).map((metric) => metric.key === "visitors" ? { ...metric, value: 0 } : metric.key === "visits" ? { ...metric, estimate: true, value: null, reason: "no_denominator" as const } : metric);
+    renderGrid({ ...previousInGap, data: { ...previousInGap.data, metrics } });
+    expect(card(METRIC_LABELS.visitors).textContent).not.toMatch(/≈|Приблизительно/);
+    expect(card(METRIC_LABELS.visits).textContent).not.toMatch(/≈|Приблизительно/);
+  });
+
+  it("the whole card selects: the label's button stretches over it, the value sits above it", () => {
+    renderGrid(previousInGap, { selected: "visits" });
+    const button = screen.getByRole("button", { name: METRIC_LABELS.visitors });
+    expect(button.className).toContain("after:inset-0");
+    expect(card(METRIC_LABELS.visitors).className).toContain("relative");
+    expect(card(METRIC_LABELS.visits).className).toContain("bg-selected");
+    expect(card(METRIC_LABELS.visitors).querySelector(".kpi-value")).not.toBeNull();
   });
 
   it("draws nothing without a metrics block", () => {

@@ -20,12 +20,12 @@ const MAX_VISITORS_PER_ROUND = 10;
 const LEAD_ROUNDS = 3;
 
 const card = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
-const periodLine = (page: Page) => page.getByText(/^Период:\s.+\d{4}$/u);
+const periodLine = (page: Page) => page.getByRole("button", { name: /^Свои даты:\s.+\d{4}$/u });
 
 async function kpiValue(page: Page, label: string): Promise<number> {
   const item = page.getByRole("list", { name: "Показатели" }).getByRole("listitem").filter({ has: page.getByRole("button", { name: label, exact: true }) });
-  // The number of MetricValue, not the selected button or «Как считается», which are bold too.
-  const text = await item.locator(".text-lg .font-semibold").first().textContent();
+  // The number of MetricValue (its «≈» and spoken prefix carry no digits), not the selected button, which is bold too.
+  const text = await item.locator(".kpi-value .precise-value").first().textContent();
   return Number.parseInt((text ?? "").replace(/\D/g, ""), 10);
 }
 
@@ -89,7 +89,7 @@ test("live overview: non-zero numbers after the watermark, «Все» of a card 
   expect(overviewUrl).toMatch(/[?&]compare=previous_period(?:&|$)/);
 
   await sources.getByRole("link", { name: "Все — Кампании" }).click();
-  await waitForReportScreen(page, "UTM campaign");
+  await waitForReportScreen(page, "UTM-кампания");
   await expect(page).toHaveURL(/\/reports\/utm_campaign\?/);
   await expect(page.getByRole("table").getByRole("rowheader", { name: campaign })).toBeVisible();
   await expect(periodLine(page)).toHaveText(period ?? "");

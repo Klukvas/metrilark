@@ -37,15 +37,18 @@ export function GoalPicker({ project, state, onChange }: GoalPickerProps) {
   const isKnown = state.goal === null || items.some((goal) => goal.id === state.goal);
   const choose = (value: string) => onChange(withGoal(state, value === "" ? null : parseGoalId(value)));
 
-  // A long goal name widens a select to its option: the row's width caps it, so 320 px does not scroll sideways.
+  // A long goal name widens a select to its option: the row's width caps it on a phone, a fixed width from md up keeps the
+  // context bar one row at 1440 (the select clips a long name; the open list shows it whole). The label sits beside it there.
   return <div className="flex min-w-0 max-w-full flex-col gap-1">
-    <label htmlFor={id} className="text-xs text-text-secondary">Цель</label>
-    <select id={id} className={`${controlClass} max-w-full`} value={state.goal ?? ""} disabled={goals.isPending} aria-busy={goals.isPending}
-      onChange={(event) => choose(event.target.value)}>
-      <option value="">Без цели</option>
-      {state.goal !== null && !isKnown ? <option value={state.goal} disabled>{unlistedLabel(goals)}</option> : null}
-      {items.map((goal) => <option key={goal.id} value={goal.id}>{goalOptionLabel(goal)}</option>)}
-    </select>
+    <div className="flex min-w-0 max-w-full flex-col gap-1 md:flex-row md:items-center md:gap-2">
+      <label htmlFor={id} className="text-xs text-text-secondary md:text-sm">Цель</label>
+      <select id={id} className={`${controlClass} max-w-full md:w-36`} value={state.goal ?? ""} disabled={goals.isPending} aria-busy={goals.isPending}
+        onChange={(event) => choose(event.target.value)}>
+        <option value="">Без цели</option>
+        {state.goal !== null && !isKnown ? <option value={state.goal} disabled>{unlistedLabel(goals)}</option> : null}
+        {items.map((goal) => <option key={goal.id} value={goal.id}>{goalOptionLabel(goal)}</option>)}
+      </select>
+    </div>
     {goals.isSuccess && items.length === 0 ? <p className="text-xs text-text-secondary">Целей пока нет — их создают на экране «Цели».</p> : null}
     {goals.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-xs">
       <span>Не удалось загрузить цели.</span>

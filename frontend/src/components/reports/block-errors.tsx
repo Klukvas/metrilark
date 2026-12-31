@@ -1,3 +1,4 @@
+import { secondaryButtonClass } from "@/components/controls";
 import { classifyBlockFailure, type BlockFailure, type ReportBlockName } from "@/lib/reports/report-failure";
 import type { Report } from "@/lib/reports/types";
 
@@ -52,7 +53,7 @@ export function BlockErrors({ report, onRetry, isRetrying, labels = {} }: BlockE
       return <li key={failure.block ?? `block-${index}`} className="flex flex-col gap-2 rounded-control border border-danger bg-danger-subtle p-3 text-sm">
       <p>{blockText(failure, label)}</p>
       {/* Repeating cannot bring back a period the server no longer keeps. */}
-      {failure.reason === "period_not_retained" ? null : <button type="button" aria-label={`${buttonText} — ${label}`} disabled={isRetrying} onClick={onRetry} className="min-h-11 self-start rounded-control border border-control-border bg-surface px-3 disabled:opacity-60">{buttonText}</button>}
+      {failure.reason === "period_not_retained" ? null : <button type="button" aria-label={`${buttonText} — ${label}`} disabled={isRetrying} onClick={onRetry} className={`${secondaryButtonClass} self-start`}>{buttonText}</button>}
     </li>;
     })}
   </ul>;

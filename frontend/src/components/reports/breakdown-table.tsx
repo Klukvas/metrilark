@@ -98,12 +98,26 @@ const isButtonRow = (row: TableRow, onFilter: BreakdownTableProps["onFilter"]): 
  */
 const NUMBER_BESIDE_BUTTON = "pb-2 pt-5";
 
-function Notes({ breakdown }: { readonly breakdown: BreakdownResult }) {
-  if (!breakdown.truncated && !breakdown.daily_tail_folded) return null;
-  return <ul className="flex flex-col gap-1 text-xs text-text-secondary">
-    {breakdown.truncated ? <li>Показаны значения с наибольшим числом событий, остальные объединены в строку «{OTHER_ROW_LABEL}».</li> : null}
-    {breakdown.daily_tail_folded ? <li>В отдельные дни редкие значения объединялись в «{OTHER_ROW_LABEL}»: числа строк за эти дни могут быть занижены.</li> : null}
-  </ul>;
+/** The daily-tail caveat stays in sight: it says some numbers may be too low. */
+function TailCaveat({ breakdown }: { readonly breakdown: BreakdownResult }) {
+  if (!breakdown.daily_tail_folded) return null;
+  return <p className="text-xs text-text-secondary">В отдельные дни редкие значения объединялись в «{OTHER_ROW_LABEL}»: числа строк за эти дни могут быть занижены.</p>;
+}
+
+/**
+ * The rest of the notes sit in one closed «Пояснения к таблице» (D15): less grey
+ * text above a table on the phone. The time-on-page note keeps its id, so it
+ * still describes its column header while the disclosure is closed.
+ */
+function Explanations({ breakdown, timeNoteId }: { readonly breakdown: BreakdownResult; readonly timeNoteId: string | null }) {
+  if (!breakdown.truncated && timeNoteId === null) return null;
+  return <details className="text-xs text-text-secondary">
+    <summary className="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4 hover:text-text-primary">Пояснения к таблице</summary>
+    <div className="flex flex-col gap-1 pb-1">
+      {breakdown.truncated ? <p>Показаны значения с наибольшим числом событий, остальные объединены в строку «{OTHER_ROW_LABEL}».</p> : null}
+      {timeNoteId === null ? null : <p id={timeNoteId}>{TIME_ON_PAGE_NOTE}</p>}
+    </div>
+  </details>;
 }
 
 /** The one column of a compact table; any metric the rows carry when that one is missing. */
@@ -128,8 +142,8 @@ export function BreakdownTable({ breakdown, compare, onFilter, compact = false, 
   const timeNoteId = useId();
   return <div className="flex min-w-0 flex-col gap-3">
     {onFilter === undefined ? null : <p id={hintId} className="text-xs text-text-secondary">Нажмите на значение, чтобы отфильтровать по нему отчёт.</p>}
-    <Notes breakdown={breakdown} />
-    {metricKeys.includes("time_on_page") ? <p id={timeNoteId} className="text-xs text-text-secondary">{TIME_ON_PAGE_NOTE}</p> : null}
+    <TailCaveat breakdown={breakdown} />
+    <Explanations breakdown={breakdown} timeNoteId={metricKeys.includes("time_on_page") ? timeNoteId : null} />
     <div role="region" aria-label={`Таблица: ${label}`} tabIndex={0} className="max-w-full overflow-x-auto">
       <table className="tabular w-full text-sm">
         <caption className="sr-only">{label}</caption>

@@ -10,6 +10,7 @@ import { LifecycleGate } from "@/components/reports/lifecycle-gate";
 import { PeriodPicker, withPeriod } from "@/components/reports/period-picker";
 import { ReportBlock } from "@/components/reports/report-block";
 import { ReportCard, type ReportCardTab } from "@/components/reports/report-card";
+import { PeriodCaption } from "@/components/reports/period-caption";
 import { ReportMeta } from "@/components/reports/report-meta";
 import { ScreenPeriod } from "@/components/reports/screen-period";
 import { HiddenWhenScreenEmpty, ScreenStates } from "@/components/reports/screen-states";
@@ -49,7 +50,7 @@ interface CardSpec {
 }
 
 export const OVERVIEW_CARDS: readonly CardSpec[] = [
-  { title: "Источники", tabs: [{ dimension: "referrer_source", label: "Источники" }, { dimension: "utm_campaign", label: "Кампании" }, { dimension: "utm_source", label: "UTM source" }, { dimension: "utm_medium", label: "UTM medium" }] },
+  { title: "Источники", tabs: [{ dimension: "referrer_source", label: "Источники" }, { dimension: "utm_campaign", label: "Кампании" }, { dimension: "utm_source", label: "UTM-источники" }, { dimension: "utm_medium", label: "UTM-каналы" }] },
   { title: "Страницы", tabs: [{ dimension: "path", label: "Страницы" }, { dimension: "entry_path", label: "Входы" }, { dimension: "exit_path", label: "Выходы" }] },
   { title: "Устройства", tabs: [{ dimension: "device_type", label: "Устройства" }, { dimension: "browser", label: "Браузеры" }, { dimension: "os", label: "ОС" }] },
 ];
@@ -68,8 +69,11 @@ export function OverviewScreen({ organizationId, projectId }: { readonly organiz
     <LifecycleGate organizationId={organizationId} projectId={projectId}>
       <ContextBar organizationId={organizationId} projectId={projectId} timezone={timezone} state={state} onChange={update}
         periodControl={<PeriodPicker scope={scope} timezone={timezone} state={state} onChange={update} />}
-        goalControl={<GoalPicker project={{ organizationId, projectId }} state={state} onChange={update} />} />
-      <div><p className="mb-1 break-words text-xs text-text-secondary">{project?.name}</p><h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold">Обзор проекта</h1></div>
+        goalControl={<GoalPicker project={{ organizationId, projectId }} state={state} onChange={update} />} hasPeriodCaption={false} />
+      <div><p className="mb-1 break-words text-xs text-text-secondary">{project?.name}</p>
+        {/* On a phone the chosen period sits next to the title (the owner's correction to the mockup). */}
+        <div className="flex items-baseline justify-between gap-3"><h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold">Обзор проекта</h1>
+          <PeriodCaption period={state.period} timezone={timezone} className="shrink-0" /></div></div>
       {projects.isError ? <ErrorBlock error={projects.error} onRetry={() => void projects.refetch()} /> : null}
       {isProjectMissing ? <p role="alert" className="report-panel text-danger">Проект не найден в этой организации.</p> : null}
       {projects.isError || isProjectMissing ? null : <OverviewBody scope={scope} project={project} state={state} update={update} headingRef={headingRef} />}
@@ -108,14 +112,15 @@ function OverviewBody({ scope, project, state, update, headingRef }: BodyProps) 
   const detailHref = (dimension: string) => `/o/${scope.organizationId}/p/${scope.projectId}/reports/${encodeURIComponent(dimension)}${detailQuery === "" ? "" : `?${detailQuery}`}`;
   const blockProps = { filters: state.filters, onResetFilters: resetFilters, onShowPeriod: showPeriod };
 
-  const renderMeta = (report: Report) => <ReportMeta report={report} {...(context ? { context } : {})} />;
-  const renderMetrics = (report: Report) => <KpiGrid report={report} selected={state.metric} onSelect={(metric) => update({ ...state, metric })} goal={state.goal} isCompareOn={compare} />;
+  const renderMeta = (report: Report) => <ReportMeta report={report} />;
+  const renderMetrics = (report: Report) => <KpiGrid report={report} selected={state.metric} onSelect={(metric) => update({ ...state, metric })} goal={state.goal} isCompareOn={compare}
+    {...(context ? { context } : {})} />;
 
   return <>
     <FilterChips filters={state.filters} dimensions={dimensions} onChange={(filters) => update({ ...state, filters })}
       refusedFilterIndex={overviewFailure?.kind === "filter_not_allowed" ? overviewFailure.filterIndex : null} />
     <ScreenPeriod onShowPeriod={showPeriod}>
-      <ScreenStates failureTitle="Отчёты не загрузились" emptyState={<OverviewEmpty period={state.period} rangeText={`период ${formatDayRange(range.from, range.to)}`}
+      <ScreenStates failureTitle="Отчёты не загрузились" timezone={timezone} emptyState={<OverviewEmpty period={state.period} rangeText={`период ${formatDayRange(range.from, range.to)}`}
         integrationHref={`/o/${scope.organizationId}/p/${scope.projectId}/integration`} onShowPreset={(preset) => { update(withPeriod(state, { kind: "preset", preset })); focusHeading(); }} />}>
       <HiddenWhenScreenEmpty>
       <section className="report-panel" aria-labelledby="metrics-title" aria-busy={overview.isFetching}>

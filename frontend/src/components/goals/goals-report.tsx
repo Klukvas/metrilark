@@ -18,7 +18,9 @@ type GoalRow = Schemas["GoalsResult"]["rows"][number];
 type Goal = Schemas["Goal"];
 
 const integer = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
-export const SERVER_CONVERSION_TEXT = "Нет данных о посетителях";
+/** A server goal's events have no visitor, so its conversion is not counted by design: said quietly, not as missing data. */
+export const SERVER_CONVERSION_TEXT = "Не считается";
+export const SERVER_CONVERSION_TITLE = "У событий серверной цели нет посетителя, поэтому конверсия не считается";
 
 const metricOf = (row: GoalRow, key: Metric["key"]): Metric | undefined => row.metrics.find((metric) => metric.key === key);
 
@@ -55,7 +57,7 @@ function GoalGroup({ label, rows, goals, compare }: GroupProps) {
         <th scope="row" className="min-w-36 max-w-64 py-2 pr-4 text-left font-normal"><DataText value={row.name} className="[overflow-wrap:anywhere]" /></th>
         <td className="min-w-36 max-w-64 py-2 pr-4 text-text-secondary"><Condition goal={goals.get(row.goal_id)} /></td>
         <td className="py-2 pl-4 text-right"><MetricValue metric={metricOf(row, "goal_events")} compare={compare} /></td>
-        <td className="py-2 pl-4 text-right">{isServer ? <span className="text-text-secondary">{SERVER_CONVERSION_TEXT}</span> : <Conversion metric={metricOf(row, "conversion_rate")} compare={compare} />}</td>
+        <td className="py-2 pl-4 text-right">{isServer ? <span className="text-text-secondary" title={SERVER_CONVERSION_TITLE}>{SERVER_CONVERSION_TEXT}</span> : <Conversion metric={metricOf(row, "conversion_rate")} compare={compare} />}</td>
       </tr>)}</tbody>
     </table>
   </div>;

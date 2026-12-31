@@ -81,7 +81,7 @@ describe("GoalsCard", () => {
     expect(browser.textContent).toContain("52");
     expect(browser.textContent).toMatch(/3,9\s%/);
     const server = await rowOf(serverEventGoal.name);
-    expect(server.textContent).toContain("Нет данных о посетителях");
+    expect(server.textContent).toContain("Не считается");
     expect(server.textContent).not.toMatch(/\d\s%/);
   });
 
@@ -99,8 +99,10 @@ describe("GoalsCard", () => {
     const [, conversion] = within(await rowOf("Без визитов")).getAllByRole("cell");
     if (conversion === undefined) throw new Error("No conversion cell");
     const reason = within(conversion).getByText("Нет данных для расчёта");
-    const server = within(await rowOf(serverEventGoal.name)).getByText("Нет данных о посетителях");
+    const server = within(await rowOf(serverEventGoal.name)).getByText("Не считается");
     expect(reason.className).toBe(server.className);
+    // Not counted by design, and the title says why; not an error.
+    expect(server.getAttribute("title")).toBe("У событий серверной цели нет посетителя, поэтому конверсия не считается");
     expect(reason.closest(".font-semibold")).toBeNull();
   });
 

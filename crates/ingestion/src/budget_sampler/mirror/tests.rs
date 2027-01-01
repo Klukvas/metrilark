@@ -270,7 +270,11 @@ async fn unchanged_snapshot_sends_only_empty_heartbeat_but_deferred_and_oversize
     assert_eq!(*calls.borrow(), vec![(1, 2), (0, 0)]);
     for (rows, skipped, expected) in [
         (Vec::new(), 1, "plan_window"),
-        (vec![row(2, 5_001)], 0, "organization_oversize"),
+        (
+            vec![row(2, mirror_rows::MAX_PROJECTS + 1)],
+            0,
+            "organization_oversize",
+        ),
     ] {
         assert_eq!(
             mirror
@@ -412,11 +416,15 @@ async fn healthy_org_is_sent_even_when_another_is_oversized() {
     let mut mirror = Mirror::default();
     assert_eq!(
         mirror
-            .deliver(vec![row(1, 5_001), row(2, 1)], 0, |batch| async move {
-                assert_eq!(batch.states.len(), 1);
-                assert_eq!(batch.projects.len(), 1);
-                Ok(0)
-            })
+            .deliver(
+                vec![row(1, mirror_rows::MAX_PROJECTS + 1), row(2, 1)],
+                0,
+                |batch| async move {
+                    assert_eq!(batch.states.len(), 1);
+                    assert_eq!(batch.projects.len(), 1);
+                    Ok(0)
+                }
+            )
             .await,
         Err("organization_oversize")
     );
@@ -502,6 +510,7 @@ async fn full_snapshot_rotation_reaches_dirty_org_between_alternating_dirty_neig
     panic!("B starved across a complete rotation of the stable snapshot");
 }
 
+mod batch_limits;
 mod metrics;
 
 #[tokio::test(start_paused = true)]
@@ -658,7 +667,7 @@ async fn oversized_chunk_does_not_prevent_a_later_healthy_chunk() {
     let mut mirror = Mirror::default();
     let result = mirror
         .resolve_and_deliver(
-            vec![row(1, 5_001), row(2, 1)],
+            vec![row(1, mirror_rows::MAX_PROJECTS + 1), row(2, 1)],
             0,
             |chunk| async { Ok((chunk, 0)) },
             |batch| async move {

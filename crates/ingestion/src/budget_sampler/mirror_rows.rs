@@ -7,8 +7,11 @@ use sqlx::PgConnection;
 use sqlx::Row as _;
 use uuid::Uuid;
 
-pub(crate) const MAX_STATES: usize = 2_500;
-pub(crate) const MAX_PROJECTS: usize = 5_000;
+// Must never exceed the cardinality check of public.quota_state_upsert
+// (migration 202701010001: 1250 states / 2500 projects). Whatever does not fit
+// goes in the next call of the same cycle, or the next cycle if the bound expires.
+pub(crate) const MAX_STATES: usize = 1_250;
+pub(crate) const MAX_PROJECTS: usize = 2_500;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, sqlx::Type)]
 #[sqlx(type_name = "public.quota_state_input")]
@@ -373,31 +376,83 @@ pub(super) mod tests {
         );
     }
 
+    fn state_sizes(batches: &[Batch]) -> Vec<usize> {
+        batches.iter().map(|b| b.states.len()).collect()
+    }
+
+    fn project_sizes(batches: &[Batch]) -> Vec<usize> {
+        batches.iter().map(|b| b.projects.len()).collect()
+    }
+
+    /// Every input organization is in exactly one batch, in input order.
+    fn assert_each_once_in_order(batches: &[Batch], count: usize) {
+        let ids: Vec<_> = batches
+            .iter()
+            .flat_map(|b| b.states.iter().map(|s| s.organization_id.as_u128()))
+            .collect();
+        assert_eq!(ids, (0..count as u128).collect::<Vec<_>>());
+        for batch in batches {
+            assert!(batch.states.len() <= MAX_STATES);
+            assert!(batch.projects.len() <= MAX_PROJECTS);
+            assert!(
+                batch.projects.iter().all(|p| batch
+                    .states
+                    .iter()
+                    .any(|s| s.organization_id == p.organization_id)),
+                "an organization is never split from its projects"
+            );
+        }
+    }
+
     #[test]
-    fn state_and_project_boundaries_keep_whole_organizations_and_empty_heartbeat() {
+    fn limits_match_the_quota_state_upsert_cardinality_check() {
+        // Migration 202701010001_quota_mirror_batch_half rejects more than
+        // 1250 states or 2500 projects with 22023; a one-sided edit fails here.
+        assert_eq!((MAX_STATES, MAX_PROJECTS), (1_250, 2_500));
+    }
+
+    #[test]
+    fn state_boundaries_carry_the_remainder_into_further_batches() {
         let heartbeat = batches(Vec::new()).unwrap();
         assert_eq!(heartbeat.len(), 1);
         assert!(heartbeat[0].states.is_empty() && heartbeat[0].projects.is_empty());
-        let states = batches((0..2501).map(|id| organization(id, 0)).collect()).unwrap();
-        assert_eq!(
-            states.iter().map(|b| b.states.len()).collect::<Vec<_>>(),
-            vec![2500, 1]
-        );
-        let projects = batches(vec![
-            organization(1, 4900),
-            organization(2, 200),
-            organization(3, 4800),
+        for (count, expected) in [
+            (MAX_STATES, vec![MAX_STATES]),
+            (MAX_STATES + 1, vec![MAX_STATES, 1]),
+            (2 * MAX_STATES + 1, vec![MAX_STATES, MAX_STATES, 1]),
+        ] {
+            let split =
+                batches((0..count as u128).map(|id| organization(id, 0)).collect()).unwrap();
+            assert_eq!(state_sizes(&split), expected, "{count} organizations");
+            assert_each_once_in_order(&split, count);
+        }
+    }
+
+    #[test]
+    fn project_limit_binds_before_states_and_keeps_whole_organizations() {
+        // 13 x 200 = 2600 projects: the project limit binds long before 1250 states.
+        let split = batches((0..13).map(|id| organization(id, 200)).collect()).unwrap();
+        assert_eq!(state_sizes(&split), vec![12, 1]);
+        assert_eq!(project_sizes(&split), vec![2_400, 200]);
+        assert_each_once_in_order(&split, 13);
+        let split = batches(vec![
+            organization(0, MAX_PROJECTS - 100),
+            organization(1, 100),
+            organization(2, MAX_PROJECTS - 200),
         ])
         .unwrap();
         assert_eq!(
-            projects
-                .iter()
-                .map(|b| b.projects.len())
-                .collect::<Vec<_>>(),
-            vec![4900, 5000]
+            project_sizes(&split),
+            vec![MAX_PROJECTS, MAX_PROJECTS - 200]
         );
-        assert_eq!(projects[1].states.len(), 2);
-        assert!(batches(vec![organization(1, 5001)]).is_err());
+        assert_eq!(state_sizes(&split), vec![2, 1]);
+        assert_each_once_in_order(&split, 3);
+        let single = batches(vec![organization(0, MAX_PROJECTS)]).unwrap();
+        assert_eq!(project_sizes(&single), vec![MAX_PROJECTS]);
+        assert_eq!(
+            batches(vec![organization(0, MAX_PROJECTS + 1)]).err(),
+            Some("organization_oversize")
+        );
     }
     #[test]
     fn stop_flags_use_total_billable_and_staging_excludes_diagnostics() {

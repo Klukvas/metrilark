@@ -1701,6 +1701,9 @@ def quota_mirror(pg) -> None:
 
 QUOTA_SCALE_BUDGET_MS = 600
 QUOTA_SCALE_ATTEMPTS = 3
+# The cardinality limit of public.quota_state_upsert (migration 202701010001).
+QUOTA_SCALE_STATES = 1250
+QUOTA_SCALE_PROJECTS = 2500
 
 
 def quota_scale_keys(prefix: str) -> tuple[str, str, str]:
@@ -1719,10 +1722,10 @@ def quota_scale_seed(pg, prefix: str, variables: dict[str, str]) -> None:
     pg.run(
         f"BEGIN; INSERT INTO public.\"user\"(id) VALUES('{user}'); "
         f"INSERT INTO organization(id,name,created_by,trial_eligible) "
-        f"SELECT {org_id},'Quota scale','{user}',true FROM generate_series(1,2500) n; "
-        f"INSERT INTO membership(organization_id,user_id,role) SELECT {org_id},'{user}','owner' FROM generate_series(1,2500) n; "
+        f"SELECT {org_id},'Quota scale','{user}',true FROM generate_series(1,{QUOTA_SCALE_STATES}) n; "
+        f"INSERT INTO membership(organization_id,user_id,role) SELECT {org_id},'{user}','owner' FROM generate_series(1,{QUOTA_SCALE_STATES}) n; "
         f"UPDATE organization SET trial_started_at={window} WHERE id::text LIKE '{prefix}-%'; "
-        f"INSERT INTO project(id,organization_id,name,timezone) SELECT {project_id},{project_org},'Quota scale','UTC' FROM generate_series(1,5000) n; COMMIT; "
+        f"INSERT INTO project(id,organization_id,name,timezone) SELECT {project_id},{project_org},'Quota scale','UTC' FROM generate_series(1,{QUOTA_SCALE_PROJECTS}) n; COMMIT; "
         "ANALYZE organization; ANALYZE project; ANALYZE plan_version;",
         variables=variables,
     )
@@ -1740,8 +1743,8 @@ def quota_scale_mirror(pg, prefix: str, variables: dict[str, str], phase: str, e
     # cp_ingest session and its unmodified statement_timeout for every batch.
     result = pg.run(
         "WITH args AS MATERIALIZED (SELECT "
-        f"(SELECT array_agg(ROW({org_id},{window},ARRAY[]::text[],{epoch})::public.quota_state_input) FROM generate_series(1,2500) n) AS states,"
-        f"(SELECT array_agg(ROW({project_org},{window},{project_id},{count},{count},0,0,0,0)::public.quota_state_project_input) FROM generate_series(1,5000) n) AS projects), "
+        f"(SELECT array_agg(ROW({org_id},{window},ARRAY[]::text[],{epoch})::public.quota_state_input) FROM generate_series(1,{QUOTA_SCALE_STATES}) n) AS states,"
+        f"(SELECT array_agg(ROW({project_org},{window},{project_id},{count},{count},0,0,0,0)::public.quota_state_project_input) FROM generate_series(1,{QUOTA_SCALE_PROJECTS}) n) AS projects), "
         "started AS MATERIALIZED (SELECT args.*,clock_timestamp() AS began FROM args), "
         "mirrored AS MATERIALIZED (SELECT public.quota_state_upsert('quota-scale',states,projects) AS skipped,began FROM started) "
         "SELECT skipped,extract(epoch FROM clock_timestamp()-began)*1000,current_setting('statement_timeout'),current_setting('plan_cache_mode') FROM mirrored",
@@ -1751,16 +1754,16 @@ def quota_scale_mirror(pg, prefix: str, variables: dict[str, str], phase: str, e
     skipped, elapsed, timeout, planning = result.split("\t")
     assert (timeout, planning) == ("1s", "auto"), "function GUC changed its caller"
     elapsed_ms = float(elapsed)
-    print(f"cp-behavior: 2-03 quota_mirror_scale {phase} attempt={attempt} states=2500 projects=5000 elapsed_ms={elapsed_ms:.3f} target_idle_ms=300 budget_ms={QUOTA_SCALE_BUDGET_MS} role_timeout_ms=1000", flush=True)
+    print(f"cp-behavior: 2-03 quota_mirror_scale {phase} attempt={attempt} states={QUOTA_SCALE_STATES} projects={QUOTA_SCALE_PROJECTS} elapsed_ms={elapsed_ms:.3f} target_idle_ms=300 budget_ms={QUOTA_SCALE_BUDGET_MS} role_timeout_ms=1000", flush=True)
     assert skipped == "0", (phase, result)
-    assert pg.run(f"SELECT count(*),min(seeded_epoch),max(seeded_epoch) FROM quota_state WHERE organization_id::text LIKE '{prefix}-%'") == f"2500\t{epoch}\t{epoch}"
-    assert pg.run(f"SELECT count(*),bool_and(prod_accepted={count} AND prod_billable={count} AND trusted_billable=0 AND bot=0 AND staging=0 AND diagnostic=0) FROM quota_state_project WHERE organization_id::text LIKE '{prefix}-%'") == "5000\tt"
+    assert pg.run(f"SELECT count(*),min(seeded_epoch),max(seeded_epoch) FROM quota_state WHERE organization_id::text LIKE '{prefix}-%'") == f"{QUOTA_SCALE_STATES}\t{epoch}\t{epoch}"
+    assert pg.run(f"SELECT count(*),bool_and(prod_accepted={count} AND prod_billable={count} AND trusted_billable=0 AND bot=0 AND staging=0 AND diagnostic=0) FROM quota_state_project WHERE organization_id::text LIKE '{prefix}-%'") == f"{QUOTA_SCALE_PROJECTS}\tt"
     assert pg.run(f"SELECT bool_and(stop_state=ARRAY[]::text[] AND mirrored_at>now()-interval '1 minute') FROM quota_state WHERE organization_id::text LIKE '{prefix}-%'") == "t"
     return elapsed_ms
 
 
 def quota_mirror_scale(pg) -> None:
-    """Measure the production 2500-state/5000-project boundary below the 1s role limit.
+    """Measure the production 1250-state/2500-project boundary below the 1s role limit.
 
     What this proves: the largest allowed batch runs under cp_ingest with the role's own 1 s
     statement_timeout, is never cancelled by it (any attempt the timeout cancels fails the check),
@@ -1805,18 +1808,18 @@ def quota_mirror_scale(pg) -> None:
     heartbeat_query = "SELECT md5(string_agg(q::text,chr(10) ORDER BY instance_id)) FROM quota_mirror_flush q"
     heartbeat_snapshot = pg.run(heartbeat_query)
     for label, states, projects in (
-        ("states", f"(SELECT array_agg(ROW({org_id},{window},ARRAY['stopped']::text[],3)::public.quota_state_input) FROM generate_series(1,2501) n)", "ARRAY[]::public.quota_state_project_input[]"),
-        ("projects", f"(SELECT array_agg(ROW({org_id},{window},ARRAY['stopped']::text[],3)::public.quota_state_input) FROM generate_series(1,2500) n)", f"(SELECT array_agg(ROW({project_org},{window},{project_id},99,99,0,0,0,0)::public.quota_state_project_input) FROM generate_series(1,5001) n)"),
+        ("states", f"(SELECT array_agg(ROW({org_id},{window},ARRAY['stopped']::text[],3)::public.quota_state_input) FROM generate_series(1,{QUOTA_SCALE_STATES + 1}) n)", "ARRAY[]::public.quota_state_project_input[]"),
+        ("projects", f"(SELECT array_agg(ROW({org_id},{window},ARRAY['stopped']::text[],3)::public.quota_state_input) FROM generate_series(1,{QUOTA_SCALE_STATES}) n)", f"(SELECT array_agg(ROW({project_org},{window},{project_id},99,99,0,0,0,0)::public.quota_state_project_input) FROM generate_series(1,{QUOTA_SCALE_PROJECTS + 1}) n)"),
     ):
         error = pg.run("\\set VERBOSITY verbose\n" + f"SELECT public.quota_state_upsert('quota-ci',{states},{projects})", "cp_ingest", fail=True, variables=variables)
-        assert "22023" in error and "batch exceeds 2500 states or 5000 projects" in error, (label, error)
+        assert "22023" in error and "batch exceeds 1250 states or 2500 projects" in error, (label, error)
         assert pg.run(f"SELECT md5(string_agg(q::text,chr(10) ORDER BY organization_id,window_start)) FROM quota_state q WHERE organization_id::text LIKE '{prefix}-%'") == state_snapshot, label
         assert pg.run(f"SELECT md5(string_agg(q::text,chr(10) ORDER BY organization_id,window_start,project_id)) FROM quota_state_project q WHERE organization_id::text LIKE '{prefix}-%'") == project_snapshot, label
         assert pg.run(heartbeat_query) == heartbeat_snapshot, label
     # 60 % of the 1 s cp_ingest statement_timeout: about 175 ms idle. The best attempt of each
     # phase is held to it; one slower attempt on a shared runner only measures the runner.
     assert all(elapsed <= QUOTA_SCALE_BUDGET_MS for elapsed in best.values()), attempts
-    print("cp-behavior: 2-03 quota_mirror_scale real cp_ingest/no type USAGE/2500 states/5000 projects/insert+monotonic+epoch PASS")
+    print(f"cp-behavior: 2-03 quota_mirror_scale real cp_ingest/no type USAGE/{QUOTA_SCALE_STATES} states/{QUOTA_SCALE_PROJECTS} projects/insert+monotonic+epoch cold_ms={attempts['insert'][0]:.3f} PASS")
 
 
 def quota_mirror_clock_windows(pg) -> None:

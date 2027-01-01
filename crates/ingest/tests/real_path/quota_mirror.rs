@@ -28,7 +28,7 @@ async fn mirrored(admin: &PgPool, project: Uuid) -> Option<(Vec<String>, i32, Da
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs the fixture of scripts/ci/ingest_real_path.py"]
-async fn binary_mirror_splits_over_2500_states_then_confirmed_snapshot_sends_empty_heartbeat() {
+async fn binary_mirror_splits_over_1250_states_then_confirmed_snapshot_sends_empty_heartbeat() {
     let tenant = Tenant::new().await;
     let mut setup = tenant
         .admin

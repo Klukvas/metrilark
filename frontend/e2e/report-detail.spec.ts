@@ -80,8 +80,8 @@ test("search goes to the URL after typing, narrows the rows and comes back with 
 test("the report says which period it was built for and how fresh it is, and the sidebar keeps «Обзор» as the section", async ({ page }) => {
   await openBrowsers(page, "?from=2026-11-01&to=2026-11-07");
   const values = page.getByRole("region", { name: "Значения" });
-  await expect(values.getByText(/^1–7\sнояб\.\s2026 · .+ · Период (?:ещё не )?закрыт$/)).toBeVisible();
-  await expect(values.getByText(/^Обработано до /)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Свои даты: 1–7\sнояб\.\s2026$/ })).toBeVisible();
+  await expect(values.getByText(/^.+ · Период (?:ещё не )?закрыт · данные до /)).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Разделы" }).getByRole("link", { name: "Обзор" })).toHaveAttribute("aria-current", "true");
 });
 

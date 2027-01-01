@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { durationLabel, NO_DURATION_LABEL } from "@/lib/reports/duration-label";
 import type { Metric } from "@/lib/reports/types";
 
@@ -18,10 +19,11 @@ const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 const integer = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
 const decimal = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const exactNumber = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 8 });
-function PrecisionValue({ label, exact }: { readonly label: string; readonly exact: string }) {
+/** `prefix` sits inside the value's inline block, so the «≈» never wraps away from the first part of the number. */
+function PrecisionValue({ label, exact, prefix }: { readonly label: string; readonly exact: string; readonly prefix?: ReactNode }) {
   const rounded = label !== exact;
   return <span className="precise-value" role={rounded ? "group" : undefined} tabIndex={rounded ? 0 : undefined} title={rounded ? `Точно: ${exact}` : undefined} aria-label={rounded ? `${label}; точное значение: ${exact}` : undefined}>
-    {label}{rounded ? <span aria-hidden="true" className="exact-value text-xs font-normal text-text-secondary">Точно: {exact}</span> : null}
+    {prefix}{label}{rounded ? <span aria-hidden="true" className="exact-value text-xs font-normal text-text-secondary">Точно: {exact}</span> : null}
   </span>;
 }
 function exactValue(value: number, unit: string): string {
@@ -35,12 +37,16 @@ function changeLabels(value: number, kind: Metric["change_kind"]): { label: stri
 export function valueLabel(value: number | null | undefined, unit = "count", reason?: string): string {
   if (value === null || value === undefined) return reasonLabel(reason);
   if (unit === "fraction") return `${decimal.format(value * 100)} %`;
-  return `${(unit === "count" || unit === "visitor_days" || unit === "visitors" ? integer : number).format(value)}${unit === "seconds" ? " с" : ""}`;
+  if (unit === "seconds") return durationLabel(value);
+  return (unit === "count" || unit === "visitor_days" || unit === "visitors" ? integer : number).format(value);
 }
-/** Time on page runs to minutes, so it reads «1 мин 12 с»; the exact seconds show only when the label rounds them. */
-function valueTexts(metric: Metric, value: number): { label: string; exact: string } {
-  if (metric.key !== "time_on_page") return { label: valueLabel(value, metric.unit, metric.reason), exact: exactValue(value, metric.unit) };
-  const label = durationLabel(value);
+/**
+ * A duration runs to minutes, so it reads «2 мин 5 с»; the exact seconds show only when the label rounds them.
+ * `isWrappable` (a KPI card) lets a long duration break between its parts.
+ */
+function valueTexts(metric: Metric, value: number, isWrappable: boolean): { label: string; exact: string } {
+  if (metric.unit !== "seconds") return { label: valueLabel(value, metric.unit, metric.reason), exact: exactValue(value, metric.unit) };
+  const label = isWrappable ? durationLabel(value, " ") : durationLabel(value);
   return { label, exact: Number.isInteger(value) || label === NO_DURATION_LABEL ? label : exactValue(value, metric.unit) };
 }
 /** No browser reported the time of this page: most often the site has the previous counter script. A dash, not a failure. */
@@ -61,11 +67,22 @@ const showsPreviousReason = (metric: Metric, compare: boolean): boolean =>
 /** `MetricValue` writes a line under the number: the change, why the previous period is missing, or a small sample. */
 export const hasValueNotes = (metric: Metric | undefined, compare: boolean): boolean =>
   metric !== undefined && !hasNoTimeReports(metric) && (showsChange(metric, compare) || showsPreviousReason(metric, compare) || showsLowSample(metric));
-export function MetricValue({ metric, compare = true }: { readonly metric: Metric | undefined; readonly compare?: boolean }) {
+interface MetricValueProps {
+  readonly metric: Metric | undefined;
+  readonly compare?: boolean;
+  /** Put before the number, inside its line (the KPI card's «≈»). */
+  readonly prefix?: ReactNode;
+  /** A KPI card: a long duration may wrap between its parts. */
+  readonly isWrappable?: boolean;
+  /** Classes of the number's line when there is a number (the KPI card sets its size); a reason keeps the default. */
+  readonly valueClassName?: string;
+}
+export function MetricValue({ metric, compare = true, prefix, isWrappable = false, valueClassName = "font-semibold" }: MetricValueProps) {
   if (metric === undefined) return <span className="text-text-secondary">Не задано</span>;
   if (hasNoTimeReports(metric)) return <span className="relative text-text-secondary"><span aria-hidden="true">—</span><span className="sr-only">{reasonLabel(metric.reason)}</span></span>;
   return <div className="tabular flex min-w-0 flex-col gap-1 [overflow-wrap:break-word]">
-    <span className="font-semibold">{metric.value === null ? valueLabel(metric.value, metric.unit, metric.reason) : <PrecisionValue {...valueTexts(metric, metric.value)} />}</span>
+    {metric.value === null ? <span className="font-semibold">{valueLabel(metric.value, metric.unit, metric.reason)}</span>
+      : <span className={valueClassName}><PrecisionValue {...valueTexts(metric, metric.value, isWrappable)} prefix={prefix} /></span>}
     {showsChange(metric, compare) ? <span className="text-xs text-text-secondary">
       {metric.change === null || metric.change === undefined ? reasonLabel(metric.change_reason) : <PrecisionValue {...changeLabels(metric.change, metric.change_kind)} />}
     </span> : null}

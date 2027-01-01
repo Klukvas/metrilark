@@ -14,15 +14,20 @@ for (const item of [
     await link.click();
     await expect(page).toHaveURL(new RegExp(`/p/${item.id}/overview`));
     await expect(page.getByRole("heading", { name: "Обзор проекта", exact: true })).toBeVisible();
-    await expect(page.getByText(`Часовой пояс: ${item.timezone}`, { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Проект:/ })).toContainText(item.name);
     if (item.scenario === "zero" && item.id.endsWith("56")) {
       // No events: one empty state for the default period (today's week, not the fixture week). It names the very period
-      // the picker shows, and the zone stays on the screen once, in the context bar asserted above.
-      const periodLine = (await page.getByText(/^Период: /).first().innerText()).replace(/^Период:\s*/, "");
+      // the dates button shows, and in the zone the message names, since no report meta line is rendered.
+      const periodLine = ((await page.getByRole("button", { name: /^Свои даты: / }).textContent()) ?? "").replace(/^Свои даты:\s*/, "").replace(/\s*▾$/, "");
       expect(periodLine).toMatch(/\d{4}$/);
       await expect(page.getByText(/события не приходили/).first()).toContainText(periodLine);
-    } else await expect(page.getByText(new RegExp(`1–7\\sнояб\\.\\s2026 · ${item.timezone}`)).first()).toBeVisible();
+      await expect(page.getByText(`Часовой пояс: ${item.timezone}`, { exact: true })).toBeVisible();
+    } else {
+      // The opened period (today's week by default) sits on the dates button; the zone leads the one meta line of the
+      // report, which carries the fixture's watermark (November 2026) instead of the fixture's range.
+      await expect(page.getByRole("button", { name: /^Свои даты: .+\d{4}$/ })).toBeVisible();
+      await expect(page.getByText(new RegExp(`^${item.timezone} · Период .+ · данные до .*нояб\\.\\s2026`)).first()).toBeVisible();
+    }
     await expect(page.getByRole("alert").filter({ hasText: "Проект не найден" })).toHaveCount(0);
   });
 }

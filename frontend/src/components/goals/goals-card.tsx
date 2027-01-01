@@ -5,7 +5,7 @@ import { useId } from "react";
 
 import { linkButtonClass } from "@/components/controls";
 import { DataText } from "@/components/data/data-text";
-import { SERVER_CONVERSION_TEXT } from "@/components/goals/goals-report";
+import { SERVER_CONVERSION_TEXT, SERVER_CONVERSION_TITLE } from "@/components/goals/goals-report";
 import { MetricValue, reasonLabel } from "@/components/reports/metric";
 import { CARD_LIMIT } from "@/components/reports/report-card";
 import { ReportBlock, type ReportBlockProps } from "@/components/reports/report-block";
@@ -50,7 +50,7 @@ function GoalButton({ row, isSelected, onSelect }: { readonly row: GoalRow; read
 
 /** A conversion that has no value says why in the same quiet style as a server goal's, not as a bold number. */
 function Conversion({ row, compare }: { readonly row: GoalRow; readonly compare: boolean }) {
-  if (row.source_class === "trusted_server") return <span className="text-text-secondary">{SERVER_CONVERSION_TEXT}</span>;
+  if (row.source_class === "trusted_server") return <span className="text-text-secondary" title={SERVER_CONVERSION_TITLE}>{SERVER_CONVERSION_TEXT}</span>;
   const metric = metricOf(row, "conversion_rate");
   if (metric !== undefined && metric.value === null) return <span className="text-text-secondary">{reasonLabel(metric.reason)}</span>;
   return <MetricValue metric={metric} compare={compare} />;
@@ -60,16 +60,16 @@ function GoalRows({ rows, compare, selectedGoal, onSelectGoal }: { readonly rows
   return <div role="region" aria-label="Таблица: цели за период" tabIndex={0} className="max-w-full overflow-x-auto">
     <table aria-label="Цели за период" className="tabular w-full text-sm">
       <thead><tr className="text-left text-xs text-text-secondary">
-        <th scope="col" className="py-2 pr-4">Цель</th>
-        <th scope="col" className="py-2 pl-4 text-right">Достижения</th>
-        <th scope="col" className="py-2 pl-4 text-right">Конверсия</th>
+        <th scope="col" className="py-2 pr-3">Цель</th>
+        <th scope="col" className="py-2 pl-3 text-right">Достижения</th>
+        <th scope="col" className="py-2 pl-3 text-right">Конверсия</th>
       </tr></thead>
       <tbody>{rows.slice(0, CARD_LIMIT).map((row) => <tr key={row.goal_id} className="border-t border-border align-top">
-        <th scope="row" className="relative min-w-32 max-w-56 py-1 pr-4 text-left font-normal">
+        <th scope="row" className="relative min-w-28 max-w-56 py-1 pr-3 text-left font-normal">
           <GoalButton row={row} isSelected={row.goal_id === selectedGoal} onSelect={onSelectGoal} />
         </th>
-        <td className="py-2 pl-4 text-right"><MetricValue metric={metricOf(row, "goal_events")} compare={compare} /></td>
-        <td className="py-2 pl-4 text-right"><Conversion row={row} compare={compare} /></td>
+        <td className="min-w-24 py-2 pl-3 text-right"><MetricValue metric={metricOf(row, "goal_events")} compare={compare} /></td>
+        <td className="whitespace-nowrap py-2 pl-3 text-right"><Conversion row={row} compare={compare} /></td>
       </tr>)}</tbody>
     </table>
   </div>;

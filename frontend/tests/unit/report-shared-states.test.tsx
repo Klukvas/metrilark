@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { secondaryButtonClass } from "@/components/controls";
 import { BreakdownTable } from "@/components/reports/breakdown-table";
 import { KpiGrid } from "@/components/reports/kpi-grid";
 import { MetricChart } from "@/components/reports/metric-chart";
@@ -37,7 +38,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const LOADING = { kind: "metrics", label: "Загрузка показателей" } as const;
 const ZERO_OR_DATA = /Нет данных за период|Визиты|^0$/;
-const metricsOf = (report: Report) => <><ReportMeta report={report} context={overview.context} /><KpiGrid report={report} selected="pageviews" onSelect={() => undefined} goal={null} /></>;
+const metricsOf = (report: Report) => <><ReportMeta report={report} /><KpiGrid report={report} selected="pageviews" onSelect={() => undefined} goal={null} context={overview.context} /></>;
 const breakdownOf = (report: Report) => (report.data.breakdown === undefined ? null : <BreakdownTable breakdown={report.data.breakdown} compare={false} compact />);
 
 function caseById(id: string): ErrorCase {
@@ -127,7 +128,9 @@ describe("ReportBlock: shared states of stage-4-screens.md", () => {
     expect(screen.getByText("Сравнение с прошлым периодом: данные временно недоступны.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Визиты" })).toBeTruthy();
     expect(within(screen.getByRole("list", { name: "Частичные ошибки отчёта" })).getAllByRole("listitem")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Повторить этот блок — Сравнение с прошлым периодом" }));
+    const retryBlock = screen.getByRole("button", { name: "Повторить этот блок — Сравнение с прошлым периодом" });
+    expect(retryBlock.className.startsWith(secondaryButtonClass)).toBe(true);
+    fireEvent.click(retryBlock);
     expect(query.refetch).toHaveBeenCalledTimes(1);
     await expectNoAxeViolations(view.container);
   });

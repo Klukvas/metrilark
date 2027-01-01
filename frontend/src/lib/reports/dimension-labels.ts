@@ -13,7 +13,7 @@ export type DimensionUnavailableReason = NonNullable<Schemas["DimensionInfo"]["r
 
 const BUILT_IN_LABELS: Readonly<Record<string, string>> = {
   path: "Страница", name: "Событие", referrer_host: "Сайт-источник", referrer_source: "Источник",
-  utm_source: "UTM source", utm_medium: "UTM medium", utm_campaign: "UTM campaign", utm_term: "UTM term", utm_content: "UTM content",
+  utm_source: "UTM-источник", utm_medium: "UTM-канал", utm_campaign: "UTM-кампания", utm_term: "UTM-ключ", utm_content: "UTM-содержание",
   entry_path: "Страница входа", exit_path: "Страница выхода", browser: "Браузер", os: "ОС", device_type: "Тип устройства",
 };
 

@@ -45,7 +45,7 @@ describe("FilterChips", () => {
   it("shows one chip per dimension and operator, in the order of the canonical URL", () => {
     render(<Harness query={queryOf("utm_source:is:mail", "path:is:/pricing", "browser:is_not:Safari", "path:is:/about", "path:contains:blog")} />);
     expect(chips().map((chip) => chip.querySelector("span")?.textContent)).toEqual([
-      "Браузер не равно Safari", "Страница содержит blog", "Страница равно /about, /pricing", "UTM source равно mail",
+      "Браузер не равно Safari", "Страница содержит blog", "Страница равно /about, /pricing", "UTM-источник равно mail",
     ]);
     expect(urlOf()).toBe("filter=browser:is_not:Safari&filter=path:contains:blog&filter=path:is:/about&filter=path:is:/pricing&filter=utm_source:is:mail");
   });

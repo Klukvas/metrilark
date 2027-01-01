@@ -8,7 +8,6 @@ import { OverviewScreen } from "@/app/o/[org]/p/[project]/overview/overview-scre
 import { createApiClient } from "@/lib/api/client";
 import { CacheEpoch } from "@/lib/query/epoch";
 import type { Report } from "@/lib/reports/types";
-import { formatDayRange } from "@/lib/time/format";
 import type { ReportState } from "@/lib/url/report-state";
 import { ServicesContext, type AppServices } from "@/lib/services";
 import type * as Queries from "@/lib/queries";
@@ -22,7 +21,6 @@ import { overviewReference, overviewZero } from "../../fixtures/dto/overview-ref
 import { partial_error } from "../../fixtures/dto/partial-error";
 import { MOCK_ORG_ID, mockProjectsByOrg } from "../../fixtures/dto/session";
 import { timeseriesZero, timeseriesZeroBaseline } from "../../fixtures/dto/timeseries-reference";
-import { plain } from "./support/plain-text";
 
 /**
  * The assembled overview (4-01 S10): every block is its own report state, a
@@ -93,6 +91,15 @@ describe("OverviewScreen", () => {
     expect(within(region("Устройства")).getByRole("tab", { name: "Браузеры" }).getAttribute("aria-selected")).toBe("true");
   });
 
+  it("with data the zone is named once, by the meta line of the metrics, and the screen adds no line of its own", async () => {
+    setup(() => undefined);
+    await waitFor(() => expect(within(region("Показатели")).getByRole("button", { name: "Визиты" })).toBeTruthy());
+    // The watermark sits in two spans (short on a phone, whole from sm up), so the line is matched as a whole.
+    const metaLine = new RegExp(`^${overviewReference.period.timezone} · Период .* · данные до `);
+    expect(screen.getAllByText((_, element) => element?.tagName === "P" && metaLine.test(element.textContent ?? ""))).toHaveLength(1);
+    expect(screen.queryByText(/Часовой пояс/)).toBeNull();
+  });
+
   it("a failed block shows its own error and every other block keeps its data", async () => {
     setup((route) => (route === "overview" ? { status: 500, body: { code: "internal_error", message: "Ошибка." } } : undefined));
     await waitFor(() => expect(within(region("Показатели")).getByRole("alert").textContent).toBe("Ошибка сервера"));
@@ -101,17 +108,29 @@ describe("OverviewScreen", () => {
     expect(within(region("Показатели")).queryByRole("button", { name: "Просмотры" })).toBeNull();
   });
 
-  it("every block failing the same way gives one error and one «Повторить» for the screen, the blocks only point to it", async () => {
-    const { requests } = setup((route) => (route === "dimensions" ? undefined : { status: 500, body: { code: "internal_error", message: "Ошибка." } }));
+  it("every block failing the same way gives one error and one «Повторить» for the screen, and the blocks are hidden under it until a retry brings them back", async () => {
+    let isFailing = true;
+    const { requests } = setup((route) => (route === "dimensions" || !isFailing ? undefined : { status: 500, body: { code: "internal_error", message: "Ошибка." } }));
     await waitFor(() => expect(screen.getAllByRole("alert")).toHaveLength(1));
     await settle();
     expect(screen.getAllByRole("alert")).toHaveLength(1);
     expect(screen.getByRole("alert").textContent).toBe("Ошибка сервера");
     expect(screen.getAllByRole("button", { name: "Повторить" })).toHaveLength(1);
-    expect(screen.getAllByText("Отчёт не загружен: причина указана выше.")).toHaveLength(6);
+    // No meta line is in sight under the one message, so the message names the zone itself.
+    expect(screen.getAllByText(`Часовой пояс: ${PROJECT_A.timezone}`)).toHaveLength(1);
+    // The blocks stay mounted (their queries keep running) but out of sight: no six «Отчёт не загружен» under the one message.
+    const metrics = region("Показатели");
+    expect(metrics.closest(".hidden")).not.toBeNull();
+    expect(region("Страницы").closest(".hidden")).not.toBeNull();
     const before = requests.length;
+    isFailing = false;
     fireEvent.click(screen.getByRole("button", { name: "Повторить" }));
     await waitFor(() => expect(requests.length).toBe(before + 6));
+    await waitFor(() => expect(screen.queryAllByRole("alert")).toHaveLength(0));
+    // The same section element: nothing remounted.
+    expect(region("Показатели")).toBe(metrics);
+    expect(metrics.closest(".hidden")).toBeNull();
+    await waitFor(() => expect(within(region("Страницы")).getByRole("table")).toBeTruthy());
   });
 
   it("while one block is still loading, the blocks that already failed raise no alert of their own", async () => {
@@ -186,7 +205,15 @@ describe("OverviewScreen", () => {
     await waitFor(() => expect(screen.getAllByText("Нет данных за период")).toHaveLength(1));
     await settle();
     expect(screen.queryByText("Нет данных за период.")).toBeNull();
-    expect(screen.getByRole("link", { name: "Проверить подключение" }).getAttribute("href")).toBe(`/o/${MOCK_ORG_ID}/p/${PROJECT_A.id}/integration`);
+    // The period of «события не приходили» is in the project's zone, and the hidden meta lines do not name it.
+    expect(screen.getAllByText(`Часовой пояс: ${PROJECT_A.timezone}`)).toHaveLength(1);
+    const check = screen.getByRole("link", { name: "Проверить подключение" });
+    expect(check.getAttribute("href")).toBe(`/o/${MOCK_ORG_ID}/p/${PROJECT_A.id}/integration`);
+    // A neutral block like every other one, with a secondary button: no warning tint.
+    const empty = screen.getByRole("region", { name: "Нет данных за период" });
+    expect(empty.classList.contains("report-panel")).toBe(true);
+    expect(empty.className).not.toMatch(/warning/);
+    expect(check.className.split(/\s+/)).toEqual(expect.arrayContaining(["border-control-border", "bg-surface"]));
     // The period of the test is custom: there is no wider preset to offer.
     expect(screen.queryByRole("button", { name: /^Показать за / })).toBeNull();
     // The goals card is not «no events»: it stays on screen.
@@ -213,8 +240,10 @@ describe("OverviewScreen", () => {
   it("zero is shown only for a successful zero answer, never for a failure", async () => {
     setup((route) => (route === "overview" ? ok(overviewZero) : route === "timeseries" ? { status: 503, body: { code: "temporarily_unavailable", message: "Недоступно." }, headers: { "Retry-After": "60" } } : undefined));
     await waitFor(() => expect(within(region("Показатели")).getByText("Нет данных за период.")).toBeTruthy());
-    // The period and freshness of the answer stay above «Пусто».
-    expect(within(region("Показатели")).getByText(new RegExp(`^${plain(formatDayRange(overviewZero.period.from, overviewZero.period.to))}`))).toBeTruthy();
+    // The zone and freshness of the answer stay above «Пусто» (the range sits on the dates button).
+    // The watermark sits in two spans (short on a phone, whole from sm up), so the line is matched as a whole.
+    const metaLine = new RegExp(`^${overviewZero.period.timezone} · Период .* · данные до `);
+    expect(within(region("Показатели")).getByText((_, element) => element?.tagName === "P" && metaLine.test(element.textContent ?? ""))).toBeTruthy();
     await waitFor(() => expect(within(region("Динамика")).getByRole("alert").textContent).toBe("Временно недоступно"));
     expect(within(region("Динамика")).queryByText("Нет данных за период.")).toBeNull();
     expect(within(region("Динамика")).queryByRole("table")).toBeNull();

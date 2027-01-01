@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { createContext, useContext, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { secondaryButtonClass } from "@/components/controls";
-import { CustomDates, PeriodPresets } from "@/components/reports/period-choices";
+import { CustomDatesForm, PeriodPresets } from "@/components/reports/period-choices";
 import { PERIOD_TEXT, periodLabel } from "@/components/reports/failure-view";
 import type { AllowedPeriod } from "@/lib/api/error-details";
 import type { ProjectScope } from "@/lib/query/keys";
@@ -22,7 +23,30 @@ import { HOUR_INTERVAL_MAX_DAYS, periodDays, type Period, type ReportState } fro
  * the allowed period with one button, or only explains when there is none. The
  * estimate is advice: if it fails, the period is applied and each report block
  * answers with its own 422.
+ * The presets and the dates button sit in the bar's row; the С/По form and the
+ * range check open below the whole row, in the slots `PeriodSlots` keeps there
+ * (a popover inside the phone's sideways strip would be clipped).
  */
+
+interface Slots {
+  readonly panel: HTMLElement | null;
+  readonly live: HTMLElement | null;
+}
+const PeriodSlotContext = createContext<Slots | null>(null);
+
+/**
+ * The places under the bar's row: the dates form and a permanent `aria-live`
+ * region, so an announcement is never lost to a region created with its text.
+ */
+export function PeriodSlots({ children }: { readonly children: ReactNode }) {
+  const [panel, setPanel] = useState<HTMLElement | null>(null);
+  const [live, setLive] = useState<HTMLElement | null>(null);
+  return <PeriodSlotContext.Provider value={{ panel, live }}>
+    {children}
+    <div ref={setPanel} className="empty:hidden" />
+    <div ref={setLive} aria-live="polite" />
+  </PeriodSlotContext.Provider>;
+}
 
 
 export interface PeriodPickerProps {
@@ -105,8 +129,11 @@ export function PeriodDenied({ verdict, onShow, onDismiss, dismissLabel = "Ос�
 
 export function PeriodPicker({ scope, timezone, state, onChange, estimates = overviewEstimates }: PeriodPickerProps) {
   const [check, setCheck] = useState<Check | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const latestCheck = useRef(0);
-  const currentRef = useRef<HTMLParagraphElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  const slots = useContext(PeriodSlotContext);
   const estimate = useRangeEstimateCheck(scope);
   const range = useReportRange(state.period, timezone);
   const current = timezone === null ? null : range;
@@ -124,23 +151,38 @@ export function PeriodPicker({ scope, timezone, state, onChange, estimates = ove
     setCheck(null);
     onChange(next);
   };
+  const closePanel = () => { setIsOpen(false); buttonRef.current?.focus(); };
   const showAllowed = (period: AllowedPeriod) => {
     const base = check?.state ?? state;
     latestCheck.current += 1;
     setCheck(null);
     onChange(withPeriod(base, { kind: "custom", from: period.from, to: period.to }));
-    currentRef.current?.focus();
+    closePanel();
   };
   const dismiss = () => { latestCheck.current += 1; setCheck(null); };
   const pick = (period: Period) => void choose(period);
+  const apply = (period: Period) => { pick(period); closePanel(); };
+  const onPanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    closePanel();
+  };
 
-  return <div role="group" aria-label="Период отчёта" className="flex min-w-0 flex-col gap-2">
-    <PeriodPresets period={state.period} onPick={pick} />
-    <p ref={currentRef} tabIndex={-1} className="tabular text-xs text-text-secondary">{current === null ? "Период загружается" : `Период: ${formatDayRange(current.from, current.to)}`}</p>
-    <CustomDates current={current} onApply={pick} />
-    <div aria-live="polite" className="empty:-mt-2">
+  return <>
+    {/* A phone scrolls the strip sideways, so nothing wraps there; from md up the bar wraps instead of widening the page. */}
+    <div role="group" aria-label="Период отчёта" className="flex shrink-0 items-center gap-2 md:min-w-0 md:shrink md:flex-wrap md:gap-1.5">
+      <PeriodPresets period={state.period} onPick={pick} className="flex-nowrap md:flex-wrap md:gap-1.5" />
+      <button ref={buttonRef} type="button" aria-expanded={isOpen} aria-controls={panelId} disabled={current === null} onClick={() => setIsOpen(!isOpen)}
+        className={`tabular min-h-11 shrink-0 whitespace-nowrap rounded-control border px-3 text-sm disabled:text-text-secondary ${isOpen ? "border-selected-indicator bg-selected text-on-selected" : "border-control-border bg-surface hover:bg-surface-raised"}`}>
+        {current === null ? "Период загружается" : <>{/* The space outside the hidden prefix, so every browser keeps it in the name. */}<span className="sr-only">Свои даты:</span> {formatDayRange(current.from, current.to)}<span aria-hidden="true">{" ▾"}</span></>}
+      </button>
+    </div>
+    {slots?.panel && isOpen ? createPortal(<div id={panelId} role="group" aria-label="Свои даты" onKeyDown={onPanelKeyDown}>
+      <CustomDatesForm current={current} onApply={apply} isFocusedOnOpen />
+    </div>, slots.panel) : null}
+    {slots?.live ? createPortal(<>
       {check?.kind === "checking" ? <p className="text-sm text-text-secondary">Проверяем, можно ли построить отчёт за этот период…</p> : null}
       {check?.kind === "denied" ? <PeriodDenied verdict={check.verdict} onShow={showAllowed} onDismiss={dismiss} /> : null}
-    </div>
-  </div>;
+    </>, slots.live) : null}
+  </>;
 }

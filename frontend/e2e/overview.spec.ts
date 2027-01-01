@@ -59,8 +59,8 @@ test("opens on 31 days and asks for the overview, the series and only the active
   expect(await reportRequests(page, "getBreakdownReport")).toBe(4);
   // Arrow keys move between tabs and select them.
   await page.keyboard.press("ArrowRight");
-  await expect(card(page, "Источники").getByRole("tab", { name: "UTM source" })).toBeFocused();
-  await expect(card(page, "Источники").getByRole("tab", { name: "UTM source" })).toHaveAttribute("aria-selected", "true");
+  await expect(card(page, "Источники").getByRole("tab", { name: "UTM-источники" })).toBeFocused();
+  await expect(card(page, "Источники").getByRole("tab", { name: "UTM-источники" })).toHaveAttribute("aria-selected", "true");
 });
 
 test("the keyboard reaches period, chips, KPI, interval, the chart's values and the cards in order", async ({ page }) => {

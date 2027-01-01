@@ -23,9 +23,13 @@ interface SwitcherProps {
   readonly items: readonly SwitcherItem[];
   /** Renders the link; lets a caller use a full-page anchor or a client Link. */
   readonly renderLink: (item: SwitcherItem, close: () => void) => ReactNode;
+  /** False in a one-row bar: the button's own sr-only prefix keeps the name «{label}: …». */
+  readonly isLabelVisible?: boolean;
+  /** Width of the switcher in its row; a full-width button capped at 18rem by default. */
+  readonly widthClass?: string;
 }
 
-export function Switcher({ label, currentLabel, items, renderLink }: SwitcherProps) {
+export function Switcher({ label, currentLabel, items, renderLink, isLabelVisible = true, widthClass = "max-w-72" }: SwitcherProps) {
   const listId = useId();
   const [isOpen, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -67,8 +71,8 @@ export function Switcher({ label, currentLabel, items, renderLink }: SwitcherPro
   };
 
   return (
-    <div ref={rootRef} onBlur={onBlur} className="relative flex min-w-0 flex-col gap-1">
-      <span className="text-xs text-text-secondary">{label}</span>
+    <div ref={rootRef} onBlur={onBlur} className={`relative flex min-w-0 flex-col gap-1 ${isLabelVisible ? "" : widthClass}`}>
+      {isLabelVisible ? <span className="text-xs text-text-secondary">{label}</span> : null}
       <button
         ref={buttonRef}
         type="button"
@@ -76,7 +80,7 @@ export function Switcher({ label, currentLabel, items, renderLink }: SwitcherPro
         aria-controls={listId}
         disabled={items.length === 0}
         onClick={() => setOpen((open) => !open)}
-        className="flex min-h-11 w-full max-w-72 items-center justify-between gap-2 rounded-control border border-control-border bg-surface px-2 py-1.5 text-left text-sm"
+        className={`flex min-h-11 w-full ${isLabelVisible ? widthClass : ""} items-center justify-between gap-2 rounded-control border border-control-border bg-surface px-2 py-1.5 text-left text-sm`}
       >
         <span className="truncate">
           <span className="sr-only">{label}: </span>

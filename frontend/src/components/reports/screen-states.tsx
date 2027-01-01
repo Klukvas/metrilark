@@ -9,8 +9,8 @@ import type { ReportFailure } from "@/lib/reports/report-failure";
  * One message for a whole screen when every block of it says the same thing:
  * the same failure (a server error is not six alarms), or no data at all (not
  * six «Нет данных»). Like `ScreenPeriod`, the screen speaks once and its blocks
- * stay quiet; if only some blocks fail or are empty, each still speaks for
- * itself. Outside `ScreenStates` a block behaves as before.
+ * stay quiet (under the shared failure they are hidden); if only some blocks
+ * fail or are empty, each still speaks for itself. Outside `ScreenStates` a block behaves as before.
  */
 
 /** Failures of the whole answer that mean the same for every block; a refused period or filter is not one. */
@@ -116,10 +116,15 @@ export interface ScreenStatesProps {
   readonly emptyState: ReactNode;
   /** `FailureView`'s title for the shared failure, e.g. «Отчёты не загрузились». */
   readonly failureTitle: string;
+  /**
+   * The project's zone (null while the project loads). The bar leaves the zone to the report's meta line, which the
+   * screen's own message replaces, so the message carries the zone itself: no period is ever shown without its zone.
+   */
+  readonly timezone: string | null;
   readonly children: ReactNode;
 }
 
-export function ScreenStates({ emptyState, failureTitle, children }: ScreenStatesProps) {
+export function ScreenStates({ emptyState, failureTitle, timezone, children }: ScreenStatesProps) {
   const [blocks, setBlocks] = useState<ReadonlyMap<string, BlockState>>(() => new Map());
   const register = useCallback((blockId: string, state: BlockState | null) => setBlocks((current) => {
     if (state === null && !current.has(blockId)) return current;
@@ -135,9 +140,12 @@ export function ScreenStates({ emptyState, failureTitle, children }: ScreenState
   const retryAll = () => all.forEach((block) => block.retry());
   const api: ScreenStatesApi = { register, isFailureShown: shared !== null, heldBlockIds, isEmptyShown, noteRetry };
   return <ScreenStatesContext value={api}>
-    {shared?.failure == null ? null : <FailureView failure={shared.failure} onRetry={retryAll} isRetrying={all.some((block) => block.isRetrying)} title={failureTitle} />}
-    {isEmptyShown ? emptyState : null}
-    {children}
+    {shared?.failure == null && !isEmptyShown ? null : <div className="flex flex-col gap-1.5">
+      <p className="text-xs text-text-secondary">Часовой пояс: {timezone ?? "…"}</p>
+      {shared?.failure == null ? emptyState : <FailureView failure={shared.failure} onRetry={retryAll} isRetrying={all.some((block) => block.isRetrying)} title={failureTitle} />}
+    </div>}
+    {/* Under the one shared failure the blocks are out of sight, not six «Отчёт не загружен»; the same wrapper always, so nothing remounts and their queries and retries keep running. */}
+    <div className={shared === null ? "contents" : "hidden"}>{children}</div>
   </ScreenStatesContext>;
 }
 

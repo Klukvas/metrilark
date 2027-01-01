@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { secondaryButtonClass } from "@/components/controls";
 import { DataText } from "@/components/data/data-text";
 import { DataBlock, type DataBlockProps, type DataQuery } from "@/components/reports/data-block";
 import { HOLD_TEXT, LifecycleGate } from "@/components/reports/lifecycle-gate";
@@ -136,7 +137,9 @@ describe("DataBlock: shared states on a DTO that is not a report", () => {
     const onResetFilters = vi.fn();
     const view = renderBlock(queryOf({ data: emptyPortfolio }), { filters: ["name:is:signup"], onResetFilters });
     expect(screen.getByText("Нет результатов")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Сбросить фильтры" }));
+    const reset = screen.getByRole("button", { name: "Сбросить фильтры" });
+    expect(reset.className.startsWith(secondaryButtonClass)).toBe(true);
+    fireEvent.click(reset);
     expect(onResetFilters).toHaveBeenCalledTimes(1);
     await expectNoAxeViolations(view.container);
   });

@@ -154,11 +154,23 @@ describe("public token sets", () => {
     for (const token of tokens) expect(isWarm(palette[token] ?? ""), `--${token}: ${palette[token] ?? ""}`).toBe(false);
   });
 
-  it("the check above tells the cabinet's cream from the public greys", () => {
-    for (const token of ["canvas", "surface-raised", "text-secondary", "border", "control-border", "primary"]) {
-      expect(isWarm(light[token] ?? ""), token).toBe(true);
-      expect(isWarm(dark[token] ?? ""), token).toBe(true);
+  it("keeps the cabinet on neutral greys and violet primary, not the public blue", () => {
+    for (const token of ["canvas", "surface-raised", "text-secondary", "border", "control-border"]) {
+      expect(isWarm(light[token] ?? ""), token).toBe(false);
+      expect(isWarm(dark[token] ?? ""), token).toBe(false);
     }
+    expect(light.primary).toBe("#5b3fa6");
+    expect(dark.primary).toBe("#6d5ce6");
+    expect(publicLight.primary).toBe("#1f5fd6");
+  });
+
+  it("the warm check still recognises a cream colour", () => {
+    expect(isWarm("#faf8f5")).toBe(true);
+  });
+
+  it("keeps raised blocks visible on the page background", () => {
+    expect(light["surface-raised"]).not.toBe(light.canvas);
+    expect(dark["surface-raised"]).not.toBe(dark.canvas);
   });
 });
 

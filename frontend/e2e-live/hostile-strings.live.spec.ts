@@ -38,9 +38,9 @@ const PROPERTY_KEY = "label";
 /** Events per visitor: the landing pageview, the pageview of the hostile path and one custom event. */
 const EVENTS_PER_VISITOR = 3;
 const REPORT_SCREENS = [
-  { dimension: "utm_campaign", heading: "UTM campaign" },
-  { dimension: "utm_source", heading: "UTM source" },
-  { dimension: "utm_medium", heading: "UTM medium" },
+  { dimension: "utm_campaign", heading: "UTM-кампания" },
+  { dimension: "utm_source", heading: "UTM-источник" },
+  { dimension: "utm_medium", heading: "UTM-канал" },
 ] as const;
 
 /** Sending one visitor per string, waiting for the watermark and the screens: above the config's 180 s. */

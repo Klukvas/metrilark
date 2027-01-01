@@ -71,7 +71,7 @@ describe("GoalsScreen: the goals report", () => {
     expect(within(table).queryByText(browserEventGoal.name)).toBeNull();
     const row = rowOf(table, serverEventGoal.name);
     expect(row.textContent).toContain("Событие invoice.paid · подтверждено сервером");
-    expect(row.textContent).toContain("Нет данных о посетителях");
+    expect(row.textContent).toContain("Не считается");
     expect(within(reportRegion()).getByText(/Серверные конверсии не смешиваются с браузерными/)).toBeTruthy();
     expect(within(await browserTable()).queryByText(serverEventGoal.name)).toBeNull();
   });

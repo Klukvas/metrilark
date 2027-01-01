@@ -265,4 +265,18 @@ describe("MetricChart: legacy days, intervals, accessibility", () => {
     const { container } = renderChart({ ...report, data: {} });
     expect(container.querySelector("main")?.childElementCount).toBe(0);
   });
+
+  it("writes a duration in minutes and seconds in the table and the unit line", () => {
+    const report = seriesCase("ts-day-compare");
+    const series = report.data.timeseries;
+    if (!series) throw new Error("No series");
+    const values = [125, 0, 0.4, 3725];
+    const points = series.points.map((point, index) => ({ ...point, value: values[index % values.length] ?? 0 }));
+    const rest = Object.fromEntries(Object.entries(series).filter(([key]) => key !== "basis")) as Omit<typeof series, "basis">;
+    const { container } = renderChart({ ...report, data: { ...report.data, timeseries: { ...rest, metric: "visit_duration", unit: "seconds", points } } });
+    const table = container.querySelector("table")?.textContent ?? "";
+    for (const label of ["2\u00A0мин\u00A05\u00A0с", "0\u00A0с", "<\u00A01\u00A0с", "1\u00A0ч\u00A02\u00A0мин\u00A05\u00A0с"]) expect(table).toContain(label);
+    expect(table).not.toMatch(/\d{3}\s?с/);
+    expect(screen.getByText("Единица: минуты и секунды")).toBeTruthy();
+  });
 });

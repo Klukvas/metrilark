@@ -1,17 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { HIT_AREA_CONTROL_CLASS, HitArea } from "@/components/data/hit-area";
-import { PERIOD_PRESET_LABELS as PERIOD_LABELS } from "@/components/reports/period-choices";
-import { PeriodPicker } from "@/components/reports/period-picker";
+import { PeriodCaption } from "@/components/reports/period-caption";
+import { PeriodPicker, PeriodSlots } from "@/components/reports/period-picker";
 import { useNotice } from "@/components/shell/notice";
 import { Switcher, switcherLinkClass } from "@/components/shell/switcher";
 import { useProjects } from "@/lib/queries";
 import type { ProjectScope } from "@/lib/query/keys";
 import type { RangeEstimateParams } from "@/lib/reports/report-queries";
-import { formatDayRange, formatShortDayRange } from "@/lib/time/format";
 import {
   carryOverToProject,
   COMPARE_MODES,
@@ -37,6 +36,8 @@ interface ContextBarProps {
   readonly hasCompare?: boolean;
   /** False on a screen with no report period, e.g. the connection screen and its own 24 hours (QA 4-03). */
   readonly hasPeriod?: boolean;
+  /** False where the screen puts the phone's period caption itself (the overview, next to its title). */
+  readonly hasPeriodCaption?: boolean;
 }
 
 /** The bar's own period list asks for no range estimate: a screen that needs one passes its `PeriodPicker`. */
@@ -44,12 +45,11 @@ const noEstimates = (): readonly RangeEstimateParams[] => [];
 
 /**
  * The always-visible context of a project screen (plan): project,
- * environment, period, comparison and timezone. Every change goes through the
+ * environment, period, comparison and goal in one row (two on a phone). Every change goes through the
  * URL, so Back/Forward restore it.
  */
-export function ContextBar({ organizationId, projectId, timezone, state, onChange, periodControl, goalControl, hasCompare = true, hasPeriod = true }: ContextBarProps) {
-  const ids = { period: useId(), compare: useId(), environment: useId(), panel: useId() };
-  const [isOpen, setIsOpen] = useState(false);
+export function ContextBar({ organizationId, projectId, timezone, state, onChange, periodControl, goalControl, hasCompare = true, hasPeriod = true, hasPeriodCaption = true }: ContextBarProps) {
+  const ids = { compare: useId(), environment: useId() };
   const scope: ProjectScope = { organizationId, projectId, environment: state.environment };
   const notify = useNotice();
   const projects = useProjects(organizationId);
@@ -60,28 +60,18 @@ export function ContextBar({ organizationId, projectId, timezone, state, onChang
   const fullQuery = serializeReportState(state, { defaultPeriod: PROJECT_DEFAULT_PERIOD }).toString();
   // The current project keeps every filter; other projects lose property ones.
   const queryFor = (id: string) => (id === projectId ? fullQuery : carriedQuery);
-
-  // A report screen folds its controls into one line on a phone, so the data starts on the first screen.
-  const isCollapsible = hasPeriod;
-  const summaryParts = (periodText: string) => [
-    periodText,
-    ENVIRONMENT_LABELS[state.environment],
-    hasCompare && state.compare === COMPARE_MODES[1] ? "сравнение" : null,
-  ].filter((part) => part !== null).join(" · ");
-  const fullSummary = summaryParts(state.period.kind === "preset" ? PERIOD_LABELS[state.period.preset] : formatDayRange(state.period.from, state.period.to));
-  const summary = summaryParts(state.period.kind === "preset" ? PERIOD_LABELS[state.period.preset] : formatShortDayRange(state.period.from, state.period.to));
+  const hasStrip = hasPeriod || hasCompare || goalControl !== undefined;
 
   return (
     <div className="flex flex-col gap-2 border-b border-border pb-4">
-      {isCollapsible ? <button type="button" aria-expanded={isOpen} aria-controls={ids.panel} onClick={() => setIsOpen(!isOpen)}
-        className="flex min-h-11 items-center justify-between gap-2 rounded-control border border-control-border bg-surface px-3 text-left text-sm md:hidden">
-        <span className="min-w-0 truncate"><span className="sr-only">Параметры отчёта: {fullSummary}</span><span aria-hidden="true">{summary}</span></span>
-        <span aria-hidden="true">{isOpen ? "▴" : "▾"}</span>
-      </button> : null}
-      <div id={ids.panel} className={`${isCollapsible && !isOpen ? "hidden md:flex" : "flex"} flex-col gap-4`}>
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+      <PeriodSlots>
+      {/* One row from md up (the compare and goal pair wraps as one group); on a phone two rows, the second scrolling sideways. */}
+      <div className="flex min-w-0 flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-x-2">
+      <div className="flex min-w-0 flex-nowrap items-center gap-3 md:contents">
       <Switcher
         label="Проект"
+        isLabelVisible={false}
+        widthClass="min-w-0 flex-1 md:max-w-48 md:flex-none"
         currentLabel={items.find((project) => project.id === projectId)?.name ?? "Загрузка…"}
         items={items.map((project) => ({
           id: project.id,
@@ -105,9 +95,9 @@ export function ContextBar({ organizationId, projectId, timezone, state, onChang
         )}
       />
 
-      <fieldset className="flex flex-col gap-1">
-        <legend className="pb-1 text-xs text-text-secondary">Среда</legend>
-        <div className="flex gap-3">
+      <fieldset className="shrink-0">
+        <legend className="sr-only">Среда</legend>
+        <div className="flex gap-3 md:gap-2">
           {ENVIRONMENTS.map((environment) => (
             <label key={environment} className="flex min-h-11 items-center gap-1.5 text-sm">
               <span className="relative inline-flex">
@@ -127,29 +117,35 @@ export function ContextBar({ organizationId, projectId, timezone, state, onChang
           ))}
         </div>
       </fieldset>
-
-      <p className="pb-2.5 text-sm text-text-secondary md:ml-auto">Часовой пояс: {timezone ?? "…"}</p>
       </div>
 
       {/* One order on every report: the period, then the comparison, then the goal. A control that does not apply is left out. */}
-      {hasPeriod || hasCompare || goalControl !== undefined ? (
-        <div className="flex flex-wrap items-start gap-x-6 gap-y-1">
-          {hasPeriod ? <div className="w-full min-w-0">{periodControl ?? <PeriodPicker scope={scope} timezone={timezone} state={state} onChange={onChange} estimates={noEstimates} />}</div> : null}
-          {hasCompare ? (
-            <label htmlFor={ids.compare} className="flex min-h-11 items-center gap-1.5 text-sm">
-              <input
-                id={ids.compare}
-                type="checkbox"
-                checked={state.compare === COMPARE_MODES[1]}
-                onChange={(event) => onChange({ ...state, compare: event.target.checked ? "previous_period" : "none" })}
-              />
-              Сравнить с прошлым периодом
-            </label>
-          ) : null}
-          {goalControl}
+      {hasStrip ? (
+        // The fade at the right edge tells the phone the strip scrolls; the end padding lets the last control leave the fade.
+        <div className="relative flex min-w-0 items-center gap-3 overflow-x-auto scroll-px-4 pr-8 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] [scrollbar-width:none] md:contents [&::-webkit-scrollbar]:hidden">
+          {hasPeriod ? (periodControl ?? <PeriodPicker scope={scope} timezone={timezone} state={state} onChange={onChange} estimates={noEstimates} />) : null}
+          {hasCompare || goalControl !== undefined ? <div className="flex shrink-0 items-center gap-3 md:gap-2">
+            {hasCompare ? (
+              <label htmlFor={ids.compare} className="flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm">
+                <input
+                  id={ids.compare}
+                  type="checkbox"
+                  checked={state.compare === COMPARE_MODES[1]}
+                  onChange={(event) => onChange({ ...state, compare: event.target.checked ? "previous_period" : "none" })}
+                />
+                Сравнить{" "}<span className="sr-only">с прошлым периодом</span>
+              </label>
+            ) : null}
+            {goalControl}
+          </div> : null}
         </div>
       ) : null}
+
+      {/* With a period the report's meta line names the zone; a screen without one keeps it here. */}
+      {hasPeriod ? null : <p className="text-sm text-text-secondary md:ml-auto">Часовой пояс: {timezone ?? "…"}</p>}
       </div>
+      </PeriodSlots>
+      {hasPeriod && hasPeriodCaption ? <PeriodCaption period={state.period} timezone={timezone} /> : null}
     </div>
   );
 }

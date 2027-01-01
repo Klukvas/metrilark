@@ -17,15 +17,15 @@
 
 :root {
   color-scheme: light;
-  --canvas: #faf8f5;
+  --canvas: #fafafa;
   --surface: #ffffff;
-  --surface-raised: #f3efe9;
-  --text-primary: #20201e;
-  --text-secondary: #666560;
-  --border: #e5e1db;
-  --control-border: #8a857d;
-  --primary: #efc3a4;
-  --on-primary: #20201e;
+  --surface-raised: #ececee;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --border: #e4e4e7;
+  --control-border: #71717a;
+  --primary: #5b3fa6;
+  --on-primary: #ffffff;
   --selected: #d8cdf4;
   --on-selected: #443368;
   --selected-indicator: #443368;
@@ -47,15 +47,15 @@
 
 .dark {
   color-scheme: dark;
-  --canvas: #111110;
-  --surface: #1a1a18;
-  --surface-raised: #22221f;
-  --text-primary: #f4f1eb;
-  --text-secondary: #b1ada5;
-  --border: #3b3935;
-  --control-border: #7a766e;
-  --primary: #edc4a7;
-  --on-primary: #20201e;
+  --canvas: #0a0a0a;
+  --surface: #171717;
+  --surface-raised: #262626;
+  --text-primary: #fafafa;
+  --text-secondary: #a3a3a3;
+  --border: #3f3f46;
+  --control-border: #71717a;
+  --primary: #6d5ce6;
+  --on-primary: #ffffff;
   --selected: #342c46;
   --on-selected: #e0d1ff;
   --selected-indicator: #e0d1ff;
@@ -79,15 +79,15 @@
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
-    --canvas: #111110;
-    --surface: #1a1a18;
-    --surface-raised: #22221f;
-    --text-primary: #f4f1eb;
-    --text-secondary: #b1ada5;
-    --border: #3b3935;
-    --control-border: #7a766e;
-    --primary: #edc4a7;
-    --on-primary: #20201e;
+    --canvas: #0a0a0a;
+    --surface: #171717;
+    --surface-raised: #262626;
+    --text-primary: #fafafa;
+    --text-secondary: #a3a3a3;
+    --border: #3f3f46;
+    --control-border: #71717a;
+    --primary: #6d5ce6;
+    --on-primary: #ffffff;
     --selected: #342c46;
     --on-selected: #e0d1ff;
     --selected-indicator: #e0d1ff;

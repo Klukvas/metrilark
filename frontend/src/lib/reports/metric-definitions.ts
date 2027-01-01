@@ -27,8 +27,8 @@ export const METRIC_DEFINITIONS: Readonly<Record<MetricKey, string>> = {
 export type OverviewMetric = Metric & { readonly key: MetricKey };
 export const isOverviewMetric = (metric: Metric): metric is OverviewMetric => Object.hasOwn(METRIC_DEFINITIONS, metric.key);
 
-/** «Посетители — оценка, не люди»: the line every estimate carries. */
-export const ESTIMATE_NOTE = "Приблизительное значение: считается по обезличенному идентификатору, а не по людям.";
+/** «Посетители — оценка, не люди»: explains the «≈» of the KPI cards. */
+export const ESTIMATE_NOTE = "≈ — приблизительное значение: считается по обезличенному идентификатору, а не по людям.";
 
 /** Under the pages table: what «Время на странице» counts and why it can be missing (metrics.md `time_on_page`, ADR-0011). */
 export const TIME_ON_PAGE_NOTE = "«Время на странице» — оценка: считается, пока вкладка видна на экране. Появляется только на сайтах с обновлённым скриптом счётчика.";
@@ -49,5 +49,5 @@ export const SERIES_UNIT_LABELS: Readonly<Record<SeriesUnit, string>> = {
   count: "штуки",
   fraction: "доля, %",
   ratio: "в среднем на визит",
-  seconds: "секунды",
+  seconds: "минуты и секунды",
 };

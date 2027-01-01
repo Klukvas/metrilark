@@ -39,7 +39,7 @@ EXPECTED_TESTS = frozenset({
     "project_in_deletion_answers_410_for_both_keys",
     "public_purchase_stays_public_and_revoked_backend_key_stops_within_ttl",
     "quota_rows::the_binary_publishes_twelve_quota_rows_for_the_tenant_window",
-    "quota_mirror::binary_mirror_splits_over_2500_states_then_confirmed_snapshot_sends_empty_heartbeat",
+    "quota_mirror::binary_mirror_splits_over_1250_states_then_confirmed_snapshot_sends_empty_heartbeat",
     "quota_mirror::binary_mirror_counter_regression_isolated_from_other_organizations",
     "quota_anomaly::actual_hourly_detector_reports_each_cp_anomaly_once_after_retry",
     "quota_admission::own_commit_stops_public_before_sampler_publish_and_trusted_duplicate_survives",

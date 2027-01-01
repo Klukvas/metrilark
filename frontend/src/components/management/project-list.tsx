@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { DeletionPanel } from "@/components/deletion/deletion-panel";
@@ -15,7 +14,6 @@ import type { components } from "@/lib/api/schema.gen";
 import { useProjects } from "@/lib/queries";
 import { refreshAfterWrite } from "@/lib/query/refresh-after-write";
 import { useServices } from "@/lib/services";
-import { projectSettingsQueryOptions } from "@/lib/settings/settings-queries";
 
 /** The connection screen of a project: where a new project goes next (4-03 S6). */
 export const integrationHref = (organizationId: string, projectId: string): string => `/o/${organizationId}/p/${projectId}/integration`;
@@ -73,7 +71,7 @@ export function ProjectRow({ organizationId, project, canManage, onChange, curre
   }
   return <li className="flex flex-col gap-3 rounded-card border border-border bg-surface px-4 py-3">
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      <div className="min-w-0"><h2 className={`text-base font-semibold ${NAME_CLASS}`}>{project.name}</h2><ProjectMeta organizationId={organizationId} project={project} withDomain={canManage && active} /></div>
+      <div className="min-w-0"><h2 className={`text-base font-semibold ${NAME_CLASS}`}>{project.name}</h2><p className="text-sm text-text-secondary">{project.timezone}</p></div>
       {active ? <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <a className={linkButtonClass} href={`/o/${organizationId}/p/${project.id}/settings`}>Настройки проекта</a>
         <a className={linkButtonClass} href={integrationHref(organizationId, project.id)}>Подключение</a>
@@ -87,29 +85,6 @@ export function ProjectRow({ organizationId, project, canManage, onChange, curre
     </Dialog>}
     {deletion}
   </li>;
-}
-
-/** «example.com и ещё 2» from the project's settings, or null while they load, fail or list no domain. */
-export function domainsText(domains: readonly string[] | undefined): string | null {
-  const [first, ...rest] = domains ?? [];
-  if (first === undefined) return null;
-  return rest.length === 0 ? first : `${first} и ещё ${rest.length}`;
-}
-
-/**
- * The line under a project's name: its domains, read with the settings screen's
- * own `getProjectSettings` (the list items carry none), then the time zone. Only
- * an owner or admin reads the settings; everyone else, and every row while the
- * settings load or fail, sees the time zone alone.
- */
-function ProjectMeta({ organizationId, project, withDomain }: { readonly organizationId: string; readonly project: components["schemas"]["Project"]; readonly withDomain: boolean }) {
-  const settings = useQuery({
-    ...projectSettingsQueryOptions(useServices(), { organizationId, projectId: project.id }),
-    enabled: withDomain,
-    select: (versioned) => versioned.settings.domains,
-  });
-  const domains = withDomain ? domainsText(settings.data) : null;
-  return <p className="text-sm text-text-secondary [overflow-wrap:anywhere]">{domains === null ? project.timezone : `${domains} · ${project.timezone}`}</p>;
 }
 
 function InactiveProject({ organizationId, project }: { readonly organizationId: string; readonly project: components["schemas"]["Project"] }) {

@@ -14,7 +14,7 @@ import { createApiClient } from "@/lib/api/client";
 import { CacheEpoch } from "@/lib/query/epoch";
 import { ServicesContext, type AppServices } from "@/lib/services";
 
-import { settingsWithDomains, settingsWithoutDomains } from "../../fixtures/dto/project-settings";
+import { settingsWithoutDomains } from "../../fixtures/dto/project-settings";
 
 const project = {
   id: "prj_fixture", organization_id: "org_fixture", primary_goal_id: null, deletion: null, name: "Очень длинное название проекта", timezone: "Asia/Tokyo",
@@ -240,60 +240,5 @@ describe("project settings context", () => {
     expect(order.indexOf("Домены")).toBeLessThan(order.indexOf("Часовой пояс"));
     expect(order.indexOf("Часовой пояс")).toBeLessThan(order.indexOf("Среды"));
     expect(screen.getByText("Сейчас: Asia/Tokyo.")).toBeTruthy();
-  });
-});
-
-describe("project row domain line", () => {
-  type Settings = typeof settingsWithDomains;
-  /** Answers only `getProjectSettings`: with these settings, an error status, or never (still loading). */
-  function renderRow({ canManage = true, settings, status = 200, pending = false }: { canManage?: boolean; settings?: Settings; status?: number; pending?: boolean }) {
-    const fetcher = vi.fn((request: Request) => {
-      if (pending) return new Promise<Response>(() => undefined);
-      if (!new URL(request.url).pathname.endsWith("/settings")) return Promise.reject(new Error(`Unexpected ${request.url}`));
-      if (status !== 200) return Promise.resolve(Response.json({ code: "forbidden", message: "Forbidden" }, { status }));
-      return Promise.resolve(Response.json(settings, { headers: { ETag: `"${settings?.config_version ?? 1}"` } }));
-    });
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const services: AppServices = { api: createApiClient(fetcher, "https://app.test/api"), queryClient, epoch: new CacheEpoch(), csrfTokenRef: { current: null }, loseAccess: vi.fn() };
-    render(<ServicesContext value={services}><QueryClientProvider client={queryClient}><StepUpProvider>
-      <ul><ProjectRow organizationId="org_fixture" project={project} canManage={canManage} onChange={() => Promise.resolve()} /></ul>
-    </StepUpProvider></QueryClientProvider></ServicesContext>);
-    return fetcher;
-  }
-
-  it("shows the first domain, how many more, and the time zone, from the settings GET", async () => {
-    const fetcher = renderRow({ settings: settingsWithDomains });
-    expect(await screen.findByText("example.com и ещё 1 · Asia/Tokyo")).toBeTruthy();
-    expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(new URL(fetcher.mock.calls[0]?.[0].url ?? "").pathname).toMatch(/\/v1\/orgs\/org_fixture\/projects\/prj_fixture\/settings$/);
-  });
-
-  it("shows one domain alone and three as «и ещё 2»", async () => {
-    renderRow({ settings: { ...settingsWithDomains, domains: ["example.com"] } });
-    expect(await screen.findByText("example.com · Asia/Tokyo")).toBeTruthy();
-    cleanup();
-    renderRow({ settings: { ...settingsWithDomains, domains: ["example.com", "a.example.com", "b.example.com"] } });
-    expect(await screen.findByText("example.com и ещё 2 · Asia/Tokyo")).toBeTruthy();
-  });
-
-  it("shows only the time zone with no domain, while loading and on an error", async () => {
-    const fetcher = renderRow({ settings: settingsWithoutDomains });
-    await waitFor(() => expect(fetcher).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByText("Asia/Tokyo")).toBeTruthy());
-    expect(screen.queryByText(/·/)).toBeNull();
-    cleanup();
-    renderRow({ pending: true });
-    expect(screen.getByText("Asia/Tokyo")).toBeTruthy();
-    cleanup();
-    const failing = renderRow({ status: 403 });
-    await waitFor(() => expect(failing).toHaveBeenCalled());
-    expect(screen.getByText("Asia/Tokyo")).toBeTruthy();
-    expect(screen.queryByRole("alert")).toBeNull();
-  });
-
-  it("does not read the settings for a role that cannot manage projects", () => {
-    const fetcher = renderRow({ canManage: false, settings: settingsWithDomains });
-    expect(screen.getByText("Asia/Tokyo")).toBeTruthy();
-    expect(fetcher).not.toHaveBeenCalled();
   });
 });
